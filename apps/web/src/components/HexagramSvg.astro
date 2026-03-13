@@ -1,0 +1,35 @@
+---
+interface Props {
+  lines: number[];
+  width?: number;
+}
+
+const { lines, width = 120 } = Astro.props;
+const lineHeight = 11;
+const lineGap = 7;
+const totalHeight = lineHeight * 6 + lineGap * 5;
+---
+
+<svg
+  aria-label="卦象"
+  role="img"
+  width={width}
+  viewBox={`0 0 100 ${totalHeight}`}
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  {
+    lines.map((line, index) => {
+      const y = (5 - index) * (lineHeight + lineGap);
+      if (line === 1) {
+        return <rect x="7" y={y} width="86" height={lineHeight} rx="2" fill="#1b1a17" />;
+      }
+      return (
+        <>
+          <rect x="7" y={y} width="36" height={lineHeight} rx="2" fill="#1b1a17" />
+          <rect x="57" y={y} width="36" height={lineHeight} rx="2" fill="#1b1a17" />
+        </>
+      );
+    })
+  }
+</svg>

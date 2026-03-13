@@ -1,0 +1,26 @@
+# 📚 文档中心导航
+
+欢迎阅读项目文档。本文档体系分为静态架构、动态上下文和操作指南三部分。
+
+## 🗺️ 核心板块
+| 板块 | 路径 | 说明 |
+| :--- | :--- | :--- |
+| **🏗️ 架构设计** | [`architecture/`](architecture/index.md) | 系统的顶层设计、数据流向与技术选型。**新功能开发前必读。** |
+| **🧠 AI 上下文** | [`llm_ctx/`](llm_ctx/index.md) | 包含当前任务进度、历史决策记录。**AI Agent 工作的主战场。** |
+| **📏 详细规范** | [`specs/`](specs/index.md) | 数据库 Schema、API 接口定义与数据字典。 |
+| **📖 操作指南** | [`guides/`](guides/index.md) | 环境搭建、部署与运维手册。 |
+
+## 🚀 快速跳转
+- [查看当前任务进度](llm_ctx/active-tasks.md)
+- [查看系统架构](architecture/system-overview.md)
+- [查看数据库设计](specs/database-schema.md)
+- [环境搭建指南](guides/setup.md)
+
+## 📝 文档维护规范
+1. **同步更新**：代码变更后必须同步更新相关文档
+2. **导航完整**：每个目录必须有 `index.md` 作为导航
+3. **链接有效**：定期检查文档间的链接是否失效
+
+---
+
+**最后更新**: {{UPDATE_DATE}}

@@ -1,0 +1,37 @@
+---
+interface Props {
+  value: number;
+  position?: number;
+  showPosition?: boolean;
+  moving?: boolean;
+  showMovingTag?: boolean;
+}
+
+const {
+  value,
+  position,
+  showPosition = false,
+  moving = value === 6 || value === 9,
+  showMovingTag = false
+} = Astro.props;
+const isYang = value === 1 || value === 7 || value === 9;
+const hasPosition = showPosition && typeof position === "number";
+---
+
+<div
+  class={`yao-line ${isYang ? "is-yang" : "is-yin"} ${moving ? "is-moving" : ""} ${hasPosition ? "has-position" : ""}`}
+>
+  {hasPosition ? <span class="yao-line__position">爻{position}</span> : null}
+  <span class="yao-line__shape" aria-hidden="true">
+    {isYang ? (
+      <span class="yao-line__segment" />
+    ) : (
+      <>
+        <span class="yao-line__segment" />
+        <span class="yao-line__gap" />
+        <span class="yao-line__segment" />
+      </>
+    )}
+  </span>
+  {moving && showMovingTag ? <span class="yao-line__tag">动</span> : null}
+</div>

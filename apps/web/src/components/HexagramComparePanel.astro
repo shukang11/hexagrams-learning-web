@@ -1,0 +1,38 @@
+---
+interface Props {
+  primaryTitle?: string;
+  changedTitle?: string;
+  primarySvgId?: string;
+  changedSvgId?: string;
+  primaryNameId?: string;
+  changedNameId?: string;
+  primaryMetaId?: string;
+  changedMetaId?: string;
+}
+
+const {
+  primaryTitle = "本卦",
+  changedTitle = "变卦",
+  primarySvgId = "primary-svg",
+  changedSvgId = "changed-svg",
+  primaryNameId = "primary-name",
+  changedNameId = "changed-name",
+  primaryMetaId = "primary-meta",
+  changedMetaId = "changed-meta"
+} = Astro.props;
+---
+
+<div class="meta-grid">
+  <article class="card">
+    <h3>{primaryTitle}</h3>
+    <div id={primarySvgId} class="hexagram-mount"></div>
+    <p id={primaryNameId}></p>
+    <p class="muted" id={primaryMetaId}></p>
+  </article>
+  <article class="card">
+    <h3>{changedTitle}</h3>
+    <div id={changedSvgId} class="hexagram-mount"></div>
+    <p id={changedNameId}></p>
+    <p class="muted" id={changedMetaId}></p>
+  </article>
+</div>

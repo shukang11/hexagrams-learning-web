@@ -1,0 +1,17 @@
+{
+  "name": "@hlw/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro-check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.6.0",
+    "@hlw/core": "workspace:*",
+    "@hlw/data": "workspace:*",
+    "astro": "^5.14.0"
+  }
+}

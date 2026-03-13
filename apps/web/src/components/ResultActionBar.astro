@@ -1,0 +1,20 @@
+---
+interface Props {
+  copyTemplateId?: string;
+  copyLinkId?: string;
+  copyToastId?: string;
+}
+
+const {
+  copyTemplateId = "copy-template-btn",
+  copyLinkId = "copy-link-btn",
+  copyToastId = "copy-toast"
+} = Astro.props;
+---
+
+<div class="cta-row">
+  <button id={copyTemplateId} class="btn">复制给 AI 的模板</button>
+  <button id={copyLinkId} class="btn secondary">复制复现链接</button>
+  <a class="btn secondary" href="/start">重新起卦</a>
+</div>
+<p id={copyToastId} class="toast"></p>

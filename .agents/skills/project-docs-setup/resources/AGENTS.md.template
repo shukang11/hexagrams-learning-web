@@ -1,0 +1,52 @@
+# AGENTS.md
+
+## 🚨 核心原则 (Prime Directives)
+1. **不要破坏现有功能**：修改前必须先运行相关测试。
+2. **KISS 原则**：优先选择最简单的实现方案，不要引入不必要的抽象。
+3. **中文交流**：除非代码和变量名，所有解释说明使用中文。
+
+
+### 编码原则
+
+- **KISS**：追求简洁，拒绝不必要的复杂
+- **YAGNI**：只实现当前需要的功能
+- **DRY**：识别重复，适时抽象
+
+## 🛠️ 技术栈清单 (Tech Stack)
+<!-- 根据项目实际情况填充 -->
+- **Runtime**: {{RUNTIME}}
+- **Framework**: {{FRAMEWORK}}
+- **Database**: {{DATABASE}}
+- **Testing**: {{TESTING}}
+
+## ⚡ 常用命令 (Workflow)
+<!-- 根据项目实际情况填充 -->
+```bash
+# 安装依赖
+{{INSTALL_CMD}}
+
+# 运行开发服务器
+{{DEV_CMD}}
+
+# 运行测试
+{{TEST_CMD}}
+
+# 代码检查
+{{LINT_CMD}}
+```
+
+## 🧠 上下文导航
+- 接手任务前，必读: `docs/llm_ctx/active-tasks.md`
+- 遇到架构抉择，先查: `docs/llm_ctx/decisions.md`
+- 查看系统架构: `docs/architecture/system-overview.md`
+
+## 📋 项目约定
+<!-- 根据项目实际情况补充 -->
+- **代码风格**: 遵循 {{STYLE_GUIDE}}
+- **分支策略**: {{BRANCH_STRATEGY}}
+- **提交规范**: {{COMMIT_CONVENTION}}
+
+## 🔗 快速链接
+- [文档中心](docs/index.md)
+- [当前任务](docs/llm_ctx/active-tasks.md)
+- [架构设计](docs/architecture/index.md)

@@ -1,0 +1,56 @@
+---
+import Layout from "../components/Layout.astro";
+import { listHexagrams } from "@hlw/data";
+
+const sampleCount = listHexagrams().length;
+---
+
+<Layout title="Hexagrams Learning | 首页" description="面向新手的易经起卦与学习站点">
+  <section class="hero">
+    <span class="pill">MVP · 静态优先 · 本地隐私优先</span>
+    <h2>起一卦，读结构，再去问 AI</h2>
+    <p>先把问题沉淀成“本卦 + 动爻 + 变卦 + 原文”，再交给外部大模型。流程清晰，复盘可追踪。</p>
+    <div class="cta-row">
+      <a class="btn" href="/start">开始起卦</a>
+      <a class="btn secondary" href="/gua">进入卦象速查</a>
+    </div>
+    <p class="kpi">当前样本数据：{sampleCount} 卦（后续将接入 gua 全量解析）</p>
+  </section>
+
+  <h3 class="section-title">核心体验</h3>
+  <section class="split">
+    <article class="card">
+      <h3>1. 仪式化起卦</h3>
+      <p class="muted">支持随机模拟与手动录入，既能快速开始，也能复盘历史卦例。</p>
+      <ul class="list-clean muted">
+        <li>随机模式：三枚铜钱映射 6/7/8/9</li>
+        <li>手动模式：按下爻到上爻录入</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>2. 结构化结果</h3>
+      <p class="muted">结果页聚焦“可复制、可分享、可回看”，不直接替你下结论。</p>
+      <ul class="list-clean muted">
+        <li>一键复制提问模板</li>
+        <li>分享链接仅包含卦结构参数</li>
+        <li>本地保存最近 20 条记录</li>
+      </ul>
+    </article>
+  </section>
+
+  <h3 class="section-title">适合谁用</h3>
+  <section class="grid">
+    <article class="card card-link">
+      <h4>新手入门</h4>
+      <p class="muted">不了解术语也能走完整流程，先实践再学习概念。</p>
+    </article>
+    <article class="card card-link">
+      <h4>进阶复盘</h4>
+      <p class="muted">通过手动录入与分享链接复现，方便回顾同一卦例。</p>
+    </article>
+    <article class="card card-link">
+      <h4>AI 协作</h4>
+      <p class="muted">把结构化上下文交给外部 AI，而不是只给一段模糊问题。</p>
+    </article>
+  </section>
+</Layout>

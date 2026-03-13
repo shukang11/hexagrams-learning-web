@@ -1,0 +1,183 @@
+---
+import Layout from "../components/Layout.astro";
+import HexagramComparePanel from "../components/HexagramComparePanel.astro";
+import MovingLinesBadgeGroup from "../components/MovingLinesBadgeGroup.astro";
+import ResultActionBar from "../components/ResultActionBar.astro";
+---
+
+<Layout title="起卦结果 | Hexagrams Learning" description="查看本卦、动爻、变卦并复制上下文">
+  <section class="hero">
+    <span class="pill">结果页</span>
+    <h2>起卦结果</h2>
+    <p>分享链接只包含卦结构参数，不包含你的私人问题文本。</p>
+  </section>
+
+  <p id="result-status" class="notice">正在读取参数...</p>
+
+  <section id="result-panel" class="result-box" hidden>
+    <h3 class="section-title">本卦与变卦对照</h3>
+    <HexagramComparePanel />
+
+    <h3 class="section-title">结构化文本</h3>
+    <article class="card">
+      <MovingLinesBadgeGroup />
+      <p id="guaci" class="muted"></p>
+      <p id="yaoci" class="muted"></p>
+    </article>
+
+    <h3 class="section-title">下一步动作</h3>
+    <ResultActionBar />
+  </section>
+
+  <h3 class="section-title">最近记录（本地保存）</h3>
+  <ul id="history-list" class="history-list"></ul>
+
+  <script type="module">
+    import { buildPromptTemplate, linesToBits, linesToTrigrams, sharePayloadToCastingResult } from "@hlw/core";
+    import { getHexagramById } from "@hlw/data";
+    import { copyText } from "../lib/copy";
+    import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../lib/hexagram-html";
+    import { buildResultHref, parseShareFromLocation } from "../lib/url";
+    import { readHistory, saveHistory } from "../lib/storage";
+
+    const statusEl = document.querySelector("#result-status");
+    const panelEl = document.querySelector("#result-panel");
+    const historyEl = document.querySelector("#history-list");
+    const copyToast = document.querySelector("#copy-toast");
+
+    const primarySvg = document.querySelector("#primary-svg");
+    const changedSvg = document.querySelector("#changed-svg");
+    const primaryName = document.querySelector("#primary-name");
+    const changedName = document.querySelector("#changed-name");
+    const primaryMeta = document.querySelector("#primary-meta");
+    const changedMeta = document.querySelector("#changed-meta");
+    const movingLines = document.querySelector("#moving-lines");
+    const guaci = document.querySelector("#guaci");
+    const yaoci = document.querySelector("#yaoci");
+    const copyTemplateBtn = document.querySelector("#copy-template-btn");
+    const copyLinkBtn = document.querySelector("#copy-link-btn");
+
+    function createFallbackDetail(id, result) {
+      const trigram = linesToTrigrams(result.lines);
+      return {
+        id,
+        slug: `hexagram-${id}`,
+        name: `第${id}卦`,
+        upperTrigram: trigram.upper,
+        lowerTrigram: trigram.lower,
+        keywords: ["样本未收录"],
+        guaci: "当前卦辞暂未收录于样本数据。",
+        yaoci: [
+          "初爻：待补充",
+          "二爻：待补充",
+          "三爻：待补充",
+          "四爻：待补充",
+          "五爻：待补充",
+          "上爻：待补充"
+        ],
+        notes: "后续将接入 gua 目录全量解析。"
+      };
+    }
+
+    function renderHistory() {
+      if (!historyEl) {
+        return;
+      }
+      const history = readHistory();
+      if (!history.length) {
+        historyEl.innerHTML = `<li class="notice">暂无记录。</li>`;
+        return;
+      }
+      historyEl.innerHTML = history
+        .map((item) => {
+          const href = buildResultHref({
+            h: item.result.primaryHexagramId,
+            m: item.result.changingLines,
+            src: item.result.source
+          });
+          const moving = item.result.changingLines.length
+            ? item.result.changingLines.join("、")
+            : "无动爻";
+          const date = new Date(item.createdAt).toLocaleString("zh-CN");
+          return `<li><a href="${href}">#${item.result.primaryHexagramId} · 动爻 ${moving}<br /><span class="muted">${date}</span></a></li>`;
+        })
+        .join("");
+    }
+
+    const payload = parseShareFromLocation(window.location.search);
+    if (!payload) {
+      if (statusEl) {
+        statusEl.textContent = "链接参数无效。请从“开始起卦”重新进入。";
+      }
+      renderHistory();
+    } else {
+      const result = sharePayloadToCastingResult(payload);
+      saveHistory(result);
+
+      const primary = getHexagramById(result.primaryHexagramId) ?? createFallbackDetail(result.primaryHexagramId, result);
+      const changed = getHexagramById(result.changedHexagramId) ?? createFallbackDetail(result.changedHexagramId, result);
+      const template = buildPromptTemplate(result, primary);
+
+      if (primarySvg) {
+        primarySvg.innerHTML = renderHexagramFigureHTML(linesToBits(result.lines));
+      }
+
+      const changedLines = result.lines.map((line, idx) => {
+        const pos = idx + 1;
+        if (result.changingLines.includes(pos)) {
+          return line === 6 ? 7 : line === 9 ? 8 : line;
+        }
+        return line;
+      });
+
+      if (changedSvg) {
+        changedSvg.innerHTML = renderHexagramFigureHTML(linesToBits(changedLines));
+      }
+
+      if (primaryName) {
+        primaryName.textContent = `${primary.name}（#${primary.id}）`;
+      }
+      if (changedName) {
+        changedName.textContent = `${changed.name}（#${changed.id}）`;
+      }
+      if (primaryMeta) {
+        primaryMeta.textContent = `${primary.lowerTrigram}下 ${primary.upperTrigram}上 · ${primary.keywords.join(" / ")}`;
+      }
+      if (changedMeta) {
+        changedMeta.textContent = `${changed.lowerTrigram}下 ${changed.upperTrigram}上 · ${changed.keywords.join(" / ")}`;
+      }
+      if (movingLines) {
+        movingLines.innerHTML = renderMovingLinesHTML(result.changingLines, result.source);
+      }
+      if (guaci) {
+        guaci.textContent = `卦辞：${primary.guaci}`;
+      }
+      if (yaoci) {
+        yaoci.textContent = `爻辞：${primary.yaoci.join(" / ")}`;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = "";
+      }
+      if (panelEl) {
+        panelEl.hidden = false;
+      }
+
+      copyTemplateBtn?.addEventListener("click", async () => {
+        await copyText(template);
+        if (copyToast) {
+          copyToast.textContent = "已复制结构化模板。";
+        }
+      });
+
+      copyLinkBtn?.addEventListener("click", async () => {
+        await copyText(window.location.href);
+        if (copyToast) {
+          copyToast.textContent = "已复制复现链接。";
+        }
+      });
+
+      renderHistory();
+    }
+  </script>
+</Layout>

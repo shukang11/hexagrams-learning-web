@@ -1,0 +1,33 @@
+---
+import Layout from "../components/Layout.astro";
+---
+
+<Layout title="新手入门 | Hexagrams Learning" description="最短路径了解如何使用本站">
+  <section class="hero">
+    <span class="pill">新手路径</span>
+    <h2>新手最短路径</h2>
+    <p>3 步走：起卦 -> 看结构 -> 复制模板去问外部 AI。</p>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h3>1. 起卦</h3>
+      <p class="muted">在 /start 选择随机模拟或手动录入六爻值（6/7/8/9）。</p>
+    </article>
+    <article class="card">
+      <h3>2. 看结果</h3>
+      <p class="muted">在 /result 查看本卦、动爻、变卦与样本文本。</p>
+    </article>
+    <article class="card">
+      <h3>3. 复制提问</h3>
+      <p class="muted">点击复制按钮，将结构化内容交给外部大模型分析。</p>
+    </article>
+  </section>
+
+  <h3 class="section-title">术语最简说明</h3>
+  <section class="card">
+    <p><strong>本卦</strong>：当前状态的结构。</p>
+    <p><strong>动爻</strong>：发生变化的爻位（6/9）。</p>
+    <p><strong>变卦</strong>：动爻翻转后得到的新结构。</p>
+  </section>
+</Layout>

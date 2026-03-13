@@ -1,0 +1,40 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "易经起卦与学习站点" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="container brand">
+        <h1>
+          <a href="/">Hexagrams Learning · 易经学习实验场</a>
+        </h1>
+        <nav class="nav">
+          <a href="/start">开始起卦</a>
+          <a href="/gua">64卦速查</a>
+          <a href="/learn">新手入门</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer>
+      <div class="container">静态优先 · 本地隐私优先 · Bun + Astro + Cloudflare Pages</div>
+    </footer>
+  </body>
+</html>

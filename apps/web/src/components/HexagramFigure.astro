@@ -1,0 +1,55 @@
+---
+import YaoLine from "./YaoLine.astro";
+import type { HexagramFigurePreset, HexagramFigureSize, HexagramFigureTheme } from "../lib/hexagram-style";
+import { buildHexagramFigureStyleVars } from "../lib/hexagram-style";
+
+interface Props {
+  lines: number[];
+  movingLines?: number[];
+  showPosition?: boolean;
+  size?: HexagramFigureSize;
+  ariaLabel?: string;
+  showMovingTag?: boolean;
+  preset?: Partial<HexagramFigurePreset>;
+  theme?: Partial<HexagramFigureTheme>;
+}
+
+const {
+  lines,
+  movingLines = [],
+  showPosition = false,
+  size = "md",
+  ariaLabel = "卦象",
+  showMovingTag = false,
+  preset,
+  theme
+} = Astro.props;
+
+const normalizedLines = Array.isArray(lines) ? lines.slice(0, 6) : [];
+while (normalizedLines.length < 6) {
+  normalizedLines.push(0);
+}
+
+const movingSet = new Set(
+  movingLines.filter((line): line is number => Number.isInteger(line) && line >= 1 && line <= 6)
+);
+
+const orderedLines = normalizedLines
+  .map((value, idx) => ({ value, position: idx + 1 }))
+  .reverse();
+const styleVars = buildHexagramFigureStyleVars({ size, preset, theme });
+---
+
+<div class={`hexagram-figure hexagram-figure--${size}`} role="img" aria-label={ariaLabel} style={styleVars}>
+  {
+    orderedLines.map(({ value, position }) => (
+      <YaoLine
+        value={value}
+        position={position}
+        showPosition={showPosition}
+        moving={movingSet.has(position) || value === 6 || value === 9}
+        showMovingTag={showMovingTag}
+      />
+    ))
+  }
+</div>

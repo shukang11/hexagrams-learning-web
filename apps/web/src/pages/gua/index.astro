@@ -1,0 +1,38 @@
+---
+import Layout from "../../components/Layout.astro";
+import HexagramFigure from "../../components/HexagramFigure.astro";
+import { listHexagrams } from "@hlw/data";
+import { idToBits } from "@hlw/core";
+
+const hexagrams = listHexagrams()
+  .sort((a, b) => a.id - b.id)
+  .map((item) => ({
+    ...item,
+    bits: idToBits(item.id)
+  }));
+---
+
+<Layout title="卦象速查 | Hexagrams Learning" description="查看当前样本卦象与详情">
+  <section class="hero">
+    <span class="pill">速查模式</span>
+    <h2>64卦速查（当前为样本模式）</h2>
+    <p>本页先展示样本卦数据，后续将接入 gua 目录全量解析。</p>
+  </section>
+
+  <section class="grid">
+    {
+      hexagrams.map((item) => (
+        <a class="card card-link" href={`/gua/${item.slug}`}>
+          <h3>
+            #{item.id} {item.name}
+          </h3>
+          <HexagramFigure lines={item.bits} size="sm" ariaLabel={`${item.name}卦象`} />
+          <p class="muted">
+            {item.lowerTrigram}下 {item.upperTrigram}上
+          </p>
+          <p class="muted">{item.keywords.join(" / ")}</p>
+        </a>
+      ))
+    }
+  </section>
+</Layout>

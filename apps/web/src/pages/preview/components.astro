@@ -1,0 +1,305 @@
+---
+import Layout from "../../components/Layout.astro";
+import HexagramComparePanel from "../../components/HexagramComparePanel.astro";
+import HexagramFigure from "../../components/HexagramFigure.astro";
+import MovingLinesBadgeGroup from "../../components/MovingLinesBadgeGroup.astro";
+import ResultActionBar from "../../components/ResultActionBar.astro";
+import YaoLine from "../../components/YaoLine.astro";
+
+const lineOptions = [
+  { value: 6, label: "6 老阴（动）" },
+  { value: 7, label: "7 少阳" },
+  { value: 8, label: "8 少阴" },
+  { value: 9, label: "9 老阳（动）" }
+];
+---
+
+<Layout title="组件沙盒 | Hexagrams Learning" description="基础组件与高级组件预览">
+  <section class="hero">
+    <span class="pill">组件沙盒</span>
+    <h2>卦象组件实时预览</h2>
+    <p>输入六爻后可实时查看本卦/变卦、动爻徽标与动作区表现，用于开发阶段调试。</p>
+  </section>
+
+  <h3 class="section-title">基础组件</h3>
+  <section class="split preview-basic-grid">
+    <article class="card">
+      <h3>`YaoLine`</h3>
+      <div class="preview-stack">
+        <YaoLine value={7} position={6} showPosition />
+        <YaoLine value={8} position={5} showPosition />
+        <YaoLine value={9} position={4} showPosition />
+        <YaoLine value={6} position={3} showPosition showMovingTag />
+      </div>
+      <p class="muted">`showMovingTag` 默认关闭，避免压缩线宽；按需开启。</p>
+    </article>
+    <article class="card">
+      <h3>`HexagramFigure`</h3>
+      <div class="preview-figure-row">
+        <div>
+          <p class="muted">中尺寸（含爻位）</p>
+          <HexagramFigure lines={[1, 1, 1, 0, 1, 0]} movingLines={[2, 5]} showPosition />
+        </div>
+        <div>
+          <p class="muted">小尺寸</p>
+          <HexagramFigure lines={[0, 1, 0, 1, 0, 1]} size="sm" movingLines={[1]} />
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <h3 class="section-title">配置化示例</h3>
+  <section class="card">
+    <p class="muted">通过 `preset/theme` 外接参数统一控制尺寸、线宽、颜色、间距。</p>
+    <div class="preview-figure-row">
+      <div>
+        <p class="muted">大尺寸默认（lg）</p>
+        <HexagramFigure lines={[1, 1, 0, 0, 1, 1]} size="lg" showPosition />
+      </div>
+      <div>
+        <p class="muted">自定义主题</p>
+        <HexagramFigure
+          lines={[1, 0, 1, 0, 1, 0]}
+          movingLines={[2, 5]}
+          size="md"
+          preset={{ width: 260, rowGap: 9, segmentHeight: 12, yinGap: 14 }}
+          theme={{ lineColor: "#2f6f4f", movingStart: "#b85933", movingEnd: "#8c3f21" }}
+          showPosition
+        />
+      </div>
+    </div>
+  </section>
+
+  <h3 class="section-title">交互调试</h3>
+  <section class="card">
+    <form id="preview-cast-form">
+      <div class="field-grid">
+        {
+          Array.from({ length: 6 }, (_, idx) => (
+            <label>
+              第{idx + 1}爻（下到上）
+              <select name={`line${idx + 1}`} required>
+                {lineOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+          ))
+        }
+        <label>
+          来源标记
+          <select name="source" required>
+            <option value="manual">manual</option>
+            <option value="random">random</option>
+          </select>
+        </label>
+      </div>
+      <div class="cta-row">
+        <button type="button" class="btn secondary" id="preview-random-btn">随机填充</button>
+        <button type="submit" class="btn">刷新组件</button>
+      </div>
+      <p id="preview-status" class="notice"></p>
+    </form>
+  </section>
+
+  <h3 class="section-title">高级组件组合</h3>
+  <section class="result-box">
+    <HexagramComparePanel
+      primarySvgId="preview-primary-svg"
+      changedSvgId="preview-changed-svg"
+      primaryNameId="preview-primary-name"
+      changedNameId="preview-changed-name"
+      primaryMetaId="preview-primary-meta"
+      changedMetaId="preview-changed-meta"
+    />
+
+    <article class="card preview-advanced-card">
+      <MovingLinesBadgeGroup containerId="preview-moving-lines" />
+      <p id="preview-guaci" class="muted"></p>
+      <p id="preview-yaoci" class="muted"></p>
+    </article>
+
+    <ResultActionBar
+      copyTemplateId="preview-copy-template-btn"
+      copyLinkId="preview-copy-link-btn"
+      copyToastId="preview-copy-toast"
+    />
+  </section>
+
+  <script type="module">
+    import { castManual, encodeShare, linesToBits, linesToTrigrams } from "@hlw/core";
+    import { getHexagramById } from "@hlw/data";
+    import { copyText } from "../../lib/copy";
+    import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../../lib/hexagram-html";
+
+    const form = document.querySelector("#preview-cast-form");
+    const status = document.querySelector("#preview-status");
+    const randomBtn = document.querySelector("#preview-random-btn");
+    const copyTemplateBtn = document.querySelector("#preview-copy-template-btn");
+    const copyLinkBtn = document.querySelector("#preview-copy-link-btn");
+    const copyToast = document.querySelector("#preview-copy-toast");
+
+    const primarySvg = document.querySelector("#preview-primary-svg");
+    const changedSvg = document.querySelector("#preview-changed-svg");
+    const primaryName = document.querySelector("#preview-primary-name");
+    const changedName = document.querySelector("#preview-changed-name");
+    const primaryMeta = document.querySelector("#preview-primary-meta");
+    const changedMeta = document.querySelector("#preview-changed-meta");
+    const movingLines = document.querySelector("#preview-moving-lines");
+    const guaci = document.querySelector("#preview-guaci");
+    const yaoci = document.querySelector("#preview-yaoci");
+
+    let latestTemplate = "";
+    let latestShareUrl = "";
+
+    function createFallbackDetail(id, result) {
+      const trigram = linesToTrigrams(result.lines);
+      return {
+        id,
+        slug: `hexagram-${id}`,
+        name: `第${id}卦`,
+        upperTrigram: trigram.upper,
+        lowerTrigram: trigram.lower,
+        keywords: ["样本未收录"],
+        guaci: "当前卦辞暂未收录于样本数据。",
+        yaoci: ["初爻：待补充", "二爻：待补充", "三爻：待补充", "四爻：待补充", "五爻：待补充", "上爻：待补充"]
+      };
+    }
+
+    function readLines(currentForm) {
+      return Array.from({ length: 6 }, (_, idx) => {
+        const field = currentForm.elements.namedItem(`line${idx + 1}`);
+        return field instanceof HTMLSelectElement ? Number(field.value) : NaN;
+      });
+    }
+
+    function applyLinesToForm(currentForm, lines) {
+      lines.forEach((line, idx) => {
+        const field = currentForm.elements.namedItem(`line${idx + 1}`);
+        if (field instanceof HTMLSelectElement) {
+          field.value = String(line);
+        }
+      });
+    }
+
+    function renderPreview(lines, source) {
+      if (lines.some((line) => ![6, 7, 8, 9].includes(line))) {
+        if (status) {
+          status.textContent = "请输入有效爻值（6/7/8/9）。";
+        }
+        return;
+      }
+
+      const result = castManual(lines);
+      const primary = getHexagramById(result.primaryHexagramId) ?? createFallbackDetail(result.primaryHexagramId, result);
+      const changed = getHexagramById(result.changedHexagramId) ?? createFallbackDetail(result.changedHexagramId, result);
+      const changedLines = result.lines.map((line, idx) => {
+        const pos = idx + 1;
+        if (result.changingLines.includes(pos)) {
+          return line === 6 ? 7 : line === 9 ? 8 : line;
+        }
+        return line;
+      });
+
+      if (primarySvg) {
+        primarySvg.innerHTML = renderHexagramFigureHTML(linesToBits(result.lines));
+      }
+      if (changedSvg) {
+        changedSvg.innerHTML = renderHexagramFigureHTML(linesToBits(changedLines));
+      }
+      if (primaryName) {
+        primaryName.textContent = `${primary.name}（#${primary.id}）`;
+      }
+      if (changedName) {
+        changedName.textContent = `${changed.name}（#${changed.id}）`;
+      }
+      if (primaryMeta) {
+        primaryMeta.textContent = `${primary.lowerTrigram}下 ${primary.upperTrigram}上 · ${primary.keywords.join(" / ")}`;
+      }
+      if (changedMeta) {
+        changedMeta.textContent = `${changed.lowerTrigram}下 ${changed.upperTrigram}上 · ${changed.keywords.join(" / ")}`;
+      }
+      if (movingLines) {
+        movingLines.innerHTML = renderMovingLinesHTML(result.changingLines, source);
+      }
+      if (guaci) {
+        guaci.textContent = `卦辞：${primary.guaci}`;
+      }
+      if (yaoci) {
+        yaoci.textContent = `爻辞：${primary.yaoci.join(" / ")}`;
+      }
+
+      latestTemplate = [
+        "【组件沙盒模板】",
+        `本卦：${primary.name}（#${primary.id}）`,
+        `变卦：${changed.name}（#${changed.id}）`,
+        `动爻：${result.changingLines.length ? result.changingLines.join("、") : "无动爻"}`,
+        `来源：${source}`
+      ].join("\n");
+
+      const share = encodeShare({
+        h: result.primaryHexagramId,
+        m: result.changingLines,
+        src: source
+      });
+      latestShareUrl = `${window.location.origin}/result${share}`;
+
+      if (status) {
+        status.textContent = `已渲染：#${result.primaryHexagramId} -> #${result.changedHexagramId}`;
+      }
+    }
+
+    function randomLines() {
+      const source = [6, 7, 8, 9];
+      return Array.from({ length: 6 }, () => source[Math.floor(Math.random() * source.length)]);
+    }
+
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!(form instanceof HTMLFormElement)) {
+        return;
+      }
+      const lines = readLines(form);
+      const sourceField = form.elements.namedItem("source");
+      const source = sourceField instanceof HTMLSelectElement && sourceField.value === "random" ? "random" : "manual";
+      renderPreview(lines, source);
+    });
+
+    randomBtn?.addEventListener("click", () => {
+      if (!(form instanceof HTMLFormElement)) {
+        return;
+      }
+      const lines = randomLines();
+      applyLinesToForm(form, lines);
+      const sourceField = form.elements.namedItem("source");
+      if (sourceField instanceof HTMLSelectElement) {
+        sourceField.value = "random";
+      }
+      renderPreview(lines, "random");
+    });
+
+    copyTemplateBtn?.addEventListener("click", async () => {
+      if (!latestTemplate) {
+        return;
+      }
+      await copyText(latestTemplate);
+      if (copyToast) {
+        copyToast.textContent = "已复制组件模板。";
+      }
+    });
+
+    copyLinkBtn?.addEventListener("click", async () => {
+      if (!latestShareUrl) {
+        return;
+      }
+      await copyText(latestShareUrl);
+      if (copyToast) {
+        copyToast.textContent = "已复制结果页链接。";
+      }
+    });
+
+    if (form instanceof HTMLFormElement) {
+      const defaults = [7, 8, 7, 8, 7, 8];
+      applyLinesToForm(form, defaults);
+      renderPreview(defaults, "manual");
+    }
+  </script>
+</Layout>

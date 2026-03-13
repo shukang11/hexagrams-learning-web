@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hexagrams-learning-web.pages.dev/sitemap-index.xml

@@ -1,0 +1,11 @@
+{
+  "name": "@hlw/data",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@hlw/core": "workspace:*"
+  }
+}

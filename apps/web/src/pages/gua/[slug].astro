@@ -1,0 +1,62 @@
+---
+import Layout from "../../components/Layout.astro";
+import HexagramFigure from "../../components/HexagramFigure.astro";
+import { getHexagramBySlug, listHexagramDetails } from "@hlw/data";
+import { idToBits } from "@hlw/core";
+
+export function getStaticPaths() {
+  return listHexagramDetails().map((item) => ({
+    params: { slug: item.slug }
+  }));
+}
+
+const { slug } = Astro.params;
+const detail = slug ? getHexagramBySlug(slug) : null;
+
+if (!detail) {
+  return Astro.redirect("/gua");
+}
+
+const bits = idToBits(detail.id);
+---
+
+<Layout title={`${detail.name} | Hexagrams Learning`} description={`${detail.name} 卦详情`}>
+  <section class="hero">
+    <span class="pill">单卦详情</span>
+    <h2>
+      #{detail.id} {detail.name}
+    </h2>
+    <p>
+      {detail.lowerTrigram}下 {detail.upperTrigram}上
+    </p>
+  </section>
+
+  <section class="split">
+    <article class="card">
+      <h3>卦象</h3>
+      <HexagramFigure lines={bits} showPosition ariaLabel={`${detail.name}卦象`} />
+      <p class="muted">{detail.keywords.join(" / ")}</p>
+    </article>
+    <article class="card">
+      <h3>卦辞</h3>
+      <p>{detail.guaci}</p>
+      {detail.notes ? <p class="notice">{detail.notes}</p> : null}
+    </article>
+  </section>
+
+  <h3 class="section-title">爻辞</h3>
+  <section class="card">
+    <ol>
+      {detail.yaoci.map((line) => <li>{line}</li>)}
+    </ol>
+  </section>
+
+  <div class="cta-row">
+    <a class="btn secondary" href="/start">
+      用这个结构继续起卦
+    </a>
+    <a class="btn secondary" href="/gua">
+      返回索引
+    </a>
+  </div>
+</Layout>

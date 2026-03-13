@@ -1,0 +1,25 @@
+# 🏗️ 架构设计索引
+
+本目录记录了系统的核心设计理念与结构。
+
+## 核心视图
+- **[系统全景图 (System Overview)](system-overview.md)**
+  - 包含 C4 模型图，定义了系统边界和模块划分
+  - 说明各模块的职责与交互关系
+  
+- **[数据流转 (Data Flow)](data-flow.md)**
+  - 核心业务链路的时序图
+  - 描述数据如何在模块间流转
+  
+- **[技术选型 (Tech Stack)](tech-stack.md)**
+  - 记录"为什么选 A 不选 B"的理由
+  - 版本约束与依赖关系
+
+## 阅读建议
+1. **新成员入职**: 按顺序阅读 System Overview -> Tech Stack -> Data Flow
+2. **开发新功能**: 先查看 Data Flow 确认影响范围
+3. **技术选型**: 查阅 Tech Stack 和 `../llm_xtx/decisions.md`
+
+## 文档维护
+- 任何影响系统架构的变更，必须同步更新本目录文档
+- 架构图推荐使用 Mermaid 格式，便于版本控制

@@ -1,0 +1,137 @@
+---
+import Layout from "../components/Layout.astro";
+---
+
+<Layout title="开始起卦 | Hexagrams Learning" description="随机起卦或手动录入六爻">
+  <section class="hero">
+    <span class="pill">起卦入口</span>
+    <h2>开始起卦</h2>
+    <p>你可以选择随机模拟（三枚铜钱）或手动录入六爻值（6/7/8/9）。默认顺序：下爻到上爻。</p>
+  </section>
+
+  <section class="split">
+    <article class="card">
+      <h3>方式 A：随机模拟</h3>
+      <p class="muted">适合首次使用或快速决策场景。点击后立即生成结果并跳转。</p>
+      <ul class="list-clean muted">
+        <li>自动完成三枚铜钱映射</li>
+        <li>自动识别动爻与变卦</li>
+      </ul>
+      <button id="random-cast-btn" class="btn">随机起卦</button>
+    </article>
+
+    <article class="card">
+      <h3>方式 B：手动录入</h3>
+      <p class="muted">按“下爻到上爻”顺序输入 6 条爻值。</p>
+      <form id="manual-cast-form">
+        <div class="field-grid">
+          <label>
+            初爻（下）
+            <select name="line1" required>
+              <option value="6">6 老阴（动）</option>
+              <option value="7" selected>7 少阳</option>
+              <option value="8">8 少阴</option>
+              <option value="9">9 老阳（动）</option>
+            </select>
+          </label>
+          <label>
+            二爻
+            <select name="line2" required>
+              <option value="6">6 老阴（动）</option>
+              <option value="7">7 少阳</option>
+              <option value="8" selected>8 少阴</option>
+              <option value="9">9 老阳（动）</option>
+            </select>
+          </label>
+          <label>
+            三爻
+            <select name="line3" required>
+              <option value="6">6 老阴（动）</option>
+              <option value="7" selected>7 少阳</option>
+              <option value="8">8 少阴</option>
+              <option value="9">9 老阳（动）</option>
+            </select>
+          </label>
+          <label>
+            四爻
+            <select name="line4" required>
+              <option value="6">6 老阴（动）</option>
+              <option value="7">7 少阳</option>
+              <option value="8" selected>8 少阴</option>
+              <option value="9">9 老阳（动）</option>
+            </select>
+          </label>
+          <label>
+            五爻
+            <select name="line5" required>
+              <option value="6">6 老阴（动）</option>
+              <option value="7" selected>7 少阳</option>
+              <option value="8">8 少阴</option>
+              <option value="9">9 老阳（动）</option>
+            </select>
+          </label>
+          <label>
+            上爻（上）
+            <select name="line6" required>
+              <option value="6">6 老阴（动）</option>
+              <option value="7">7 少阳</option>
+              <option value="8" selected>8 少阴</option>
+              <option value="9">9 老阳（动）</option>
+            </select>
+          </label>
+        </div>
+        <div class="cta-row">
+          <button type="submit" class="btn">生成结果</button>
+          <a class="btn secondary" href="/learn">查看术语说明</a>
+        </div>
+      </form>
+      <p id="manual-error" class="notice"></p>
+    </article>
+  </section>
+
+  <script type="module">
+    import { castManual, castRandom } from "@hlw/core";
+    import { buildResultHref } from "../lib/url";
+
+    const randomBtn = document.querySelector("#random-cast-btn");
+    const manualForm = document.querySelector("#manual-cast-form");
+    const manualError = document.querySelector("#manual-error");
+
+    randomBtn?.addEventListener("click", () => {
+      const result = castRandom();
+      const href = buildResultHref({
+        h: result.primaryHexagramId,
+        m: result.changingLines,
+        src: result.source
+      });
+      window.location.href = href;
+    });
+
+    manualForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!(manualForm instanceof HTMLFormElement) || !manualError) {
+        return;
+      }
+
+      const lines = Array.from({ length: 6 }, (_, idx) => {
+        const field = manualForm.elements.namedItem(`line${idx + 1}`);
+        const value = field instanceof HTMLSelectElement ? Number(field.value) : NaN;
+        return value;
+      });
+
+      if (lines.some((line) => ![6, 7, 8, 9].includes(line))) {
+        manualError.textContent = "请输入有效爻值（6/7/8/9）。";
+        return;
+      }
+
+      manualError.textContent = "";
+      const result = castManual(lines);
+      const href = buildResultHref({
+        h: result.primaryHexagramId,
+        m: result.changingLines,
+        src: result.source
+      });
+      window.location.href = href;
+    });
+  </script>
+</Layout>
