@@ -1,7 +1,23 @@
 import sample from "./hexagrams-sample.json";
+import fullData from "./hexagrams.json";
 import type { HexagramDetail, HexagramSummary } from "@hlw/core";
 
-const HEXAGRAMS = sample as HexagramDetail[];
+// 使用完整数据（64卦），用样本数据补充详细信息
+const sampleMap = new Map(sample.map((h: HexagramDetail) => [h.id, h]));
+
+// 合并数据：用样本的详细信息补充基础数据
+const HEXAGRAMS: HexagramDetail[] = fullData.map((hex: any) => {
+  const detailed = sampleMap.get(hex.id);
+  if (detailed) {
+    return {
+      ...hex,
+      keywords: detailed.keywords || hex.keywords,
+      guaci: detailed.guaci || hex.guaci,
+      yaoci: detailed.yaoci || hex.yaoci,
+    };
+  }
+  return hex;
+});
 
 export function listHexagrams(): HexagramSummary[] {
   return HEXAGRAMS.map((item) => ({

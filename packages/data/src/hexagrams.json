@@ -1,0 +1,642 @@
+[
+  {
+    "id": 1,
+    "slug": "qian",
+    "name": "乾",
+    "upperTrigram": "乾",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 2,
+    "slug": "kun",
+    "name": "坤",
+    "upperTrigram": "乾",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 3,
+    "slug": "zhun",
+    "name": "屯",
+    "upperTrigram": "乾",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 4,
+    "slug": "meng",
+    "name": "蒙",
+    "upperTrigram": "乾",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 5,
+    "slug": "xu",
+    "name": "需",
+    "upperTrigram": "乾",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 6,
+    "slug": "song",
+    "name": "讼",
+    "upperTrigram": "乾",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 7,
+    "slug": "shi",
+    "name": "师",
+    "upperTrigram": "乾",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 8,
+    "slug": "bi",
+    "name": "比",
+    "upperTrigram": "乾",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 9,
+    "slug": "xiaoxu",
+    "name": "小畜",
+    "upperTrigram": "兑",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 10,
+    "slug": "lv",
+    "name": "履",
+    "upperTrigram": "兑",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 11,
+    "slug": "tai",
+    "name": "泰",
+    "upperTrigram": "兑",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 12,
+    "slug": "pi",
+    "name": "否",
+    "upperTrigram": "兑",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 13,
+    "slug": "tongren",
+    "name": "同人",
+    "upperTrigram": "兑",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 14,
+    "slug": "dayou",
+    "name": "大有",
+    "upperTrigram": "兑",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 15,
+    "slug": "qian",
+    "name": "谦",
+    "upperTrigram": "兑",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 16,
+    "slug": "yu",
+    "name": "豫",
+    "upperTrigram": "兑",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 17,
+    "slug": "sui",
+    "name": "随",
+    "upperTrigram": "离",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 18,
+    "slug": "gu",
+    "name": "蛊",
+    "upperTrigram": "离",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 19,
+    "slug": "lin",
+    "name": "临",
+    "upperTrigram": "离",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 20,
+    "slug": "guan",
+    "name": "观",
+    "upperTrigram": "离",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 21,
+    "slug": "shike",
+    "name": "噬嗑",
+    "upperTrigram": "离",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 22,
+    "slug": "bi",
+    "name": "贲",
+    "upperTrigram": "离",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 23,
+    "slug": "bo",
+    "name": "剥",
+    "upperTrigram": "离",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 24,
+    "slug": "fu",
+    "name": "复",
+    "upperTrigram": "离",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 25,
+    "slug": "wangwu",
+    "name": "无妄",
+    "upperTrigram": "震",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 26,
+    "slug": "daxu",
+    "name": "大畜",
+    "upperTrigram": "震",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 27,
+    "slug": "yi",
+    "name": "颐",
+    "upperTrigram": "震",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 28,
+    "slug": "daguo",
+    "name": "大过",
+    "upperTrigram": "震",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 29,
+    "slug": "kan",
+    "name": "坎",
+    "upperTrigram": "震",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 30,
+    "slug": "li",
+    "name": "离",
+    "upperTrigram": "震",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 31,
+    "slug": "xian",
+    "name": "咸",
+    "upperTrigram": "震",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 32,
+    "slug": "heng",
+    "name": "恒",
+    "upperTrigram": "震",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 33,
+    "slug": "dun",
+    "name": "遁",
+    "upperTrigram": "巽",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 34,
+    "slug": "dazhuang",
+    "name": "大壮",
+    "upperTrigram": "巽",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 35,
+    "slug": "jin",
+    "name": "晋",
+    "upperTrigram": "巽",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 36,
+    "slug": "mingyi",
+    "name": "明夷",
+    "upperTrigram": "巽",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 37,
+    "slug": "jiaren",
+    "name": "家人",
+    "upperTrigram": "巽",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 38,
+    "slug": "kui",
+    "name": "睽",
+    "upperTrigram": "巽",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 39,
+    "slug": "jian",
+    "name": "蹇",
+    "upperTrigram": "巽",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 40,
+    "slug": "xie",
+    "name": "解",
+    "upperTrigram": "巽",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 41,
+    "slug": "sun",
+    "name": "损",
+    "upperTrigram": "坎",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 42,
+    "slug": "yi",
+    "name": "益",
+    "upperTrigram": "坎",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 43,
+    "slug": "guai",
+    "name": "夬",
+    "upperTrigram": "坎",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 44,
+    "slug": "gou",
+    "name": "姤",
+    "upperTrigram": "坎",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 45,
+    "slug": "cui",
+    "name": "萃",
+    "upperTrigram": "坎",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 46,
+    "slug": "sheng",
+    "name": "升",
+    "upperTrigram": "坎",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 47,
+    "slug": "kun",
+    "name": "困",
+    "upperTrigram": "坎",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 48,
+    "slug": "jing",
+    "name": "井",
+    "upperTrigram": "坎",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 49,
+    "slug": "ge",
+    "name": "革",
+    "upperTrigram": "艮",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 50,
+    "slug": "ding",
+    "name": "鼎",
+    "upperTrigram": "艮",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 51,
+    "slug": "zhen",
+    "name": "震",
+    "upperTrigram": "艮",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 52,
+    "slug": "gen",
+    "name": "艮",
+    "upperTrigram": "艮",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 53,
+    "slug": "jian",
+    "name": "渐",
+    "upperTrigram": "艮",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 54,
+    "slug": "guimei",
+    "name": "归妹",
+    "upperTrigram": "艮",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 55,
+    "slug": "feng",
+    "name": "丰",
+    "upperTrigram": "艮",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 56,
+    "slug": "lv",
+    "name": "旅",
+    "upperTrigram": "艮",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 57,
+    "slug": "xun",
+    "name": "巽",
+    "upperTrigram": "坤",
+    "lowerTrigram": "乾",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 58,
+    "slug": "dui",
+    "name": "兑",
+    "upperTrigram": "坤",
+    "lowerTrigram": "兑",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 59,
+    "slug": "huan",
+    "name": "涣",
+    "upperTrigram": "坤",
+    "lowerTrigram": "离",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 60,
+    "slug": "jie",
+    "name": "节",
+    "upperTrigram": "坤",
+    "lowerTrigram": "震",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 61,
+    "slug": "zhongfu",
+    "name": "中孚",
+    "upperTrigram": "坤",
+    "lowerTrigram": "巽",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 62,
+    "slug": "xiaoguo",
+    "name": "小过",
+    "upperTrigram": "坤",
+    "lowerTrigram": "坎",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 63,
+    "slug": "jiji",
+    "name": "既济",
+    "upperTrigram": "坤",
+    "lowerTrigram": "艮",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  },
+  {
+    "id": 64,
+    "slug": "weiji",
+    "name": "未济",
+    "upperTrigram": "坤",
+    "lowerTrigram": "坤",
+    "keywords": [],
+    "guaci": "",
+    "yaoci": []
+  }
+]
