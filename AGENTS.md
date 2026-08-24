@@ -105,3 +105,25 @@ bun test packages/core/src/casting.test.ts
 - 终端用户的快速起卦工具
 - 职责：CLI 参数解析、终端输出
 - 详细规范见 [apps/cli/AGENTS.md](apps/cli/AGENTS.md)
+
+<!-- spec-anchor:docs-framework -->
+
+## 开工读序
+
+1. 本文件
+2. **`docs/AGENTS.md`** — 文档宪法：`docs/` 的职责、分层与写作规则（**动 `docs/` 前先读**）
+3. 与任务相关的 `.agents/notes/**/*.md` — 决策记录
+4. `docs/README.md` → `docs/architecture.md` → `docs/topics/<kebab-case>/` → 具体规格
+
+产品规格一律写进 `docs/`；`docs/` 里放什么、怎么分层、写作规则，**以 [`docs/AGENTS.md`](docs/AGENTS.md) 为准**，本文件不重复。
+
+## 目录分工
+
+| 路径 | Git | 用途 |
+|------|-----|------|
+| `docs/` | 是 | 产品规格 Markdown（spec-anchor 预览；职责见 `docs/AGENTS.md`） |
+| `prototypes/` | 可选 | HTML 原型；有界面时从 `_template.html` 复制 |
+| `.agents/notes/` | 是 | 决策记录（proposed / implemented / rejected / archived） |
+| `.agents/skills/` | 是 | 项目内 Agent 技能 |
+
+<!-- /spec-anchor:docs-framework -->

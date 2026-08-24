@@ -1,0 +1,69 @@
+---
+nav:
+  title: 架构总图
+---
+
+# 架构总图
+
+薄总图：只导航，不压缩细则。操作级规则写在 `docs/topics/<topic>/` 或 `.agents/notes/`。
+
+## 1. 系统是什么
+
+面向 AI 工具用户的**易经起卦工具**。核心是把起卦过程做成清晰、可复现、AI 友好的结构化数据，用户可一键复制给 ChatGPT/Claude 等外部大模型解卦。本站不直接解卦、不内置大模型、不做账号体系。
+
+边界：静态优先、无长期后端；基础数据（64 卦）随代码发布；用户数据仅本地保存。
+
+## 2. 组成
+
+```text
+apps/web        Astro 静态站（唯一发布目标：Cloudflare Pages）
+  ├─ pages/     / /start /result /gua /gua/[slug] /learn 等
+  ├─ components/ 卦象 SVG、动爻徽章、结果操作区、对比面板
+  └─ lib/       storage(本地记录) · url(分享编码) · copy · hexagram html/style
+
+packages/core   核心六爻逻辑库（纯 TS，可依赖底层）
+  ├─ casting    起卦（random/manual）、变卦计算
+  ├─ hexagram   卦象换算
+  ├─ share      分享编码/解码
+  ├─ template   生成给大模型的提示模板
+  └─ types      LineValue / LinePos / CastingResult / SharePayload
+
+packages/data   卦象数据包（依赖 core 类型）
+  ├─ hexagrams.json         64 卦基础数据（id/slug/上下卦/keywords）
+  └─ hexagrams-sample.json  样本详细信息（guaci/yaoci），映射补全
+
+apps/cli        命令行起卦工具（读 core，终端输出）
+```
+
+依赖方向：`apps/*` → `packages/data` → `packages/core`。数据包用样本详情补全基础数据，业务 API 不变。
+
+## 3. 主链路
+
+一次典型起卦（`/start → /result → 复制给 AI`）：
+
+```text
+用户 /start 起卦
+  → core.castRandom/castManual 生成 CastingResult（本卦/动爻/变卦）
+  → data.getHexagramBy* 取本卦与变卦详情
+  → 页面渲染：本卦/动爻/变卦 图与原文
+  → 排版 SVG 卦象、动爻徽章
+  → 选择输出格式（文本模板 / JSON / 纯 URL）
+      模板  → core.buildPromptTemplate 拼装
+      JSON  → buildJsonTemplate 结构（含自然语言卦名与八卦象意）
+      URL   → core.encodeShare 仅编码结构
+  → 本地存储最近卦例（lib/storage，localStorage），复制给外部大模型
+```
+
+分享复现：`decodeShare` 解析 URL 参数恢复 `CastingResult`，不落敏感文本。
+
+## 4. 新行为挂哪
+
+| 目标 | 机制 / 目录 | 细节见 |
+|------|-------------|--------|
+| 输出格式（文本/JSON/URL 契约） | `packages/core/src/template.ts` | [topics/output-formats/](./topics/output-formats/) |
+| 起卦 / 变卦算法与边界 | `packages/core/src/casting.ts` | [topics/output-formats/](./topics/output-formats/) |
+| 分享编码与隐私边界 | `packages/core/src/share.ts` | [topics/privacy-share/](./topics/privacy-share/) |
+| 数据模式与迁移 | `packages/data/src/*.json` | [topics/data-mode/](./topics/data-mode/) |
+| 用户流程与页面范围 | `apps/web/src/pages/` | [topics/product/](./topics/product/) |
+| 部署与技术栈（构建/发布/成本护栏） | `site.config.yaml`、`apps/web` | [topics/deployment/](./topics/deployment/) |
+| | | |
