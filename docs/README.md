@@ -22,3 +22,4 @@
 | [topics/privacy-share/](./topics/privacy-share/) | 分享与隐私 |
 | [topics/data-mode/](./topics/data-mode/) | 数据模式 |
 | [topics/deployment/](./topics/deployment/) | 部署与技术栈 |
+| [topics/learning-path/](./topics/learning-path/) | 学习路径与知识结构 |

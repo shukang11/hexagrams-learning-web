@@ -30,6 +30,7 @@
 | [分享与隐私](./privacy-share/) | 复现分享编码与本地存储边界 | `privacy-share/` |
 | [数据模式](./data-mode/) | 卦象数据来源、合并、迁移 | `data-mode/` |
 | [部署与技术栈](./deployment/) | 构建、发布、静态/动态边界、SEO | `deployment/` |
+| [学习路径与知识结构](./learning-path/) | 内容分簇、frontmatter 关系、读者路径 | `learning-path/` |
 
 > `_example/` 是隐藏骨架，不是正式规格。
 

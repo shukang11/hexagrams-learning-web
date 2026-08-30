@@ -66,4 +66,5 @@ apps/cli        命令行起卦工具（读 core，终端输出）
 | 数据模式与迁移 | `packages/data/src/*.json` | [topics/data-mode/](./topics/data-mode/) |
 | 用户流程与页面范围 | `apps/web/src/pages/` | [topics/product/](./topics/product/) |
 | 部署与技术栈（构建/发布/成本护栏） | `site.config.yaml`、`apps/web` | [topics/deployment/](./topics/deployment/) |
+| 学习路径与知识结构 | `gua/` 各文件 frontmatter + 聚合工具 | [topics/learning-path/](./topics/learning-path/) |
 | | | |
