@@ -1,6 +1,6 @@
 # Agent Note: 采用 sample-json 数据模式（MVP）
 
-Status: implemented — 合并两份数据并用样本详情补全，业务 API 恒定
+Status: implemented
 
 ## Problem
 

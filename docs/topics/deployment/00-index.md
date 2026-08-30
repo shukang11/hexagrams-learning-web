@@ -30,5 +30,4 @@ nav:
 
 - [产品与页面](../product/) — 页面与路由范围
 - [分享与隐私](../privacy-share/) — 本地数据存储边界
-- `site.config.yaml`（spec-anchor 预览配置）
 - `package.json` / `apps/web/astro.config.*`

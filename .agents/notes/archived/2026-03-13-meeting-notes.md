@@ -1,5 +1,10 @@
+# Agent Note: 产品讨论会议纪要（归档）
 
-> **归档历史**：原 `docs/product/meeting-notes-2025.md`（产品讨论纪要，临时记录）。归纳为新框架后冻结；最终产品边界见 [docs/topics/product/](../../docs/topics/product/)。
+Status: implemented
+
+## Problem
+
+2026-03-13 归纳到新框架时冻结的历史产品讨论会议纪要（临时记录）。最终产品边界见 [docs/topics/product/](../../docs/topics/product/)。以下为冻结的原文，仅作历史参考。
 
 # 产品讨论会议纪要
 

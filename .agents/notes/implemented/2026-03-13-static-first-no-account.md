@@ -1,6 +1,6 @@
 # Agent Note: 静态优先 + 不建账号（架构锁定）
 
-Status: implemented — 全站默认 Astro 静态生成 + Cloudflare Pages 部署，无长期后端
+Status: implemented
 
 ## Problem
 
