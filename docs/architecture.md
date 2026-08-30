@@ -67,4 +67,5 @@ apps/cli        命令行起卦工具（读 core，终端输出）
 | 用户流程与页面范围 | `apps/web/src/pages/` | [topics/product/](./topics/product/) |
 | 部署与技术栈（构建/发布/成本护栏） | `site.config.yaml`、`apps/web` | [topics/deployment/](./topics/deployment/) |
 | 学习路径与知识结构 | `gua/` 各文件 frontmatter + 聚合工具 | [topics/learning-path/](./topics/learning-path/) |
+| 知识关系数据模型（簇/依赖/速查/内容规范） | `gua/` frontmatter + `packages/data` 速查 | [topics/knowledge-model/](./topics/knowledge-model/) |
 | | | |

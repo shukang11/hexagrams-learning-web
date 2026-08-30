@@ -23,3 +23,4 @@
 | [topics/data-mode/](./topics/data-mode/) | 数据模式 |
 | [topics/deployment/](./topics/deployment/) | 部署与技术栈 |
 | [topics/learning-path/](./topics/learning-path/) | 学习路径与知识结构 |
+| [topics/knowledge-model/](./topics/knowledge-model/) | 知识关系数据模型 |
