@@ -1,0 +1,770 @@
+[
+  {
+    "id": 1,
+    "slug": "qian",
+    "name": "乾",
+    "upperTrigram": "乾",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "刚健",
+      "开创",
+      "规则"
+    ]
+  },
+  {
+    "id": 2,
+    "slug": "kun",
+    "name": "坤",
+    "upperTrigram": "坤",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "承载",
+      "柔顺",
+      "厚德"
+    ]
+  },
+  {
+    "id": 3,
+    "slug": "zhun",
+    "name": "屯",
+    "upperTrigram": "坎",
+    "lowerTrigram": "震",
+    "keywords": [
+      "草创",
+      "艰难",
+      "积蓄"
+    ]
+  },
+  {
+    "id": 4,
+    "slug": "meng",
+    "name": "蒙",
+    "upperTrigram": "艮",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "启蒙",
+      "教化",
+      "求教"
+    ]
+  },
+  {
+    "id": 5,
+    "slug": "xu",
+    "name": "需",
+    "upperTrigram": "坎",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "等待",
+      "蓄势",
+      "守正"
+    ]
+  },
+  {
+    "id": 6,
+    "slug": "song",
+    "name": "讼",
+    "upperTrigram": "乾",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "争议",
+      "审断",
+      "止讼"
+    ]
+  },
+  {
+    "id": 7,
+    "slug": "shi",
+    "name": "师",
+    "upperTrigram": "坤",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "纪律",
+      "用兵",
+      "统领"
+    ]
+  },
+  {
+    "id": 8,
+    "slug": "bi",
+    "name": "比",
+    "upperTrigram": "坎",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "亲比",
+      "联盟",
+      "互助"
+    ]
+  },
+  {
+    "id": 9,
+    "slug": "xiaoxu",
+    "name": "小畜",
+    "upperTrigram": "巽",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "积蓄",
+      "收敛",
+      "等待"
+    ]
+  },
+  {
+    "id": 10,
+    "slug": "lv",
+    "name": "履",
+    "upperTrigram": "乾",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "礼法",
+      "行止",
+      "谨慎"
+    ]
+  },
+  {
+    "id": 11,
+    "slug": "tai",
+    "name": "泰",
+    "upperTrigram": "坤",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "通达",
+      "顺畅",
+      "安泰"
+    ]
+  },
+  {
+    "id": 12,
+    "slug": "pi",
+    "name": "否",
+    "upperTrigram": "乾",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "阻隔",
+      "闭塞",
+      "失联"
+    ]
+  },
+  {
+    "id": 13,
+    "slug": "tongren",
+    "name": "同人",
+    "upperTrigram": "乾",
+    "lowerTrigram": "离",
+    "keywords": [
+      "同心",
+      "合作",
+      "通达"
+    ]
+  },
+  {
+    "id": 14,
+    "slug": "dayou",
+    "name": "大有",
+    "upperTrigram": "离",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "丰盛",
+      "掌控",
+      "成果"
+    ]
+  },
+  {
+    "id": 15,
+    "slug": "qian15",
+    "name": "谦",
+    "upperTrigram": "坤",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "谦逊",
+      "收敛",
+      "平衡"
+    ]
+  },
+  {
+    "id": 16,
+    "slug": "yu",
+    "name": "豫",
+    "upperTrigram": "震",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "动势",
+      "和乐",
+      "准备"
+    ]
+  },
+  {
+    "id": 17,
+    "slug": "sui",
+    "name": "随",
+    "upperTrigram": "兑",
+    "lowerTrigram": "震",
+    "keywords": [
+      "顺随",
+      "应时",
+      "变通"
+    ]
+  },
+  {
+    "id": 18,
+    "slug": "gu",
+    "name": "蛊",
+    "upperTrigram": "艮",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "整治",
+      "修正",
+      "革弊"
+    ]
+  },
+  {
+    "id": 19,
+    "slug": "lin",
+    "name": "临",
+    "upperTrigram": "坤",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "临近",
+      "领导",
+      "教化"
+    ]
+  },
+  {
+    "id": 20,
+    "slug": "guan",
+    "name": "观",
+    "upperTrigram": "巽",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "观察",
+      "审视",
+      "形象"
+    ]
+  },
+  {
+    "id": 21,
+    "slug": "shike",
+    "name": "噬嗑",
+    "upperTrigram": "离",
+    "lowerTrigram": "震",
+    "keywords": [
+      "断决",
+      "法度",
+      "通达"
+    ]
+  },
+  {
+    "id": 22,
+    "slug": "bi22",
+    "name": "贲",
+    "upperTrigram": "艮",
+    "lowerTrigram": "离",
+    "keywords": [
+      "文饰",
+      "礼仪",
+      "节制"
+    ]
+  },
+  {
+    "id": 23,
+    "slug": "bo",
+    "name": "剥",
+    "upperTrigram": "艮",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "削弱",
+      "损耗",
+      "衰退"
+    ]
+  },
+  {
+    "id": 24,
+    "slug": "fu",
+    "name": "复",
+    "upperTrigram": "坤",
+    "lowerTrigram": "震",
+    "keywords": [
+      "复归",
+      "反复",
+      "回转"
+    ]
+  },
+  {
+    "id": 25,
+    "slug": "wangwu",
+    "name": "无妄",
+    "upperTrigram": "乾",
+    "lowerTrigram": "震",
+    "keywords": [
+      "不妄",
+      "正直",
+      "自然"
+    ]
+  },
+  {
+    "id": 26,
+    "slug": "daxu",
+    "name": "大畜",
+    "upperTrigram": "艮",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "蓄养",
+      "止健",
+      "积德"
+    ]
+  },
+  {
+    "id": 27,
+    "slug": "yi",
+    "name": "颐",
+    "upperTrigram": "艮",
+    "lowerTrigram": "震",
+    "keywords": [
+      "养正",
+      "节制",
+      "口实"
+    ]
+  },
+  {
+    "id": 28,
+    "slug": "daguo",
+    "name": "大过",
+    "upperTrigram": "兑",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "过度",
+      "负重",
+      "支撑"
+    ]
+  },
+  {
+    "id": 29,
+    "slug": "kan",
+    "name": "坎",
+    "upperTrigram": "坎",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "险陷",
+      "流动",
+      "谨慎"
+    ]
+  },
+  {
+    "id": 30,
+    "slug": "li",
+    "name": "离",
+    "upperTrigram": "离",
+    "lowerTrigram": "离",
+    "keywords": [
+      "光明",
+      "附着",
+      "文明"
+    ]
+  },
+  {
+    "id": 31,
+    "slug": "xian",
+    "name": "咸",
+    "upperTrigram": "兑",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "感应",
+      "交流",
+      "吸引"
+    ]
+  },
+  {
+    "id": 32,
+    "slug": "heng",
+    "name": "恒",
+    "upperTrigram": "震",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "恒久",
+      "坚持",
+      "守正"
+    ]
+  },
+  {
+    "id": 33,
+    "slug": "dun",
+    "name": "遁",
+    "upperTrigram": "乾",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "退避",
+      "收敛",
+      "保全"
+    ]
+  },
+  {
+    "id": 34,
+    "slug": "dazhuang",
+    "name": "大壮",
+    "upperTrigram": "震",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "强盛",
+      "刚健",
+      "克制"
+    ]
+  },
+  {
+    "id": 35,
+    "slug": "jin",
+    "name": "晋",
+    "upperTrigram": "离",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "进展",
+      "上升",
+      "显达"
+    ]
+  },
+  {
+    "id": 36,
+    "slug": "mingyi",
+    "name": "明夷",
+    "upperTrigram": "坤",
+    "lowerTrigram": "离",
+    "keywords": [
+      "受挫",
+      "隐忍",
+      "守正"
+    ]
+  },
+  {
+    "id": 37,
+    "slug": "jiaren",
+    "name": "家人",
+    "upperTrigram": "巽",
+    "lowerTrigram": "离",
+    "keywords": [
+      "家道",
+      "内治",
+      "秩序"
+    ]
+  },
+  {
+    "id": 38,
+    "slug": "kui",
+    "name": "睽",
+    "upperTrigram": "离",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "分歧",
+      "对立",
+      "协调"
+    ]
+  },
+  {
+    "id": 39,
+    "slug": "jian",
+    "name": "蹇",
+    "upperTrigram": "坎",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "困难",
+      "阻碍",
+      "反身"
+    ]
+  },
+  {
+    "id": 40,
+    "slug": "xie",
+    "name": "解",
+    "upperTrigram": "震",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "化解",
+      "疏通",
+      "缓解"
+    ]
+  },
+  {
+    "id": 41,
+    "slug": "sun",
+    "name": "损",
+    "upperTrigram": "艮",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "损益",
+      "节制",
+      "取舍"
+    ]
+  },
+  {
+    "id": 42,
+    "slug": "yi42",
+    "name": "益",
+    "upperTrigram": "巽",
+    "lowerTrigram": "震",
+    "keywords": [
+      "增益",
+      "扶助",
+      "进取"
+    ]
+  },
+  {
+    "id": 43,
+    "slug": "guai",
+    "name": "夬",
+    "upperTrigram": "兑",
+    "lowerTrigram": "乾",
+    "keywords": [
+      "决断",
+      "决裂",
+      "果断"
+    ]
+  },
+  {
+    "id": 44,
+    "slug": "gou",
+    "name": "姤",
+    "upperTrigram": "乾",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "相遇",
+      "外来",
+      "突至"
+    ]
+  },
+  {
+    "id": 45,
+    "slug": "cui",
+    "name": "萃",
+    "upperTrigram": "兑",
+    "lowerTrigram": "坤",
+    "keywords": [
+      "聚集",
+      "整合",
+      "仪式"
+    ]
+  },
+  {
+    "id": 46,
+    "slug": "sheng",
+    "name": "升",
+    "upperTrigram": "坤",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "上升",
+      "进展",
+      "积累"
+    ]
+  },
+  {
+    "id": 47,
+    "slug": "kun47",
+    "name": "困",
+    "upperTrigram": "兑",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "困顿",
+      "守正",
+      "忍耐"
+    ]
+  },
+  {
+    "id": 48,
+    "slug": "jing",
+    "name": "井",
+    "upperTrigram": "坎",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "资源",
+      "供养",
+      "修治"
+    ]
+  },
+  {
+    "id": 49,
+    "slug": "ge",
+    "name": "革",
+    "upperTrigram": "兑",
+    "lowerTrigram": "离",
+    "keywords": [
+      "变革",
+      "更新",
+      "改制"
+    ]
+  },
+  {
+    "id": 50,
+    "slug": "ding",
+    "name": "鼎",
+    "upperTrigram": "离",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "更新",
+      "成器",
+      "养贤"
+    ]
+  },
+  {
+    "id": 51,
+    "slug": "zhen",
+    "name": "震",
+    "upperTrigram": "震",
+    "lowerTrigram": "震",
+    "keywords": [
+      "震动",
+      "启动",
+      "警醒"
+    ]
+  },
+  {
+    "id": 52,
+    "slug": "gen",
+    "name": "艮",
+    "upperTrigram": "艮",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "停止",
+      "定静",
+      "守成"
+    ]
+  },
+  {
+    "id": 53,
+    "slug": "jian53",
+    "name": "渐",
+    "upperTrigram": "巽",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "渐进",
+      "稳步",
+      "次第"
+    ]
+  },
+  {
+    "id": 54,
+    "slug": "guimei",
+    "name": "归妹",
+    "upperTrigram": "震",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "从属",
+      "婚合",
+      "次序"
+    ]
+  },
+  {
+    "id": 55,
+    "slug": "feng",
+    "name": "丰",
+    "upperTrigram": "震",
+    "lowerTrigram": "离",
+    "keywords": [
+      "丰盛",
+      "光明",
+      "盛极"
+    ]
+  },
+  {
+    "id": 56,
+    "slug": "lv56",
+    "name": "旅",
+    "upperTrigram": "离",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "旅途",
+      "寄居",
+      "谨慎"
+    ]
+  },
+  {
+    "id": 57,
+    "slug": "xun",
+    "name": "巽",
+    "upperTrigram": "巽",
+    "lowerTrigram": "巽",
+    "keywords": [
+      "渗透",
+      "顺入",
+      "柔行"
+    ]
+  },
+  {
+    "id": 58,
+    "slug": "dui",
+    "name": "兑",
+    "upperTrigram": "兑",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "喜悦",
+      "沟通",
+      "和合"
+    ]
+  },
+  {
+    "id": 59,
+    "slug": "huan",
+    "name": "涣",
+    "upperTrigram": "巽",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "离散",
+      "解散",
+      "凝聚"
+    ]
+  },
+  {
+    "id": 60,
+    "slug": "jie",
+    "name": "节",
+    "upperTrigram": "坎",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "节制",
+      "限度",
+      "规矩"
+    ]
+  },
+  {
+    "id": 61,
+    "slug": "zhongfu",
+    "name": "中孚",
+    "upperTrigram": "巽",
+    "lowerTrigram": "兑",
+    "keywords": [
+      "诚信",
+      "内实",
+      "感通"
+    ]
+  },
+  {
+    "id": 62,
+    "slug": "xiaoguo",
+    "name": "小过",
+    "upperTrigram": "震",
+    "lowerTrigram": "艮",
+    "keywords": [
+      "小过",
+      "谨慎",
+      "低调"
+    ]
+  },
+  {
+    "id": 63,
+    "slug": "jiji",
+    "name": "既济",
+    "upperTrigram": "坎",
+    "lowerTrigram": "离",
+    "keywords": [
+      "既成",
+      "守成",
+      "慎终"
+    ]
+  },
+  {
+    "id": 64,
+    "slug": "weiji",
+    "name": "未济",
+    "upperTrigram": "离",
+    "lowerTrigram": "坎",
+    "keywords": [
+      "未成",
+      "过渡",
+      "慎终"
+    ]
+  }
+]

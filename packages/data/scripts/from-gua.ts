@@ -1,0 +1,307 @@
+#!/usr/bin/env bun
+/**
+ * from-gua — 从 Markdown 真源 `gua/` 解析生成站点数据 JSON（构建期产物）。
+ *
+ * 契约见 docs/topics/knowledge-model/data-pipeline.md
+ * 决策见 .agents/notes/proposed/2026-08-31-md-data-architecture.md
+ *
+ * 职责：
+ *   1. 遍历 gua/03_64卦/*.md，解析 frontmatter（若有）或回退解析正文表格/经文。
+ *   2. 校验（cluster 枚举、slug 冲突、id 缺失、依赖指向等）。
+ *   3. 生成：
+ *        packages/data/generated/hexagrams.generated.json   全量 64 卦详情
+ *        packages/data/generated/hexagrams.summary.generated.json     薄索引（可进 bundle）
+ *   4. size gate：超过阈值告警/失败。
+ *
+ * 运行：bun run scripts/from-gua.ts
+ */
+
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** CLI 可选参数 */
+const SIZE_LIMIT_MB = Number(process.env.FROM_GUA_SIZE_LIMIT_MB ?? 1); // size gate 默认 1MB
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."); // 包内向上到仓库根
+
+const GUA_64_DIR = join(ROOT, "gua", "03_64卦");
+const GUA_BI_DIR = join(ROOT, "gua", "02_八卦");
+const OUT_DIR = join(ROOT, "packages", "data", "generated");
+
+/** 64 卦（文王卦序）基准：id / 卦名 / 拼音 slug。源自 hexagrams.json（待 frontmatter 阶段收敛唯一性）。 */
+const HEXAGRAM_SEQ: { id: number; name: string; slug: string }[] = [
+  { id: 1, name: "乾", slug: "qian" }, { id: 2, name: "坤", slug: "kun" },
+  { id: 3, name: "屯", slug: "zhun" }, { id: 4, name: "蒙", slug: "meng" },
+  { id: 5, name: "需", slug: "xu" }, { id: 6, name: "讼", slug: "song" },
+  { id: 7, name: "师", slug: "shi" }, { id: 8, name: "比", slug: "bi" },
+  { id: 9, name: "小畜", slug: "xiaoxu" }, { id: 10, name: "履", slug: "lv" },
+  { id: 11, name: "泰", slug: "tai" }, { id: 12, name: "否", slug: "pi" },
+  { id: 13, name: "同人", slug: "tongren" }, { id: 14, name: "大有", slug: "dayou" },
+  { id: 15, name: "谦", slug: "qian15" }, { id: 16, name: "豫", slug: "yu" },
+  { id: 17, name: "随", slug: "sui" }, { id: 18, name: "蛊", slug: "gu" },
+  { id: 19, name: "临", slug: "lin" }, { id: 20, name: "观", slug: "guan" },
+  { id: 21, name: "噬嗑", slug: "shike" }, { id: 22, name: "贲", slug: "bi22" },
+  { id: 23, name: "剥", slug: "bo" }, { id: 24, name: "复", slug: "fu" },
+  { id: 25, name: "无妄", slug: "wangwu" }, { id: 26, name: "大畜", slug: "daxu" },
+  { id: 27, name: "颐", slug: "yi" }, { id: 28, name: "大过", slug: "daguo" },
+  { id: 29, name: "坎", slug: "kan" }, { id: 30, name: "离", slug: "li" },
+  { id: 31, name: "咸", slug: "xian" }, { id: 32, name: "恒", slug: "heng" },
+  { id: 33, name: "遁", slug: "dun" }, { id: 34, name: "大壮", slug: "dazhuang" },
+  { id: 35, name: "晋", slug: "jin" }, { id: 36, name: "明夷", slug: "mingyi" },
+  { id: 37, name: "家人", slug: "jiaren" }, { id: 38, name: "睽", slug: "kui" },
+  { id: 39, name: "蹇", slug: "jian" }, { id: 40, name: "解", slug: "xie" },
+  { id: 41, name: "损", slug: "sun" }, { id: 42, name: "益", slug: "yi42" },
+  { id: 43, name: "夬", slug: "guai" }, { id: 44, name: "姤", slug: "gou" },
+  { id: 45, name: "萃", slug: "cui" }, { id: 46, name: "升", slug: "sheng" },
+  { id: 47, name: "困", slug: "kun47" }, { id: 48, name: "井", slug: "jing" },
+  { id: 49, name: "革", slug: "ge" }, { id: 50, name: "鼎", slug: "ding" },
+  { id: 51, name: "震", slug: "zhen" }, { id: 52, name: "艮", slug: "gen" },
+  { id: 53, name: "渐", slug: "jian53" }, { id: 54, name: "归妹", slug: "guimei" },
+  { id: 55, name: "丰", slug: "feng" }, { id: 56, name: "旅", slug: "lv56" },
+  { id: 57, name: "巽", slug: "xun" }, { id: 58, name: "兑", slug: "dui" },
+  { id: 59, name: "涣", slug: "huan" }, { id: 60, name: "节", slug: "jie" },
+  { id: 61, name: "中孚", slug: "zhongfu" }, { id: 62, name: "小过", slug: "xiaoguo" },
+  { id: 63, name: "既济", slug: "jiji" }, { id: 64, name: "未济", slug: "weiji" },
+];
+
+/** cluster 合法枚举（来自 docs knowledge-model clusters.md） */
+const VALID_CLUSTERS = new Set(["philosophy", "symbol", "space-time", "text", "application", "practice"]);
+
+// ---------- 文本工具 ---------- //
+
+/** 从文件名提取卦序号，如 `01_乾.md` → 1；非卦文件返回 null。 */
+function seqFromFilename(name: string): number | null {
+  const m = /^(\d{1,3})_/.exec(name);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n >= 1 && n <= 64 ? n : null;
+}
+
+/** 简单 frontmatter 解析。返回 { 字段表, 正文 }。字段支持 `k: v` 与 `k: [a, b]`。 */
+function parseFrontmatter(raw: string): { data: Record<string, string | string[]>; body: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(raw);
+  if (!m) return { data: {}, body: raw };
+  const data: Record<string, string | string[]> = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    const kv = /^(\w+)\s*:\s*(.+)$/.exec(line.trim());
+    if (!kv) continue;
+    const [, key, v] = kv;
+    const val = v.trim();
+    if (val.startsWith("[") && val.endsWith("]")) {
+      data[key] = val.slice(1, -1).split(",").map((s) => s.trim()).filter(Boolean);
+    } else {
+      data[key] = val.replace(/['"]/g, "");
+    }
+  }
+  return { data, body: raw.slice(m[0].length) };
+}
+
+/** 把正文按 `## 小节` 切分成 { 小节名: 内容 }（含标题行后的文本）。 */
+function splitSections(body: string): Map<string, string> {
+  const map = new Map<string, string>();
+  const lines = body.split(/\r?\n/);
+  let current = "";
+  let buf: string[] = [];
+  for (const line of lines) {
+    const h = /^##\s+(.+)$/.exec(line);
+    const isHr = /^---+\s*$/.test(line.trim());
+    if (h) {
+      if (current) map.set(current, buf.join("\n").trim());
+      current = h[1].trim();
+      buf = [];
+    } else if (!isHr) {
+      buf.push(line);
+    }
+  }
+  if (current) map.set(current, buf.join("\n").trim());
+  return map;
+}
+
+/** 从 `## 卦象信息` 表格提取 { 卦序, 上卦, 下卦, 五行, 关键词 } */
+function parseInfoTable(section: string): { seq?: number; upper?: string; lower?: string; wuxing?: string; keywords?: string[] } {
+  const out: { seq?: number; upper?: string; lower?: string; wuxing?: string; keywords?: string[] } = {};
+  for (const line of section.split(/\r?\n/)) {
+    const t = /^\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|/.exec(line);
+    if (!t) continue;
+    const [, k, v] = t;
+    const key = k.trim();
+    const val = v.trim().replace(/[☰☱☲☳☴☵☶☷]/g, "").trim();
+    if (key === "卦序") out.seq = Number(val);
+    else if (key === "上卦") out.upper = val;
+    else if (key === "下卦") out.lower = val;
+    else if (key === "五行") out.wuxing = val;
+    else if (key === "关键词") out.keywords = val.split(/[、，,]/).map((s) => s.trim()).filter(Boolean);
+  }
+  return out;
+}
+
+/** 从 `## 经文` 提取 { guaci, yaoci }：`**卦辞**：…` / `**爻辞**：` 后列表 */
+function parseJingwen(section: string): { guaci: string; yaoci: string[] } {
+  let guaci = "";
+  let yaoci: string[] = [];
+  const mGuaci = /\*\*卦辞\*\*\s*[:：]\s*([^\n]+)/.exec(section);
+  if (mGuaci) guaci = mGuaci[1].trim();
+  const mYaociBlock = /\*\*爻辞\*\*\s*[:：]\s*\n([\s\S]*)/.exec(section);
+  if (mYaociBlock) {
+    yaoci = mYaociBlock[1]
+      .split(/\r?\n/)
+      .map((s) => s.replace(/^[-*]\s+/, "").trim())
+      .filter((s) => s.length > 0 && !s.startsWith("#") && !s.startsWith("|"));
+  }
+  return { guaci, yaoci };
+}
+
+/** 小节「列表项」→ 字符串数组 */
+function linesList(section: string): string[] {
+  return section
+    .split(/\r?\n/)
+    .map((s) => s.replace(/^[-*]\s+/, "").trim())
+    .filter((s) => s.length > 0 && !s.startsWith("#") && !s.startsWith("|"));
+}
+
+/** 去掉 Obsidian `[[链接|显示]]` 与 `**向上**` 导航行等装饰 */
+function cleanNav(raw: string): string {
+  return raw.replace(/\*\*向上\*\*.*/g, "").trim();
+}
+
+// ---------- 主流程 ---------- //
+
+interface ParsedHexagram {
+  id: number;
+  slug: string;
+  name: string;
+  seq: number;
+  upperTrigram: string;
+  lowerTrigram: string;
+  wuxing: string;
+  keywords: string[];
+  guaci: string;
+  yaoci: string[];
+  tuan?: string;
+  xiang?: string;
+  essence?: string[];
+  symbolism?: string[];
+  divinationNote?: string[];
+  misconceptions?: string[];
+  examples?: string[];
+  cluster?: string;
+  dependsOn?: string[];
+  relatedTo?: string[];
+  notes?: string;
+}
+
+function parseHexagramFile(filePath: string, seq: number, base: { name: string; slug: string }): ParsedHexagram {
+  const raw = readFileSync(filePath, "utf8");
+  const { data, body } = parseFrontmatter(raw);
+  const sections = splitSections(body);
+
+  const info = parseInfoTable(sections.get("卦象信息") ?? "");
+  const jw = parseJingwen(sections.get("经文") ?? "");
+
+  const str = (k: string, fallback = ""): string => (typeof data[k] === "string" ? (data[k] as string) : fallback);
+  const arr = (k: string, fb: string[]): string[] => (Array.isArray(data[k]) ? (data[k] as string[]) : fb);
+
+  return {
+    id: Number(str("id", String(seq))),
+    slug: str("slug", base.slug),
+    name: str("name", base.name),
+    seq,
+    upperTrigram: str("upperTrigram", info.upper ?? ""),
+    lowerTrigram: str("lowerTrigram", info.lower ?? ""),
+    wuxing: str("wuxing", info.wuxing ?? ""),
+    keywords: arr("keywords", info.keywords ?? []),
+    guaci: str("guaci", jw.guaci),
+    yaoci: jw.yaoci,
+    tuan: str("tuan", cleanNav(sections.get("彖传") ?? "")),
+    xiang: cleanNav(sections.get("象传") ?? ""),
+    essence: linesList(sections.get("卦义要点") ?? ""),
+    symbolism: linesList(sections.get("象义扩展") ?? ""),
+    divinationNote: linesList(sections.get("断卦提示") ?? ""),
+    misconceptions: linesList(sections.get("常见误区") ?? ""),
+    examples: linesList(sections.get("简短示例") ?? ""),
+    cluster: data.cluster ? (data.cluster as string) : undefined,
+    dependsOn: Array.isArray(data.dependsOn) ? (data.dependsOn as string[]) : undefined,
+    relatedTo: Array.isArray(data.relatedTo) ? (data.relatedTo as string[]) : undefined,
+    notes: data.notes ? (data.notes as string) : undefined,
+  };
+}
+
+function validate(items: ParsedHexagram[]): string[] {
+  const errors: string[] = [];
+  const seenId = new Set<number>();
+  const slugToId = new Map<string, number>();
+  for (const h of items) {
+    if (seenId.has(h.id)) errors.push(`id 冲突: ${h.id} (${h.name})`);
+    seenId.add(h.id);
+    const prev = slugToId.get(h.slug);
+    if (prev) errors.push(`slug 冲突: "${h.slug}" 同时用于 id=${prev} 与 id=${h.id}`);
+    else slugToId.set(h.slug, h.id);
+    if (!h.upperTrigram || !h.lowerTrigram) errors.push(`${h.name}: 缺上下卦`);
+    if (!h.guaci) errors.push(`${h.name}: 缺卦辞`);
+    if (h.yaoci.length === 0) errors.push(`${h.name}: 缺爻辞`);
+    if (h.cluster && !VALID_CLUSTERS.has(h.cluster)) errors.push(`${h.name}: 非法 cluster "${h.cluster}"`);
+    if (h.dependsOn) for (const d of h.dependsOn) if (!/\.md$/.test(d)) errors.push(`${h.name}: dependsOn 目标非 .md → ${d}`);
+  }
+  return errors;
+}
+
+function main() {
+  const warnings: string[] = [];
+
+  // 只处理 64 卦目录（基础概念/八卦作后续扩展）
+  const files = readdirSync(GUA_64_DIR).filter((f) => f.endsWith(".md") && /^\d{2}_/.test(f));
+  const items: ParsedHexagram[] = [];
+
+  const names = new Map(HEXAGRAM_SEQ.map((h) => [h.id, h]));
+  for (const f of files) {
+    const seq = seqFromFilename(f);
+    if (seq == null) continue;
+    const base = names.get(seq);
+    if (!base) {
+      warnings.push(`未知卦序文件: ${f}（忽略）`);
+      continue;
+    }
+    items.push(parseHexagramFile(join(GUA_64_DIR, f), seq, { name: base.name, slug: base.slug }));
+  }
+
+  // 完整性：缺哪些卦
+  const have = new Set(items.map((h) => h.id));
+  const missing = HEXAGRAM_SEQ.filter((h) => !have.has(h.id));
+  if (missing.length) warnings.push(`缺失卦文件: ${missing.map((m) => `${m.id}_${m.name}`).join(", ")}`);
+
+  // 校验
+  const errors = validate(items);
+  errors.forEach((e) => console.error(`[ERROR] ${e}`));
+  warnings.forEach((w) => console.warn(`[WARN] ${w}`));
+  if (errors.length) {
+    console.error(`from-gua: 校验失败（${errors.length} 项）。请修复后重跑。`);
+    process.exit(1);
+  }
+
+  // 生成细节 JSON（含全字段合并且按文王卦序排序）
+  items.sort((a, b) => a.id - b.id);
+  const detail = items.map(({ seq, ...rest }) => rest);
+
+  // summary：薄索引（可进 bundle 的字段）
+  const summary = detail.map(({ id, slug, name, upperTrigram, lowerTrigram, keywords }) => ({
+    id, slug, name, upperTrigram, lowerTrigram, keywords,
+  }));
+
+  mkdirSync(OUT_DIR, { recursive: true });
+  const detailPath = join(OUT_DIR, "hexagrams.generated.json");
+  const summaryPath = join(OUT_DIR, "hexagrams.summary.generated.json");
+  writeFileSync(detailPath, JSON.stringify(detail, null, 2) + "\n", "utf8");
+  writeFileSync(summaryPath, JSON.stringify(summary, null, 2) + "\n", "utf8");
+
+  // size gate
+  const detailBytes = statSync(detailPath).size;
+  const limitBytes = Math.round(SIZE_LIMIT_MB * 1024 * 1024);
+  console.log(`from-gua: 生成 ${items.length} 卦 → detail ${(detailBytes / 1024).toFixed(1)}KB, summary ${(statSync(summaryPath).size / 1024).toFixed(1)}KB`);
+  if (detailBytes > limitBytes) {
+    console.error(`from-gua: size gate 失败 — detail ${(detailBytes / 1024 / 1024).toFixed(2)}MB 超过 ${SIZE_LIMIT_MB}MB 阈值。`);
+    process.exit(1);
+  }
+  console.log(`from-gua: OK（${items.length}/64 卦，size gate 通过）`);
+}
+
+main();

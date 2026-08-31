@@ -29,13 +29,13 @@ packages/core   核心六爻逻辑库（纯 TS，可依赖底层）
   └─ types      LineValue / LinePos / CastingResult / SharePayload
 
 packages/data   卦象数据包（依赖 core 类型）
-  ├─ hexagrams.json         64 卦基础数据（id/slug/上下卦/keywords）
-  └─ hexagrams-sample.json  样本详细信息（guaci/yaoci），映射补全
+  ├─ generated/hexagrams.generated.json      64卦详情（由 from-gua.ts 从 gua/ 生成）
+  └─ generated/hexagrams.summary.generated.json  薄索引（可进前端 bundle）
 
 apps/cli        命令行起卦工具（读 core，终端输出）
 ```
 
-依赖方向：`apps/*` → `packages/data` → `packages/core`。数据包用样本详情补全基础数据，业务 API 不变。
+依赖方向：`apps/*` → `packages/data` → `packages/core`。数据包由 `from-gua.ts` 从 `gua/` Markdown 生成 json 产物，业务 API 不变。管线契约见 [topics/knowledge-model/data-pipeline](topics/knowledge-model/data-pipeline.md)。
 
 ## 3. 主链路
 
@@ -60,12 +60,7 @@ apps/cli        命令行起卦工具（读 core，终端输出）
 
 | 目标 | 机制 / 目录 | 细节见 |
 |------|-------------|--------|
-| 输出格式（文本/JSON/URL 契约） | `packages/core/src/template.ts` | [topics/output-formats/](./topics/output-formats/) |
-| 起卦 / 变卦算法与边界 | `packages/core/src/casting.ts` | [topics/output-formats/](./topics/output-formats/) |
-| 分享编码与隐私边界 | `packages/core/src/share.ts` | [topics/privacy-share/](./topics/privacy-share/) |
-| 数据模式与迁移 | `packages/data/src/*.json` | [topics/data-mode/](./topics/data-mode/) |
-| 用户流程与页面范围 | `apps/web/src/pages/` | [topics/product/](./topics/product/) |
-| 部署与技术栈（构建/发布/成本护栏） | `site.config.yaml`、`apps/web` | [topics/deployment/](./topics/deployment/) |
-| 学习路径与知识结构 | `gua/` 各文件 frontmatter + 聚合工具 | [topics/learning-path/](./topics/learning-path/) |
-| 知识关系数据模型（簇/依赖/速查/内容规范） | `gua/` frontmatter + `packages/data` 速查 | [topics/knowledge-model/](./topics/knowledge-model/) |
+| 产品定位与边界（出发点/北极星/路线图） | —（产品口径总览） | [topics/overview/](./topics/overview/) |
+| 读者路径与站点打通 | `gua/` frontmatter + 聚合工具 | [topics/learning-path/](./topics/learning-path/) |
+| 知识关系数据模型 / 数据管线（簇/依赖/速查/内容规范；MD真源→JSON） | `gua/` frontmatter + `packages/data` + from-gua | [topics/knowledge-model/](./topics/knowledge-model/) |
 | | | |

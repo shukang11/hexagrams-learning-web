@@ -1,0 +1,45 @@
+import { describe, expect, it } from "bun:test";
+import detailData from "../generated/hexagrams.generated.json";
+import summaryData from "../generated/hexagrams.summary.generated.json";
+import { listHexagrams, listHexagramDetails, getHexagramBySlug, getHexagramById, DATA_MODE } from "./index";
+
+describe("from-gua 生成产物", () => {
+  it("64 卦全量且在文王卦序内 id 连续", () => {
+    expect(detailData.length).toBe(64);
+    const ids = detailData.map((h: any) => h.id);
+    expect(ids).toEqual([...Array(64)].map((_, i) => i + 1));
+  });
+
+  it("每卦必有 id/slug/name/上下卦/卦辞/爻辞", () => {
+    for (const h of detailData as any[]) {
+      expect(h.id).toBeTruthy();
+      expect(h.slug).toBeTruthy();
+      expect(h.name).toBeTruthy();
+      expect(h.upperTrigram).toBeTruthy();
+      expect(h.lowerTrigram).toBeTruthy();
+      expect(h.guaci).toBeTruthy();
+      expect(h.yaoci.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("无解析残留（--- 分隔线混入字段）", () => {
+    for (const h of detailData as any[]) {
+      const joined = [h.guaci, ...(h.yaoci ?? []), ...(h.essence ?? []), ...(h.misconceptions ?? [])].join("|");
+      expect(joined.includes("---")).toBe(false);
+    }
+  });
+
+  it("slug 全局唯一", () => {
+    const slugs = new Set(detailData.map((h: any) => h.slug));
+    expect(slugs.size).toBe(64);
+  });
+
+  it("API 与生成物一致：index 代理 generated", () => {
+    expect(listHexagramDetails().length).toBe(64);
+    expect(listHexagrams().length).toBe(64);
+    expect(getHexagramBySlug("qian")?.name).toBe("乾");
+    expect(getHexagramById(2)?.name).toBe("坤");
+    expect(DATA_MODE).toBe("generated-from-gua");
+    expect(summaryData.length).toBe(64);
+  });
+});

@@ -25,13 +25,9 @@
 
 | Topic | 职责 | 入口 |
 |------|------|------|
-| [产品与页面](./product/) | 定位、核心用户、页面范围、不做清单 | `product/` |
-| [输出格式](./output-formats/) | 文本/JSON/URL 契约 | `output-formats/` |
-| [分享与隐私](./privacy-share/) | 复现分享编码与本地存储边界 | `privacy-share/` |
-| [数据模式](./data-mode/) | 卦象数据来源、合并、迁移 | `data-mode/` |
-| [部署与技术栈](./deployment/) | 构建、发布、静态/动态边界、SEO | `deployment/` |
-| [学习路径与知识结构](./learning-path/) | 读者路径、起卦↔单卦↔地图打通 | `learning-path/` |
-| [知识关系数据模型](./knowledge-model/) | 簇、依赖、速查、内容规范 | `knowledge-model/` |
+| [产品总览](./overview/) | 出发点、北极星目标、路线图、用户故事、边界 | `overview/` |
+| [学习路径（实现）](./learning-path/) | 读者路径与站点打通 | `learning-path/` |
+| [知识关系数据模型](./knowledge-model/) | 簇、依赖、速查、内容规范、数据管线 | `knowledge-model/` |
 
 > `_example/` 是隐藏骨架，不是正式规格。
 

@@ -21,7 +21,7 @@ cluster: symbol            # 必填，枚举见 clusters.md
 dependsOn:                 # 可选数组，理解本篇所需的前置知识（相对路径或 slug）
   - philosophical/yinyang
 relatedTo:                 # 可选数组，可引申/继续学习的文档
-  - 02_八卦详解/64卦/01_乾
+  - 03_64卦/01_乾
 order: 1                   # 可选，同簇内阅读顺序（聚合派生依赖/速查时用）
 ```
 
@@ -41,8 +41,11 @@ order: 1                   # 可选，同簇内阅读顺序（聚合派生依赖
 - 关系为 DAG（不可循环）：`dependsOn` 不得成环；工具可校验并报错。
 - 首批只 2 种关系（dependsOn / relatedTo）；将来若需"前提/并列/簇属/引申"细分，做一次 schema 迁移。
 
+- 依赖派生（只读视图，不手工维护）：见正文前面；frontmatter 即**解析 schema**，`from-gua`（见 [data-pipeline](./data-pipeline.md)）据此抽取字段 / 聚合派生。
+
 ## 相关链接
 
+- 数据管线 [data-pipeline](./data-pipeline.md) — frontmatter 如何解析为运行时数据
 - 簇枚举 [clusters](./clusters.md)
 - 速查表模型 [cheat-sheets](./cheat-sheets.md)
 - 内容语法规范 [content-standards](./content-standards.md)

@@ -24,12 +24,26 @@
 
 ## 数据模式
 
-### 基础数据（MVP）
+### 基础数据（实现）
 
-- 模式：`sample-json`
-- 位置：`packages/data/src/hexagrams-sample.json`
-- 覆盖：部分卦象样本数据
-- 后续替换计划：新增 `gua` 目录解析器，输入：`gua/02_八卦详解/64卦/*.md`
+- 模式：`generated-from-gua`
+- 真源：`gua/` Markdown（64 卦在 `gua/03_64卦/`，八卦在 `gua/02_八卦/`，基础概念在 `gua/01_基础概念/`）
+- 产物：`packages/data/generated/hexagrams.generated.json`（64 卦详情）与 `hexagrams.summary.generated.json`（薄索引）
+- 解析器：`packages/data/scripts/from-gua.ts`
+- 完整契约见 [`docs/topics/knowledge-model/data-pipeline.md`](../../docs/topics/knowledge-model/data-pipeline.md)
+
+### 数据维护流程（改/增/删卦怎么做）
+
+改 `gua/` 下 Markdown 后，必须重新生成产物才能让站点生效：
+
+```bash
+bun run --cwd packages/data gen   # from-gua.ts：解析+校验+生成+size gate
+bun test                          # 含 generated.test.ts 断言生成物
+bun run build                     # Astro SSG 渲染静态页
+```
+
+- 产物是**构建期缓存**，提交进 git；改 md 后重跑 `gen` 即再生，勿手改 `generated/*.json`。
+- `from-gua.ts` 优先读 frontmatter，无则回退解析旧表格格式（`## 卦象信息`/`## 经文`）。
 
 ### 用户数据
 
@@ -63,7 +77,7 @@ getHexagramBySlug(slug: string): HexagramDetail | null
 
 ### 数据源切换原则
 
-- 基础数据源可从 JSON 切换为 Markdown 解析，**业务 API 必须保持不变**
+- 基础数据由 `from-gua.ts` 从 `gua/` Markdown 生成，**业务 API 必须保持不变**（`list*`/`get*`）。
 - 用户数据：Cloudflare D1 → Supabase（或反向），需数据迁移
 - 数据结构必须对齐 core 定义的 `HexagramDetail` 类型
 

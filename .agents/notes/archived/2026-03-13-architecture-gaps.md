@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-这个文档是 2026-03-13 归纳到新框架时冻结的旧架构差距清单。当前技术选型与差距以 [docs/topics/deployment/](../../docs/topics/deployment/) 与 [.agents/notes/implemented/](../../.agents/notes/implemented/) 为准；未实现项转入产品 backlog。以下为冻结的原文，仅作历史参考。
+这个文档是 2026-03-13 归纳到新框架时冻结的旧架构差距清单。当前技术选型与差距以 [.agents/notes/implemented/](../../.agents/notes/implemented/) 为准；未实现项转入产品 backlog。以下为冻结的原文，仅作历史参考。
 
 # 架构设计对照表
 
