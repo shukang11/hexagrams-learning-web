@@ -28,7 +28,14 @@ export function encodeShare(payload: SharePayload): string {
   if (payload.src !== "manual" && payload.src !== "random") {
     throw new Error("src 必须是 random 或 manual");
   }
-  return `?h=${h}&m=${mValue}&src=${payload.src}`;
+  const v = payload.v ?? 1;
+  if (!Number.isInteger(v) || v < 1) {
+    throw new Error("v 必须是正整数");
+  }
+  if (v !== 1) {
+    throw new Error(`暂不支持复现协议版本 v${v}`);
+  }
+  return `?h=${h}&m=${mValue}&src=${payload.src}&v=${v}`;
 }
 
 export function decodeShare(search: URLSearchParams): SharePayload | null {
@@ -55,10 +62,24 @@ export function decodeShare(search: URLSearchParams): SharePayload | null {
     return null;
   }
 
+  // 版本：缺省按 v1 解读（兼容历史链接）；未知版本拒绝，防还原错误
+  const vValue = search.get("v");
+  let v = 1;
+  if (vValue !== null) {
+    v = Number(vValue);
+    if (!Number.isInteger(v) || v < 1) {
+      return null;
+    }
+  }
+  if (v !== 1) {
+    return null;
+  }
+
   return {
     h: hValue,
     m: normalized,
-    src
+    src,
+    v
   };
 }
 

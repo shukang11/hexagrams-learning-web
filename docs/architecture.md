@@ -24,7 +24,7 @@ apps/web        Astro 静态站（唯一发布目标：Cloudflare Pages）
 packages/core   核心六爻逻辑库（纯 TS，可依赖底层）
   ├─ casting    起卦（random/manual）、变卦计算
   ├─ hexagram   卦象换算
-  ├─ share      分享编码/解码
+  ├─ share      分享编码/解码（复现协议，最小重建要素 + 版本位 `v`，旧链接兼容）
   ├─ template   生成给大模型的提示模板
   └─ types      LineValue / LinePos / CastingResult / SharePayload
 

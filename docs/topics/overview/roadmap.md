@@ -22,7 +22,7 @@ nav:
 ## V1：记录、分享、数据统一与学习路径
 
 - [x] 本地记录迁移 IndexedDB，提供 JSON 导出/导入备份（`hlw-history` DB + localStorage 一次性迁移；结果页“导出备份/导入备份”按钮）
-- [ ] 复现分享稳定可还原同一次卦象（回归已覆盖）
+- [x] 复现分享稳定可还原同一次卦象（卦象级回归已覆盖：真实起卦 → encode → decode → 还原逐字段一致；分享协议加版本位 `v`，未知版本拒绝）
 - [x] **以 `gua/` MD 为唯一真源**，由 `from-gua.ts` 构建期生成 JSON（已落地，替换手工 `hexagrams.json`/`sample-json`），业务 API 不变（见 [数据管线](../knowledge-model/data-pipeline.md)）
 - [ ] 学习路径三点打通：起卦结果页 ↔ 单卦页 ↔ 知识地图
 - [ ] `/learn` 新手说明完善
@@ -46,6 +46,7 @@ nav:
 
 | 日期 | 变更 |
 |------|------|
+| 2026-09-02 | 复现分享回归落地：卦象级还原测试（全动爻/无动爻/来源透传）+ 分享协议版本位 `v=1`（未知版本拒绝，旧链接缺省兼容） |
 | 2026-09-02 | 本地记录迁 IndexedDB（hlw-history DB + localStorage 一次性迁移），结果页新增导出/导入备份按钮 |
 | 2026-09-02 | 八卦象意进 JSON 模板：`gua/02_八卦/` 解析为 `trigrams.generated.json`；core 类型对齐生成物；`buildJsonTemplate` 输出 `trigramSymbols`（上下卦象意） |
 | 2026-09-02 | MVP 收尾：`buildJsonTemplate` JSON 输出 + 格式选择器（文本/JSON 二选 + 预览）落地，纯 URL 保持独立按钮；测试 15 pass |

@@ -67,4 +67,6 @@ export interface SharePayload {
   h: number;
   m: LinePos[];
   src: "random" | "manual";
+  /** 复现协议版本（缺省 1）。派生逻辑升级时 bump，旧链接按旧版本还原。 */
+  v?: number;
 }
