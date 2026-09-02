@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./detail": "./src/detail.ts",
+    "./summary": "./src/summary.ts"
   },
   "scripts": {
     "gen": "bun run scripts/from-gua.ts"

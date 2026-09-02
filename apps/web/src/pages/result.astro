@@ -32,9 +32,9 @@ import ResultActionBar from "../components/ResultActionBar.astro";
   <h3 class="section-title">最近记录（本地保存）</h3>
   <ul id="history-list" class="history-list"></ul>
 
-  <script type="module">
+  <script>
     import { buildPromptTemplate, buildJsonTemplate, linesToBits, linesToTrigrams, sharePayloadToCastingResult } from "@hlw/core";
-    import { getHexagramById } from "@hlw/data";
+    import { fetchHexagramDetail } from "../lib/hexagram-detail";
     import { copyText } from "../lib/copy";
     import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../lib/hexagram-html";
     import { buildResultHref, parseShareFromLocation } from "../lib/url";
@@ -113,11 +113,16 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       }
       renderHistory();
     } else {
+      (async () => {
       const result = sharePayloadToCastingResult(payload);
       saveHistory(result);
 
-      const primary = getHexagramById(result.primaryHexagramId) ?? createFallbackDetail(result.primaryHexagramId, result);
-      const changed = getHexagramById(result.changedHexagramId) ?? createFallbackDetail(result.changedHexagramId, result);
+      const [primaryRaw, changedRaw] = await Promise.all([
+        fetchHexagramDetail(result.primaryHexagramId),
+        fetchHexagramDetail(result.changedHexagramId)
+      ]);
+      const primary = primaryRaw ?? createFallbackDetail(result.primaryHexagramId, result);
+      const changed = changedRaw ?? createFallbackDetail(result.changedHexagramId, result);
       const template = buildPromptTemplate(result, primary);
       const jsonTemplate = buildJsonTemplate(result, primary, changed);
       const outputs = { text: template, json: jsonTemplate } as const;
@@ -206,6 +211,12 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       });
 
       renderHistory();
+      })().catch((error) => {
+        console.error(error);
+        if (statusEl) {
+          statusEl.textContent = "渲染失败，请刷新重试。";
+        }
+      });
     }
   </script>
 </Layout>

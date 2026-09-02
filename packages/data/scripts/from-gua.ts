@@ -11,7 +11,8 @@
  *   3. 生成：
  *        packages/data/generated/hexagrams.generated.json   全量 64 卦详情
  *        packages/data/generated/hexagrams.summary.generated.json     薄索引（可进 bundle）
- *   4. size gate：超过阈值告警/失败。
+ *        packages/data/generated/detail/{id}.generated.json  单卦按需文件（id=1..64，公开静态资产数据源）
+ *   4. size gate：全量 + 单卦双阈值，超过阈值告警/失败。
  *
  * 运行：bun run scripts/from-gua.ts
  */
@@ -22,6 +23,7 @@ import { fileURLToPath } from "node:url";
 
 /** CLI 可选参数 */
 const SIZE_LIMIT_MB = Number(process.env.FROM_GUA_SIZE_LIMIT_MB ?? 1); // size gate 默认 1MB
+const SINGLE_LIMIT_KB = Number(process.env.FROM_GUA_SINGLE_LIMIT_KB ?? 256); // 单卦文件默认 256KB
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."); // 包内向上到仓库根
 
 const GUA_64_DIR = join(ROOT, "gua", "03_64卦");
@@ -301,6 +303,23 @@ function main() {
     console.error(`from-gua: size gate 失败 — detail ${(detailBytes / 1024 / 1024).toFixed(2)}MB 超过 ${SIZE_LIMIT_MB}MB 阈值。`);
     process.exit(1);
   }
+
+  // 单卦按需文件：detail/{id}.generated.json（id = 分享协议规范键 1..64，返回体含 slug）
+  const DETAIL_DIR = join(OUT_DIR, "detail");
+  mkdirSync(DETAIL_DIR, { recursive: true });
+  const singleLimitBytes = Math.round(SINGLE_LIMIT_KB * 1024);
+  let maxSingle = 0;
+  for (const h of detail) {
+    const filePath = join(DETAIL_DIR, `${h.id}.generated.json`);
+    writeFileSync(filePath, JSON.stringify(h, null, 2) + "\n", "utf8");
+    const bytes = statSync(filePath).size;
+    if (bytes > maxSingle) maxSingle = bytes;
+    if (bytes > singleLimitBytes) {
+      console.error(`from-gua: 单卦 size gate 失败 — ${h.id}_${h.name} ${(bytes / 1024).toFixed(1)}KB 超过 ${SINGLE_LIMIT_KB}KB 阈值。`);
+      process.exit(1);
+    }
+  }
+  console.log(`from-gua: 单卦文件 ${detail.length}/64，最大 ${(maxSingle / 1024).toFixed(1)}KB（gate ${SINGLE_LIMIT_KB}KB）`);
   console.log(`from-gua: OK（${items.length}/64 卦，size gate 通过）`);
 }
 

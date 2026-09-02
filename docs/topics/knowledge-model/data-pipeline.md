@@ -20,11 +20,13 @@ nav:
 gua/**/*.md (frontmatter + 固定小节)         ← 唯一手写真源
    │── from-gua.ts：解析 + 校验 + 聚合 + 生成 + size gate
    ▼
-packages/data/generated/*.generated.json                ← 构建期缓存/产物（提交 git）
+packages/data/generated/*.generated.json            ← 构建期缓存/产物（提交 git）
    ├─ hexagrams.summary.generated.json   64卦索引（小，可进 bundle → 前端过滤）
-   └─ hexagrams.generated.json           64卦全字段详情（SSG 构建期用，不进 bundle）
+   ├─ hexagrams.generated.json           64卦全字段详情（SSG 构建期用，不进 bundle）
+   └─ detail/{id}.generated.json         单卦按需文件（id=1..64，公开静态资产数据源）
    ▼
 @hlw/data API → Astro SSG getStaticPaths → 每卦独立 HTML
+浏览器按需 → /data/hexagrams/{id}.json（Astro 静态 endpoint 产出，单卦文件）
 ```
 
 **职责清晰化**：MD 是唯一人写；JSON 是脚本自动生成的**构建缓存**，改了 MD 跑脚本即再生，不存在"两处维护"。
@@ -74,7 +76,8 @@ keywords: [刚健, 开创, 自强]
 ## 产物分层（不进 bundle 的关键）
 
 - **summary.generated.json**：`id/slug/name/上下卦/keywords`——很薄（约 64×~200B ≈ 十几 KB）。可安全进入客户端 bundle，支撑 `/gua` 前端关键词过滤。
-- **detail/{slug}.generated.json**：单卦全字段（含长文本）——**只允许在 Astro SSG 构建期 `getStaticPaths`/查询时服务端读取**，绝不允许 `import` 进浏览器运行时 chunk。
+- **detail/{id}.generated.json（id=1..64）**：单卦全字段（含长文本），**全量 detail 禁止 `import` 进浏览器运行时 chunk**；允许作为**公开静态资产按需获取**——Astro 静态 endpoint `apps/web/src/pages/data/hexagrams/[id].json.ts` 在构建期产出 `/data/hexagrams/{id}.json`，浏览器 `fetch` 单卦文件（加载器 `apps/web/src/lib/hexagram-detail.ts`）。`id` 是分享协议规范键（`h`），返回体含 `slug`；`slug` 仅用于 `/gua/{slug}` 页面。缓存策略：无 hash URL，用 `public, max-age=3600`，**不用 immutable**。
+- **入口隔离**：`@hlw/data`（root，兼容旧 API）+ `@hlw/data/detail`（仅服务端/CLI/测试）+ `@hlw/data/summary`（薄索引）。浏览器 bundle 只允许消费 summary 与 `/data/hexagrams/{id}.json`；detail 入口禁止进客户端。守护测试 `apps/web/src/bundle-guard.test.ts` 断言产物 JS chunk 不含 detail 独有字段。
 
 多版本解读（白话/进阶）不在 detail json 内：作为 `gua/64卦/01_乾/` 下的独立 md，前端按需请求对应 slug，防止单卦 HTML / bundle 随解读数量线性膨胀。
 
@@ -84,7 +87,7 @@ keywords: [刚健, 开创, 自强]
 - `dependsOn` 指向的存在文件存在；缺失 → 告警不阻断。
 - `id` / `slug` 全局唯一；重复 → 报错。
 - 依赖关系为 DAG（无环）；成环 → 报错。
-- **size gate**：detail 全量或单文件体积超阈值（默认 **1MB**）→ build 失败/告警，防止内容膨胀失控而不自知。
+- **size gate**：detail 全量超阈值（默认 **1MB**）→ build 失败/告警；**单卦文件**另设阈值（默认 **256KB**），防止单篇内容膨胀失控而不自知。
 - 完整性检查：可统计"64 卦中已有 MD 的数量"，供 roadmap/进度量化。
 
 ## 示例（文档结构演示）

@@ -124,9 +124,9 @@ const lineOptions = [
     />
   </section>
 
-  <script type="module">
+  <script>
     import { castManual, encodeShare, linesToBits, linesToTrigrams } from "@hlw/core";
-    import { getHexagramById } from "@hlw/data";
+    import { fetchHexagramDetail } from "../../lib/hexagram-detail";
     import { copyText } from "../../lib/copy";
     import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../../lib/hexagram-html";
 
@@ -149,6 +149,7 @@ const lineOptions = [
 
     let latestTemplate = "";
     let latestShareUrl = "";
+    let renderSeq = 0;
 
     function createFallbackDetail(id, result) {
       const trigram = linesToTrigrams(result.lines);
@@ -180,7 +181,7 @@ const lineOptions = [
       });
     }
 
-    function renderPreview(lines, source) {
+    async function renderPreview(lines, source) {
       if (lines.some((line) => ![6, 7, 8, 9].includes(line))) {
         if (status) {
           status.textContent = "请输入有效爻值（6/7/8/9）。";
@@ -188,9 +189,17 @@ const lineOptions = [
         return;
       }
 
+      const seq = ++renderSeq;
       const result = castManual(lines);
-      const primary = getHexagramById(result.primaryHexagramId) ?? createFallbackDetail(result.primaryHexagramId, result);
-      const changed = getHexagramById(result.changedHexagramId) ?? createFallbackDetail(result.changedHexagramId, result);
+      const [primaryRaw, changedRaw] = await Promise.all([
+        fetchHexagramDetail(result.primaryHexagramId),
+        fetchHexagramDetail(result.changedHexagramId)
+      ]);
+      if (seq !== renderSeq) {
+        return; // 已有更新的渲染请求，丢弃过期结果
+      }
+      const primary = primaryRaw ?? createFallbackDetail(result.primaryHexagramId, result);
+      const changed = changedRaw ?? createFallbackDetail(result.changedHexagramId, result);
       const changedLines = result.lines.map((line, idx) => {
         const pos = idx + 1;
         if (result.changingLines.includes(pos)) {

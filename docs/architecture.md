@@ -30,9 +30,11 @@ packages/core   核心六爻逻辑库（纯 TS，可依赖底层）
 
 packages/data   卦象数据包（依赖 core 类型）
   ├─ generated/hexagrams.generated.json      64卦详情（由 from-gua.ts 从 gua/ 生成）
-  └─ generated/hexagrams.summary.generated.json  薄索引（可进前端 bundle）
+  ├─ generated/hexagrams.summary.generated.json  薄索引（可进前端 bundle）
+  ├─ generated/detail/{id}.generated.json   单卦按需文件（→ /data/hexagrams/{id}.json）
+  └─ 入口隔离：root（兼容）· /detail（服务端/CLI）· /summary（薄索引）
 
-apps/cli        命令行起卦工具（读 core，终端输出）
+apps/cli        命令行起卦工具（读 core，经 @hlw/data/detail 读详情）
 ```
 
 依赖方向：`apps/*` → `packages/data` → `packages/core`。数据包由 `from-gua.ts` 从 `gua/` Markdown 生成 json 产物，业务 API 不变。管线契约见 [topics/knowledge-model/data-pipeline](topics/knowledge-model/data-pipeline.md)。
@@ -44,7 +46,7 @@ apps/cli        命令行起卦工具（读 core，终端输出）
 ```text
 用户 /start 起卦
   → core.castRandom/castManual 生成 CastingResult（本卦/动爻/变卦）
-  → data.getHexagramBy* 取本卦与变卦详情
+  → 取本卦与变卦详情（SSG 页用 @hlw/data/detail；result 页浏览器按需 fetch /data/hexagrams/{id}.json，无 bundle 内全量数据）
   → 页面渲染：本卦/动爻/变卦 图与原文
   → 排版 SVG 卦象、动爻徽章
   → 选择输出格式（文本模板 / JSON / 纯 URL）

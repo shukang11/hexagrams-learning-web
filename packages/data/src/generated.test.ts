@@ -1,7 +1,11 @@
 import { describe, expect, it } from "bun:test";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import detailData from "../generated/hexagrams.generated.json";
 import summaryData from "../generated/hexagrams.summary.generated.json";
 import { listHexagrams, listHexagramDetails, getHexagramBySlug, getHexagramById, DATA_MODE } from "./index";
+import { getHexagramById as getHexagramByIdDetail } from "./detail";
+import { listHexagrams as listHexagramsSummary } from "./summary";
 
 describe("from-gua 生成产物", () => {
   it("64 卦全量且在文王卦序内 id 连续", () => {
@@ -41,5 +45,17 @@ describe("from-gua 生成产物", () => {
     expect(getHexagramById(2)?.name).toBe("坤");
     expect(DATA_MODE).toBe("generated-from-gua");
     expect(summaryData.length).toBe(64);
+  });
+
+  it("子入口与 root 行为一致：detail/summary 拆分不改变 API", () => {
+    expect(getHexagramByIdDetail(2)?.name).toBe("坤");
+    expect(listHexagramsSummary().length).toBe(64);
+  });
+
+  it("生成 64 个单卦按需文件 detail/{id}.generated.json", () => {
+    for (let id = 1; id <= 64; id++) {
+      const filePath = join(import.meta.dir, "..", "generated", "detail", `${id}.generated.json`);
+      expect(existsSync(filePath), `缺 ${id}.generated.json`).toBe(true);
+    }
   });
 });

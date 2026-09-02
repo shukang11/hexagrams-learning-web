@@ -2,7 +2,7 @@
 import { parseArgs } from "util";
 import { castRandom, castManual } from "@hlw/core";
 import { encodeShare, buildPromptTemplate } from "@hlw/core";
-import { getHexagramById } from "@hlw/data";
+import { getHexagramById } from "@hlw/data/detail";
 import type { LineValue } from "@hlw/core";
 
 const VERSION = "0.1.0";
