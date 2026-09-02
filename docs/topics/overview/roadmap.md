@@ -26,7 +26,7 @@ nav:
 - [x] **以 `gua/` MD 为唯一真源**，由 `from-gua.ts` 构建期生成 JSON（已落地，替换手工 `hexagrams.json`/`sample-json`），业务 API 不变（见 [数据管线](../knowledge-model/data-pipeline.md)）
 - [ ] 学习路径三点打通：起卦结果页 ↔ 单卦页 ↔ 知识地图
 - [ ] `/learn` 新手说明完善
-- [ ] 八卦象意数据（乾/坤/震/巽/坎/离/艮/兑 象征）进入 JSON 模板
+- [x] 八卦象意数据（乾/坤/震/巽/坎/离/艮/兑 象征）进入 JSON 模板（`from-gua` 解析 `gua/02_八卦/` → `trigrams.generated.json` → `buildJsonTemplate` 输出上下卦象意）
 
 ## 内容上线与搜索（延后）
 
@@ -46,6 +46,7 @@ nav:
 
 | 日期 | 变更 |
 |------|------|
+| 2026-09-02 | 八卦象意进 JSON 模板：`gua/02_八卦/` 解析为 `trigrams.generated.json`；core 类型对齐生成物；`buildJsonTemplate` 输出 `trigramSymbols`（上下卦象意） |
 | 2026-09-02 | MVP 收尾：`buildJsonTemplate` JSON 输出 + 格式选择器（文本/JSON 二选 + 预览）落地，纯 URL 保持独立按钮；测试 15 pass |
 | 2026-08-31 | 数据回炉：`gua/` MD 真源 + `from-gua.ts` 生成 json 落地；`packages/data/AGENTS.md`/`architecture.md` 同步 |
 

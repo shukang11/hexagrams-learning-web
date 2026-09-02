@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./detail": "./src/detail.ts",
-    "./summary": "./src/summary.ts"
+    "./summary": "./src/summary.ts",
+    "./trigrams": "./src/trigrams.ts"
   },
   "scripts": {
     "gen": "bun run scripts/from-gua.ts"

@@ -78,6 +78,7 @@ keywords: [刚健, 开创, 自强]
 - **summary.generated.json**：`id/slug/name/上下卦/keywords`——很薄（约 64×~200B ≈ 十几 KB）。可安全进入客户端 bundle，支撑 `/gua` 前端关键词过滤。
 - **detail/{id}.generated.json（id=1..64）**：单卦全字段（含长文本），**全量 detail 禁止 `import` 进浏览器运行时 chunk**；允许作为**公开静态资产按需获取**——Astro 静态 endpoint `apps/web/src/pages/data/hexagrams/[id].json.ts` 在构建期产出 `/data/hexagrams/{id}.json`，浏览器 `fetch` 单卦文件（加载器 `apps/web/src/lib/hexagram-detail.ts`）。`id` 是分享协议规范键（`h`），返回体含 `slug`；`slug` 仅用于 `/gua/{slug}` 页面。缓存策略：无 hash URL，用 `public, max-age=3600`，**不用 immutable**。
 - **入口隔离**：`@hlw/data`（root，兼容旧 API）+ `@hlw/data/detail`（仅服务端/CLI/测试）+ `@hlw/data/summary`（薄索引）。浏览器 bundle 只允许消费 summary 与 `/data/hexagrams/{id}.json`；detail 入口禁止进客户端。守护测试 `apps/web/src/bundle-guard.test.ts` 断言产物 JS chunk 不含 detail 独有字段。
+- **trigrams.generated.json**：八卦象意 8 条（~4KB，源 `gua/02_八卦/*.md` 的「卦象信息/核心象义/类象扩展」小节）——薄数据，客户端 bundle 可进（`@hlw/data/trigrams`），供 `buildJsonTemplate` 输出本卦上下卦象意（`trigramSymbols`）。
 
 多版本解读（白话/进阶）不在 detail json 内：作为 `gua/64卦/01_乾/` 下的独立 md，前端按需请求对应 slug，防止单卦 HTML / bundle 随解读数量线性膨胀。
 

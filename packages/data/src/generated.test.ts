@@ -3,9 +3,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import detailData from "../generated/hexagrams.generated.json";
 import summaryData from "../generated/hexagrams.summary.generated.json";
+import trigramData from "../generated/trigrams.generated.json";
 import { listHexagrams, listHexagramDetails, getHexagramBySlug, getHexagramById, DATA_MODE } from "./index";
 import { getHexagramById as getHexagramByIdDetail } from "./detail";
 import { listHexagrams as listHexagramsSummary } from "./summary";
+import { listTrigramSymbols, getTrigramSymbols } from "./trigrams";
 
 describe("from-gua 生成产物", () => {
   it("64 卦全量且在文王卦序内 id 连续", () => {
@@ -57,5 +59,21 @@ describe("from-gua 生成产物", () => {
       const filePath = join(import.meta.dir, "..", "generated", "detail", `${id}.generated.json`);
       expect(existsSync(filePath), `缺 ${id}.generated.json`).toBe(true);
     }
+  });
+
+  it("八卦象意：8 条齐全且含核心字段", () => {
+    expect(trigramData.length).toBe(8);
+    const names = new Set((trigramData as any[]).map((t) => t.name));
+    expect(names).toEqual(new Set(["乾", "坤", "震", "巽", "坎", "离", "艮", "兑"]));
+    for (const t of trigramData as any[]) {
+      expect(t.nature).toBeTruthy();
+      expect(t.wuxing).toBeTruthy();
+      expect(t.direction).toBeTruthy();
+      expect(t.symbols.length).toBeGreaterThan(0);
+      expect(Object.keys(t.categories).length).toBeGreaterThan(0);
+    }
+    expect(getTrigramSymbols("乾")?.nature).toBe("天");
+    expect(getTrigramSymbols("乾")?.wuxing).toBe("金");
+    expect(listTrigramSymbols().length).toBe(8);
   });
 });

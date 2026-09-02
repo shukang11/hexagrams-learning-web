@@ -12,13 +12,14 @@
  *        packages/data/generated/hexagrams.generated.json   全量 64 卦详情
  *        packages/data/generated/hexagrams.summary.generated.json     薄索引（可进 bundle）
  *        packages/data/generated/detail/{id}.generated.json  单卦按需文件（id=1..64，公开静态资产数据源）
+ *        packages/data/generated/trigrams.generated.json     八卦象意 8 条（薄，可进 bundle）
  *   4. size gate：全量 + 单卦双阈值，超过阈值告警/失败。
  *
  * 运行：bun run scripts/from-gua.ts
  */
 
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** CLI 可选参数 */
@@ -166,6 +167,63 @@ function cleanNav(raw: string): string {
   return raw.replace(/\*\*向上\*\*.*/g, "").trim();
 }
 
+// ---------- 八卦象意解析 ---------- //
+
+interface TrigramRaw {
+  name: string;
+  nature: string;
+  wuxing: string;
+  direction: string;
+  family: string;
+  yaoxing: string;
+  symbols: string[];
+  categories: Record<string, string>;
+}
+
+/** 八卦「卦象信息」表：键为 卦象/自然/五行/方位（后天）/家人/爻性 */
+function parseTrigramInfo(section: string): { nature?: string; wuxing?: string; direction?: string; family?: string; yaoxing?: string } {
+  const out: { nature?: string; wuxing?: string; direction?: string; family?: string; yaoxing?: string } = {};
+  for (const line of section.split(/\r?\n/)) {
+    const t = /^\|\s*([^|]+)\s*\|\s*([^|]+)\s*\|/.exec(line);
+    if (!t) continue;
+    const key = t[1].trim();
+    const val = t[2].trim().replace(/[☰☱☲☳☴☵☶☷]/g, "").trim();
+    if (key === "自然") out.nature = val;
+    else if (key === "五行") out.wuxing = val;
+    else if (key === "方位（后天）") out.direction = val;
+    else if (key === "家人") out.family = val;
+    else if (key === "爻性") out.yaoxing = val;
+  }
+  return out;
+}
+
+/** 「类象扩展」：`- 键：值` 行 → Record */
+function parseCategories(section: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const line of section.split(/\r?\n/)) {
+    const m = /^[-*]\s*([^:：]+)\s*[:：]\s*(.+)$/.exec(line.trim());
+    if (m) out[m[1].trim()] = m[2].trim();
+  }
+  return out;
+}
+
+function parseTrigramFile(filePath: string): TrigramRaw {
+  const raw = readFileSync(filePath, "utf8");
+  const { body } = parseFrontmatter(raw);
+  const sections = splitSections(body);
+  const info = parseTrigramInfo(sections.get("卦象信息") ?? "");
+  return {
+    name: basename(filePath, ".md"),
+    nature: info.nature ?? "",
+    wuxing: info.wuxing ?? "",
+    direction: info.direction ?? "",
+    family: info.family ?? "",
+    yaoxing: info.yaoxing ?? "",
+    symbols: linesList(sections.get("核心象义") ?? ""),
+    categories: parseCategories(sections.get("类象扩展") ?? "")
+  };
+}
+
 // ---------- 主流程 ---------- //
 
 interface ParsedHexagram {
@@ -295,10 +353,28 @@ function main() {
   writeFileSync(detailPath, JSON.stringify(detail, null, 2) + "\n", "utf8");
   writeFileSync(summaryPath, JSON.stringify(summary, null, 2) + "\n", "utf8");
 
+  // 八卦象意：gua/02_八卦/*.md → trigrams.generated.json（薄数据，客户端可进 bundle）
+  const trigramFiles = readdirSync(GUA_BI_DIR).filter((f) => f.endsWith(".md") && f !== "README.md");
+  const trigrams = trigramFiles.map((f) => parseTrigramFile(join(GUA_BI_DIR, f)));
+  const EXPECTED_TRIGRAMS = ["乾", "坤", "震", "巽", "坎", "离", "艮", "兑"];
+  const haveTri = new Set(trigrams.map((t) => t.name));
+  const missingTri = EXPECTED_TRIGRAMS.filter((n) => !haveTri.has(n));
+  if (missingTri.length) {
+    console.error(`from-gua: 八卦文件缺失: ${missingTri.join(", ")}`);
+    process.exit(1);
+  }
+  const weakTri = trigrams.filter((t) => t.symbols.length === 0 || Object.keys(t.categories).length === 0);
+  if (weakTri.length) {
+    console.error(`from-gua: 八卦数据不完整（需“核心象义”与“类象扩展”）: ${weakTri.map((t) => t.name).join(", ")}`);
+    process.exit(1);
+  }
+  const trigramPath = join(OUT_DIR, "trigrams.generated.json");
+  writeFileSync(trigramPath, JSON.stringify(trigrams, null, 2) + "\n", "utf8");
+
   // size gate
   const detailBytes = statSync(detailPath).size;
   const limitBytes = Math.round(SIZE_LIMIT_MB * 1024 * 1024);
-  console.log(`from-gua: 生成 ${items.length} 卦 → detail ${(detailBytes / 1024).toFixed(1)}KB, summary ${(statSync(summaryPath).size / 1024).toFixed(1)}KB`);
+  console.log(`from-gua: 生成 ${items.length} 卦 → detail ${(detailBytes / 1024).toFixed(1)}KB, summary ${(statSync(summaryPath).size / 1024).toFixed(1)}KB, trigrams ${(statSync(trigramPath).size / 1024).toFixed(1)}KB`);
   if (detailBytes > limitBytes) {
     console.error(`from-gua: size gate 失败 — detail ${(detailBytes / 1024 / 1024).toFixed(2)}MB 超过 ${SIZE_LIMIT_MB}MB 阈值。`);
     process.exit(1);

@@ -1,25 +1,34 @@
-import type { CastingResult, HexagramDetail } from "./types";
+import type { CastingResult, HexagramDetail, TrigramSymbol } from "./types";
 
 /**
  * JSON 输出格式：结构化对象 + 自然语言卦名，供外部大模型稳定解析。
  * 与 buildPromptTemplate 共享同一份输入（result, primary detail），
- * 可选传变卦 detail 以携带变卦摘要（缺省时仅含 id）。
+ * 可选传变卦 detail 以携带变卦摘要（缺省时仅含 id）；
+ * 可选传八卦象意（本卦上下卦，来自 @hlw/data/trigrams）以增强上下文。
  */
 export function buildJsonTemplate(
   result: CastingResult,
   detail: HexagramDetail,
-  changedDetail?: HexagramDetail
+  changedDetail?: HexagramDetail,
+  trigramSymbols?: { lower?: TrigramSymbol | null; upper?: TrigramSymbol | null }
 ): string {
+  const primary: Record<string, unknown> = {
+    id: detail.id,
+    name: detail.name,
+    trigrams: `${detail.lowerTrigram}下 ${detail.upperTrigram}上`,
+    keywords: detail.keywords
+  };
+  if (trigramSymbols?.lower || trigramSymbols?.upper) {
+    primary.trigramSymbols = {
+      lower: trigramSymbols.lower ?? null,
+      upper: trigramSymbols.upper ?? null
+    };
+  }
   const payload = {
     format: "hexagram-result",
     version: 1,
     source: result.source,
-    primary: {
-      id: detail.id,
-      name: detail.name,
-      trigrams: `${detail.lowerTrigram}下 ${detail.upperTrigram}上`,
-      keywords: detail.keywords
-    },
+    primary,
     changingLines: result.changingLines,
     changed: changedDetail
       ? {

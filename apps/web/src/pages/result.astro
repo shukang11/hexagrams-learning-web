@@ -34,6 +34,7 @@ import ResultActionBar from "../components/ResultActionBar.astro";
 
   <script>
     import { buildPromptTemplate, buildJsonTemplate, linesToBits, linesToTrigrams, sharePayloadToCastingResult } from "@hlw/core";
+    import { getTrigramSymbols } from "@hlw/data/trigrams";
     import { fetchHexagramDetail } from "../lib/hexagram-detail";
     import { copyText } from "../lib/copy";
     import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../lib/hexagram-html";
@@ -124,7 +125,10 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       const primary = primaryRaw ?? createFallbackDetail(result.primaryHexagramId, result);
       const changed = changedRaw ?? createFallbackDetail(result.changedHexagramId, result);
       const template = buildPromptTemplate(result, primary);
-      const jsonTemplate = buildJsonTemplate(result, primary, changed);
+      const jsonTemplate = buildJsonTemplate(result, primary, changed, {
+        lower: getTrigramSymbols(primary.lowerTrigram),
+        upper: getTrigramSymbols(primary.upperTrigram)
+      });
       const outputs = { text: template, json: jsonTemplate } as const;
       const formatNames = { text: "文本模板", json: "JSON" } as const;
       let currentFormat: keyof typeof outputs = "text";
