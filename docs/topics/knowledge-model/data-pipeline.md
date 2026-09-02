@@ -7,7 +7,7 @@ nav:
 
 定义 `gua/` Markdown 真源如何变成站点消费的运行时数据：解析契约、产物形态、校验与体积护栏。这是 `from-gua.ts` 的执行契约，也是"以 MD 为真源"的具体落地。
 
-决策背景与备选见 `.agents/notes/proposed/2026-08-31-md-data-architecture.md`。
+决策背景与备选见 `.agents/notes/implemented/2026-08-31-md-data-architecture.md`。
 
 ## 范围
 
@@ -213,4 +213,4 @@ keywords: [柔顺, 承载, 包容]
 - 节点与关系 [nodes-and-links](./nodes-and-links.md) — frontmatter 字段语义
 - 内容规范 [content-standards](./content-standards.md) — 语法白名单与 gate
 - 簇模型 [clusters](./clusters.md) — `cluster` 枚举
-- 决策记录 `.agents/notes/proposed/2026-08-31-md-data-architecture.md`
+- 决策记录 `.agents/notes/implemented/2026-08-31-md-data-architecture.md`

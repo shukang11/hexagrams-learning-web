@@ -3,7 +3,7 @@
  * from-gua — 从 Markdown 真源 `gua/` 解析生成站点数据 JSON（构建期产物）。
  *
  * 契约见 docs/topics/knowledge-model/data-pipeline.md
- * 决策见 .agents/notes/proposed/2026-08-31-md-data-architecture.md
+ * 决策见 .agents/notes/implemented/2026-08-31-md-data-architecture.md
  *
  * 职责：
  *   1. 遍历 gua/03_64卦/*.md，解析 frontmatter（若有）或回退解析正文表格/经文。

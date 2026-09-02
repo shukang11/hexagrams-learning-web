@@ -1,10 +1,14 @@
 # Agent Note: 架构设计对照表（归档待办参考）
 
-Status: implemented
+Status: archived — 2026-03-13 冻结的旧架构差距清单，仅作历史参考
 
 ## Problem
 
 这个文档是 2026-03-13 归纳到新框架时冻结的旧架构差距清单。当前技术选型与差距以 [.agents/notes/implemented/](../../.agents/notes/implemented/) 为准；未实现项转入产品 backlog。以下为冻结的原文，仅作历史参考。
+
+## Alternatives considered
+
+归档时选项：继续更新维护旧清单 vs 将未实现项拆入产品 backlog 并将本文件冻结（采纳）→ 现状以 implemented 目录与 roadmap 为准。
 
 # 架构设计对照表
 

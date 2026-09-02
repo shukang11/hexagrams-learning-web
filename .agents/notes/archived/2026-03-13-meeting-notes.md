@@ -1,10 +1,14 @@
 # Agent Note: 产品讨论会议纪要（归档）
 
-Status: implemented
+Status: archived — 2026-03-13 冻结的历史产品会议纪要，仅作历史参考
 
 ## Problem
 
 2026-03-13 归纳到新框架时冻结的历史产品讨论会议纪要（临时记录）。最终产品边界见 [docs/topics/overview/](../../docs/topics/overview/)。以下为冻结的原文，仅作历史参考。
+
+## Alternatives considered
+
+归档时选项：将纪要继续作为现行文档维护 vs 归入 archived 仅作参考（采纳）→ 最终产品边界以 overview topic 为准。
 
 # 产品讨论会议纪要
 
