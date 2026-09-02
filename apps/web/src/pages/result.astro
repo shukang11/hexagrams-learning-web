@@ -33,7 +33,7 @@ import ResultActionBar from "../components/ResultActionBar.astro";
   <ul id="history-list" class="history-list"></ul>
 
   <script type="module">
-    import { buildPromptTemplate, linesToBits, linesToTrigrams, sharePayloadToCastingResult } from "@hlw/core";
+    import { buildPromptTemplate, buildJsonTemplate, linesToBits, linesToTrigrams, sharePayloadToCastingResult } from "@hlw/core";
     import { getHexagramById } from "@hlw/data";
     import { copyText } from "../lib/copy";
     import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../lib/hexagram-html";
@@ -54,8 +54,10 @@ import ResultActionBar from "../components/ResultActionBar.astro";
     const movingLines = document.querySelector("#moving-lines");
     const guaci = document.querySelector("#guaci");
     const yaoci = document.querySelector("#yaoci");
-    const copyTemplateBtn = document.querySelector("#copy-template-btn");
+    const copyFormatBtn = document.querySelector("#copy-format-btn");
     const copyLinkBtn = document.querySelector("#copy-link-btn");
+    const formatPicker = document.querySelector(".format-picker");
+    const previewEl = document.querySelector("#format-preview");
 
     function createFallbackDetail(id, result) {
       const trigram = linesToTrigrams(result.lines);
@@ -117,6 +119,10 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       const primary = getHexagramById(result.primaryHexagramId) ?? createFallbackDetail(result.primaryHexagramId, result);
       const changed = getHexagramById(result.changedHexagramId) ?? createFallbackDetail(result.changedHexagramId, result);
       const template = buildPromptTemplate(result, primary);
+      const jsonTemplate = buildJsonTemplate(result, primary, changed);
+      const outputs = { text: template, json: jsonTemplate } as const;
+      const formatNames = { text: "文本模板", json: "JSON" } as const;
+      let currentFormat: keyof typeof outputs = "text";
 
       if (primarySvg) {
         primarySvg.innerHTML = renderHexagramFigureHTML(linesToBits(result.lines));
@@ -162,11 +168,33 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       if (panelEl) {
         panelEl.hidden = false;
       }
+      if (formatPicker) {
+        formatPicker.disabled = false;
+      }
+      if (copyFormatBtn) {
+        copyFormatBtn.disabled = false;
+      }
+      if (previewEl) {
+        previewEl.textContent = outputs[currentFormat];
+        previewEl.hidden = false;
+      }
 
-      copyTemplateBtn?.addEventListener("click", async () => {
-        await copyText(template);
+      document.querySelectorAll<HTMLInputElement>('input[name="output-format"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          if (!radio.checked) {
+            return;
+          }
+          currentFormat = radio.value as keyof typeof outputs;
+          if (previewEl) {
+            previewEl.textContent = outputs[currentFormat];
+          }
+        });
+      });
+
+      copyFormatBtn?.addEventListener("click", async () => {
+        await copyText(outputs[currentFormat]);
         if (copyToast) {
-          copyToast.textContent = "已复制结构化模板。";
+          copyToast.textContent = `已复制${formatNames[currentFormat]}。`;
         }
       });
 
