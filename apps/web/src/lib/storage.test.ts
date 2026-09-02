@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { trimHistory, type HistoryEntry } from "./storage";
+import {
+  buildBackupText,
+  parseBackup,
+  sortByNewest,
+  trimHistory,
+  type HistoryEntry
+} from "./storage";
 
-function makeEntry(idx: number): HistoryEntry {
+function makeEntry(idx: number, overrides: Partial<HistoryEntry> = {}): HistoryEntry {
   return {
     id: `id-${idx}`,
     createdAt: new Date(2026, 1, idx + 1).toISOString(),
@@ -12,7 +18,8 @@ function makeEntry(idx: number): HistoryEntry {
       changedHexagramId: idx + 1,
       source: "random",
       lines: [7, 8, 7, 8, 7, 8]
-    }
+    },
+    ...overrides
   };
 }
 
@@ -21,5 +28,53 @@ describe("trimHistory", () => {
     const entries = Array.from({ length: 21 }, (_, idx) => makeEntry(idx));
     const trimmed = trimHistory(entries);
     expect(trimmed).toHaveLength(20);
+  });
+
+  test("dedupes by signature（保留前者）", () => {
+    const a = makeEntry(1, { signature: "same" });
+    const b = makeEntry(2, { signature: "same" });
+    const trimmed = trimHistory([a, b]);
+    expect(trimmed).toHaveLength(1);
+    expect(trimmed[0]!.id).toBe("id-1");
+  });
+});
+
+describe("sortByNewest", () => {
+  test("createdAt 倒序", () => {
+    const older = makeEntry(1, { createdAt: "2026-01-01T00:00:00.000Z" });
+    const newer = makeEntry(2, { createdAt: "2026-02-01T00:00:00.000Z" });
+    expect(sortByNewest([older, newer])[0]!.id).toBe("id-2");
+  });
+});
+
+describe("备份导出/导入（纯逻辑）", () => {
+  test("buildBackupText → parseBackup 往返一致", () => {
+    const entries = [makeEntry(1), makeEntry(2)];
+    const parsed = parseBackup(buildBackupText(entries));
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0]!.signature).toBe("sig-2"); // 导出时按 newest 排序
+    expect(parsed[1]!.signature).toBe("sig-1");
+  });
+
+  test("parseBackup 拒绝非备份格式", () => {
+    expect(parseBackup("not json")).toEqual([]);
+    expect(parseBackup('[{"id":1}]')).toEqual([]); // 缺 format 头
+    expect(parseBackup('{"format":"other","entries":[]}')).toEqual([]);
+  });
+
+  test("parseBackup 过滤非法条目并限长", () => {
+    const backup = {
+      format: "hlw-history-backup",
+      version: 1,
+      exportedAt: "2026-09-02T00:00:00.000Z",
+      entries: [makeEntry(1), { junk: true }, ...Array.from({ length: 19 }, (_, i) => makeEntry(i + 2))]
+    } as never;
+    const parsed = parseBackup(JSON.stringify(backup));
+    expect(parsed).toHaveLength(20); // 21 条候选 - 1 非法 = 20 有效，全部保留
+    expect(parsed.every((e) => typeof e.result?.primaryHexagramId === "number")).toBe(true);
+  });
+
+  test("旧 localStorage 数组格式（无 backup 头）不被当作备份", () => {
+    expect(parseBackup(JSON.stringify([makeEntry(1)]))).toEqual([]);
   });
 });

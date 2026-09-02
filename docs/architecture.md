@@ -19,7 +19,7 @@ nav:
 apps/web        Astro 静态站（唯一发布目标：Cloudflare Pages）
   ├─ pages/     / /start /result /gua /gua/[slug] /learn 等
   ├─ components/ 卦象 SVG、动爻徽章、结果操作区、对比面板
-  └─ lib/       storage(本地记录) · url(分享编码) · copy · hexagram html/style
+  └─ lib/       storage(本地记录，IndexedDB + 导出/导入备份) · history-db(IDB 封装) · url(分享编码) · copy · hexagram html/style
 
 packages/core   核心六爻逻辑库（纯 TS，可依赖底层）
   ├─ casting    起卦（random/manual）、变卦计算
@@ -53,7 +53,7 @@ apps/cli        命令行起卦工具（读 core，经 @hlw/data/detail 读详�
       模板  → core.buildPromptTemplate 拼装
       JSON  → buildJsonTemplate 结构（含自然语言卦名与八卦象意）
       URL   → core.encodeShare 仅编码结构
-  → 本地存储最近卦例（lib/storage，localStorage），复制给外部大模型
+  → 本地存储最近卦例（lib/storage，IndexedDB；支持 JSON 导出/导入备份），复制给外部大模型
 ```
 
 分享复现：`decodeShare` 解析 URL 参数恢复 `CastingResult`，不落敏感文本。

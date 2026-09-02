@@ -31,6 +31,12 @@ import ResultActionBar from "../components/ResultActionBar.astro";
 
   <h3 class="section-title">最近记录（本地保存）</h3>
   <ul id="history-list" class="history-list"></ul>
+  <div class="cta-row">
+    <button id="export-history-btn" class="btn secondary">导出备份</button>
+    <button id="import-history-btn" class="btn secondary">导入备份</button>
+    <input type="file" id="import-history-file" accept="application/json,.json" hidden />
+  </div>
+  <p id="history-toast" class="toast" hidden></p>
 
   <script>
     import { buildPromptTemplate, buildJsonTemplate, linesToBits, linesToTrigrams, sharePayloadToCastingResult } from "@hlw/core";
@@ -39,7 +45,8 @@ import ResultActionBar from "../components/ResultActionBar.astro";
     import { copyText } from "../lib/copy";
     import { renderHexagramFigureHTML, renderMovingLinesHTML } from "../lib/hexagram-html";
     import { buildResultHref, parseShareFromLocation } from "../lib/url";
-    import { readHistory, saveHistory } from "../lib/storage";
+    import { readHistory, saveHistory, exportHistory, importHistory } from "../lib/storage";
+    import type { HistoryEntry } from "../lib/storage";
 
     const statusEl = document.querySelector("#result-status");
     const panelEl = document.querySelector("#result-panel");
@@ -59,6 +66,10 @@ import ResultActionBar from "../components/ResultActionBar.astro";
     const copyLinkBtn = document.querySelector("#copy-link-btn");
     const formatPicker = document.querySelector(".format-picker");
     const previewEl = document.querySelector("#format-preview");
+    const exportHistoryBtn = document.querySelector("#export-history-btn");
+    const importHistoryBtn = document.querySelector("#import-history-btn");
+    const importHistoryFile = document.querySelector("#import-history-file");
+    const historyToast = document.querySelector("#history-toast");
 
     function createFallbackDetail(id, result) {
       const trigram = linesToTrigrams(result.lines);
@@ -82,11 +93,16 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       };
     }
 
-    function renderHistory() {
+    async function renderHistory() {
       if (!historyEl) {
         return;
       }
-      const history = readHistory();
+      let history: HistoryEntry[] = [];
+      try {
+        history = await readHistory();
+      } catch (error) {
+        console.error(error);
+      }
       if (!history.length) {
         historyEl.innerHTML = `<li class="notice">暂无记录。</li>`;
         return;
@@ -112,7 +128,7 @@ import ResultActionBar from "../components/ResultActionBar.astro";
       if (statusEl) {
         statusEl.textContent = "链接参数无效。请从“开始起卦”重新进入。";
       }
-      renderHistory();
+      void renderHistory();
     } else {
       (async () => {
       const result = sharePayloadToCastingResult(payload);
@@ -214,7 +230,58 @@ import ResultActionBar from "../components/ResultActionBar.astro";
         }
       });
 
-      renderHistory();
+      exportHistoryBtn?.addEventListener("click", async () => {
+        try {
+          const text = await exportHistory();
+          const blob = new Blob([text], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `hexagrams-history-${new Date().toISOString().slice(0, 10)}.json`;
+          link.click();
+          URL.revokeObjectURL(url);
+          if (historyToast) {
+            historyToast.textContent = "已导出备份文件。";
+            historyToast.hidden = false;
+          }
+        } catch (error) {
+          console.error(error);
+          if (historyToast) {
+            historyToast.textContent = "导出失败，请重试。";
+            historyToast.hidden = false;
+          }
+        }
+      });
+
+      importHistoryBtn?.addEventListener("click", () => {
+        importHistoryFile?.click();
+      });
+
+      importHistoryFile?.addEventListener("change", async () => {
+        const file = importHistoryFile.files?.[0];
+        if (!file) {
+          return;
+        }
+        try {
+          const text = await file.text();
+          const { count } = await importHistory(text);
+          importHistoryFile.value = "";
+          await renderHistory();
+          if (historyToast) {
+            historyToast.textContent =
+              count > 0 ? `已导入 ${count} 条记录。` : "未找到可导入的记录（格式或内容无效）。";
+            historyToast.hidden = false;
+          }
+        } catch (error) {
+          console.error(error);
+          if (historyToast) {
+            historyToast.textContent = "导入失败，请检查备份文件。";
+            historyToast.hidden = false;
+          }
+        }
+      });
+
+      await renderHistory();
       })().catch((error) => {
         console.error(error);
         if (statusEl) {
