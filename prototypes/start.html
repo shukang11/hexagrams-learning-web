@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="zen-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>起卦策问 · 铜钱摇卦与六爻排盘</title>
+
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/docs/architecture.md" />
+
+  <style>
+    /* 全局主题变量继承 */
+    html[data-theme="zen-dark"] {
+      --theme-bg: #0b0c10;
+      --theme-surface: #13151f;
+      --theme-surface-raised: #1b1e2b;
+      --theme-surface-subtle: #10121a;
+      --theme-line: #262c3e;
+      --theme-line-focus: #d4af37;
+      --theme-text: #f0f2f7;
+      --theme-text-muted: #8a92a6;
+      --theme-text-faint: #4b5266;
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
+      --theme-active: #d94b41;
+      --theme-active-soft: rgba(217, 75, 65, 0.15);
+      --theme-card-radius: var(--sa-radius-lg);
+      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+      --theme-btn-text: #0b0c10;
+    }
+
+    html[data-theme="cyber-zen"] {
+      --theme-bg: #06080d;
+      --theme-surface: rgba(14, 21, 30, 0.88);
+      --theme-surface-raised: rgba(20, 30, 44, 0.92);
+      --theme-surface-subtle: rgba(10, 16, 24, 0.85);
+      --theme-line: rgba(0, 255, 163, 0.22);
+      --theme-line-focus: #00ffa3;
+      --theme-text: #e6fdf6;
+      --theme-text-muted: #7aa599;
+      --theme-text-faint: #2a473e;
+      --theme-accent: #00ffa3;
+      --theme-accent-soft: rgba(0, 255, 163, 0.12);
+      --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
+      --theme-active: #ff9e00;
+      --theme-active-soft: rgba(255, 158, 0, 0.18);
+      --theme-card-radius: var(--sa-radius-md);
+      --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
+      --theme-btn-text: #04140e;
+    }
+
+    body {
+      background-color: var(--theme-bg);
+      color: var(--theme-text);
+      font-family: var(--sa-font-serif);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* 顶部通用导航 */
+    .proto-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sa-space-md) var(--sa-space-xl);
+      background: var(--theme-surface);
+      border-bottom: 1px solid var(--theme-line);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-sm);
+      text-decoration: none;
+      color: var(--theme-text);
+    }
+    .proto-brand .logo-seal {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--theme-accent);
+      border-radius: var(--sa-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--theme-accent);
+      font-weight: bold;
+    }
+    .proto-brand .brand-title {
+      font-size: var(--sa-font-lg);
+      font-weight: 700;
+    }
+    .proto-nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-md);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .proto-nav-links a {
+      text-decoration: none;
+      color: var(--theme-text-muted);
+      font-size: var(--sa-font-sm);
+      padding: 6px 12px;
+      border-radius: var(--sa-radius-md);
+    }
+    .proto-nav-links a:hover,
+    .proto-nav-links a.active {
+      color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+
+    .theme-toggle-group {
+      display: inline-flex;
+      background: var(--theme-surface-subtle);
+      padding: 3px;
+      border-radius: var(--sa-radius-full);
+      border: 1px solid var(--theme-line);
+    }
+    .theme-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--theme-text-muted);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: var(--sa-radius-full);
+      cursor: pointer;
+    }
+    .theme-toggle-btn.active {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+      font-weight: 600;
+    }
+
+    .proto-status-banner {
+      background: var(--theme-surface-subtle);
+      border-bottom: 1px dashed var(--theme-line);
+      padding: 6px var(--sa-space-xl);
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 主操作容器 */
+    .cast-container {
+      max-width: 900px;
+      margin: var(--sa-space-xl) auto;
+      padding: 0 var(--sa-space-md);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* 心念聚焦区 */
+    .mind-focus-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-lg);
+      margin-bottom: var(--sa-space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-md);
+    }
+    .mind-focus-text {
+      flex-grow: 1;
+    }
+    .mind-focus-title {
+      font-size: 0.8rem;
+      color: var(--theme-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+    .mind-focus-query {
+      font-size: var(--sa-font-lg);
+      font-weight: 600;
+      color: var(--theme-text);
+    }
+
+    /* 起卦方式标签页 */
+    .tab-nav-wrapper {
+      display: flex;
+      border-bottom: 1px solid var(--theme-line);
+      margin-bottom: var(--sa-space-xl);
+      gap: var(--sa-space-md);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--theme-text-muted);
+      font-size: var(--sa-font-md);
+      padding: 10px 18px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      color: var(--theme-accent);
+      border-bottom-color: var(--theme-accent);
+      font-weight: 600;
+    }
+
+    /* 起卦主体区域（左右栅格） */
+    .cast-workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: var(--sa-space-xl);
+    }
+    @media (max-width: 768px) {
+      .cast-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 左侧铜钱抛掷台 */
+    .coin-altar {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .coin-round-display {
+      display: flex;
+      gap: 20px;
+      margin: var(--sa-space-xl) 0;
+    }
+    .coin {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #e6ca65, #9c7a16);
+      border: 2px solid #574309;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .coin.flipping {
+      animation: coinFlip 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes coinFlip {
+      0% { transform: translateY(0) rotateY(0deg) scale(1); }
+      50% { transform: translateY(-40px) rotateY(540deg) scale(1.15); }
+      100% { transform: translateY(0) rotateY(1080deg) scale(1); }
+    }
+    .coin::after {
+      content: "";
+      width: 22px;
+      height: 22px;
+      background: #2a1f05;
+      border: 1px solid #7c6213;
+    }
+    .coin.yin {
+      background: radial-gradient(circle at 35% 35%, #888e9b, #454955);
+      border: 2px solid #23252b;
+    }
+    .coin.yin::after {
+      background: #111317;
+      border-color: #3b3e48;
+    }
+    .coin-label {
+      font-size: 0.75rem;
+      position: absolute;
+      bottom: -24px;
+      color: var(--theme-text-muted);
+    }
+
+    .cast-action-zone {
+      margin-top: var(--sa-space-lg);
+      width: 100%;
+    }
+    .btn-throw-coins {
+      width: 100%;
+      padding: 16px 24px;
+      background: var(--theme-btn-gradient);
+      color: var(--theme-btn-text);
+      font-size: var(--sa-font-lg);
+      font-weight: 700;
+      border: none;
+      border-radius: var(--sa-radius-md);
+      cursor: pointer;
+      box-shadow: var(--theme-accent-glow);
+      transition: all 0.2s;
+    }
+    .btn-throw-coins:hover {
+      opacity: 0.95;
+      transform: translateY(-2px);
+    }
+
+    .step-prompt {
+      font-size: var(--sa-font-sm);
+      color: var(--theme-text-muted);
+      margin-top: 12px;
+    }
+
+    /* 右侧即时爻象看板 */
+    .hexagram-board {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .board-header {
+      border-bottom: 1px solid var(--theme-line);
+      padding-bottom: 12px;
+      margin-bottom: var(--sa-space-md);
+    }
+    .board-title {
+      font-size: var(--sa-font-md);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 6爻绘制栈（自下而上：初爻在最底） */
+    .yao-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 12px;
+      margin: var(--sa-space-lg) 0;
+    }
+    .yao-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0.25;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .yao-item.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .yao-item.current-focus {
+      opacity: 0.75;
+      border-left: 2px solid var(--theme-accent);
+      padding-left: 4px;
+    }
+    .yao-pos-name {
+      font-size: 0.8rem;
+      width: 36px;
+      color: var(--theme-text-muted);
+    }
+    .yao-draw-line {
+      flex-grow: 1;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .line-yang {
+      width: 100%;
+      height: 6px;
+      background: var(--theme-accent);
+      border-radius: 2px;
+    }
+    .line-yin {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      height: 6px;
+    }
+    .line-yin span {
+      flex: 1;
+      background: var(--theme-accent);
+      border-radius: 2px;
+    }
+    .line-changing-yang {
+      background: var(--theme-active);
+      box-shadow: 0 0 10px var(--theme-active-soft);
+    }
+    .line-changing-yin span {
+      background: var(--theme-active);
+      box-shadow: 0 0 10px var(--theme-active-soft);
+    }
+    .change-badge {
+      font-size: 0.7rem;
+      color: var(--theme-active);
+      font-weight: bold;
+      width: 36px;
+    }
+
+    /* 手动录入模式卡片（备选） */
+    .manual-mode-wrapper {
+      display: none;
+      width: 100%;
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-xl);
+    }
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .btn-manual-val {
+      padding: 12px;
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text);
+      border-radius: var(--sa-radius-md);
+      cursor: pointer;
+      text-align: left;
+    }
+    .btn-manual-val:hover {
+      border-color: var(--theme-accent);
+    }
+
+    /* 底部进入决策按钮 */
+    .proceed-zone {
+      margin-top: var(--sa-space-xl);
+      text-align: center;
+    }
+    .btn-to-result {
+      padding: 14px 40px;
+      background: var(--theme-btn-gradient);
+      color: var(--theme-btn-text);
+      font-size: var(--sa-font-md);
+      font-weight: 700;
+      border: none;
+      border-radius: var(--sa-radius-md);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--theme-accent-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="proto-navbar">
+    <a href="index.html" class="proto-brand">
+      <div class="logo-seal">易</div>
+      <div class="brand-title">周易策问</div>
+    </a>
+
+    <ul class="proto-nav-links">
+      <li><a href="index.html">总览首页</a></li>
+      <li><a href="start.html" class="active">起卦策问</a></li>
+      <li><a href="result.html">解卦看板</a></li>
+      <li><a href="gua-index.html">64卦速查</a></li>
+      <li><a href="gua-detail.html">单卦详解</a></li>
+      <li><a href="learn.html">研习路径</a></li>
+      <li><a href="history.html">策问档案</a></li>
+    </ul>
+
+    <div class="theme-toggle-group">
+      <span style="font-size:0.75rem; color:var(--theme-accent); font-weight:600;">☯ 观象玄黑 (Zen-Dark)</span>
+    </div>
+  </header>
+
+  <div class="proto-status-banner">
+    <span>⚡ <strong>起卦仪式与录入原型</strong> · 对应规格：<a href="/docs/architecture.md">docs/architecture.md</a> (/start 链路)</span>
+    <span>起卦进度：<strong>第 5 爻 投掷中 (5/6)</strong></span>
+  </div>
+
+  <main class="cast-container">
+
+    <!-- 心念聚焦卡 -->
+    <div class="mind-focus-card">
+      <div class="mind-focus-text">
+        <div class="mind-focus-title">✦ 策问心念（意念归一，无念则不占）</div>
+        <div class="mind-focus-query" id="mindFocusQuery">「换工作去新团队的势能与风险如何？」</div>
+      </div>
+      <button onclick="editQuestionPrompt()" style="background:none; border:1px solid var(--theme-line); color:var(--theme-text-muted); padding:6px 12px; border-radius:4px; cursor:pointer;">
+        修改问事
+      </button>
+    </div>
+
+    <!-- 模式选择导航 -->
+    <div class="tab-nav-wrapper">
+      <button class="tab-btn active" onclick="switchTab('coins')">🪙 铜钱三掷（拟真摇卦）</button>
+      <button class="tab-btn" onclick="switchTab('manual')">✍️ 手工六爻录入 (6/7/8/9)</button>
+      <button class="tab-btn" onclick="switchTab('time')">⏱️ 时间/数字起卦 (梅花易数)</button>
+      <button class="tab-btn" onclick="quickRandomCast()">⚡ 熵值随机起卦</button>
+    </div>
+
+    <!-- 起卦工作台 -->
+    <div class="cast-workspace">
+      
+      <!-- 铜钱交互台 -->
+      <div class="coin-altar" id="coinsAltar">
+        <div style="font-size: var(--sa-font-sm); color: var(--theme-text-muted);">
+          正在推演：<strong>六五爻（上卦中位）</strong>
+        </div>
+
+        <div class="coin-round-display">
+          <div class="coin">
+            <span class="coin-label">字 (阳 3)</span>
+          </div>
+          <div class="coin yin">
+            <span class="coin-label">背 (阴 2)</span>
+          </div>
+          <div class="coin yin">
+            <span class="coin-label">背 (阴 2)</span>
+          </div>
+        </div>
+
+        <div style="font-size: 0.9rem; color: var(--theme-accent); margin-bottom: var(--sa-space-md);">
+          当前掷出：3 + 2 + 2 = 7（少阳 · 静阳爻）
+        </div>
+
+        <div class="cast-action-zone">
+          <button class="btn-throw-coins" id="throwBtn" onclick="nextThrow()">
+            掷出第 5 爻 (按空格键亦可)
+          </button>
+          <div class="step-prompt">
+            每掷一次定一爻，六掷而成卦。动爻（6 老阴 / 9 老阳）将自动跃迁转化。
+          </div>
+        </div>
+      </div>
+
+      <!-- 手工录入模式（Tab2备选） -->
+      <div class="manual-mode-wrapper" id="manualModeBox">
+        <h3>手动选择当前爻数</h3>
+        <p style="font-size:0.85rem; color:var(--theme-text-muted);">
+          适合手中已有铜钱或现场实测起卦后直接录入：
+        </p>
+        <div class="manual-grid">
+          <button class="btn-manual-val" onclick="addManualYao(6)">
+            <strong>6 · 老阴 (☷ 变 ☰)</strong>
+            <div style="font-size:0.75rem; color:var(--theme-active);">三背为极 · 动爻变阳</div>
+          </button>
+          <button class="btn-manual-val" onclick="addManualYao(7)">
+            <strong>7 · 少阳 (⚊ 静)</strong>
+            <div style="font-size:0.75rem; color:var(--theme-accent);">二背一字 · 静阳不动</div>
+          </button>
+          <button class="btn-manual-val" onclick="addManualYao(8)">
+            <strong>8 · 少阴 (⚋ 静)</strong>
+            <div style="font-size:0.75rem; color:var(--theme-accent);">一背二字 · 静阴不动</div>
+          </button>
+          <button class="btn-manual-val" onclick="addManualYao(9)">
+            <strong>9 · 老阳 (☰ 变 ☷)</strong>
+            <div style="font-size:0.75rem; color:var(--theme-active);">三字为极 · 动爻变阴</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右侧成卦画卷展示 -->
+      <div class="hexagram-board">
+        <div>
+          <div class="board-header">
+            <div class="board-title">
+              <span>卦象逐爻呈现</span>
+              <span style="font-size:0.75rem; color:var(--theme-accent);">自初至上</span>
+            </div>
+          </div>
+
+          <!-- 6爻栈从下到上展示 -->
+          <div class="yao-stack">
+            <!-- 1. 初六: 阴爻 (已成) -->
+            <div class="yao-item revealed">
+              <span class="yao-pos-name">初六</span>
+              <div class="yao-draw-line"><div class="line-yin"><span></span><span></span></div></div>
+              <span class="change-badge"></span>
+            </div>
+
+            <!-- 2. 九二: 阳爻 (已成) -->
+            <div class="yao-item revealed">
+              <span class="yao-pos-name">九二</span>
+              <div class="yao-draw-line"><div class="line-yang"></div></div>
+              <span class="change-badge"></span>
+            </div>
+
+            <!-- 3. 九三: 阳爻 (已成) -->
+            <div class="yao-item revealed">
+              <span class="yao-pos-name">九三</span>
+              <div class="yao-draw-line"><div class="line-yang"></div></div>
+              <span class="change-badge"></span>
+            </div>
+
+            <!-- 4. 九四: 阳爻 (已成) -->
+            <div class="yao-item revealed">
+              <span class="yao-pos-name">九四</span>
+              <div class="yao-draw-line"><div class="line-yang"></div></div>
+              <span class="change-badge"></span>
+            </div>
+
+            <!-- 5. 六五: 变爻 (动爻高亮测试) -->
+            <div class="yao-item revealed current-focus">
+              <span class="yao-pos-name">六五</span>
+              <div class="yao-draw-line"><div class="line-yin line-changing-yin"><span></span><span></span></div></div>
+              <span class="change-badge">● 变</span>
+            </div>
+
+            <!-- 6. 上九: 待掷 -->
+            <div class="yao-item">
+              <span class="yao-pos-name">上爻</span>
+              <div class="yao-draw-line" style="border-bottom: 1px dashed var(--theme-line);"></div>
+              <span class="change-badge">待掷</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--theme-surface-raised); padding:12px; border-radius:var(--sa-radius-md); text-align:center;">
+          <div style="font-size:0.8rem; color:var(--theme-text-muted);">当前已成象</div>
+          <div style="font-size:1.1rem; font-weight:bold; color:var(--theme-accent);">
+            本卦：火风鼎（第50卦）
+          </div>
+          <div style="font-size:0.75rem; color:var(--theme-active); margin-top:2px;">
+            含 1 个关键动爻：六五爻
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 底部跳转进入断卦 -->
+    <div class="proceed-zone">
+      <a href="result.html" class="btn-to-result">
+        <span>成卦已备 · 进入决策看板推演</span>
+        <span>→</span>
+      </a>
+      <div style="font-size:0.8rem; color:var(--theme-text-muted); margin-top:10px;">
+        推演数据自动保存在本地历史，保护个人隐私
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function switchTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const btnZen = document.getElementById('btn-theme-zen');
+      const btnCyber = document.getElementById('btn-theme-cyber');
+      if (theme === 'zen-dark') {
+        btnZen.classList.add('active');
+        btnCyber.classList.remove('active');
+      } else {
+        btnCyber.classList.add('active');
+        btnZen.classList.remove('active');
+      }
+      try { localStorage.setItem('hlw_prototype_theme', theme); } catch (e) {}
+    }
+
+    function switchTab(mode) {
+      const tabs = document.querySelectorAll('.tab-btn');
+      tabs.forEach(t => t.classList.remove('active'));
+      const altar = document.getElementById('coinsAltar');
+      const manual = document.getElementById('manualModeBox');
+
+      if (mode === 'coins') {
+        tabs[0].classList.add('active');
+        altar.style.display = 'flex';
+        manual.style.display = 'none';
+      } else if (mode === 'manual') {
+        tabs[1].classList.add('active');
+        altar.style.display = 'none';
+        manual.style.display = 'block';
+      } else if (mode === 'time') {
+        tabs[2].classList.add('active');
+        alert('⏱️ 梅花易数/时间起卦：根据当前年月日时辰（农历/干支数理）自动配上卦、下卦与动爻数。演示环境将直接折算成对应六爻排盘。');
+        quickRandomCast();
+      }
+    }
+
+    function quickRandomCast() {
+      alert('⚡ 已根据当前时空微秒熵值生成卦象：火风鼎 (六五动)，直接进入断卦看板！');
+      window.location.href = 'result.html';
+    }
+
+    let currentThrowStep = 5; // 演示从第5爻开始
+    const yaoData = [
+      { name: '初六', val: 8, isChanging: false, type: 'yin' },
+      { name: '九二', val: 7, isChanging: false, type: 'yang' },
+      { name: '九三', val: 7, isChanging: false, type: 'yang' },
+      { name: '九四', val: 7, isChanging: false, type: 'yang' },
+      { name: '六五', val: 6, isChanging: true, type: 'yin' }
+    ];
+
+    function nextThrow() {
+      const btn = document.getElementById('throwBtn');
+      const coins = document.querySelectorAll('.coin');
+      
+      // 触发真实抛硬币 3D 翻转动效
+      coins.forEach(c => c.classList.add('flipping'));
+      btn.disabled = true;
+      btn.textContent = '🪙 铜钱翻转落定中...';
+
+      setTimeout(() => {
+        coins.forEach(c => c.classList.remove('flipping'));
+        btn.disabled = false;
+        
+        if (currentThrowStep === 5) {
+          currentThrowStep = 6;
+          btn.textContent = '成卦完毕！点击进入决策看板';
+          btn.style.background = 'var(--theme-accent)';
+          btn.style.color = '#000';
+          
+          // 渲染上爻点亮状态
+          const topYao = document.querySelectorAll('.yao-item')[5];
+          topYao.classList.add('revealed');
+          topYao.innerHTML = `
+            <span class="yao-pos-name">上九</span>
+            <div class="yao-draw-line"><div class="line-yang"></div></div>
+            <span class="change-badge"></span>
+          `;
+          
+          btn.onclick = () => {
+            window.location.href = 'result.html';
+          };
+        } else {
+          window.location.href = 'result.html';
+        }
+      }, 700);
+    }
+
+    function addManualYao(val) {
+      alert(`已录入爻值 ${val}（${val === 6 ? '老阴动' : val === 7 ? '少阳静' : val === 8 ? '少阴静' : '老阳动'}）。6爻录入完毕后将自动推演成卦！`);
+    }
+
+    function editQuestionPrompt() {
+      const current = document.getElementById('mindFocusQuery').innerText.replace(/[「」]/g, '');
+      const next = prompt('请输入修改后的策问心念：', current);
+      if (next && next.trim()) {
+        document.getElementById('mindFocusQuery').innerText = `「${next.trim()}」`;
+        try { localStorage.setItem('hlw_current_question', next.trim()); } catch(e){}
+      }
+    }
+
+    (function init() {
+      try {
+        const savedQ = localStorage.getItem('hlw_current_question');
+        if (savedQ) {
+          document.getElementById('mindFocusQuery').innerText = `「${savedQ}」`;
+        }
+      } catch(e) {}
+    })();
+  </script>
+</body>
+</html>

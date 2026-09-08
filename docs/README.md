@@ -15,6 +15,7 @@
 
 | 文档 | 说明 |
 |------|------|
+| [DESIGN.md](../DESIGN.md) | 设计规范：token、组件状态、文案与动效 |
 | [architecture.md](./architecture.md) | 组成、主链路、新行为挂哪 |
 | [topics/README.md](./topics/README.md) | topic 清单与边界 |
 | [topics/overview/](./topics/overview/) | 产品总览 |

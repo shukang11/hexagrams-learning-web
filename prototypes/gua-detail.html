@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="zen-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>火风鼎（第50卦）· 单卦详解与四维象数网络</title>
+
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/docs/topics/knowledge-model/nodes-and-links.md" />
+
+  <style>
+    /* 全局主题变量继承 */
+    html[data-theme="zen-dark"] {
+      --theme-bg: #0b0c10;
+      --theme-surface: #13151f;
+      --theme-surface-raised: #1b1e2b;
+      --theme-surface-subtle: #10121a;
+      --theme-line: #262c3e;
+      --theme-line-focus: #d4af37;
+      --theme-text: #f0f2f7;
+      --theme-text-muted: #8a92a6;
+      --theme-text-faint: #4b5266;
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
+      --theme-active: #d94b41;
+      --theme-active-soft: rgba(217, 75, 65, 0.15);
+      --theme-card-radius: var(--sa-radius-lg);
+      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+      --theme-btn-text: #0b0c10;
+    }
+
+    html[data-theme="cyber-zen"] {
+      --theme-bg: #06080d;
+      --theme-surface: rgba(14, 21, 30, 0.88);
+      --theme-surface-raised: rgba(20, 30, 44, 0.92);
+      --theme-surface-subtle: rgba(10, 16, 24, 0.85);
+      --theme-line: rgba(0, 255, 163, 0.22);
+      --theme-line-focus: #00ffa3;
+      --theme-text: #e6fdf6;
+      --theme-text-muted: #7aa599;
+      --theme-text-faint: #2a473e;
+      --theme-accent: #00ffa3;
+      --theme-accent-soft: rgba(0, 255, 163, 0.12);
+      --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
+      --theme-active: #ff9e00;
+      --theme-active-soft: rgba(255, 158, 0, 0.18);
+      --theme-card-radius: var(--sa-radius-md);
+      --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
+      --theme-btn-text: #04140e;
+    }
+
+    body {
+      background-color: var(--theme-bg);
+      color: var(--theme-text);
+      font-family: var(--sa-font-serif);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    /* 顶部导航 */
+    .proto-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--sa-space-md) var(--sa-space-xl);
+      background: var(--theme-surface);
+      border-bottom: 1px solid var(--theme-line);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-sm);
+      text-decoration: none;
+      color: var(--theme-text);
+    }
+    .proto-brand .logo-seal {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--theme-accent);
+      border-radius: var(--sa-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--theme-accent);
+      font-weight: bold;
+    }
+    .proto-brand .brand-title {
+      font-size: var(--sa-font-lg);
+      font-weight: 700;
+    }
+    .proto-nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-md);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .proto-nav-links a {
+      text-decoration: none;
+      color: var(--theme-text-muted);
+      font-size: var(--sa-font-sm);
+      padding: 6px 12px;
+      border-radius: var(--sa-radius-md);
+    }
+    .proto-nav-links a:hover,
+    .proto-nav-links a.active {
+      color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+
+    .theme-toggle-group {
+      display: inline-flex;
+      background: var(--theme-surface-subtle);
+      padding: 3px;
+      border-radius: var(--sa-radius-full);
+      border: 1px solid var(--theme-line);
+    }
+    .theme-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--theme-text-muted);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: var(--sa-radius-full);
+      cursor: pointer;
+    }
+    .theme-toggle-btn.active {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+      font-weight: 600;
+    }
+
+    .proto-status-banner {
+      background: var(--theme-surface-subtle);
+      border-bottom: 1px dashed var(--theme-line);
+      padding: 6px var(--sa-space-xl);
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 容器 */
+    .detail-container {
+      max-width: 1040px;
+      margin: var(--sa-space-xl) auto;
+      padding: 0 var(--sa-space-md);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* 单卦全景头部卡 */
+    .hex-hero-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-2xl);
+      margin-bottom: var(--sa-space-2xl);
+      display: flex;
+      gap: var(--sa-space-2xl);
+      align-items: center;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .hex-hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-width: 140px;
+    }
+    .hex-symbol-large {
+      font-size: 4.5rem;
+      line-height: 1;
+      color: var(--theme-accent);
+    }
+    .hex-order-badge {
+      font-size: 0.8rem;
+      color: var(--theme-accent);
+      font-family: var(--sa-font-mono);
+      padding: 2px 10px;
+      border: 1px solid var(--theme-accent);
+      border-radius: var(--sa-radius-full);
+      background: var(--theme-accent-soft);
+    }
+
+    .hex-hero-info {
+      flex: 1;
+      min-width: 300px;
+    }
+    .hex-pinyin {
+      font-size: 0.9rem;
+      color: var(--theme-text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .hex-main-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin: 4px 0 10px;
+    }
+    .hex-tag-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .hex-tag {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text-muted);
+    }
+
+    .hex-ci-quote {
+      font-size: 1.15rem;
+      color: var(--theme-text);
+      background: var(--theme-surface-subtle);
+      border-left: 3px solid var(--theme-accent);
+      padding: 12px 16px;
+      border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+      margin-top: 10px;
+    }
+
+    /* 四维卦变网络（核心知识模型展示） */
+    .relation-quad-section {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-xl);
+      margin-bottom: var(--sa-space-2xl);
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--theme-line);
+      padding-bottom: 12px;
+      margin-bottom: var(--sa-space-lg);
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sa-space-lg);
+    }
+    @media (max-width: 768px) {
+      .quad-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quad-card {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-md) var(--sa-space-lg);
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s;
+    }
+    .quad-card:hover {
+      border-color: var(--theme-accent);
+      transform: translateY(-2px);
+    }
+    .quad-type-badge {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--theme-accent);
+      margin-bottom: 4px;
+    }
+    .quad-gua-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .quad-gua-desc {
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      line-height: 1.5;
+    }
+
+    /* 六爻层析大卡片 */
+    .lines-breakdown-section {
+      margin-bottom: var(--sa-space-2xl);
+    }
+    .line-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-lg) var(--sa-space-xl);
+      margin-bottom: var(--sa-space-md);
+      transition: border-color 0.2s;
+    }
+    .line-card.focus-line {
+      border-color: var(--theme-active);
+      background: linear-gradient(180deg, var(--theme-surface) 0%, var(--theme-surface-subtle) 100%);
+    }
+    .line-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .line-card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .line-symbol-mark {
+      color: var(--theme-accent);
+      font-family: var(--sa-font-mono);
+    }
+    .line-status-pill {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: var(--sa-radius-full);
+      background: var(--theme-surface-raised);
+      color: var(--theme-text-muted);
+    }
+    .line-ci-original {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--theme-accent);
+      margin-bottom: 8px;
+    }
+    .line-ci-translation {
+      font-size: 0.9rem;
+      color: var(--theme-text-muted);
+      line-height: 1.6;
+    }
+    .line-action-tip {
+      margin-top: 10px;
+      background: var(--theme-surface-subtle);
+      border-left: 2px solid var(--theme-accent);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      color: var(--theme-text);
+    }
+
+    /* 底部相关阅读节点（打通路径 B 知识图谱） */
+    .knowledge-backlinks-section {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-xl);
+      margin-bottom: var(--sa-space-2xl);
+    }
+    .backlink-tags-deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .backlink-card-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px;
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      color: var(--theme-text);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .backlink-card-item:hover {
+      border-color: var(--theme-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .backlink-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--theme-accent);
+    }
+    .backlink-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--theme-text);
+    }
+    .backlink-card-item:hover .backlink-title {
+      color: var(--theme-accent);
+    }
+    .backlink-summary {
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      line-height: 1.5;
+    }
+
+    /* 多维详解 Tab 切换控制栏与内容区 */
+    .view-tab-deck {
+      display: flex;
+      gap: 12px;
+      margin-bottom: var(--sa-space-xl);
+      border-bottom: 1px solid var(--theme-line);
+      padding-bottom: 8px;
+    }
+    .view-tab-item {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--theme-text-muted);
+      cursor: pointer;
+      padding: 8px 16px;
+      border-radius: var(--sa-radius-md);
+      transition: all 0.2s;
+    }
+    .view-tab-item.active {
+      color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+    .view-content-pane {
+      display: none;
+    }
+    .view-content-pane.active {
+      display: block;
+    }
+
+    /* 象义扩展与实战断卦网格 */
+    .data-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: var(--sa-space-xl);
+    }
+    .data-field-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-lg);
+    }
+    .data-field-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--theme-accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .data-field-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--theme-text-muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="proto-navbar">
+    <a href="index.html" class="proto-brand">
+      <div class="logo-seal">易</div>
+      <div class="brand-title">周易策问</div>
+    </a>
+
+    <ul class="proto-nav-links">
+      <li><a href="index.html">总览首页</a></li>
+      <li><a href="start.html">起卦策问</a></li>
+      <li><a href="result.html">解卦看板</a></li>
+      <li><a href="gua-index.html">64卦速查</a></li>
+      <li><a href="gua-detail.html" class="active">单卦详解</a></li>
+      <li><a href="learn.html">研习路径</a></li>
+      <li><a href="history.html">策问档案</a></li>
+    </ul>
+
+    <div class="theme-toggle-group">
+      <span style="font-size:0.75rem; color:var(--theme-accent); font-weight:600;">☯ 观象玄黑 (Zen-Dark)</span>
+    </div>
+  </header>
+
+  <div class="proto-status-banner">
+    <span>📖 <strong>单卦详解与四维关系图谱原型</strong> · 对应规格：<a href="/docs/topics/knowledge-model/nodes-and-links.md">docs/topics/knowledge-model/nodes-and-links.md</a></span>
+    <span>💡 规格对齐：全量详解卦数据结构示范（乾、坤等八纯卦及鼎、革等精选卦完整呈现；其余卦基础字段已就绪，深度释义按 Pipeline 补齐）</span>
+  </div>
+
+  <main class="detail-container">
+    
+    <!-- 单卦头部全景 -->
+    <div class="hex-hero-card">
+      <div class="hex-hero-left">
+        <div class="hex-symbol-large">䷱</div>
+        <span class="hex-order-badge">第 50 卦</span>
+      </div>
+
+      <div class="hex-hero-info">
+        <div class="hex-pinyin">
+          <span>dǐng</span> · <span>ㄉㄧㄥˇ</span> · <span>The Caldron / Vessel (ID: 50, slug: ding)</span>
+        </div>
+        <h1 class="hex-main-title">火风鼎（鼎卦）</h1>
+        
+        <div class="hex-tag-row">
+          <span class="hex-tag">上卦：离 ☲ 火</span>
+          <span class="hex-tag">下卦：巽 ☴ 风</span>
+          <span class="hex-tag">五行：火木相生 (上火/下木)</span>
+          <span class="hex-tag">卦德：离明巽顺</span>
+          <span class="hex-tag">八宫：离宫属火</span>
+          <span class="hex-tag" style="border-color:var(--theme-accent); color:var(--theme-accent);">数据完整度：100% 详解</span>
+        </div>
+
+        <div class="hex-ci-quote">
+          <div style="margin-bottom:8px;"><strong>【卦辞】</strong>：鼎：元吉，亨。</div>
+          <div style="margin-bottom:8px; font-size:0.85rem; color:var(--theme-text-muted);">
+            <strong>【彖传】</strong>：鼎，象也。以木巽火，亨饪也。圣人亨以享上帝，而大亨以养圣贤。巽而耳目聪明，柔进而上行，得中而应乎刚，是以元亨。
+          </div>
+          <div style="font-size:0.85rem; color:var(--theme-text-muted);">
+            <strong>【大象传】</strong>：木上有火，鼎；君子以正位凝命。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 维度视图切换 Tab -->
+    <div class="view-tab-deck">
+      <button class="view-tab-item active" id="btn-tab-lines" onclick="switchDetailTab('lines')">📜 六爻辞传与当代决策</button>
+      <button class="view-tab-item" id="btn-tab-aspects" onclick="switchDetailTab('aspects')">🧭 万物类象与断卦要诀 (实战字段)</button>
+      <button class="view-tab-item" id="btn-tab-network" onclick="switchDetailTab('network')">🕸️ 四维卦变拓扑网络</button>
+    </div>
+
+    <!-- TAB 1: 六爻逐爻层析 -->
+    <div id="pane-lines" class="view-content-pane active">
+      <div class="lines-breakdown-section">
+        <div class="section-head">
+          <h3 class="section-title">
+            <span>🪜</span>
+            <span>六爻辞传精读 · 自初至上</span>
+          </h3>
+          <span style="font-size:0.8rem; color:var(--theme-text-muted);">爻位从底层根基逐步跃迁至九五之尊</span>
+        </div>
+
+        <!-- 上九 -->
+        <div class="line-card">
+          <div class="line-card-header">
+            <div class="line-card-title"><span class="line-symbol-mark">⚊</span> 上九爻 · 鼎之玉铉</div>
+            <span class="line-status-pill">阳爻 · 亢位大成</span>
+          </div>
+          <div class="line-ci-original">上九：鼎玉铉，大吉，无不利。</div>
+          <div class="line-ci-translation">白话：鼎配上温润坚韧的玉质提梁，大吉大利，无所不利。喻事物功德圆满，刚柔兼备。</div>
+        </div>
+
+        <!-- 六五 (核心关注爻) -->
+        <div class="line-card focus-line">
+          <div class="line-card-header">
+            <div class="line-card-title" style="color:var(--theme-active);">
+              <span class="line-symbol-mark">⚋</span> 六五爻 · 黄耳金铉 (起卦策问动爻 ★)
+            </div>
+            <span class="line-status-pill" style="border-color:var(--theme-active); color:var(--theme-active);">君位 · 柔得中道</span>
+          </div>
+          <div class="line-ci-original" style="color:var(--theme-active);">六五：鼎黄耳金铉，利贞。</div>
+          <div class="line-ci-translation">
+            白话：鼎配有黄色的鼎耳和坚实的金属提梁，适宜坚守纯正之道。五爻柔顺处中，象征虚怀若谷、虚心听取贤达意见的君主。
+          </div>
+          <div class="line-action-tip">
+            🎯 <strong>现代决策指南</strong>：担任领军者或核心骨干时，最忌刚愎自用。保持“虚心（黄耳）”，借助强干骨干力量（金铉），成就不世之功。
+          </div>
+        </div>
+
+        <!-- 九四 -->
+        <div class="line-card">
+          <div class="line-card-header">
+            <div class="line-card-title"><span class="line-symbol-mark">⚊</span> 九四爻 · 折足覆餗</div>
+            <span class="line-status-pill">阳爻 · 险位过刚</span>
+          </div>
+          <div class="line-ci-original">九四：鼎折足，覆公餗，其形渥，凶。</div>
+          <div class="line-ci-translation">白话：鼎折断了腿，倾倒了王公的珍馐美食，狼狈不堪，凶险。德不配位、能力不足以胜任重托之兆。</div>
+        </div>
+
+        <!-- 初六 -->
+        <div class="line-card">
+          <div class="line-card-header">
+            <div class="line-card-title"><span class="line-symbol-mark">⚋</span> 初六爻 · 鼎颠趾</div>
+            <span class="line-status-pill">阴爻 · 潜龙初位</span>
+          </div>
+          <div class="line-ci-original">初六：鼎颠趾，利出否，得妾以其子，无咎。</div>
+          <div class="line-ci-translation">白话：鼎翻倒了脚朝天，利于倒出积存的残渣污秽。新官上任或新事物起步，先清理历史包袱反能获益。</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 2: 实战万物类象与断卦要诀（完整对齐 gua/03_64卦 模板规范与 packages/data 扩展字段） -->
+    <div id="pane-aspects" class="view-content-pane">
+      <div class="data-fields-grid">
+        <div class="data-field-card">
+          <div class="data-field-title">📌 卦义核心要点 (Markdown 基础库)</div>
+          <ul class="data-field-list">
+            <li><strong>革故鼎新</strong>：旧制度彻底废除，新制度法度正位建立。</li>
+            <li><strong>调和鼎鼐</strong>：木入火中化生食物，比喻调和多方利益、化解矛盾冲突。</li>
+            <li><strong>正位凝命</strong>：稳固大局根基，确立不可撼动的威望与合法性。</li>
+          </ul>
+        </div>
+
+        <div class="data-field-card">
+          <div class="data-field-title">🌍 万物类象扩展 (全场景映射)</div>
+          <ul class="data-field-list">
+            <li><strong>人物</strong>：创始人、首席改革官、法务长、德高望重之贤达。</li>
+            <li><strong>事务</strong>：组织架构重组、重大换届选举、新商业模式奠基、公司上市。</li>
+            <li><strong>身体/心理</strong>：脾胃运化、胸膈之火；心理处于渴望立信与立足之迫切状态。</li>
+          </ul>
+        </div>
+
+        <div class="data-field-card">
+          <div class="data-field-title">🎯 实战断卦提示 (决策参考)</div>
+          <ul class="data-field-list">
+            <li><strong>问事业</strong>：大吉之象，宜建功立业、确立规章，但须防止九四“折足覆餗”之贪功冒进。</li>
+            <li><strong>问合作</strong>：以柔克刚，彼此互补，木火相生，能成大事。</li>
+            <li><strong>问动向</strong>：不宜轻举妄动频繁更迭，重在稳中求实、扎稳根基。</li>
+          </ul>
+        </div>
+
+        <div class="data-field-card">
+          <div class="data-field-title">⚠️ 常见理解误区 (避坑警示)</div>
+          <ul class="data-field-list">
+            <li><strong>误区一</strong>：误以为鼎卦全是吉祥。九四爻即为著名凶兆，警示团队承担了远超承载力的指标。</li>
+            <li><strong>误区二</strong>：将鼎卦等同于革命。革是打破（破旧），鼎是建设（立新），鼎卦重在建章立制与休养生息。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: 四维卦变拓扑网络（错综互变） -->
+    <div id="pane-network" class="view-content-pane">
+      <div class="relation-quad-section">
+        <div class="section-head">
+          <h3 class="section-title">
+            <span>🕸️</span>
+            <span>四维卦变网络 · 空间多维视界</span>
+          </h3>
+          <span style="font-size:0.8rem; color:var(--theme-text-muted);">不仅看孤立一卦，更洞悉因果、镜鉴与潜藏张力</span>
+        </div>
+
+        <div class="quad-grid">
+          <!-- 综卦：泽火革 -->
+          <a href="gua-detail.html" class="quad-card">
+            <div class="quad-type-badge">☯ 综卦 · 因果相承之伴生卦</div>
+            <div class="quad-gua-name">第 49 卦 · 泽火革 (䷰)</div>
+            <div class="quad-gua-desc">
+              倒转视之即为革。革为打破陈规旧俗，鼎为确立新体制法度。「革去故，鼎取新」，不革不足以鼎。
+            </div>
+          </a>
+
+          <!-- 错卦：水雷屯 -->
+          <a href="gua-detail.html" class="quad-card">
+            <div class="quad-type-badge">🪞 错卦 · 阴阳对偶之镜面</div>
+            <div class="quad-gua-name">第 03 卦 · 水雷屯 (䷂)</div>
+            <div class="quad-gua-desc">
+              六爻阴阳全反。屯卦为草创初期的艰难稚嫩，鼎卦为大功告成的化食正位。两相对照明得失。
+            </div>
+          </a>
+
+          <!-- 互卦：泽天夬 -->
+          <a href="gua-detail.html" class="quad-card">
+            <div class="quad-type-badge">⚡ 互卦 · 核心潜藏演变张力</div>
+            <div class="quad-gua-name">第 43 卦 · 泽天夬 (䷪)</div>
+            <div class="quad-gua-desc">
+              提取二三四/三四五爻为互卦。鼎卦之中潜藏着强烈的决断与破决意志，成鼎必须经历果断抉择。
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 知识图谱反向拉取（打通路径 B 学习主干） -->
+    <div class="knowledge-backlinks-section">
+      <div class="section-head">
+        <h3 class="section-title">
+          <span>🧭</span>
+          <span>易理溯源与研习导读</span>
+        </h3>
+        <span style="font-size:0.8rem; color:var(--theme-text-muted);">读懂本卦所需的背景知识与义理图谱</span>
+      </div>
+
+      <div class="backlink-tags-deck">
+        <a href="learn.html" class="backlink-card-item">
+          <div class="backlink-meta-row">
+            <span>经卦象数 · 基础</span>
+            <span>查阅 ➔</span>
+          </div>
+          <div class="backlink-title">离火 (☲) · 上卦自然象与文明之德</div>
+          <div class="backlink-summary">离为火、为日、为明。在鼎卦中代表文明、光明、烹饪之火与向上的向心力。</div>
+        </a>
+
+        <a href="learn.html" class="backlink-card-item">
+          <div class="backlink-meta-row">
+            <span>经卦象数 · 基础</span>
+            <span>查阅 ➔</span>
+          </div>
+          <div class="backlink-title">巽风 (☴) · 下卦谦逊与顺风之木</div>
+          <div class="backlink-summary">巽为木、为风、为顺入。在鼎卦中象征薪柴入火、谦逊承载、深入肌理的渗透力。</div>
+        </a>
+
+        <a href="learn.html" class="backlink-card-item">
+          <div class="backlink-meta-row">
+            <span>五行义理 · 原理</span>
+            <span>查阅 ➔</span>
+          </div>
+          <div class="backlink-title">木火通明 · 顺天休命的能量循环</div>
+          <div class="backlink-summary">木生火，木助火旺，鼎象生成；比喻政通人和、新政建立时物质资源对战略方向的全力支撑。</div>
+        </a>
+
+        <a href="learn.html" class="backlink-card-item">
+          <div class="backlink-meta-row">
+            <span>卦序逻辑 · 经典</span>
+            <span>查阅 ➔</span>
+          </div>
+          <div class="backlink-title">文王序卦 · 为什么革卦之后必是鼎卦？</div>
+          <div class="backlink-summary">「革去故，鼎取新。」旧秩序破除之后，若不立新规立重器，天下必乱，故革后受之以鼎。</div>
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function switchDetailTab(tabId) {
+      const tabs = ['lines', 'aspects', 'network'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`btn-tab-${t}`);
+        const pane = document.getElementById(`pane-${t}`);
+        if (btn) btn.classList.remove('active');
+        if (pane) pane.classList.remove('active');
+      });
+      const activeBtn = document.getElementById(`btn-tab-${tabId}`);
+      const activePane = document.getElementById(`pane-${tabId}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      if (activePane) activePane.classList.add('active');
+    }
+
+    (function init() {
+      try {
+        const saved = localStorage.getItem('hlw_prototype_theme');
+        if (saved) switchTheme(saved);
+      } catch(e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -5,10 +5,10 @@
 在 **spec-anchor 引擎仓库**：
 
 ```bash
-npm run setup    # install + build + ~/.local/bin/spec-anchor
+corepack pnpm run setup    # install + build + ~/.local/bin/spec-anchor
 ```
 
-（引擎包管理统一为 pnpm；`npm run setup` 内部即 `pnpm install` + build + link）
+`setup` 内部统一通过 Corepack 调用仓库锁定的 pnpm，再执行 install + build + link。
 
 验证：`which spec-anchor` && `spec-anchor --version`
 
@@ -24,10 +24,13 @@ spec-anchor skills install
 spec-anchor skills check
 ```
 
+`skills check` 会同时核对引擎版本、技能是否齐全，以及安装副本是否与当前 bundle 一致；出现 `Outdated or modified` 时重新执行安装。
+
 | 路径 | 含义 |
 |------|------|
-| `<engine>/packages/cli/skills/` | 源（`spec-anchor`） |
+| `<engine>/packages/cli/skills/` | 同捆 Skill 源 |
 | `<project>/.agents/skills/spec-anchor/` | 预览、标注剪贴板 |
+| `<project>/.agents/skills/agent-ready-repository/` | 零上下文 Agent 仓库审计与整改 |
 
 开发引擎时可用符号链接（链到引擎源码，改完即生效）：
 
@@ -40,10 +43,11 @@ spec-anchor skills install --link
 | 技能 | 用途 |
 |------|------|
 | `spec-anchor` | 预览、标注剪贴板、verify/dev |
+| `agent-ready-repository` | 仓库信息架构审计、分轮整改、普通与较轻量 Agent 验收 |
 
 ## 引擎更新后
 
 ```bash
-cd spec-anchor && npm run build
+cd spec-anchor && corepack pnpm run build
 cd my-project && spec-anchor skills install
 ```

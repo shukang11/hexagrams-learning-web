@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="zen-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>五行生克与时序旺相休囚死 · 易道研习</title>
+
+  <!-- 设计基线：唯一设计契约源 = 根 DESIGN.md；样式实现支柱 = _tokens.css（sa-* token，对齐 apps/web global.css） -->
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/docs/topics/learning-path/00-index.md" />
+
+  <style>
+    /* ==========================================================================
+       严格对齐 DESIGN.md 规范：
+       1. 侧边栏吸顶固定 (sticky) 随视口自适应伸展，上下高度充分利用视口 (calc(100vh - 100px))。
+       2. 「本文导读」固定高度，「全局研习大纲」高度自然铺开，到底时自然底部对齐并可自滚，无需局促在小高度内。
+       3. 全量采用语义 token：var(--sa-*)，禁用裸色值。
+       ========================================================================== */
+
+    body {
+      background: var(--sa-bg);
+      color: var(--sa-text);
+      font-family: var(--sa-font-sans);
+      line-height: var(--sa-leading-copy);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 顶部通栏导航 */
+    .proto-navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--sa-space-3) var(--sa-space-5);
+      background: var(--sa-surface);
+      border-bottom: 1px solid var(--sa-line);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      text-decoration: none;
+      color: var(--sa-text);
+    }
+    .logo-seal {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--sa-accent);
+      border-radius: var(--sa-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sa-accent);
+      font-weight: 700;
+      font-family: var(--sa-font-serif);
+      background: var(--sa-bg-soft);
+    }
+    .proto-nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .proto-nav-links a {
+      text-decoration: none;
+      color: var(--sa-muted);
+      font-size: var(--sa-text-label);
+      padding: 6px 12px;
+      border-radius: var(--sa-radius-md);
+      transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  background-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .proto-nav-links a:hover,
+    .proto-nav-links a.active {
+      color: var(--sa-accent);
+      background: var(--sa-bg-soft);
+      font-weight: 600;
+    }
+
+    .proto-status-banner {
+      background: var(--sa-bg-soft);
+      border-bottom: 1px solid var(--sa-line);
+      padding: var(--sa-space-2) var(--sa-space-5);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .proto-status-banner a {
+      color: var(--sa-accent);
+      text-decoration: none;
+    }
+
+    /* 宽阔正文主体 (840px+) + 右侧自然伸展的 Fixed 侧边栏 (300px) */
+    .article-layout-grid {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: var(--sa-space-6) var(--sa-space-4) var(--sa-space-8);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: var(--sa-space-6);
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .article-layout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .article-sticky-sidebar {
+        display: none;
+      }
+    }
+
+    /* 正文主体卡片 */
+    .article-main-card {
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-lg);
+      padding: var(--sa-space-7) var(--sa-space-7);
+    }
+
+    @media (max-width: 640px) {
+      .article-main-card {
+        padding: var(--sa-space-5) var(--sa-space-4);
+      }
+    }
+
+    /* 顶部面包屑与标题区 */
+    .post-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      margin-bottom: var(--sa-space-3);
+    }
+    .post-breadcrumb a {
+      color: var(--sa-muted);
+      text-decoration: none;
+    }
+    .post-breadcrumb a:hover {
+      color: var(--sa-accent);
+    }
+    .post-title {
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-display);
+      line-height: var(--sa-leading-display);
+      font-weight: 700;
+      color: var(--sa-text);
+      margin: 0 0 var(--sa-space-3);
+    }
+    .post-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sa-space-3);
+      padding-bottom: var(--sa-space-4);
+      margin-bottom: var(--sa-space-5);
+      border-bottom: 1px solid var(--sa-line);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+    }
+    .meta-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-full);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-accent);
+      font-weight: 600;
+    }
+
+    /* 优雅 Markdown 渲染体系 */
+    .prose-content {
+      font-size: var(--sa-text-copy);
+      line-height: 1.85;
+      color: var(--sa-text);
+    }
+    .prose-content p {
+      margin: 0 0 var(--sa-space-4);
+    }
+    .prose-content strong {
+      color: var(--sa-text);
+      font-weight: 700;
+    }
+
+    /* 经典文言典籍引言框 */
+    .classic-quote-box {
+      margin: var(--sa-space-5) 0;
+      padding: var(--sa-space-4) var(--sa-space-5);
+      background: var(--sa-bg-soft);
+      border-left: 3px solid var(--sa-accent);
+      border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+    }
+    .quote-source-line {
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-heading);
+      line-height: var(--sa-leading-heading);
+      font-weight: 600;
+      color: var(--sa-accent);
+      margin-bottom: var(--sa-space-2);
+    }
+    .quote-author {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      text-align: right;
+    }
+
+    .prose-content h2 {
+      font-family: var(--sa-font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: var(--sa-leading-heading);
+      color: var(--sa-text);
+      margin: var(--sa-space-7) 0 var(--sa-space-3);
+      padding-bottom: var(--sa-space-2);
+      border-bottom: 1px solid var(--sa-line);
+      scroll-margin-top: 80px;
+    }
+
+    /* 数据对照表专业美化 */
+    .table-responsive-wrapper {
+      margin: var(--sa-space-5) 0;
+      overflow-x: auto;
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      background: var(--sa-bg-soft);
+    }
+    .wuxing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--sa-text-label);
+      text-align: left;
+    }
+    .wuxing-table th {
+      background: var(--sa-surface);
+      color: var(--sa-text);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      font-weight: 700;
+      border-bottom: 1px solid var(--sa-line);
+      white-space: nowrap;
+    }
+    .wuxing-table td {
+      padding: var(--sa-space-3) var(--sa-space-4);
+      border-bottom: 1px solid var(--sa-line);
+      color: var(--sa-text);
+    }
+    .wuxing-table tr:last-child td {
+      border-bottom: none;
+    }
+    .wuxing-table tr:hover td {
+      background: var(--sa-surface);
+    }
+
+    /* 知识点强调 Callout 卡片 */
+    .callout-insight {
+      margin: var(--sa-space-5) 0;
+      padding: var(--sa-space-4) var(--sa-space-5);
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+    }
+    .callout-insight-title {
+      font-size: var(--sa-text-label);
+      font-weight: 700;
+      color: var(--sa-accent);
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      margin-bottom: var(--sa-space-2);
+    }
+
+    /* 关联卦象联动区块 */
+    .related-hex-dock {
+      margin: var(--sa-space-6) 0 var(--sa-space-4);
+      padding: var(--sa-space-4);
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+    }
+    .dock-title {
+      font-size: var(--sa-text-label);
+      font-weight: 700;
+      color: var(--sa-accent);
+      margin-bottom: var(--sa-space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+    }
+    .dock-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--sa-space-3);
+    }
+    .dock-card {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      text-decoration: none;
+      color: var(--sa-text);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .dock-card:hover {
+      border-color: var(--sa-accent);
+      transform: translateY(-2px);
+    }
+    .dock-card-symbol {
+      font-size: 2.2rem;
+      color: var(--sa-accent);
+      line-height: 1;
+    }
+    .dock-card-name {
+      font-weight: 700;
+      font-size: var(--sa-text-label);
+      margin-bottom: 2px;
+      color: var(--sa-text);
+    }
+    .dock-card-desc {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      line-height: var(--sa-leading-meta);
+    }
+
+    /* 底部上下一篇导读条 */
+    .article-pager-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sa-space-4);
+      margin-top: var(--sa-space-7);
+      padding-top: var(--sa-space-5);
+      border-top: 1px solid var(--sa-line);
+    }
+    @media (max-width: 600px) {
+      .article-pager-footer {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pager-box {
+      padding: var(--sa-space-3) var(--sa-space-4);
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      text-decoration: none;
+      color: var(--sa-text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .pager-box:hover {
+      border-color: var(--sa-accent);
+      background: var(--sa-surface);
+    }
+    .pager-label {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pager-title {
+      font-weight: 700;
+      font-size: var(--sa-text-label);
+      color: var(--sa-accent);
+    }
+
+    /* ==========================================================================
+       优化后：自适应全高度吸顶侧边栏（Sticky Viewport Sidebar）
+       1. 占满整个可视高度：height: calc(100vh - 96px)，底部自然与视口底边缘对齐；
+       2. 上部「本文导读」自适应高度；
+       3. 下部「全局研习大纲」使用 flex: 1 填满剩余所有空间，极限高度被完全释放，
+          篇目多时在侧栏内原生无缝平滑自滚，读者永远不需要在狭窄的几厘米小格子里局促翻找！
+       ========================================================================== */
+    .article-sticky-sidebar {
+      position: sticky;
+      top: 76px;
+      height: calc(100vh - 96px); /* 撑满屏幕高度，底部与视图底部完美对齐 */
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-4);
+    }
+
+    /* 侧边栏卡片统一标准底座 */
+    .side-card {
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-4);
+    }
+
+    /* 上部：本文导读（自适应内容高度，不浪费空间） */
+    .side-card.toc-card {
+      flex-shrink: 0;
+    }
+
+    /* 下部：全局研习大纲（flex: 1 撑满剩余全部垂直空间，极限高度彻底解放！） */
+    .side-card.catalog-card {
+      flex: 1;
+      min-height: 0; /* 允许内部元素发生滚动 */
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-card-title {
+      font-size: var(--sa-text-meta);
+      font-weight: 700;
+      color: var(--sa-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: var(--sa-space-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--sa-line);
+      padding-bottom: var(--sa-space-2);
+      flex-shrink: 0;
+    }
+
+    /* 上部：当前篇目章节快速导航 (TOC) */
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 2px solid var(--sa-line);
+    }
+    .toc-item a {
+      display: block;
+      padding: 4px 0 4px var(--sa-space-3);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      text-decoration: none;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      line-height: var(--sa-leading-meta);
+    }
+    .toc-item a:hover,
+    .toc-item.active a {
+      color: var(--sa-accent);
+      font-weight: 600;
+      border-left: 2px solid var(--sa-accent);
+      margin-left: -2px;
+    }
+
+    /* 下部：大纲完整滚动视窗（充分利用到底部的所有空间） */
+    .global-catalog-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* 滚动条细化精致美化 */
+    .global-catalog-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .global-catalog-scroll::-webkit-scrollbar-thumb {
+      background: var(--sa-line);
+      border-radius: 4px;
+    }
+    .global-catalog-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--sa-accent);
+    }
+
+    .catalog-stage-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sa-muted);
+      padding: 6px 6px 2px;
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+    .catalog-list {
+      list-style: none;
+      margin: 0 0 6px;
+      padding: 0;
+    }
+    .catalog-item a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      color: var(--sa-muted);
+      text-decoration: none;
+      border-radius: var(--sa-radius-sm);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      line-height: 1.4;
+    }
+    .catalog-item a:hover {
+      background: var(--sa-bg-soft);
+      color: var(--sa-text);
+    }
+    .catalog-item.active a {
+      background: var(--sa-bg-soft);
+      color: var(--sa-accent);
+      font-weight: 700;
+    }
+    .catalog-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: var(--sa-radius-full);
+      background: currentColor;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="proto-navbar">
+    <a href="index.html" class="proto-brand">
+      <div class="logo-seal">易</div>
+      <div class="sa-type-heading" style="margin:0;">周易策问</div>
+    </a>
+    <ul class="proto-nav-links">
+      <li><a href="start.html">起卦推演</a></li>
+      <li><a href="gua-index.html">64卦速查</a></li>
+      <li><a href="learn.html" class="active">易道研习</a></li>
+      <li><a href="history.html">实证档案</a></li>
+    </ul>
+    <div>
+      <span style="font-size:var(--sa-text-meta); color:var(--sa-accent); font-weight:600;">☯ 观象玄黑 (Zen-Dark)</span>
+    </div>
+  </header>
+
+  <div class="proto-status-banner">
+    <span>📖 <strong>易道研习精读文章页原型</strong> · 对应规格：<a href="/docs/topics/learning-path/00-index.md">docs/topics/learning-path/00-index.md</a></span>
+    <span>💡 视口底端对齐：全高吸顶双层面板（上：本文章节导读，下：自适应撑满剩余高度的全局大纲）</span>
+  </div>
+
+  <!-- 两栏自适应黄金网格 -->
+  <div class="article-layout-grid">
+
+    <!-- 左侧：宽阔的正文主体卡片 (充分舒展，不再被双侧夹挤) -->
+    <main class="article-main-card">
+      
+      <!-- 头部元信息 -->
+      <nav class="post-breadcrumb">
+        <a href="learn.html">易道研习</a>
+        <span>/</span>
+        <span>第一阶 · 哲学本源</span>
+        <span>/</span>
+        <span>象数原理</span>
+      </nav>
+
+      <h1 class="post-title">五行生克与时序旺相休囚死</h1>
+
+      <div class="post-meta-bar">
+        <span class="meta-tag-badge">经典易理</span>
+        <span>撰文：周易策问研学组</span>
+        <span>•</span>
+        <span>源自：<code>gua/01_基础概念/五行.md</code></span>
+        <span>•</span>
+        <span>阅读时长：约 6 分钟</span>
+      </div>
+
+      <!-- Markdown 正文渲染区 -->
+      <div class="prose-content">
+        <p>
+          五行学说是中国古代朴素唯物主义哲学对自然界动态平衡机制的高度概括。五行（金、木、水、火、土）绝非五种僵死的物理元素，而是<strong>五种具有特定时空节律与能量运动趋向的势能场</strong>。
+        </p>
+
+        <!-- 经典文言引用 -->
+        <div class="classic-quote-box">
+          <div class="quote-source-line">
+            “木曰曲直，火曰炎上，土爰稼穑，金曰从革，水曰润下。”
+          </div>
+          <div class="quote-author">——《尚书·洪范》</div>
+        </div>
+
+        <h2 id="sec-1">一、 五行生克循环与动态制衡机制</h2>
+        <p>
+          在周易体系中，万物不孤立存在，五行之间通过“相生”赋予生命力，通过“相克”确立秩序边界，形成一个动态的闭环生态：
+        </p>
+        <p>
+          <strong>相生法则（化育生发）</strong>：木生火（木燃薪炽），火生土（灰烬为地），土生金（聚石成矿），金生水（熔冶成液/凝露为川），水生木（润泽滋荣）。生我者为父母，我生者为子孙。<br/>
+          <strong>相克法则（秩序边界）</strong>：刚克柔，专胜散，精胜坚。水克火，火克金，金克木，木克土，土克水。克我者为官鬼（制约约束），我克者为妻财（驾驭掌控）。
+        </p>
+
+        <!-- 规范排版五行生克表 -->
+        <div class="table-responsive-wrapper">
+          <table class="wuxing-table">
+            <thead>
+              <tr>
+                <th>本位五行</th>
+                <th>生我者（生机之源）</th>
+                <th>我生者（才智才华）</th>
+                <th>克我者（压力纪律）</th>
+                <th>我克者（掌控资源）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>木（曲直·生发）</strong></td>
+                <td>水（滋养）</td>
+                <td>火（通明）</td>
+                <td>金（修剪规范）</td>
+                <td>土（固土吸纳）</td>
+              </tr>
+              <tr>
+                <td><strong>火（炎上·文明）</strong></td>
+                <td>木（助力）</td>
+                <td>土（沉淀）</td>
+                <td>水（熄灭警示）</td>
+                <td>金（熔铸革新）</td>
+              </tr>
+              <tr>
+                <td><strong>土（稼穑·承载）</strong></td>
+                <td>火（温煦）</td>
+                <td>金（孕育）</td>
+                <td>木（破土疏通）</td>
+                <td>水（防洪蓄洪）</td>
+              </tr>
+              <tr>
+                <td><strong>金（从革·决断）</strong></td>
+                <td>土（生养）</td>
+                <td>水（流通）</td>
+                <td>火（淬炼蜕变）</td>
+                <td>木（开拓立功）</td>
+              </tr>
+              <tr>
+                <td><strong>水（润下·潜藏）</strong></td>
+                <td>金（化生）</td>
+                <td>木（导流）</td>
+                <td>土（堤坝约束）</td>
+                <td>火（映照功绩）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="sec-2">二、 四时节令与旺相休囚死</h2>
+        <p>
+          五行的能量强弱绝非恒定，而是受四时春、夏、秋、冬的地球公转节奏所支配。古人将其能量状态细分为五个层级：
+        </p>
+        
+        <!-- 重点卡片 -->
+        <div class="callout-insight">
+          <div class="callout-insight-title">
+            <span>💡</span>
+            <span>时空能量五阶递变定律</span>
+          </div>
+          <div style="font-size:var(--sa-text-label); line-height:var(--sa-leading-copy); color: var(--sa-text);">
+            • <strong>旺（当令）</strong>：处于时空主场，能量顶峰（如春季木当令，木最旺）。<br/>
+            • <strong>相（次旺）</strong>：生我或我生之气，潜力无穷（如春季水为相，火亦渐生）。<br/>
+            • <strong>休（功退）</strong>：生旺之后元气大伤，退休休养（如春季水为休）。<br/>
+            • <strong>囚（受制）</strong>：受旺者所克制，处境极其被动（如春季金克木，但木盛金缺，金受囚）。<br/>
+            • <strong>死（极绝）</strong>：被当令克伐殆尽，无生机（如春季木旺极，土受重创为死）。
+          </div>
+        </div>
+
+        <!-- 关联卦象联动区块 -->
+        <div class="related-hex-dock">
+          <div class="dock-title">
+            <span>🔗</span>
+            <span>核心关联卦象（象数实证直达）</span>
+          </div>
+          <div class="dock-cards-grid">
+            <a href="gua-detail.html" class="dock-card">
+              <div class="dock-card-symbol">䷱</div>
+              <div>
+                <div class="dock-card-name">第 50 卦 · 火风鼎</div>
+                <div class="dock-card-desc">上离火、下巽木，木火相生之大成，正位凝命</div>
+              </div>
+            </a>
+            <a href="gua-detail.html" class="dock-card">
+              <div class="dock-card-symbol">䷰</div>
+              <div>
+                <div class="dock-card-name">第 49 卦 · 泽火革</div>
+                <div class="dock-card-desc">上兑金、下离火，水火金木剧烈相克，天地革而四时成</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <h2 id="sec-3">三、 现代战略决策中的五行生态博弈</h2>
+        <p>
+          在现代商业运营与个人博弈中，五行生克提供了不可多得的<strong>系统动力学（System Dynamics）模型</strong>：
+        </p>
+        <p>
+          一个组织如果只有强硬的合规与惩罚制度（<strong>金</strong>），而缺乏文化关怀与柔性润滑（<strong>水</strong>），组织必然在外部剧变时发生脆断；如果只有高亢的战略愿景（<strong>火</strong>），却缺乏扎实的底层现金流与日常交付（<strong>木、土</strong>），则愿景必然如无柴之火迅速熄灭。
+        </p>
+        <p>
+          观象问卦之本，正是为了<strong>看清自身处于“旺相”还是“休囚”，从而顺应天时，因势利导</strong>。
+        </p>
+      </div>
+
+      <!-- 底部上下一篇导读条 -->
+      <footer class="article-pager-footer">
+        <a href="article.html" class="pager-box">
+          <span class="pager-label">← 上一篇（前置基石）</span>
+          <span class="pager-title">01. 阴阳对立与动态消长</span>
+        </a>
+        <a href="article.html" class="pager-box" style="text-align:right;">
+          <span class="pager-label" style="justify-content:flex-end;">下一篇（时空建模） →</span>
+          <span class="pager-title">03. 天干地支与时空坐标</span>
+        </a>
+      </footer>
+
+    </main>
+
+    <!-- 右侧：自适应全高度吸顶侧边栏 (上下两层，到底对齐) -->
+    <aside class="article-sticky-sidebar">
+      
+      <!-- 上层：当前篇目章节导航 (TOC - 内容多大占多大) -->
+      <div class="side-card toc-card">
+        <div class="side-card-title">
+          <span>📑 本文导读</span>
+          <span style="font-size:0.75rem; color:var(--sa-muted);">章节直达</span>
+        </div>
+        <ul class="toc-list">
+          <li class="toc-item active"><a href="#sec-1">一、五行生克与制衡</a></li>
+          <li class="toc-item"><a href="#sec-2">二、四时旺相休囚死</a></li>
+          <li class="toc-item"><a href="#sec-3">三、现代战略决策博弈</a></li>
+        </ul>
+      </div>
+
+      <!-- 下层：全局研习大纲列表 (flex: 1 撑满视口剩余全部垂直高度，到底自然贴底) -->
+      <div class="side-card catalog-card">
+        <div class="side-card-title">
+          <span>📚 全局研习大纲</span>
+          <a href="learn.html" style="font-size:0.75rem; color:var(--sa-accent); text-decoration:none;">图谱 ➔</a>
+        </div>
+        
+        <div class="global-catalog-scroll">
+          <div class="catalog-stage-tag">第一阶 · 哲学本源</div>
+          <ul class="catalog-list">
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>01. 阴阳对立与消长</a></li>
+            <li class="catalog-item active"><a href="article.html"><span class="catalog-dot"></span>02. 五行生克与时序旺相</a></li>
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>03. 天干地支与时空坐标</a></li>
+          </ul>
+
+          <div class="catalog-stage-tag">第二阶 · 符号建模</div>
+          <ul class="catalog-list">
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>04. 先天与后天八卦方位</a></li>
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>05. 八卦爻象与爻变机理</a></li>
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>06. 六十四卦文王卦序</a></li>
+          </ul>
+
+          <div class="catalog-stage-tag">第三阶 · 应用推演</div>
+          <ul class="catalog-list">
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>07. 铜钱三掷正法起卦</a></li>
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>08. 朱熹启蒙断卦七则</a></li>
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>09. 现代决策三断模型</a></li>
+          </ul>
+
+          <div class="catalog-stage-tag">第四阶 · 实战心法</div>
+          <ul class="catalog-list">
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>10. 八宫六亲世应定点</a></li>
+            <li class="catalog-item"><a href="article.html"><span class="catalog-dot"></span>11. 梅花易数触机万象</a></li>
+          </ul>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+</body>
+</html>

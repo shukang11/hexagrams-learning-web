@@ -97,6 +97,7 @@ spec-anchor:
 | 路径 | 职责 |
 |------|------|
 | `docs/README.md` | 规格文档索引 |
+| `DESIGN.md`（根目录） | 设计规范：token、组件状态、文案与动效（token 实现在 `apps/web/src/styles/global.css`） |
 | `docs/architecture.md` | 薄总图：组成、主链路、扩展点表 |
 | `docs/topics/<kebab-case>/` | 产品规格唯一真源 |
 | `.agents/notes/` | 决策与提案 |

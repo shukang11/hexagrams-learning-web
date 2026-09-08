@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="zen-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>周易策问 · 观象制器与现代决策</title>
+
+  <!-- 设计基线：唯一设计契约源 = 根 DESIGN.md；样式实现支柱 = _tokens.css（sa-* token，对齐 apps/web global.css） -->
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/docs/topics/overview/00-index.md" />
+
+  <style>
+    /* ==========================================================================
+       首页美学全面重构：
+       严格对齐 DESIGN.md：
+       1. 拒绝算命风炫耀贴图与浮夸发光，回归东方文人典雅庄重的“观象玄黑”；
+       2. 规范字体角色：标题采用 Noto Serif SC 宋体书写感，正文采用 Noto Sans SC；
+       3. 规范语义 Token：var(--sa-*) 全量替代硬编码色值；
+       4. 增强留白与呼吸感，优化信息层级（意念起卦、三大读者路径、日课观象）。
+       ========================================================================== */
+
+    body {
+      background: var(--sa-bg);
+      color: var(--sa-text);
+      font-family: var(--sa-font-sans);
+      line-height: var(--sa-leading-copy);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 顶部通栏导航 */
+    .proto-navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--sa-space-3) var(--sa-space-5);
+      background: var(--sa-surface);
+      border-bottom: 1px solid var(--sa-line);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      text-decoration: none;
+      color: var(--sa-text);
+    }
+    .logo-seal {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--sa-accent);
+      border-radius: var(--sa-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sa-accent);
+      font-weight: 700;
+      font-family: var(--sa-font-serif);
+      background: var(--sa-bg-soft);
+    }
+    .proto-nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .proto-nav-links a {
+      text-decoration: none;
+      color: var(--sa-muted);
+      font-size: var(--sa-text-label);
+      padding: 6px 12px;
+      border-radius: var(--sa-radius-md);
+      transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  background-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .proto-nav-links a:hover,
+    .proto-nav-links a.active {
+      color: var(--sa-accent);
+      background: var(--sa-bg-soft);
+      font-weight: 600;
+    }
+
+    .proto-status-banner {
+      background: var(--sa-bg-soft);
+      border-bottom: 1px solid var(--sa-line);
+      padding: var(--sa-space-2) var(--sa-space-5);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .proto-status-banner a {
+      color: var(--sa-accent);
+      text-decoration: none;
+    }
+
+    /* 首页主容器 */
+    .home-hero-viewport {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: var(--sa-space-8) var(--sa-space-4) var(--sa-space-9);
+    }
+
+    /* 顶部文人宏观题眉与标语 */
+    .hero-header-center {
+      text-align: center;
+      margin-bottom: var(--sa-space-7);
+    }
+    .hero-subbadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-full);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-accent);
+      letter-spacing: 0.08em;
+      margin-bottom: var(--sa-space-3);
+    }
+    .hero-main-title {
+      font-family: var(--sa-font-serif);
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: var(--sa-leading-display);
+      font-weight: 700;
+      color: var(--sa-text);
+      letter-spacing: 0.04em;
+      margin: 0 0 var(--sa-space-3);
+    }
+    .hero-subtitle {
+      font-size: var(--sa-text-copy);
+      color: var(--sa-muted);
+      max-width: 620px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+
+    /* 核心策问输入与起卦意图工作台 */
+    .query-console-card {
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-lg);
+      padding: var(--sa-space-6) var(--sa-space-6);
+      margin-bottom: var(--sa-space-7);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    @media (max-width: 640px) {
+      .query-console-card {
+        padding: var(--sa-space-5) var(--sa-space-4);
+      }
+    }
+
+    .query-input-row {
+      position: relative;
+      margin-bottom: var(--sa-space-4);
+    }
+    .query-main-input {
+      width: 100%;
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      color: var(--sa-text);
+      font-family: var(--sa-font-sans);
+      outline: none;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      box-sizing: border-box;
+    }
+    .query-main-input:focus {
+      border-color: var(--sa-accent);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+    .query-main-input::placeholder {
+      color: var(--sa-muted);
+      opacity: 0.8;
+    }
+
+    /* 常见情境快捷意图标签 */
+    .intent-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: var(--sa-space-5);
+    }
+    .intent-label {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      margin-right: 4px;
+    }
+    .intent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-full);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .intent-chip:hover {
+      border-color: var(--sa-accent);
+      color: var(--sa-text);
+      background: var(--sa-surface);
+    }
+
+    /* 主操作按钮组 */
+    .cta-actions-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      flex-wrap: wrap;
+    }
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: var(--sa-accent);
+      color: #101216;
+      font-weight: 700;
+      font-size: var(--sa-text-copy);
+      text-decoration: none;
+      border-radius: var(--sa-radius-md);
+      transition: background-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      border: none;
+      cursor: pointer;
+    }
+    .btn-hero-primary:hover {
+      background: var(--sa-accent-soft);
+      transform: translateY(-1px);
+    }
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 22px;
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      color: var(--sa-text);
+      font-size: var(--sa-text-copy);
+      text-decoration: none;
+      border-radius: var(--sa-radius-md);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .btn-hero-secondary:hover {
+      border-color: var(--sa-accent);
+      color: var(--sa-accent);
+    }
+
+    /* 今日日课观象卡片 (Daily Zen Card) */
+    .daily-zen-card {
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-lg);
+      padding: var(--sa-space-5) var(--sa-space-6);
+      margin-bottom: var(--sa-space-7);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sa-space-5);
+      flex-wrap: wrap;
+    }
+    .daily-zen-left {
+      flex: 1;
+      min-width: 280px;
+    }
+    .daily-badge-title {
+      font-size: var(--sa-text-meta);
+      font-weight: 700;
+      color: var(--sa-accent);
+      letter-spacing: 0.05em;
+      margin-bottom: var(--sa-space-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .daily-gua-headline {
+      font-family: var(--sa-font-serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--sa-text);
+      margin: 0 0 var(--sa-space-2);
+    }
+    .daily-gua-text {
+      font-size: var(--sa-text-label);
+      color: var(--sa-muted);
+      line-height: var(--sa-leading-copy);
+      margin-bottom: var(--sa-space-2);
+    }
+    .daily-quote-pill {
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-label);
+      color: var(--sa-accent);
+      font-style: italic;
+    }
+
+    .daily-zen-right {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-4);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      text-decoration: none;
+      color: inherit;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .daily-zen-right:hover {
+      border-color: var(--sa-accent);
+      transform: translateY(-2px);
+    }
+    .daily-hex-symbol {
+      font-size: 3rem;
+      color: var(--sa-accent);
+      line-height: 1;
+    }
+    .daily-link-text {
+      font-size: var(--sa-text-label);
+      font-weight: 700;
+      color: var(--sa-text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 三大路径分流专区 (The 3 Reader Paths) */
+    .section-intro-header {
+      margin-bottom: var(--sa-space-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .section-intro-title {
+      font-family: var(--sa-font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--sa-text);
+      margin: 0;
+    }
+    .section-intro-sub {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+    }
+
+    .paths-cards-deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--sa-space-4);
+      margin-bottom: var(--sa-space-8);
+    }
+    .path-hub-card {
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-lg);
+      padding: var(--sa-space-5);
+      text-decoration: none;
+      color: var(--sa-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .path-hub-card:hover {
+      border-color: var(--sa-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .path-card-top {
+      margin-bottom: var(--sa-space-4);
+    }
+    .path-code-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--sa-accent);
+      margin-bottom: var(--sa-space-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .path-card-title {
+      font-family: var(--sa-font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--sa-text);
+      margin: 0 0 var(--sa-space-2);
+    }
+    .path-card-summary {
+      font-size: var(--sa-text-label);
+      color: var(--sa-muted);
+      line-height: var(--sa-leading-copy);
+    }
+    .path-card-foot {
+      font-size: var(--sa-text-meta);
+      font-weight: 600;
+      color: var(--sa-accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-top: 1px solid var(--sa-line);
+      padding-top: var(--sa-space-3);
+    }
+
+    /* 原型页面索引底栏 */
+    .proto-footer-matrix {
+      padding-top: var(--sa-space-6);
+      border-top: 1px solid var(--sa-line);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      text-align: center;
+    }
+    .proto-footer-matrix a {
+      color: var(--sa-muted);
+      text-decoration: none;
+      margin: 0 8px;
+    }
+    .proto-footer-matrix a:hover {
+      color: var(--sa-accent);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部通栏导航 -->
+  <header class="proto-navbar">
+    <a href="index.html" class="proto-brand">
+      <div class="logo-seal">易</div>
+      <div class="sa-type-heading" style="margin:0;">周易策问</div>
+    </a>
+    <ul class="proto-nav-links">
+      <li><a href="start.html">起卦推演</a></li>
+      <li><a href="gua-index.html">64卦速查</a></li>
+      <li><a href="learn.html">易道研习</a></li>
+      <li><a href="history.html">实证档案</a></li>
+    </ul>
+    <div>
+      <span style="font-size:var(--sa-text-meta); color:var(--sa-accent); font-weight:600;">☯ 观象玄黑 (Zen-Dark)</span>
+    </div>
+  </header>
+
+  <!-- 规格锚点信息栏 -->
+  <div class="proto-status-banner">
+    <span>💡 <strong>系统总览与全景门户原型</strong> · 对应规格：<a href="/docs/topics/overview/00-index.md">docs/topics/overview/00-index.md</a></span>
+    <span>对齐 DESIGN.md：典雅克制文人美学 · 拒绝浮夸炫耀装饰 · 全语义 Token 驱动</span>
+  </div>
+
+  <main class="home-hero-viewport">
+
+    <!-- 顶部庄重标语区 -->
+    <div class="hero-header-center">
+      <div class="hero-subbadge">
+        <span>☯</span>
+        <span>先立足决策 · 依象数推演 · 凭 AI 参赞</span>
+      </div>
+      <h1 class="hero-main-title">知微见几 · 观象制器</h1>
+      <p class="hero-subtitle">
+        融通传统象数义理与当代博弈决策框架。提供仪式感起卦、势能与转机三断看板、AI 结构化策问与系统化易道研学图谱。
+      </p>
+    </div>
+
+    <!-- 问事起卦中心控制台 (Hero Query Console) -->
+    <section class="query-console-card">
+      <div class="query-input-row">
+        <input 
+          type="text" 
+          class="query-main-input" 
+          id="questionInput" 
+          placeholder="凝神静气，输入心中所占之事，例如：近期工作调动或业务方向抉择..."
+          value="换工作去新团队的势能与风险如何？"
+        />
+      </div>
+
+      <!-- 快捷情境标签 -->
+      <div class="intent-chips-row">
+        <span class="intent-label">快捷情境：</span>
+        <span class="intent-chip" onclick="fillQuestion('求职发展与团队转型前景？')">💼 事业发展</span>
+        <span class="intent-chip" onclick="fillQuestion('业务重组与商业投资决策？')">📈 商业投资</span>
+        <span class="intent-chip" onclick="fillQuestion('两性关系走向与相处指导？')">🕊 情感关系</span>
+        <span class="intent-chip" onclick="fillQuestion('当前困顿局面的突破抓手何在？')">⚡ 困局破局</span>
+        <span class="intent-chip" onclick="fillQuestion('日常修己与当下心性能量观照？')">🪞 每日省思</span>
+      </div>
+
+      <!-- 主行动按钮 -->
+      <div class="cta-actions-row">
+        <a href="start.html" class="btn-hero-primary" onclick="goToStartWithQuestion(event)">
+          <span>凝神起卦</span>
+          <span>→</span>
+        </a>
+        <a href="gua-index.html" class="btn-hero-secondary">
+          <span>速查 64 卦罗盘</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 今日观象推荐 (Daily Zen Card) -->
+    <section class="daily-zen-card">
+      <div class="daily-zen-left">
+        <div class="daily-badge-title">
+          <span>📅</span>
+          <span>今日观照 · 象数日课</span>
+        </div>
+        <h2 class="daily-gua-headline">第 50 卦 【火风鼎】· 正位凝命</h2>
+        <div class="daily-gua-text">
+          木上有火，燃木煮物。喻示去旧立新、重塑秩序之时，宜定准核心权责，虚怀借力，汇聚四方贤才。
+        </div>
+        <div class="daily-quote-pill">
+          “鼎，君子以正位凝命。” ——《大象传》
+        </div>
+      </div>
+
+      <a href="gua-detail.html" class="daily-zen-right">
+        <div class="daily-hex-symbol">䷱</div>
+        <div>
+          <div style="font-size:0.75rem; color:var(--sa-muted); margin-bottom:2px;">上离下巽 · 巽木离火</div>
+          <div class="daily-link-text">
+            <span>精读卦义</span>
+            <span>➔</span>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- 三大读者路径专区 (The 3 Reader Paths) -->
+    <div class="section-intro-header">
+      <h2 class="section-intro-title">易道研习与推演矩阵</h2>
+      <div class="section-intro-sub">三大路径互为锚点，闭环打通</div>
+    </div>
+
+    <section class="paths-cards-deck">
+      
+      <!-- 路径 A: 遇卦策问 -->
+      <a href="start.html" class="path-hub-card">
+        <div class="path-card-top">
+          <div class="path-code-tag">
+            <span>⚡</span>
+            <span>路径 A · 遇卦决策闭环</span>
+          </div>
+          <h3 class="path-card-title">凝神起卦与 AI 策问</h3>
+          <p class="path-card-summary">
+            拟真三掷铜钱与自下而上排爻。自动生成本变对比，朱熹启蒙法则主断，提取【势能定性 / 核心转机 / 行动心法】，一键生成多视角 AI 对话 Prompt。
+          </p>
+        </div>
+        <div class="path-card-foot">
+          <span>进入起卦仪式</span>
+          <span>➔</span>
+        </div>
+      </a>
+
+      <!-- 路径 B: 系统研习 -->
+      <a href="learn.html" class="path-hub-card">
+        <div class="path-card-top">
+          <div class="path-code-tag">
+            <span>📖</span>
+            <span>路径 B · 零基础阶梯研读</span>
+          </div>
+          <h3 class="path-card-title">易道知识图谱与长文</h3>
+          <p class="path-card-summary">
+            四阶递进阶梯：从阴阳哲学、五行旺相休囚、干支时空坐标到六十四卦卦序与经传精读。沉浸式专注排版，彻底告别死记硬背。
+          </p>
+        </div>
+        <div class="path-card-foot">
+          <span>开启系统研习</span>
+          <span>➔</span>
+        </div>
+      </a>
+
+      <!-- 路径 C: 象数速查 -->
+      <a href="gua-index.html" class="path-hub-card">
+        <div class="path-card-top">
+          <div class="path-code-tag">
+            <span>🔍</span>
+            <span>路径 C · 工具与罗盘速查</span>
+          </div>
+          <h3 class="path-card-title">64卦与数理速查罗盘</h3>
+          <p class="path-card-summary">
+            提供文王六十四卦卡片流与 8×8 上下经卦交叉坐标方阵。毫秒级拼音/五行检索，单卦集成错、综、互、变四维空间图谱。
+          </p>
+        </div>
+        <div class="path-card-foot">
+          <span>查阅 64 卦方阵</span>
+          <span>➔</span>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- 原型底层快速切换 -->
+    <footer class="proto-footer-matrix">
+      <div style="margin-bottom:8px;">周易策问与研学平台 · 原型页面导航清单</div>
+      <div>
+        <a href="index.html">01. 门户首页</a> |
+        <a href="start.html">02. 起卦仪式</a> |
+        <a href="result.html">03. 决策看板</a> |
+        <a href="gua-index.html">04. 64卦速查</a> |
+        <a href="gua-detail.html">05. 单卦全景</a> |
+        <a href="learn.html">06. 知识大纲</a> |
+        <a href="article.html">07. 研读长文</a> |
+        <a href="history.html">08. 实证档案</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    function fillQuestion(text) {
+      document.getElementById('questionInput').value = text;
+    }
+
+    function goToStartWithQuestion(e) {
+      e.preventDefault();
+      const q = document.getElementById('questionInput').value.trim();
+      try {
+        localStorage.setItem('hlw_current_question', q || '换工作去新团队的势能与风险如何？');
+      } catch (err) {}
+      window.location.href = 'start.html';
+    }
+  </script>
+
+</body>
+</html>

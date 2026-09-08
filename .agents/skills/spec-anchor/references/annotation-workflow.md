@@ -26,6 +26,14 @@
 
 **不强制** DOM → 行号。原型改版后 runtime 可能 stale；`content` 与 `links` 仍有效。
 
+### 文档标注：权威坐标为 `line-range`（源文件行号）
+
+- 新标注存 `{ type: 'line-range', start, end, quote }`：`start`/`end` 为 **Markdown 源文件真实行号**（含 frontmatter 偏移校正）；`quote` 为截短语块的韧性兜底（行漂移时做 stale 判定与内容找回），不是定位主依据
+- 预览渲染给块级元素打上 `data-line-start/end`，创建时反查行号、跳转时按行号高亮范围内所有重叠块
+- 多选相邻块合并为一个连续区间；跨区块（不邻接）保留多条 `line-range`
+- 剪贴板对 doc 标注：省略 `runtime.selector`（DOM 坐标对 Agent 无用）、不再生成 `sectionLines`；`sourcePath + line-range + content` 即完整定位（`searchTexts` 仅含短 quote 作为兜底）
+- 行号漂移时 `line-range` 判 stale，可用 `quote` 在源文件内找回；旧 `markdown-anchor-quote` 标注仍可解析与高亮
+
 ### 原型锚点（`proto-anchor-quote`）
 
 | 字段 | 含义 |
@@ -67,7 +75,7 @@
 
 | `hints` 字段 | 何时出现 | Agent 用法 |
 |--------------|----------|------------|
-| **sectionLines** | 有 `selector.anchor`（章节标题） | 优先读 `start`–`end` 整节 |
+| **sectionLines** | 有 `selector.anchor`（章节标题）；旧 `markdown-anchor-quote` 标注生成 | 优先读 `start`–`end` 整节；新 doc 标注直接用 `selector.line-range` 行号 |
 | **quoteExcerpt** | quote > 120 字 | 首尾摘录；完整见顶层 `selector.quote` |
 | **searchTexts** | 短 quote + anchor | 子串搜索；超长 quote 已省略 |
 | **lineHints** | 源文件命中 | 行号提示（`confidence: low` 时读上下文） |
@@ -78,10 +86,11 @@
 ### 解析优先级
 
 1. `content` / `agentHints` / `links`
-2. `hints.sectionLines`（章节行号）
-3. `hints.lineHints` / `hints.searchTexts`
-4. `hints.quoteExcerpt`
-5. `hints.runtime.selector`（理解预览意图；原型优先 `quote` / `anchor`）
+2. doc 标注 `selector` 的 `line-range`（源文件行号，直接按 `start`–`end` 打开）
+3. `hints.sectionLines`（旧标注章节行号）
+4. `hints.lineHints` / `hints.searchTexts`
+5. `hints.quoteExcerpt`
+6. `hints.runtime.selector`（理解预览意图；原型优先 `quote` / `anchor`）
 
 ### 粘贴后步骤
 

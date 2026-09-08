@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hexagrams Learning · 设计系统与组件工坊</title>
+
+  <!-- 设计基线：唯一设计契约源 = 根 DESIGN.md；样式实现支柱 = _tokens.css（sa-* token / 组件类，对齐 apps/web global.css）。 -->
+  <link rel="stylesheet" href="_tokens.css" />
+
+  <!-- 本页实现的规格（机读契约，隐藏）。 -->
+  <link rel="spec-anchor-spec" href="/DESIGN.md" />
+
+  <style>
+    /* ————————————————————————————————————————————————
+       “组件工坊”展示专属排版/状态微调样块（仅本页作用域，不污染 _tokens.css）。
+       这里只放“展示栅格抽象”，零件本体一律复用 _tokens.css 的 sa-* 类；不另起视觉语言。
+       ———————————————————————————————————————————————— */
+    html { scroll-behavior: smooth; }
+
+    .sw-head {
+      margin-bottom: var(--sa-space-5);
+    }
+    .sw-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      border: 1px solid var(--sa-accent);
+      border-radius: 4px;
+      color: var(--sa-accent);
+      letter-spacing: 0.12em;
+      margin-bottom: var(--sa-space-2);
+      font-family: var(--sa-font-serif);
+      background: rgba(184, 89, 51, 0.06);
+    }
+    html[data-theme="dark"] .sw-eyebrow,
+    html[data-theme="zen-dark"] .sw-eyebrow {
+      background: rgba(212, 175, 55, 0.12);
+      border-color: rgba(212, 175, 55, 0.5);
+      color: #f7d668;
+    }
+    .sw-head h1 {
+      margin: 0 0 var(--sa-space-2);
+      font-size: clamp(1.5rem, 3.4vw, 2.35rem);
+      letter-spacing: 0.04em;
+    }
+    .sw-head .sw-lede {
+      margin: 0;
+      max-width: 64ch;
+      font-size: var(--sa-text-label);
+      color: var(--sa-muted);
+      line-height: 1.7;
+    }
+    .sw-head code {
+      font-family: var(--sa-font-mono);
+      background: rgba(216, 200, 173, 0.3);
+      border-radius: 4px;
+      padding: 0.05rem 0.3rem;
+      font-size: 0.85em;
+    }
+
+    /* —— 分区标题 —— */
+    .sw-block { margin-bottom: var(--sa-space-6); }
+    .sw-block-title {
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-heading);
+      font-weight: 700;
+      margin: 0 0 var(--sa-space-3);
+      display: flex;
+      align-items: baseline;
+      gap: var(--sa-space-2);
+      flex-wrap: wrap;
+    }
+    .sw-block-title small {
+      font-family: var(--sa-font-sans);
+      font-weight: 400;
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+    }
+    .sw-block-title code {
+      font-family: var(--sa-font-mono);
+      font-weight: 400;
+      font-size: 0.85em;
+      background: rgba(216, 200, 173, 0.3);
+      border-radius: 4px;
+      padding: 0.02rem 0.3rem;
+      color: var(--sa-accent);
+    }
+    .sw-kicker {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      margin: 0 0 var(--sa-space-4);
+      line-height: 1.7;
+      max-width: 72ch;
+    }
+
+    /* —— 色彩 swatches —— */
+    .sw-swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: var(--sa-space-3);
+      margin-bottom: var(--sa-space-3);
+    }
+    .sw-swatch {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-2);
+      padding: var(--sa-space-3);
+      border-radius: var(--sa-radius-md);
+      border: 1px solid var(--sa-line);
+      background: var(--sa-surface);
+    }
+    .sw-swatch__chip {
+      height: 44px;
+      border-radius: var(--sa-radius-md);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+    }
+    .sw-swatch__name { font-size: var(--sa-text-label); font-weight: 600; color: var(--sa-text); }
+    .sw-swatch__role { font-size: var(--sa-text-meta); color: var(--sa-muted); }
+    .sw-swatch__val { font-family: var(--sa-font-mono); font-size: var(--sa-text-meta); color: var(--sa-accent); }
+
+    /* —— 排版展示 —— */
+    .sw-mono label { display: block; font-size: var(--sa-text-meta); color: var(--sa-muted); margin: 0 0 var(--sa-space-2); }
+
+    /* 排版行 */
+    .sw-type-row {
+      padding: var(--sa-space-4) 0;
+      border-bottom: 1px dashed var(--sa-line);
+      display: grid;
+      grid-template-columns: 172px 1fr;
+      gap: var(--sa-space-4);
+      align-items: baseline;
+    }
+    .sw-type-row:last-child { border-bottom: 0; }
+    @media (max-width: 600px) {
+      .sw-type-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+    .sw-type-row > em {
+      font-style: normal;
+      font-family: var(--sa-font-sans);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      text-align: right;
+    }
+    @media (max-width: 600px) { .sw-type-row > em { text-align: left; } }
+
+    /* —— 间距/圆角阶梯 —— */
+    .sw-scale { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .sw-scale__row { display: flex; align-items: center; gap: var(--sa-space-3); font-size: var(--sa-text-meta); color: var(--sa-muted); }
+    .sw-scale__bar { display: block; height: 10px; background: linear-gradient(90deg, var(--sa-accent), var(--sa-accent-soft)); border-radius: 3px; }
+
+    /* —— 按钮成组 / 状态排布 —— */
+    .sw-cluster { display: flex; flex-wrap: wrap; gap: var(--sa-space-4); align-items: center; margin: var(--sa-space-2) 0 var(--sa-space-4); }
+    .sw-cluster:last-child { margin-bottom: 0; }
+    .sw-cap {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      width: 100%;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      color: var(--sa-text);
+    }
+    .sw-cap::after { content: ""; }
+
+    /* 表单助手 */
+    .sw-form-half { display: flex; flex-wrap: wrap; gap: var(--sa-space-5); }
+    .sw-form-half > .sa-card { flex: 1 1 300px; }
+
+    .sw-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sa-space-3); }
+    .sw-nav-row { display: flex; gap: var(--sa-space-2); flex-wrap: wrap; align-items: center; }
+
+    /* —— 卦象：与真实组件 HexagramFigure 语义一致的线式渲染（尺寸同预设 lg/md/sm） —— */
+    .sa-hf {
+      --sa-hf-gap: 7px;
+      --sa-hf-h: 11px;
+      --sa-hf-w: 240px;
+      --sa-hf-yin-gap: 15px;
+      --sa-hf-pos-w: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-hf-gap);
+      width: var(--sa-hf-w);
+    }
+    .sa-hf--lg { --sa-hf-w: 288px; --sa-hf-gap: 8px; --sa-hf-h: 12px; --sa-hf-yin-gap: 16px; --sa-hf-pos-w: 40px; }
+    .sa-hf--md { --sa-hf-w: 240px; --sa-hf-gap: 7px; --sa-hf-h: 11px; --sa-hf-yin-gap: 15px; --sa-hf-pos-w: 36px; }
+    .sa-hf--sm { --sa-hf-w: 168px; --sa-hf-gap: 5px; --sa-hf-h: 10px; --sa-hf-yin-gap: 10px; --sa-hf-pos-w: 34px; }
+
+    .sa-hf__line { display: flex; align-items: center; gap: var(--sa-space-2); min-height: var(--sa-hf-h); }
+    .sa-hf__pos { width: var(--sa-hf-pos-w); text-align: right; font-family: var(--sa-font-sans); font-size: var(--sa-text-meta); color: var(--sa-muted); flex: 0 0 auto; }
+    .sa-hf__shape { flex: 1 1 auto; display: flex; align-items: center; min-height: var(--sa-hf-h); }
+    .sa-hf--yang .sa-hf__shape { }
+    .sa-hf__seg { height: var(--sa-hf-h); border-radius: 3px; background: var(--sa-text); flex: 1 1 40%; }
+    .sa-hf.is-yan .sa-hf__gap,
+    .sa-hf__gap { width: var(--sa-hf-yin-gap); flex: 0 0 auto; }
+    /* .sa-hf__seg--yang 整线 */
+    .sa-hf__seg--full { flex: 1 1 auto; }
+    .sa-hf .sa-hf__line.is-moving .sa-hf__seg { background: linear-gradient(180deg, var(--sa-accent-soft), var(--sa-accent)); }
+
+    /* 卦象标题与元信息 */
+    .sa-hfname { font-family: var(--sa-font-serif); font-weight: 700; font-size: var(--sa-text-heading); color: var(--sa-text); }
+    .sa-hfmeta { font-size: var(--sa-text-meta); color: var(--sa-muted); }
+
+    /* —— 对比面板 / “变”印章 —— */
+    .sw-compare {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: var(--sa-space-6);
+      flex-wrap: wrap;
+    }
+    .sw-compare__col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sa-space-2); }
+    .sw-compare__col .sa-badge { margin-bottom: var(--sa-space-2); }
+    .sw-figcap { margin-top: var(--sa-space-2); }
+    .sw-figcap .sa-hfname { display: block; margin-bottom: 2px; }
+    .sw-seal-wrap { display: flex; align-items: center; min-width: 40px; justify-content: center; }
+    .sw-seal {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: inline-grid; place-items: center;
+      background: radial-gradient(circle at 30% 28%, var(--sa-accent-soft), var(--sa-accent));
+      color: var(--sa-surface); font-family: var(--sa-font-serif); font-weight: 700; font-size: 1.3rem;
+      box-shadow: 0 6px 14px rgba(184, 89, 51, 0.3);
+    }
+
+    /* —— 尺寸三档对比 —— */
+    .sw-size-grid { display: flex; flex-wrap: wrap; gap: var(--sa-space-7); align-items: flex-end; }
+    .sw-size-grid > div { display: flex; flex-direction: column; gap: var(--sa-space-2); }
+    .sw-size-tag { font-size: var(--sa-text-meta); color: var(--sa-muted); }
+
+    /* —— 沙盒（六爻快速调整） —— */
+    .sw-sandbox { display: flex; flex-direction: column; gap: var(--sa-space-5); }
+    .sw-sandbox__control {
+      display: flex; flex-wrap: wrap; gap: var(--sa-space-4); align-items: flex-end;
+      padding-bottom: var(--sa-space-4); border-bottom: 1px dashed var(--sa-line);
+    }
+    .sw-line-pick { display: flex; flex-direction: column; gap: 6px; min-width: 136px; }
+    .sw-line-pick > span { font-size: var(--sa-text-meta); color: var(--sa-muted); }
+    .sw-line-pick select {
+      min-height: var(--sa-tap-target); padding: 0.4rem 0.55rem; border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md); background: var(--sa-surface); color: var(--sa-text);
+      font: inherit; font-size: var(--sa-text-label); font-family: var(--sa-font-sans);
+    }
+    /* 动爻不“只靠颜色”：在位标后加“动”字诀 */
+    .sa-hf__line.is-moving .sa-hf__pos::after {
+      content: "·动"; font-weight: 700;
+    }
+    .sw-sandbox__result { display: flex; flex-wrap: wrap; gap: var(--sa-space-6); align-items: stretch; justify-content: center; }
+    .sw-sandbox__side { display: flex; flex-direction: column; align-items: center; gap: var(--sa-space-2); text-align: center; }
+    .sw-sandbox__livedata { width: 100%; margin-top: var(--sa-space-1); }
+    .sw-status { font-size: var(--sa-text-label); color: var(--sa-muted); }
+    .sw-status b { color: var(--sa-text); font-weight: 600; }
+    .sw-live-caption { font-size: var(--sa-text-meta); color: var(--sa-accent); }
+
+    /* —— 反馈状态样块 —— */
+    .sw-alert-stack { display: grid; gap: var(--sa-space-3); }
+
+    /* 空状态 + KPI */
+    .sw-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sa-space-4); }
+    @media (max-width: 680px) { .sw-two { grid-template-columns: 1fr; } }
+    .sa-kpi { font-family: var(--sa-font-serif); font-size: 1.9rem; font-weight: 700; color: var(--sa-ok); line-height: 1.2; }
+    .sa-kpi small { font-size: 0.72em; color: var(--sa-muted); font-family: var(--sa-font-sans); font-weight: 400; }
+
+    .sw-skel-demo { display: grid; gap: var(--sa-space-3); }
+    .sw-skel-demo .sa-skeleton { height: 12px; }
+    .sw-skel-demo .is-title { height: 24px; width: 58%; }
+    .sw-skel-demo .is-short { width: 74%; }
+    .sw-skel-demo .is-btn { height: 44px; width: 120px; }
+
+    .sw-confirm { max-width: 480px; border-color: rgba(160, 48, 48, 0.38) !important; }
+    .sw-confirm .sw-caption { color: var(--sa-danger); font-weight: 600; }
+
+    /* —— 右上角明暗模式切换按钮 —— */
+    .sw-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--sa-space-4);
+      margin-bottom: var(--sa-space-4);
+    }
+    .sw-theme-toggle {
+      display: inline-flex;
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .sw-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--sa-muted);
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-family: var(--sa-font-sans);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .sw-mode-btn.is-active {
+      background: var(--sa-accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    html[data-theme="dark"] .sw-mode-btn.is-active,
+    html[data-theme="zen-dark"] .sw-mode-btn.is-active {
+      color: #0b0c10;
+    }
+  </style>
+</head>
+<body>
+  <!-- 唯一 h1 + 顶部说明 -->
+  <div class="sa-screen">
+    <main class="sa-main">
+
+      <div class="sw-header-row">
+        <header class="sw-head" style="margin-bottom: 0;">
+          <div class="sw-eyebrow">Design System Showcase · 纯中式</div>
+          <h1>设计系统与组件工坊</h1>
+          <p class="sw-lede">
+            纯中式六爻设计规范：经典素宣纸墨（浅色）与观象玄黑（暗色）。
+            所有颜色、间距、字号、动效一律读取 <code>_tokens.css</code>（对齐根 <code>DESIGN.md</code> 与
+            <code>global.css</code> 的语义 token），支持右上角 <strong>Dark / Light</strong> 实时无缝切换。
+          </p>
+        </header>
+
+        <!-- 右上角 Dark / Light 切换 -->
+        <div class="sw-theme-toggle" role="radiogroup" aria-label="明暗模式切换">
+          <button type="button" class="sw-mode-btn" data-theme-val="light" aria-label="浅色模式">
+            <span>☀️</span> 浅色 Light
+          </button>
+          <button type="button" class="sw-mode-btn is-active" data-theme-val="dark" aria-label="暗色模式">
+            <span>🌙</span> 暗色 Dark
+          </button>
+        </div>
+      </div>
+
+      <!-- Tablist（同源结构与 a11y）：key 固定为 tokens / base / domain / feedback，供 hash 深链 -->
+      <div class="sa-tabs" role="tablist" id="sw-tablist" aria-label="设计系统分区">
+        <button class="sa-tab-item is-active" role="tab" id="tab-tokens" aria-controls="panel-tokens" aria-selected="true" data-tab="tokens">
+          1 · 视觉基准 <span aria-hidden="true">Tokens</span>
+        </button>
+        <button class="sa-tab-item" role="tab" id="tab-base" aria-controls="panel-base" aria-selected="false" data-tab="base">
+          2 · 基础控件 <span aria-hidden="true">Base UI</span>
+        </button>
+        <button class="sa-tab-item" role="tab" id="tab-domain" aria-controls="panel-domain" aria-selected="false" data-tab="domain">
+          3 · 六爻核心 <span aria-hidden="true">Domain</span>
+        </button>
+        <button class="sa-tab-item" role="tab" id="tab-feedback" aria-controls="panel-feedback" aria-selected="false" data-tab="feedback">
+          4 · 反馈状态 <span aria-hidden="true">Feedback</span>
+        </button>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- TAB 1 · 视觉基准 (Tokens & Foundations)                          -->
+      <!-- ================================================================ -->
+      <section class="sa-tab-panel is-active" id="panel-tokens" role="tabpanel" aria-labelledby="tab-tokens">
+        <article class="sw-block">
+          <h2 class="sw-block-title">语义色彩系统 <small>DESIGN.md §1</small></h2>
+          <p class="sw-kicker">
+            宣纸暖底与焦墨沉香为主干，点睛金铜、朱砂赭红、竹青用作强调/危险/正向。
+            每一档都能在 <code>global.css :root</code> 找到对应的字段语义；禁止在组件里硬编码色值。
+          </p>
+          <div class="sw-swatches" role="list">
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-bg); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);"></span><span class="sw-swatch__name">宣纸底 --bg</span><span class="sw-swatch__role">页面底色</span><code class="sw-swatch__val">#f5f1e7</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-bg-soft); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);"></span><span class="sw-swatch__name">次级底 --bg-soft</span><span class="sw-swatch__role">分区底</span><code class="sw-swatch__val">#ece5d7</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-surface); box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);"></span><span class="sw-swatch__name">浮岛卡面 --surface</span><span class="sw-swatch__role">卡片/输入</span><code class="sw-swatch__val">#fffaf0</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-text);"></span><span class="sw-swatch__name">焦墨 --text</span><span class="sw-swatch__role">正文 / 爻线</span><code class="sw-swatch__val">#1d1a16</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-muted);"></span><span class="sw-swatch__name">次墨 --muted</span><span class="sw-swatch__role">辅助说明</span><code class="sw-swatch__val">#5b5349</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-accent);"></span><span class="sw-swatch__name">沉香 --accent</span><span class="sw-swatch__role">主操作 / 强调 / 动爻</span><code class="sw-swatch__val">#8c3f21</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-accent-soft);"></span><span class="sw-swatch__name">沉香次档 --accent-soft</span><span class="sw-swatch__role">悬停上浮</span><code class="sw-swatch__val">#b85933</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-line);"></span><span class="sw-swatch__name">边线初褐 --line</span><span class="sw-swatch__role">border / 分隔</span><code class="sw-swatch__val">#d8c8ad</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-ok);"></span><span class="sw-swatch__name">竹青 --ok</span><span class="sw-swatch__role">成功 / KPI</span><code class="sw-swatch__val">#2f6f4f</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-warn);"></span><span class="sw-swatch__name">点睛金铜 --warn</span><span class="sw-swatch__role">提示 / 次级强调</span><code class="sw-swatch__val">#b87333</code></div>
+            <div class="sw-swatch" role="listitem"><span class="sw-swatch__chip" style="background: var(--sa-danger);"></span><span class="sw-swatch__name">朱砂赭红 --danger</span><span class="sw-swatch__role">危险 / 破坏 / 错误</span><code class="sw-swatch__val">#a03030</code></div>
+          </div>
+          <p class="sw-kicker" style="margin-bottom:0">状态不靠颜色单举——同一时刻状态变更需叠加形状/文字/图标。交互色在四态（默认 / hover / active / disabled）里取档位内一步，见下文按钮与输入控件。</p>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">宋韵排版 <small>DESIGN.md §3 · 标题（宋）与正文（黑）分工，不互换</small></h2>
+          <div class="sa-card" style="padding-top: var(--sa-space-2); padding-bottom: var(--sa-space-2);">
+            <div class="sw-type-row">
+              <em>Display · 卦序 / hero</em>
+              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: clamp(1.5rem,3.4vw,2.3rem); letter-spacing:.05em; line-height:1.25;">时 · 元亨利贞</div>
+            </div>
+            <div class="sw-type-row">
+              <em>Heading · 区块标题</em>
+              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: var(--sa-text-heading); line-height:1.4;">彖曰，大哉乾元，万物资始乃统天</div>
+            </div>
+            <div class="sw-type-row">
+              <em>Copy · 正文</em>
+              <p style="font-family: var(--sa-font-sans); font-size: var(--sa-text-copy); line-height:1.8; margin:0; color:var(--sa-text);">潜龙勿用，见龙在田，夕惕若厉无咎——释文与叙述皆黑体克制，行高 ≥ 1.6。</p>
+            </div>
+            <div class="sw-type-row">
+              <em>Quote · 卦辞爻辞 / 经论引文</em>
+              <blockquote style="margin:0; text-align:right; font-family: var(--sa-font-serif); font-size: 1rem; line-height:1.7;">“天行健，君子以自强不息。”<span style="display:block; font-size:var(--sa-text-meta); color:var(--sa-muted); font-family:var(--sa-font-sans);" >——《乾》象曰</span></blockquote>
+            </div>
+            <div class="sw-type-row">
+              <em>Label · 表单标签</em>
+              <div style="font-family: var(--sa-font-sans); font-weight:500; font-size: var(--sa-text-label);">占问之事（必填）</div>
+            </div>
+            <div class="sw-type-row">
+              <em>Meta · 辅助考证小字</em>
+              <div style="font-family: var(--sa-font-sans); font-size: var(--sa-text-meta); color: var(--sa-muted);">2026 · 火风鼎 #50 · 二爻动 · 手动录入</div>
+            </div>
+            <div class="sw-type-row">
+              <em>Button · 按钮文字</em>
+              <div><button class="sa-btn sa-btn--primary">主要操作</button></div>
+            </div>
+          </div>
+          <p class="sw-kicker" style="margin-top: var(--sa-space-3); margin-bottom:0">宋体系标题加 <code>letter-spacing</code> 强调书写感；正文中文字重常归 400，行高 ≥ 1.6。</p>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">间距 / 圆角阶梯 <small>DESIGN.md §2 · 4px 基数</small></h2>
+          <div class="sa-card">
+            <ul class="sw-scale">
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 4px;"></span>--s1 · 4px <span class="sw-kicker" style="margin:0">图标与字、徽章内距</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 8px;"></span>--s2 · 8px <span class="sw-kicker" style="margin:0">组内元素默认</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 12px;"></span>--s3 · 12px <span class="sw-kicker" style="margin:0">组内大间隙 / 控件内距</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 16px;"></span>--s4 · 16px <span class="sw-kicker" style="margin:0">组间 / 卡片内边距默认</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 24px;"></span>--s5 · 24px <span class="sw-kicker" style="margin:0">区块内大分组</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 32px;"></span>--s6 · 32px <span class="sw-kicker" style="margin:0">板块之间</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 40px;"></span>--s7 · 40px <span class="sw-kicker" style="margin:0">重内容板块</span></li>
+              <li class="sw-scale__row"><span class="sw-scale__bar" style="width: 64px;"></span>--s8 · 64px <span class="sw-kicker" style="margin:0">大章节切换（慎用）</span></li>
+            </ul>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 2 · 基础控件 (Base UI)                                       -->
+      <!-- ================================================================ -->
+      <section class="sa-tab-panel" id="panel-base" role="tabpanel" aria-labelledby="tab-base" hidden>
+        <article class="sw-block">
+          <h2 class="sw-block-title">按钮全家族矩阵 <small>DESIGN.md §4.1 / §8 · Primary · Secondary · Ghost · Danger</small></h2>
+          <p class="sw-kicker">触控 ≥ 44px；悬停上浮（150ms），按下落定（active 沉降）；禁用低比对但不失辨识。状态变更不以颜色独白，另借形状/位移/文字。Hover / Active 可在本页直接体验。</p>
+          <div class="sa-card">
+            <div class="sw-cap">四变体 · 默认 / hover（悬停演示）/ active（按下）</div>
+            <div class="sw-cluster">
+              <button class="sa-btn sa-btn--primary">主操作 · 起卦</button>
+              <button class="sa-btn sa-btn--secondary">次要 · 复制卦象</button>
+              <button class="sa-btn sa-btn--ghost">朴素虚框 · 自定义</button>
+              <button class="sa-btn sa-btn--danger">破坏 · 清空历史</button>
+            </div>
+            <div class="sw-cap" style="margin-top: var(--sa-space-2);">禁用态（disabled · 低对比，不响应 hover）</div>
+            <div class="sw-cluster">
+              <button class="sa-btn sa-btn--primary" disabled>主操作（不可用）</button>
+              <button class="sa-btn sa-btn--secondary" disabled>次要（不可用）</button>
+              <button class="sa-btn sa-btn--ghost" disabled>虚框（不可用）</button>
+              <button class="sa-btn sa-btn--danger" disabled>清空（不可用）</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">表单控件 <small>DESIGN.md §6 · 金铜 Focus Ring / 朱砂错误态</small></h2>
+          <p class="sw-kicker">每个单行/多行/下拉必配 label；聚焦呈现温润沉香光晕（focus-visible），错误则朱砂淡底＋方向性提示；禁用用低对比而非纯色表达。样式均可点测。</p>
+          <div class="sa-card">
+            <div class="sw-form-half">
+              <div>
+                <h3 class="sw-cap" style="margin-bottom: var(--sa-space-3)">正常输入态</h3>
+                <div class="sa-field">
+                  <label for="inp-q">问卦事项</label>
+                  <input type="text" id="inp-q" value="春季求职发展" placeholder="静虑后下笔……" />
+                </div>
+                <div class="sa-field">
+                  <label for="sel-m">起卦方式</label>
+                  <select id="sel-m">
+                    <option>手动投币（铜钱三掷）</option>
+                    <option>电脑随机起卦</option>
+                    <option>报数起卦</option>
+                  </select>
+                </div>
+                <div class="sa-field">
+                  <label for="tx-a">背景备忘</label>
+                  <textarea id="tx-a" placeholder="记录起卦时的心境与具体背景……"></textarea>
+                </div>
+              </div>
+              <div>
+                <h3 class="sw-cap" style="margin-bottom: var(--sa-space-3)">错误态 · 禁用态</h3>
+                <div class="sa-field sa-field--error">
+                  <label for="inp-e">所问之事（校验失败）</label>
+                  <input type="text" id="inp-e" value="" placeholder="必填" aria-invalid="true" aria-describedby="err-e" />
+                  <span class="sa-field__error-msg" id="err-e">请填写想占问的具体事项，至少 2 个字。</span>
+                </div>
+                <div class="sa-field">
+                  <label for="inp-d">已归档卦题（禁用）</label>
+                  <input id="inp-d" type="text" value="封存往卦，不可再改" disabled />
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">动爻徽章 · 导航胶囊 <small>徽章=色+框+字三并重；空态中性</small></h2>
+          <div class="sa-card">
+            <div class="sw-cap">动爻标识（多爻并列于静卦）</div>
+            <div class="sw-badge-row" style="margin-top: var(--sa-space-3); margin-bottom: var(--sa-space-5);">
+              <span class="sa-badge">初爻动 · 9 老阳</span>
+              <span class="sa-badge">三爻动 · 6 老阴</span>
+              <span class="sa-badge">五爻动 · 9 老阳</span>
+              <span class="sa-badge">初· 四 · 上 多爻动</span>
+              <span class="sa-badge sa-badge--empty">无动爻（静卦）</span>
+            </div>
+            <div class="sw-cap">顶栏导航胶囊（44px 触控）</div>
+            <nav class="sw-nav-row" style="margin-top: var(--sa-space-2);" aria-label="导航胶囊示例">
+              <a class="sa-nav" href="#">首页</a>
+              <a class="sa-nav is-active" href="#">起卦（Active）</a>
+              <a class="sa-nav" href="#">64 卦速查</a>
+              <a class="sa-nav" href="#">学习指南</a>
+              <a class="sa-nav" href="#">历史记录</a>
+            </nav>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 3 · 六爻核心 (Domain)                                        -->
+      <!-- ================================================================ -->
+      <section class="sa-tab-panel" id="panel-domain" role="tabpanel" aria-labelledby="tab-domain" hidden>
+        <article class="sw-block">
+          <h2 class="sw-block-title">卦象 · 三档尺寸预设 <small>HexagramFigure · lg / md / sm · 比例同真实组件</small></h2>
+          <p class="sw-kicker">大尺寸（lg）供单卦详情 / 仪式感展示，中尺寸（md）为标准看板，小尺寸（sm）为列表角标。爻线在无动爻时为焦墨实线，动爻位以沉香段区分；下至上排布带爻位标签。</p>
+          <div class="sa-card">
+            <div class="sw-size-grid">
+              <div>
+                <span class="sw-size-tag">大 · lg <em>(288px · 单卦展示)</em></span>
+                <div class="sa-hf sa-hf--lg" aria-label="大尺寸卦象示例">
+                  <div class="sa-hf__line"><span class="sa-hf__pos">上</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">五</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">四</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">三</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">二</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">初</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                </div>
+              </div>
+              <div>
+                <span class="sw-size-tag">中 · md <em>(240px · 标准起卦对比)</em></span>
+                <div class="sa-hf sa-hf--md" aria-label="中尺寸卦象示例">
+                  <div class="sa-hf__line"><span class="sa-hf__pos">上</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">五</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line is-moving"><span class="sa-hf__pos">四</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">三</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">二</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">初</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                </div>
+              </div>
+              <div>
+                <span class="sw-size-tag">小 · sm <em>(168px · 列表角标)</em></span>
+                <div class="sa-hf sa-hf--sm" aria-label="小尺寸卦象示例">
+                  <div class="sa-hf__line"><span class="sa-hf__pos">上</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">五</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">四</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">三</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">二</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                  <div class="sa-hf__line"><span class="sa-hf__pos">初</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">本卦 ⇄ 变卦 对比看板 <small>HexagramComparePanel · “变”字仪轨</small></h2>
+          <p class="sw-kicker">同一爻轴（上→初）并置本卦与变卦，动爻位置以沉香段强调，中缝置朱砂「变」字印章点出“爻变易体”。此处为静态看板示例（下节支持实时改爻）。</p>
+          <div class="sa-compare-panel sw-compare">
+            <div class="sw-compare__col">
+              <span class="sa-badge">本卦 (现状)</span>
+              <div class="sa-hf sa-hf--md" aria-label="本卦火天大有">
+                <div class="sa-hf__line"><span class="sa-hf__pos">上</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">五</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">四</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">三</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">二</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">初</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+              </div>
+              <p class="sw-figcap"><span class="sa-hfname">火天大有</span><span class="sa-hfmeta">离上乾下 · 顺天依时 · 四爻动</span></p>
+            </div>
+
+            <div class="sw-seal-wrap"><span class="sw-seal" aria-hidden="true">变</span></div>
+
+            <div class="sw-compare__col">
+              <span class="sa-badge">变卦 (走向)</span>
+              <div class="sa-hf sa-hf--md" aria-label="变卦山天大畜">
+                <div class="sa-hf__line"><span class="sa-hf__pos">上</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">五</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">四</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">三</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">二</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line"><span class="sa-hf__pos">初</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+              </div>
+              <p class="sw-figcap"><span class="sa-hfname">山天大畜</span><span class="sa-hfmeta">艮上乾下 · 止健蓄德 · 谨四爻</span></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">实时推演沙盒 <small>六爻快速调整 + 一键摇卦 · 本变卦联动</small></h2>
+          <p class="sw-kicker">自下爻至上爻选择爻值（6/7/8/9），本卦、动爻与对应的变卦实时重绘。卦 ID、卦辞/爻辞原文由正式数据与 <code class="hlw">@hlw/core</code> 在实现层解析——此处样板只负责结构演示，不伪造释义。</p>
+
+          <div class="sa-card" style="padding-top: var(--sa-space-4);">
+            <div class="sw-sandbox">
+              <!-- 操作栏：六个爻位 -->
+              <div class="sw-sandbox__control" role="group" aria-label="六爻取值编辑器">
+                <div class="sw-line-pick"><span>六爻（自上而下）</span><select data-sb-line="6" aria-label="上爻">
+                  <option value="9" data-pos="6">9 · 老阳 · 动</option>
+                  <option value="8">8 · 少阴</option>
+                  <option value="7">7 · 少阳</option>
+                  <option value="6">6 · 老阴 · 动</option>
+                </select></div>
+                <div class="sw-line-pick"><span>五爻</span><select data-sb-line="5" aria-label="五爻">
+                  <option value="9">9 · 老阳 · 动</option>
+                  <option value="8">8 · 少阴</option>
+                  <option value="7" selected>7 · 少阳</option>
+                  <option value="6">6 · 老阴 · 动</option>
+                </select></div>
+                <div class="sw-line-pick"><span>四爻</span><select data-sb-line="4" aria-label="四爻">
+                  <option value="9">9 · 老阳 · 动</option>
+                  <option value="8">8 · 少阴</option>
+                  <option value="7">7 · 少阳</option>
+                  <option value="6" selected>6 · 老阴 · 动</option>
+                </select></div>
+                <div class="sw-line-pick"><span>三爻</span><select data-sb-line="3" aria-label="三爻">
+                  <option value="9">9 · 老阳 · 动</option>
+                  <option value="8" selected>8 · 少阴</option>
+                  <option value="7">7 · 少阳</option>
+                  <option value="6">6 · 老阴 · 动</option>
+                </select></div>
+                <div class="sw-line-pick"><span>二爻</span><select data-sb-line="2" aria-label="二爻">
+                  <option value="9">9 · 老阳 · 动</option>
+                  <option value="8">8 · 少阴</option>
+                  <option value="7" selected>7 · 少阳</option>
+                  <option value="6">6 · 老阴 · 动</option>
+                </select></div>
+                <div class="sw-line-pick"><span>初爻（起始）</span><select data-sb-line="1" aria-label="初爻">
+                  <option value="9">9 · 老阳 · 动</option>
+                  <option value="8">8 · 少阴</option>
+                  <option value="7" selected>7 · 少阳</option>
+                  <option value="6">6 · 老阴 · 动</option>
+                </select></div>
+                <div class="sw-sandbox__actions" style="display:flex; gap: var(--sa-space-3); align-items:center; margin-top: var(--sa-space-2);">
+                  <button class="sa-btn sa-btn--primary" id="sbRandom">掷一枚虚拟铜钱</button>
+                  <button class="sa-btn sa-btn--secondary" id="sbReset">复位到演示值</button>
+                </div>
+              </div>
+
+              <!-- 实时阴阳对图 -->
+              <div id="sbOut" class="sw-sandbox__result" aria-live="polite"></div>
+              <p class="sw-status" id="sbStatus" role="status"></p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 4 · 反馈状态 (Feedback & States)                             -->
+      <!-- ================================================================ -->
+      <section class="sa-tab-panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
+        <article class="sw-block">
+          <h2 class="sw-block-title">通知条 <small>alert · ok 竹青 / warn 金铜 / danger 朱砂</small></h2>
+          <div class="sw-alert-stack">
+            <div class="sa-alert sa-alert--ok">
+              <span aria-hidden="true">✓</span>
+              <div><strong>卦象数据已成功同步云端</strong><div class="sa-muted" style="color:inherit; opacity:.92;">本卦与动爻已备份，可在任意设备复现本次推演。</div></div>
+            </div>
+            <div class="sa-alert sa-alert--warn">
+              <span aria-hidden="true">!</span>
+              <div><strong>起卦已超过 3 爻，尚未完成</strong><div class="sa-muted" style="color:inherit; opacity:.92;">离开当前页面会使未成卦的投币记录丢失，建议掷完剩余爻位再退出。</div></div>
+            </div>
+            <div class="sa-alert sa-alert--danger">
+              <span aria-hidden="true">×</span>
+              <div><strong>网络中断，云端备份暂不可用</strong><div class="sa-muted" style="color:inherit; opacity:.92;">卦象已先在本地浏览器保存，网络恢复后可再次尝试导出。</div></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">轻量浮层与进度 KPI <small>toast · copy 完成提示 · 学习完成率</small></h2>
+          <div class="sa-card sw-two">
+            <div>
+              <h3 class="sw-cap">Toast（复制等动作完成，只说变化）</h3>
+              <div style="display:inline-flex; align-items:center; gap: var(--sa-space-2); padding: var(--sa-space-2) var(--sa-space-4); border-radius:999px; background:var(--sa-text); color:var(--sa-surface); font-size: var(--sa-text-copy); margin-top: var(--sa-space-3);">
+                <span aria-hidden="true" style="color:var(--sa-ok);">●</span> 已复制 AI 提问模板
+              </div>
+            </div>
+            <div>
+              <h3 class="sw-cap">KPI（正增长竹青）</h3>
+              <div class="sa-kpi" style="margin-top: var(--sa-space-2);">18 / 64 <small>卦已掌握（28%）</small></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">骨架屏加载态 <small>DESIGN.md §0 · 四态之“加载给反馈” · 纸白呼吸</small></h2>
+          <div class="sa-card" style="max-width: 460px;">
+            <div class="sw-skel-demo" aria-hidden="true">
+              <div class="sa-skeleton is-title"></div>
+              <div class="sa-skeleton"></div>
+              <div class="sa-skeleton is-short"></div>
+              <div style="display:flex; gap: var(--sa-space-3);">
+                <div class="sa-skeleton is-btn"></div>
+                <div class="sa-skeleton is-btn" style="opacity:.6;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">空状态 <small>解释为什么空 + 行动引导</small></h2>
+          <div class="sa-empty">
+            <p class="sa-empty__title">还没有问卦记录</p>
+            <p class="sa-empty__desc">诚心静虑，默想所求之事，现在就可以起出你的第一卦。</p>
+            <div class="sw-cluster" style="justify-content:center; margin-bottom:0;">
+              <a class="sa-btn sa-btn--primary" href="#domain">去起第一卦</a>
+              <a class="sa-btn sa-btn--secondary" href="example.html">以我作基础建新模板</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">破坏性二次确认 <small>危险操作：上下文 + 明确按钮</small></h2>
+          <div class="sa-card sw-confirm">
+            <div class="sw-caption" style="font-family: var(--sa-font-serif); font-size: var(--sa-text-heading); margin-bottom: var(--sa-space-2);">确定要清空全部 14 条历史记录吗？</div>
+            <p class="sa-muted" style="margin: 0 0 var(--sa-space-4);">将彻底删除本浏览器内全部起卦历史与本地批注，删除后无法撤销恢复。</p>
+            <div class="sw-cluster" style="margin-top: 0;">
+              <button class="sa-btn sa-btn--danger">确定清空</button>
+              <button class="sa-btn sa-btn--secondary">取消，保留记录</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">极端数据 <small>DESIGN.md §0 · 四态之“极端数据不破局”· 六爻皆动 / 超长卦辞</small></h2>
+          <p class="sw-kicker">六爻皆动、卦辞超长等极端输入不得破坏布局——爻位密布仍逐行可辨，长文本安然跨行，小屏可折而非溢出。</p>
+          <div class="sa-card" style="display:flex; flex-wrap:wrap; gap: var(--sa-space-6); align-items:flex-start;">
+            <div>
+              <div class="sw-cap" style="margin-bottom: var(--sa-space-2);">六爻皆动（全码翻转 → 变卦仍稳）</div>
+              <div class="sa-hf sa-hf--md" aria-label="六爻皆动示例">
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">上</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">五</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">四</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">三</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">二</span><span class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></span></div>
+                <div class="sa-hf__line is-moving"><span class="sa-hf__pos">初</span><span class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></span></div>
+              </div>
+            </div>
+            <div style="flex: 1 1 260px; min-width: 0;">
+              <div class="sw-cap" style="margin-bottom: var(--sa-space-2);">超长卦辞（换行不破字 / 溢出）</div>
+              <p style="margin:0; font-family:var(--sa-font-sans); font-size:var(--sa-text-copy); line-height:1.8; color:var(--sa-muted); overflow-wrap:break-word;">
+                「屯，元亨，利贞。勿用有攸往，利建侯。初九，磐桓，利居贞，利建侯。六二，屯如邅如，乘马班如，匪寇婚媾；女子贞不字，十年乃字。」当卦辞、爻辞、用九用六等长段落与考证附记连排时，正文需完全依赖自然换行与两端对齐，不与爻位标签重叠，也不在窄容器里溢出横向滚动。
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* ============================================================
+       Tab 切换（aria + 方向键 + URL hash）。与 DESIGN.md §8 结构一致。
+       ============================================================ */
+    (function () {
+      const tablist = document.getElementById('sw-tablist');
+      const tabs = Array.from(tablist.querySelectorAll('.sa-tab-item'));
+      const panels = Array.from(document.querySelectorAll('.sa-tab-panel'));
+      const VALID = ['tokens', 'base', 'domain', 'feedback'];
+
+      function activate(key, writeHash = true) {
+        tabs.forEach((t) => {
+          const on = t.dataset.tab === key;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+        });
+        panels.forEach((p) => {
+          const on = p.id === 'panel-' + key;
+          p.classList.toggle('is-active', on);
+          if (on) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+        if (writeHash) history.replaceState(null, '', '#' + key);
+      }
+
+      tablist.addEventListener('click', (e) => {
+        const btn = e.target.closest('.sa-tab-item');
+        if (!btn || !tablist.contains(btn)) return;
+        btn.focus();
+        activate(btn.dataset.tab);
+      });
+      tablist.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        let i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+        if (i < 0) i = 0;
+        i = e.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+        tabs[i].focus();
+        activate(tabs[i].dataset.tab);
+        e.preventDefault();
+      });
+
+      // hash 深链恢复（含面板内指向其它 Tab 的锚链接收实时切换）
+      function fromHash() {
+        var k = (window.location.hash || '').replace('#', '');
+        if (VALID.includes(k)) activate(k, false);
+      }
+      window.addEventListener('hashchange', fromHash);
+      fromHash();
+    })();
+
+    /* ============================================================
+       实时推演沙盒（仅“结构级”演示：算爻形 / 动爻位 / 变卦形）。
+       卦 ID / 卦辞 / 爻辞由正式数据与 @hlw/core 提供；此处不伪造原文。
+       Demo编码：以 6/7/8/9 值保存；阳=7/9，阴=6/8；动=6/9。
+       ============================================================ */
+    (function () {
+      var selects = Array.from(document.querySelectorAll('[data-sb-line]'));
+      var out = document.getElementById('sbOut');
+      var status = document.getElementById('sbStatus');
+      var randomBtn = document.getElementById('sbRandom');
+      var resetBtn = document.getElementById('sbReset');
+
+      // values() 返回长度 6 的数组，index0=上爻 … index5=初爻（与 DOM 上→下顺序一致）
+      function values() {
+        return selects.map(function (s) { return parseInt(s.value, 10); });
+      }
+      function isYang(v) { return v === 7 || v === 9; }
+      function isMoving(v) { return v === 6 || v === 9; }
+
+      // 爻位称呼：index j 对物理爻 line=6-j，文字 = NAMES[5-j]
+      var NAMES = ['初', '二', '三', '四', '五', '上'];
+      function posName(j) { return NAMES[5 - j]; }
+
+      // 画一卦：vals/moving 皆 上→初（index0=上）；自上向上排布
+      function figureHTML(vals, moving, sizeCls) {
+        var html = '<div class="sa-hf ' + sizeCls + '" aria-hidden="true">';
+        for (var j = 0; j < 6; j++) {
+          html += '<div class="sa-hf__line' + (moving[j] ? ' is-moving' : '') + '">';
+          html += '<span class="sa-hf__pos">' + posName(j) + '</span>';
+          html += '<span class="sa-hf__shape">';
+          if (vals[j]) html += '<span class="sa-hf__seg sa-hf__seg--full"></span>';
+          else html += '<span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span>';
+          html += '</span></div>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function rerender() {
+        var v = values();
+        var yang = v.map(isYang);      // index0=上（阳 true/阴 false）
+        var moving = v.map(isMoving);
+        // 变卦：动爻翻转，静爻保持
+        var changed = yang.map(function (y, i) { return moving[i] ? !y : y; });
+        var movedFalse = [false, false, false, false, false, false];
+
+        // 动爻位置文字与徽章
+        var positions = [];
+        yang.forEach(function (_y, i) { if (moving[i]) positions.push(posName(i) + '爻'); });
+        var badge =
+          positions.length
+            ? positions.map(function (p) { return '<span class="sa-badge">' + p + '动</span>'; }).join('')
+            : '<span class="sa-badge sa-badge--empty">无动爻（静卦）</span>';
+        var yangCount = yang.filter(Boolean).length;
+
+        out.innerHTML =
+          '<div class="sw-sandbox__result">' +
+          '<div class="sw-sandbox__side">' +
+          '<span class="sa-badge">本卦（现状）</span>' +
+          figureHTML(yang, moving, 'sa-hf--md') +
+          '<span class=\'sw-live-caption\'>爻动以沉香段标出</span></div>' +
+          '<div class="sw-seal-wrap"><span class="sw-seal" aria-hidden="true">变</span></div>' +
+          '<div class="sw-sandbox__side">' +
+          '<span class="sa-badge">变卦（走向）</span>' +
+          figureHTML(changed, movedFalse, 'sa-hf--md') +
+          '<span class=\'sw-live-caption\'>动爻位阴阳翻转</span></div></div>';
+
+        status.innerHTML =
+          badge +
+          '　·　<b>阴阳</b>阳' + yangCount + ' 阴' + (6 - yangCount) +
+          '<span class="sa-muted" style="margin-left: var(--sa-space-4);">卦辞/爻辞原文由 <code>@hlw/core</code> 于实现层解析，此处不做释义。</span>';
+      }
+
+      function force(vals) {
+        // vals 上→初；逐个赋值对应 select
+        vals.forEach(function (val, i) {
+          if (selects[i] && selects[i].options.length) selects[i].value = String(val);
+        });
+      }
+      function tossRandom() {
+        var pool = ['6', '7', '8', '9'];
+        selects.forEach(function (sel) {
+          sel.value = pool[Math.floor(Math.random() * pool.length)];
+        });
+        rerender();
+      }
+
+      selects.forEach(function (s) { s.addEventListener('change', rerender); });
+      if (randomBtn) randomBtn.addEventListener('click', tossRandom);
+      if (resetBtn) resetBtn.addEventListener('click', function () {
+        force([9, 7, 6, 8, 7, 7]); // 上→初 · 老阳/少阳/老阴/少阴/少阳/少阳（两处动爻）
+        rerender();
+      });
+
+      // 初始对齐 demo：不触发多余的初始化渲染
+      force([9, 7, 6, 8, 7, 7]);
+
+      // 初始绘
+      rerender();
+    })();
+
+    /* ============================================================
+       纯中式 Dark / Light 模式切换与本地存储
+       ============================================================ */
+    (function () {
+      var STORAGE_KEY = 'hlw_zen_mode';
+      var modeBtns = Array.from(document.querySelectorAll('[data-theme-val]'));
+
+      function setMode(mode) {
+        // mode: 'dark' 或 'light'
+        document.documentElement.setAttribute('data-theme', mode);
+        try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+
+        modeBtns.forEach(function (btn) {
+          if (btn.getAttribute('data-theme-val') === mode) {
+            btn.classList.add('is-active');
+            btn.setAttribute('aria-checked', 'true');
+          } else {
+            btn.classList.remove('is-active');
+            btn.setAttribute('aria-checked', 'false');
+          }
+        });
+      }
+
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(this.getAttribute('data-theme-val'));
+        });
+      });
+
+      // 初始化：读取本地存储，默认优先为 dark
+      var initialMode = 'dark';
+      try {
+        var cached = localStorage.getItem(STORAGE_KEY);
+        if (cached === 'dark' || cached === 'light') {
+          initialMode = cached;
+        }
+      } catch (e) {}
+      setMode(initialMode);
+    })();
+  </script>
+</body>
+</html>

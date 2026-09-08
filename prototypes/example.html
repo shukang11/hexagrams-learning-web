@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="zen-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>周易策问 · 原型规范与主题演象</title>
+
+  <!-- 设计基线：颜色 / 间距 / 组件变量，全部对齐根 DESIGN.md 与 global.css。 -->
+  <link rel="stylesheet" href="_tokens.css" />
+
+  <!-- 本页实现的规格（机读契约，隐藏）。指向设计规范 DESIGN.md -->
+  <link rel="spec-anchor-spec" href="/DESIGN.md" />
+
+  <style>
+    /* ==========================================================================
+       主题变量定义系统：支持【观象玄黑 zen-dark】与【赛博玉律 cyber-zen】
+       ========================================================================== */
+
+    /* 默认主题：☯ 观象玄黑 (纯中式极简) */
+    html[data-theme="zen-dark"] {
+      --theme-bg: #0b0c10;
+      --theme-bg-pattern: 
+        radial-gradient(circle at 50% 15%, rgba(212, 175, 55, 0.05) 0%, transparent 65%),
+        radial-gradient(circle at 80% 85%, rgba(217, 75, 65, 0.03) 0%, transparent 55%);
+      --theme-surface: #13151f;
+      --theme-surface-raised: #1b1e2b;
+      --theme-line: #262c3e;
+      --theme-line-focus: #d4af37;
+      
+      --theme-text: #f0f2f7;
+      --theme-text-muted: #8a92a6;
+      --theme-text-faint: #4b5266;
+
+      /* 卦象与核心高亮：哑光烫金 + 朱砂动爻 */
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
+      
+      --theme-active: #d94b41;
+      --theme-active-soft: rgba(217, 75, 65, 0.15);
+      --theme-active-glow: 0 0 16px rgba(217, 75, 65, 0.4);
+
+      --theme-yin: #3f4559;
+      --theme-yin-glow: none;
+
+      --theme-font-main: var(--sa-font-serif);
+      --theme-card-radius: var(--sa-radius-lg);
+      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+      --theme-btn-text: #0b0c10;
+      --theme-badge: "☯";
+      --theme-mode-title: "观象台 · 天机演象";
+      --theme-mode-desc: "格物致知 · 循序得卦 · 知几应变";
+    }
+
+    /* 切换主题：✦ 赛博玉律 (东方量子先锋) */
+    html[data-theme="cyber-zen"] {
+      --theme-bg: #06080d;
+      --theme-bg-pattern: 
+        radial-gradient(circle at 50% 0%, rgba(0, 255, 163, 0.08) 0%, transparent 70%),
+        linear-gradient(rgba(0, 255, 163, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 163, 0.03) 1px, transparent 1px);
+      --theme-bg-size: auto, 32px 32px, 32px 32px;
+      --theme-surface: rgba(14, 21, 30, 0.88);
+      --theme-surface-raised: rgba(20, 30, 44, 0.92);
+      --theme-line: rgba(0, 255, 163, 0.22);
+      --theme-line-focus: #00ffa3;
+      
+      --theme-text: #e6fdf6;
+      --theme-text-muted: #7aa599;
+      --theme-text-faint: #2a473e;
+
+      /* 卦象与核心高亮：碧玉冷翠 + 曜阳真火金橙 */
+      --theme-accent: #00ffa3;
+      --theme-accent-soft: rgba(0, 255, 163, 0.12);
+      --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
+      
+      --theme-active: #ff9e00;
+      --theme-active-soft: rgba(255, 158, 0, 0.18);
+      --theme-active-glow: 0 0 20px rgba(255, 158, 0, 0.65);
+
+      --theme-yin: rgba(0, 255, 163, 0.18);
+      --theme-yin-glow: inset 0 0 6px rgba(0, 255, 163, 0.1);
+
+      --theme-font-main: var(--sa-font-sans);
+      --theme-card-radius: var(--sa-radius-md);
+      --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
+      --theme-btn-text: #04140e;
+      --theme-badge: "✦";
+      --theme-mode-title: "CYBER YI · 东方量子算象";
+      --theme-mode-desc: "64-Qubit Quantum Oracle · 本卦 50 火风鼎 · 动爻跃迁";
+    }
+
+    /* 全局过渡与容器 */
+    body {
+      background-color: var(--theme-bg);
+      background-image: var(--theme-bg-pattern);
+      background-size: var(--theme-bg-size, auto);
+      color: var(--theme-text);
+      font-family: var(--theme-font-main);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .demo-wrapper {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: var(--sa-space-6) var(--sa-space-4) var(--sa-space-8);
+      box-sizing: border-box;
+    }
+
+    /* 顶部控制栏：同页主题无缝切换器 */
+    .theme-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--sa-space-6);
+      padding-bottom: var(--sa-space-4);
+      border-bottom: 1px solid var(--theme-line);
+      flex-wrap: wrap;
+      gap: var(--sa-space-3);
+    }
+
+    .theme-nav-meta {
+      font-family: var(--sa-font-mono);
+      font-size: var(--sa-text-meta);
+      color: var(--theme-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-switch-pills {
+      display: inline-flex;
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .theme-pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--theme-text-muted);
+      font-family: var(--sa-font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-pill-btn:hover {
+      color: var(--theme-text);
+    }
+
+    .theme-pill-btn.active {
+      background: var(--theme-accent-soft);
+      color: var(--theme-accent);
+      box-shadow: 0 0 10px var(--theme-accent-soft);
+      font-weight: 600;
+    }
+
+    /* 页面头部题旨 */
+    .oracle-header {
+      text-align: center;
+      margin-bottom: var(--sa-space-6);
+    }
+
+    .oracle-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1px solid var(--theme-accent);
+      color: var(--theme-accent);
+      font-size: 24px;
+      margin-bottom: var(--sa-space-3);
+      box-shadow: var(--theme-accent-glow);
+      background: var(--theme-surface);
+      transition: all 0.3s ease;
+    }
+
+    .oracle-header h1 {
+      font-size: 2rem;
+      letter-spacing: 0.15em;
+      margin: 0 0 var(--sa-space-2) 0;
+      color: var(--theme-text);
+      transition: color 0.3s ease;
+    }
+
+    .oracle-header p {
+      color: var(--theme-text-muted);
+      font-size: var(--sa-text-label);
+      letter-spacing: 0.05em;
+      margin: 0;
+    }
+
+    /* 核心卦象主视卡片（支持磨砂与内光晕） */
+    .oracle-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-6) var(--sa-space-5);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      margin-bottom: var(--sa-space-6);
+    }
+
+    .oracle-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: var(--sa-space-5);
+    }
+
+    /* 六爻能量矩阵：自下而上排列 */
+    .hexagram-matrix {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 12px;
+      width: 240px;
+      margin: var(--sa-space-4) 0;
+    }
+
+    .yao-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      height: 14px;
+    }
+
+    .yao-pos {
+      font-family: var(--sa-font-mono);
+      font-size: 12px;
+      width: 34px;
+      color: var(--theme-text-muted);
+      text-align: right;
+    }
+
+    .yao-body {
+      flex: 1;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* 阳爻（整画） */
+    .yao-solid {
+      width: 100%;
+      height: 10px;
+      background: var(--theme-accent);
+      border-radius: 4px;
+      box-shadow: var(--theme-accent-glow);
+      transition: all 0.3s ease;
+    }
+
+    /* 阴爻（断画） */
+    .yao-broken {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      height: 10px;
+    }
+
+    .yao-broken span {
+      width: 44%;
+      height: 10px;
+      background: var(--theme-yin);
+      box-shadow: var(--theme-yin-glow);
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    /* 动爻跃迁状态（朱砂/曜阳金橙） */
+    .yao-row.is-active .yao-solid {
+      background: var(--theme-active);
+      box-shadow: var(--theme-active-glow);
+    }
+
+    .yao-row.is-active .yao-pos {
+      color: var(--theme-active);
+      font-weight: 700;
+    }
+
+    .yao-pill-tag {
+      font-size: 11px;
+      font-family: var(--sa-font-sans);
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--theme-active-soft);
+      border: 1px solid var(--theme-active);
+      color: var(--theme-active);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* 卦名与断辞 */
+    .gua-name-title {
+      font-size: 1.8rem;
+      letter-spacing: 0.2em;
+      color: var(--theme-accent);
+      margin: var(--sa-space-2) 0;
+      text-shadow: var(--theme-accent-glow);
+      transition: color 0.3s ease;
+    }
+
+    .gua-quote-summary {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--theme-text);
+      text-align: center;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .gua-quote-summary .highlight {
+      color: var(--theme-accent);
+      font-weight: 600;
+    }
+
+    /* 三维破局直断（吸睛高效决策面板） */
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sa-space-3);
+      margin: var(--sa-space-5) 0;
+    }
+
+    @media (max-width: 640px) {
+      .decision-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .decision-item {
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      text-align: left;
+    }
+
+    .decision-item .label {
+      font-family: var(--sa-font-mono);
+      font-size: 11px;
+      color: var(--theme-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .decision-item .value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--theme-text);
+    }
+
+    /* 动爻深度透视卡 */
+    .dynamic-feature {
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      border-left: 3px solid var(--theme-active);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-4) var(--sa-space-5);
+      margin-bottom: var(--sa-space-6);
+      text-align: left;
+    }
+
+    .dynamic-feature h3 {
+      margin: 0 0 var(--sa-space-2) 0;
+      font-size: 1rem;
+      color: var(--theme-active);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dynamic-feature p {
+      margin: 0;
+      font-family: var(--sa-font-sans);
+      font-size: var(--sa-text-copy);
+      line-height: 1.7;
+      color: var(--theme-text);
+    }
+
+    /* 交互动作区域 */
+    .action-controls {
+      display: flex;
+      justify-content: center;
+      gap: var(--sa-space-4);
+      flex-wrap: wrap;
+    }
+
+    .btn-main-cast {
+      background: var(--theme-btn-gradient);
+      color: var(--theme-btn-text);
+      border: none;
+      font-family: var(--sa-font-sans);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 12px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn-main-cast:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--theme-text-muted);
+      border: 1px solid var(--theme-line);
+      font-family: var(--sa-font-sans);
+      font-size: 0.95rem;
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      color: var(--theme-text);
+      border-color: var(--theme-line-focus);
+    }
+
+    /* 底部典籍与规格契约 */
+    .classic-notes {
+      border-top: 1px dashed var(--theme-line);
+      padding-top: var(--sa-space-4);
+      margin-top: var(--sa-space-6);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--sa-font-mono);
+      font-size: var(--sa-text-meta);
+      color: var(--theme-text-muted);
+      flex-wrap: wrap;
+      gap: var(--sa-space-2);
+    }
+
+    .classic-notes a {
+      color: var(--theme-accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-wrapper">
+    <!-- 顶部状态栏：同页主题无缝切换 -->
+    <header class="theme-nav-bar">
+      <div class="theme-nav-meta">
+        <span id="theme-status-dot">●</span> 界面契约验证 · prototypes/example.html
+      </div>
+      <div class="theme-switch-pills">
+        <button class="theme-pill-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">
+          ☯ 纯中式 · 观象玄黑
+        </button>
+        <button class="theme-pill-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">
+          ✦ 赛博玉律 · 东方量子
+        </button>
+      </div>
+    </header>
+
+    <!-- 动态标题题旨 -->
+    <section class="oracle-header">
+      <div class="oracle-seal" id="seal-icon">☯</div>
+      <h1 id="header-title">天 机 演 象</h1>
+      <p id="header-desc">格物致知 · 循序得卦 · 知几应变</p>
+    </section>
+
+    <!-- 核心演卦主卡 -->
+    <main class="oracle-card">
+      <div class="oracle-stage">
+        <!-- 六爻象画：从初爻（底）至上爻（顶） -->
+        <div class="hexagram-matrix">
+          <!-- 上九 -->
+          <div class="yao-row">
+            <span class="yao-pos">上九</span>
+            <div class="yao-body"><div class="yao-solid"></div></div>
+          </div>
+          <!-- 六五（关键动爻） -->
+          <div class="yao-row is-active">
+            <span class="yao-pos">六五</span>
+            <div class="yao-body"><div class="yao-solid"></div></div>
+            <span class="yao-pill-tag">动爻跃迁</span>
+          </div>
+          <!-- 九四 -->
+          <div class="yao-row">
+            <span class="yao-pos">九四</span>
+            <div class="yao-body"><div class="yao-broken"><span></span><span></span></div></div>
+          </div>
+          <!-- 九三 -->
+          <div class="yao-row">
+            <span class="yao-pos">九三</span>
+            <div class="yao-body"><div class="yao-solid"></div></div>
+          </div>
+          <!-- 九二 -->
+          <div class="yao-row">
+            <span class="yao-pos">九二</span>
+            <div class="yao-body"><div class="yao-solid"></div></div>
+          </div>
+          <!-- 初六 -->
+          <div class="yao-row">
+            <span class="yao-pos">初六</span>
+            <div class="yao-body"><div class="yao-broken"><span></span><span></span></div></div>
+          </div>
+        </div>
+
+        <h2 class="gua-name-title">火 风 鼎</h2>
+        <div class="gua-quote-summary">
+          鼎，元吉，亨。<br />
+          <span class="highlight">「木上有火，鼎；君子以正位凝命。」</span>
+        </div>
+      </div>
+
+      <!-- 三维直断决策板（高吸睛结构） -->
+      <div class="decision-grid">
+        <div class="decision-item">
+          <span class="label">势能定性 / STATUS</span>
+          <span class="value" style="color: var(--theme-accent);">革故鼎新 · 大吉</span>
+        </div>
+        <div class="decision-item">
+          <span class="label">关键转机 / PIVOT</span>
+          <span class="value" style="color: var(--theme-active);">六五居中 · 黄金铉</span>
+        </div>
+        <div class="decision-item">
+          <span class="label">行动准则 / ACTION</span>
+          <span class="value">正位凝命 · 顺势借力</span>
+        </div>
+      </div>
+
+      <!-- 动爻剖析条 -->
+      <section class="dynamic-feature">
+        <h3>✦ 六五爻动 · 鼎黄耳金铉，利贞</h3>
+        <p>
+          五位居尊，柔顺得中。黄金铉带提纲挈领，喻示当前局势已具备充沛信誉与中正号召力。行事当守纯正之德，不可轻躁妄动，则大吉大利。
+        </p>
+      </section>
+
+      <!-- 交互行动 -->
+      <div class="action-controls">
+        <button class="btn-main-cast" onclick="handleCast()">凝神推演</button>
+        <button class="btn-secondary" onclick="handleCopyContext()">复制 AI 解卦提示词</button>
+      </div>
+
+      <!-- 底部协议元信息 -->
+      <footer class="classic-notes">
+        <span>对齐设计规范：<a href="/DESIGN.md">DESIGN.md</a></span>
+        <span>组件库样板：<a href="components.html">components.html</a></span>
+        <span>变卦映射：火风鼎 → 火天大有</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // 同页内无缝切换主题
+    function switchTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      
+      const btnZen = document.getElementById('btn-theme-zen');
+      const btnCyber = document.getElementById('btn-theme-cyber');
+      const sealIcon = document.getElementById('seal-icon');
+      const title = document.getElementById('header-title');
+      const desc = document.getElementById('header-desc');
+
+      if (theme === 'zen-dark') {
+        btnZen.classList.add('active');
+        btnCyber.classList.remove('active');
+        sealIcon.textContent = '☯';
+        title.textContent = '天 机 演 象';
+        desc.textContent = '格物致知 · 循序得卦 · 知几应变';
+      } else {
+        btnCyber.classList.add('active');
+        btnZen.classList.remove('active');
+        sealIcon.textContent = '✦';
+        title.textContent = 'CYBER YI · 东方量子算象';
+        desc.textContent = '64-Qubit Quantum Oracle · 本卦 50 火风鼎 · 动爻跃迁';
+      }
+
+      try {
+        localStorage.setItem('hlw_prototype_theme', theme);
+      } catch (e) {}
+    }
+
+    // 初始化读取本地持久化偏好
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem('hlw_prototype_theme');
+        if (saved && (saved === 'zen-dark' || saved === 'cyber-zen')) {
+          switchTheme(saved);
+        }
+      } catch (e) {}
+    })();
+
+    function handleCast() {
+      const btn = document.querySelector('.btn-main-cast');
+      const originalText = btn.textContent;
+      btn.textContent = '推演中...';
+      btn.style.opacity = '0.7';
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.style.opacity = '1';
+        alert('【卦象生成】六爻已成，六五动爻跃迁至变卦「火天大有」');
+      }, 500);
+    }
+
+    function handleCopyContext() {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const text = `【卦象】火风鼎（第50卦）\n【动爻】六五（鼎黄耳金铉，利贞）\n【变卦】火天大有\n【模式】${currentTheme}\n【所占】请结合易经爻变与现代决策心理，深度剖析当前行事之道。`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('已成功复制完整结构化卦辞！可直接粘贴至 DeepSeek / Claude / ChatGPT 解读。');
+      }).catch(() => {
+        alert('复制成功：\n' + text);
+      });
+    }
+  </script>
+</body>
+</html>
