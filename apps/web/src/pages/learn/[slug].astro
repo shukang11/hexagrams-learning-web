@@ -1,0 +1,571 @@
+---
+import Layout from "../../components/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import Card from "../../components/Card.astro";
+import Button from "../../components/Button.astro";
+
+interface ArticleMeta {
+  slug: string;
+  title: string;
+  category: string;
+  readTime: string;
+  summary: string;
+  keyRule: string;
+}
+
+const article: ArticleMeta = {
+  slug: "wuxing-shengke",
+  title: "五行生克与时序旺相休囚死：断卦动静生克心法",
+  category: "进阶心法 · 理法研析",
+  readTime: "约 8 分钟研读",
+  summary:
+    "五行并非五种固定孤立的元素，而是天地阴阳流转的五种动态生克运化。在易学与六爻预测中，五行配合日月建（时令）呈现出的“旺、相、休、囚、死”状态，是衡量世应吉凶、用神得力与否的根本度量衡。",
+  keyRule: "春木旺火相，夏火旺土相，秋金旺水相，冬水旺木相，四季月土旺金相。"
+};
+
+export function getStaticPaths() {
+  return [
+    {
+      params: { slug: "wuxing-shengke" }
+    }
+  ];
+}
+---
+
+<Layout
+  title={`${article.title} | 易道研习`}
+  description={article.summary}
+>
+  <!-- 顶部阅读进度指示条 -->
+  <div id="read-progress-bar" class="read-progress-bar" style="width: 0%;"></div>
+
+  <div class="article-page-container">
+    <!-- 面包屑与顶栏 -->
+    <nav class="article-breadcrumb">
+      <a href="/learn">研习体系</a>
+      <span class="sep">/</span>
+      <span class="current">{article.category}</span>
+    </nav>
+
+    <div class="article-layout">
+      <!-- 目录侧边栏 (Desktop) -->
+      <aside class="article-toc-aside">
+        <div class="toc-sticky-card">
+          <div class="toc-title">
+            <span>📜 研读脉络</span>
+          </div>
+          <ul class="toc-list">
+            <li><a href="#section-1" class="toc-link active">一、五行体象与动态生克</a></li>
+            <li><a href="#section-2" class="toc-link">二、时令法则：旺相休囚死</a></li>
+            <li><a href="#section-3" class="toc-link">三、六爻用神实占生克生杀律</a></li>
+            <li><a href="#section-4" class="toc-link">四、核心心法口诀与避坑警示</a></li>
+          </ul>
+
+          <hr class="toc-divider" />
+
+          <div class="quick-gua-widget">
+            <span class="widget-label">研习联动卦象</span>
+            <a href="/gua/qian" class="widget-gua-pill">
+              <span class="gua-icon">䷀</span>
+              <div class="gua-info">
+                <span class="gua-name">乾为天 (金)</span>
+                <span class="gua-desc">刚健开创 · 纯阳刚劲</span>
+              </div>
+            </a>
+            <a href="/gua/kun" class="widget-gua-pill">
+              <span class="gua-icon">䷁</span>
+              <div class="gua-info">
+                <span class="gua-name">坤为地 (土)</span>
+                <span class="gua-desc">顺天承载 · 坤土生金</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 文章正文区域 -->
+      <article class="article-main">
+        <header class="article-header">
+          <div class="header-badges">
+            <Badge variant="accent">{article.category}</Badge>
+            <Badge variant="secondary">{article.readTime}</Badge>
+          </div>
+          <h1 class="article-title">{article.title}</h1>
+          <p class="article-lead">{article.summary}</p>
+        </header>
+
+        <!-- 核心提示框 (Callout) -->
+        <div class="callout-box">
+          <div class="callout-icon">💡</div>
+          <div class="callout-body">
+            <strong>核心总诀：</strong>
+            <p>{article.keyRule}</p>
+          </div>
+        </div>
+
+        <div class="article-content">
+          <h2 id="section-1">一、五行体象与动态生克</h2>
+          <p>
+            《尚书·洪范》曰：“水曰润下，火曰炎上，木曰曲直，金曰从革，土爰稼穑。”
+            五行之间的关系从来不是单向的，而是生中有克、克中有生的双向动态平衡。
+          </p>
+          <div class="grid-pair">
+            <div class="pair-card">
+              <h4>相生运化（滋养与生发）</h4>
+              <p>木生火，火生土，土生金，金生水，水生木。如同母子依傍，主和缓、促进与顺遂之象。</p>
+            </div>
+            <div class="pair-card">
+              <h4>相克制约（规约与制衡）</h4>
+              <p>木克土，土克水，水克火，火克金，金克木。如将帅驭兵，主节制、冲激与磨砺之象。</p>
+            </div>
+          </div>
+
+          <h2 id="section-2">二、时令法则：旺相休囚死</h2>
+          <p>
+            得时者旺，失时者衰。任何五行在一年四季不同令神（月建）之下，其力量强度有着本质悬殊：
+          </p>
+          <div class="table-container">
+            <table class="wuxing-table">
+              <thead>
+                <tr>
+                  <th>时令（月令）</th>
+                  <th>旺（当令最强）</th>
+                  <th>相（生令次强）</th>
+                  <th>休（生令泄气）</th>
+                  <th>囚（克令乏力）</th>
+                  <th>死（受克最极）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>春令（寅卯月）</td>
+                  <td><span class="status-wang">木</span></td>
+                  <td><span class="status-xiang">火</span></td>
+                  <td>水</td>
+                  <td>金</td>
+                  <td><span class="status-si">土</span></td>
+                </tr>
+                <tr>
+                  <td>夏令（巳午月）</td>
+                  <td><span class="status-wang">火</span></td>
+                  <td><span class="status-xiang">土</span></td>
+                  <td>木</td>
+                  <td>水</td>
+                  <td><span class="status-si">金</span></td>
+                </tr>
+                <tr>
+                  <td>秋令（申酉月）</td>
+                  <td><span class="status-wang">金</span></td>
+                  <td><span class="status-xiang">水</span></td>
+                  <td>土</td>
+                  <td>木</td>
+                  <td><span class="status-si">木</span></td>
+                </tr>
+                <tr>
+                  <td>冬令（亥子月）</td>
+                  <td><span class="status-wang">水</span></td>
+                  <td><span class="status-xiang">木</span></td>
+                  <td>金</td>
+                  <td>土</td>
+                  <td><span class="status-si">火</span></td>
+                </tr>
+                <tr>
+                  <td>季月（辰戌丑未）</td>
+                  <td><span class="status-wang">土</span></td>
+                  <td><span class="status-xiang">金</span></td>
+                  <td>火</td>
+                  <td>木</td>
+                  <td><span class="status-si">水</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="section-3">三、六爻用神实占生克生杀律</h2>
+          <p>
+            在六爻占卜中，取用神为核心。若用神旺相，便有抗克制化之力；若休囚死绝，稍遇动爻冲克便主破败：
+          </p>
+          <ul>
+            <li><strong>生扶得力</strong>：日月建生扶，动爻生合，虽遇阻难亦有贵人相助、化险为夷。</li>
+            <li><strong>贪生忘克</strong>：若有生克并存之爻，水生木而木生火，水不克火，以化凶为吉断。</li>
+            <li><strong>衰极反克</strong>：金本克木，若木旺极而金至脆，反受其钝，不可一概执滞论克。</li>
+          </ul>
+
+          <h2 id="section-4">四、核心心法口诀与避坑警示</h2>
+          <div class="warning-box">
+            <h4>⚠️ 新手易犯误区</h4>
+            <p>1. <strong>只论生克，不辨旺衰</strong>：见水克火即断凶，不知夏令午月火极旺而水极衰，水不仅不能克火，反而化为蒸汽。</p>
+            <p>2. <strong>孤立看爻，不见日月</strong>：月建为提纲，日辰为主宰。脱离日月令单独看卦内六爻，如同无源之水。</p>
+          </div>
+        </div>
+
+        <footer class="article-footer">
+          <div class="nav-prev-next">
+            <a href="/learn" class="nav-button">
+              <span class="nav-label">← 返回研习大纲</span>
+              <span class="nav-text">易道阶梯知识图谱</span>
+            </a>
+            <a href="/start" class="nav-button nav-button--next">
+              <span class="nav-label">实操演练 →</span>
+              <span class="nav-text">进入灵龟起卦实战</span>
+            </a>
+          </div>
+        </footer>
+      </article>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  // 滚动监听阅读进度
+  window.addEventListener("scroll", () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPos = window.scrollY;
+    const percent = Math.min(100, Math.max(0, (scrollPos / docHeight) * 100));
+    const bar = document.getElementById("read-progress-bar");
+    if (bar) {
+      bar.style.width = percent + "%";
+    }
+  });
+</script>
+
+<style>
+  .read-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--theme-accent);
+    box-shadow: 0 0 8px var(--theme-accent);
+    z-index: 999;
+    transition: width 0.1s ease-out;
+  }
+
+  .article-page-container {
+    max-width: 1140px;
+    margin: var(--sa-space-lg) auto var(--sa-space-3xl);
+    padding: 0 var(--sa-space-md);
+  }
+
+  .article-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-xs);
+    font-size: var(--sa-font-sm);
+    color: var(--theme-text-muted);
+    margin-bottom: var(--sa-space-xl);
+  }
+  .article-breadcrumb a {
+    color: var(--theme-text-muted);
+    text-decoration: none;
+  }
+  .article-breadcrumb a:hover {
+    color: var(--theme-accent);
+  }
+  .article-breadcrumb .sep {
+    color: var(--theme-text-faint);
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: var(--sa-space-2xl);
+    align-items: start;
+  }
+
+  /* 侧边栏 TOC */
+  .article-toc-aside {
+    position: sticky;
+    top: 80px;
+  }
+  .toc-sticky-card {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-lg);
+  }
+  .toc-title {
+    font-size: var(--sa-font-sm);
+    font-weight: 700;
+    color: var(--theme-accent);
+    margin-bottom: var(--sa-space-md);
+    letter-spacing: 0.05em;
+  }
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-xs);
+  }
+  .toc-link {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    text-decoration: none;
+    display: block;
+    padding: 6px 10px;
+    border-radius: var(--sa-radius-sm);
+    transition: var(--sa-transition-fast);
+    line-height: 1.4;
+  }
+  .toc-link:hover,
+  .toc-link.active {
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+  .toc-divider {
+    border: none;
+    border-top: 1px dashed var(--theme-line);
+    margin: var(--sa-space-lg) 0;
+  }
+
+  .quick-gua-widget {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-xs);
+  }
+  .widget-label {
+    font-size: 0.72rem;
+    color: var(--theme-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+  .widget-gua-pill {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-sm);
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    padding: 8px 10px;
+    border-radius: var(--sa-radius-md);
+    text-decoration: none;
+    color: var(--theme-text);
+    transition: var(--sa-transition-fast);
+  }
+  .widget-gua-pill:hover {
+    border-color: var(--theme-accent);
+    transform: translateX(3px);
+  }
+  .widget-gua-pill .gua-icon {
+    font-size: 1.4rem;
+    color: var(--theme-accent);
+  }
+  .widget-gua-pill .gua-name {
+    font-size: var(--sa-font-xs);
+    font-weight: 600;
+    display: block;
+  }
+  .widget-gua-pill .gua-desc {
+    font-size: 0.7rem;
+    color: var(--theme-text-muted);
+    display: block;
+  }
+
+  /* 正文区 */
+  .article-main {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-2xl);
+    box-shadow: var(--sa-shadow-sm);
+  }
+  .header-badges {
+    display: flex;
+    gap: var(--sa-space-xs);
+    margin-bottom: var(--sa-space-md);
+  }
+  .article-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 var(--sa-space-md);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .article-lead {
+    font-size: var(--sa-font-md);
+    color: var(--theme-text-muted);
+    line-height: 1.7;
+    margin: 0 0 var(--sa-space-xl);
+    border-bottom: 1px solid var(--theme-line);
+    padding-bottom: var(--sa-space-lg);
+  }
+
+  .callout-box {
+    display: flex;
+    gap: var(--sa-space-md);
+    background: var(--theme-accent-soft);
+    border-left: 4px solid var(--theme-accent);
+    border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    margin-bottom: var(--sa-space-xl);
+  }
+  .callout-icon {
+    font-size: 1.4rem;
+  }
+  .callout-body strong {
+    color: var(--theme-accent);
+    font-size: var(--sa-font-sm);
+  }
+  .callout-body p {
+    margin: 4px 0 0;
+    color: var(--theme-text);
+    font-size: var(--sa-font-sm);
+    line-height: 1.6;
+  }
+
+  .article-content h2 {
+    font-size: var(--sa-font-xl);
+    font-weight: 700;
+    margin: var(--sa-space-2xl) 0 var(--sa-space-md);
+    padding-bottom: var(--sa-space-xs);
+    border-bottom: 1px solid var(--theme-line);
+    color: var(--theme-text);
+  }
+  .article-content p {
+    color: var(--theme-text-muted);
+    line-height: 1.8;
+    margin-bottom: var(--sa-space-md);
+    font-size: var(--sa-font-md);
+  }
+  .article-content ul {
+    color: var(--theme-text-muted);
+    line-height: 1.8;
+    padding-left: 20px;
+    margin-bottom: var(--sa-space-xl);
+  }
+  .article-content strong {
+    color: var(--theme-text);
+  }
+
+  .grid-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sa-space-md);
+    margin: var(--sa-space-lg) 0 var(--sa-space-xl);
+  }
+  .pair-card {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-md);
+  }
+  .pair-card h4 {
+    margin: 0 0 var(--sa-space-xs);
+    font-size: var(--sa-font-sm);
+    color: var(--theme-accent);
+  }
+  .pair-card p {
+    font-size: var(--sa-font-xs);
+    margin: 0;
+  }
+
+  .table-container {
+    overflow-x: auto;
+    margin: var(--sa-space-lg) 0 var(--sa-space-xl);
+  }
+  .wuxing-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sa-font-sm);
+    text-align: left;
+  }
+  .wuxing-table th,
+  .wuxing-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--theme-line);
+  }
+  .wuxing-table th {
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+    font-weight: 600;
+  }
+  .wuxing-table td {
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text-muted);
+  }
+  .status-wang {
+    color: var(--theme-accent);
+    font-weight: 700;
+  }
+  .status-xiang {
+    color: #4ade80;
+    font-weight: 600;
+  }
+  .status-si {
+    color: var(--theme-active);
+    font-weight: 600;
+  }
+
+  .warning-box {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-left: 4px solid var(--theme-active);
+    border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+    padding: var(--sa-space-lg);
+    margin: var(--sa-space-xl) 0;
+  }
+  .warning-box h4 {
+    margin: 0 0 var(--sa-space-sm);
+    color: var(--theme-active);
+    font-size: var(--sa-font-sm);
+  }
+  .warning-box p {
+    font-size: var(--sa-font-xs);
+    margin: 0 0 6px;
+    line-height: 1.6;
+  }
+
+  .article-footer {
+    margin-top: var(--sa-space-3xl);
+    border-top: 1px solid var(--theme-line);
+    padding-top: var(--sa-space-xl);
+  }
+  .nav-prev-next {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sa-space-md);
+  }
+  .nav-button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    text-decoration: none;
+    transition: var(--sa-transition-fast);
+  }
+  .nav-button:hover {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+    transform: translateY(-2px);
+  }
+  .nav-button--next {
+    text-align: right;
+  }
+  .nav-label {
+    font-size: 0.72rem;
+    color: var(--theme-text-faint);
+  }
+  .nav-text {
+    font-size: var(--sa-font-sm);
+    font-weight: 600;
+    color: var(--theme-accent);
+    margin-top: 4px;
+  }
+
+  @media (max-width: 860px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+    .article-toc-aside {
+      display: none;
+    }
+    .grid-pair {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
