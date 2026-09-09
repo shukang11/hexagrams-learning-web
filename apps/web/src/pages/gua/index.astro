@@ -1,38 +1,697 @@
 ---
+// apps/web/src/pages/gua/index.astro
 import Layout from "../../components/Layout.astro";
+import Badge from "../../components/Badge.astro";
+import Button from "../../components/Button.astro";
 import HexagramFigure from "../../components/HexagramFigure.astro";
 import { listHexagrams } from "@hlw/data";
-import { idToBits } from "@hlw/core";
+import { getHexagramUnicode, getHexagramBitsFromSummary } from "../../lib/hexagram-relations";
+import { TRIGRAM_ORDER, TRIGRAM_NATURE } from "../../lib/gua-index-data";
 
 const hexagrams = listHexagrams()
   .sort((a, b) => a.id - b.id)
-  .map((item) => ({
-    ...item,
-    bits: idToBits(item.id)
-  }));
+  .map((item) => {
+    const bits = getHexagramBitsFromSummary(item);
+    const upperNature = TRIGRAM_NATURE[item.upperTrigram] ?? item.upperTrigram;
+    const lowerNature = TRIGRAM_NATURE[item.lowerTrigram] ?? item.lowerTrigram;
+    const fullName = `${upperNature}${lowerNature}${item.name}`;
+    const unicode = getHexagramUnicode(item.id);
+    return {
+      ...item,
+      bits,
+      fullName,
+      unicode
+    };
+  });
 ---
 
-<Layout title="卦象速查 | Hexagrams Learning" description="查看当前样本卦象与详情">
-  <section class="hero">
-    <span class="pill">速查模式</span>
-    <h2>64卦速查（当前为样本模式）</h2>
-    <p>本页先展示样本卦数据，后续将接入 gua 目录全量解析。</p>
-  </section>
+<Layout title="六十四卦圆通检索 · 易经学习实验场" description="六十四卦文王卦序、八宫分类、象数速查检索系统">
+  <div class="gua-index-page">
+    <!-- Header Hero -->
+    <header class="gua-index-hero">
+      <div class="gua-index-hero__badge-row">
+        <Badge variant="secondary" size="sm">易道大成</Badge>
+        <span class="hero-dot">·</span>
+        <span class="hero-meta">文王卦序 1 ~ 64 卦全息图谱</span>
+      </div>
+      <h1 class="gua-index-hero__title">六十四卦圆通检索</h1>
+      <p class="gua-index-hero__subtitle">
+        按卦名、八宫所属、上下卦象及现代关键词快速检索。可自由切换“网格卡片”与“八宫经纬”视图。
+      </p>
 
-  <section class="grid">
-    {
-      hexagrams.map((item) => (
-        <a class="card card-link" href={`/gua/${item.slug}`}>
-          <h3>
-            #{item.id} {item.name}
-          </h3>
-          <HexagramFigure lines={item.bits} size="sm" ariaLabel={`${item.name}卦象`} />
-          <p class="muted">
-            {item.lowerTrigram}下 {item.upperTrigram}上
-          </p>
-          <p class="muted">{item.keywords.join(" / ")}</p>
+      <!-- 搜索与筛选工具栏 -->
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="gua-search-input"
+            class="search-input"
+            placeholder="搜索卦名、全称 (如水火既济)、拼音或关键词 (如开创、破局)..."
+            autocomplete="off"
+          />
+          <button id="clear-search-btn" class="clear-search-btn" hidden title="清除搜索">✕</button>
+        </div>
+
+        <div class="filter-controls">
+          <div class="view-switch-tabs" role="tablist">
+            <button class="view-tab-btn active" id="tab-btn-cards" data-view="cards">
+              <span>☷</span> 卡片流
+            </button>
+            <button class="view-tab-btn" id="tab-btn-matrix" data-view="matrix">
+              <span>▦</span> 八宫经纬阵
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 八宫筛选药丸 -->
+      <div class="palace-filter-pills" id="palace-filters">
+        <span class="filter-label">经卦分属:</span>
+        <button class="palace-pill active" data-palace="all">全部 (64)</button>
+        {TRIGRAM_ORDER.map((trigram) => (
+          <button class="palace-pill" data-palace={trigram}>
+            {trigram} ({TRIGRAM_NATURE[trigram]})
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <!-- 状态指示栏 -->
+    <div class="result-stats-bar">
+      <span>当前显示 <strong id="visible-count">64</strong> 卦</span>
+      <div class="sort-selector">
+        <span class="muted">排序：</span>
+        <select id="sort-select" class="sort-select">
+          <option value="id-asc">卦序正序 (1~64)</option>
+          <option value="id-desc">卦序倒序 (64~1)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 视图 A: 卡片流网格 -->
+    <section id="cards-view-container" class="cards-grid">
+      {hexagrams.map((h) => (
+        <a
+          href={`/gua/${h.slug}`}
+          class="gua-card"
+          data-id={h.id}
+          data-name={h.name}
+          data-fullname={h.fullName}
+          data-upper={h.upperTrigram}
+          data-lower={h.lowerTrigram}
+          data-keywords={h.keywords.join(",")}
+        >
+          <div class="gua-card__top">
+            <span class="gua-card__num">#{h.id.toString().padStart(2, "0")}</span>
+            <span class="gua-card__unicode">{h.unicode}</span>
+          </div>
+
+          <div class="gua-card__figure-wrap">
+            <HexagramFigure lines={h.bits} size="sm" ariaLabel={`${h.name}卦象`} />
+          </div>
+
+          <div class="gua-card__info">
+            <h3 class="gua-card__name">
+              {h.name} <span class="gua-card__fullname">{h.fullName}</span>
+            </h3>
+            <div class="gua-card__trigrams">
+              <span class="trigram-tag">{h.upperTrigram}上 ({TRIGRAM_NATURE[h.upperTrigram] || ""})</span>
+              <span class="trigram-sep">/</span>
+              <span class="trigram-tag">{h.lowerTrigram}下 ({TRIGRAM_NATURE[h.lowerTrigram] || ""})</span>
+            </div>
+            <div class="gua-card__keywords">
+              {h.keywords.map((kw) => (
+                <span class="kw-tag">{kw}</span>
+              ))}
+            </div>
+          </div>
         </a>
-      ))
-    }
-  </section>
+      ))}
+    </section>
+
+    <!-- 视图 B: 八宫经纬矩阵 (默认隐藏) -->
+    <section id="matrix-view-container" class="matrix-view-section" hidden>
+      <div class="matrix-wrapper">
+        <table class="trigram-matrix-table">
+          <thead>
+            <tr>
+              <th class="matrix-corner">上卦 \ 下卦</th>
+              {TRIGRAM_ORDER.map((lower) => (
+                <th>{lower} ({TRIGRAM_NATURE[lower]})</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {TRIGRAM_ORDER.map((upper) => (
+              <tr>
+                <th>{upper} ({TRIGRAM_NATURE[upper]})</th>
+                {TRIGRAM_ORDER.map((lower) => {
+                  const target = hexagrams.find((item) => item.upperTrigram === upper && item.lowerTrigram === lower);
+                  return (
+                    <td>
+                      {target ? (
+                        <a href={`/gua/${target.slug}`} class="matrix-cell-link">
+                          <span class="matrix-cell-num">{target.id}</span>
+                          <span class="matrix-cell-name">{target.name}</span>
+                          <span class="matrix-cell-symbol">{target.unicode}</span>
+                        </a>
+                      ) : (
+                        <span class="matrix-cell-empty">-</span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="matrix-hint">💡 横向为下卦（内卦贞），纵向为上卦（外卦悔）。点击任意单元格即可穿透至卦象详注。</p>
+    </section>
+
+    <!-- 空状态提示 -->
+    <div id="no-result-box" class="no-results-panel" hidden>
+      <div class="no-results-panel__icon">☯</div>
+      <h3>未能寻得匹配卦象</h3>
+      <p>试着换用卦名（如“既济”）、单字（如“鼎”）、拼音或更宽泛的意向词（如“水”、“险”）。</p>
+      <Button variant="secondary" size="sm" id="reset-filter-btn">重置筛选条件</Button>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .gua-index-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--sa-space-6) var(--sa-space-4) var(--sa-space-12);
+  }
+
+  .gua-index-hero {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto var(--sa-space-8);
+  }
+
+  .gua-index-hero__badge-row {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    margin-bottom: var(--sa-space-3);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-muted);
+  }
+
+  .hero-dot {
+    color: var(--sa-line);
+  }
+
+  .gua-index-hero__title {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 var(--sa-space-3);
+    background: linear-gradient(135deg, var(--sa-text) 30%, var(--theme-accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gua-index-hero__subtitle {
+    font-size: var(--sa-text-label);
+    color: var(--sa-text-muted);
+    line-height: 1.6;
+    margin: 0 0 var(--sa-space-6);
+  }
+
+  /* 搜索框 */
+  .search-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-3);
+    align-items: center;
+    margin-bottom: var(--sa-space-4);
+  }
+
+  @media (min-width: 640px) {
+    .search-bar-wrap {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+
+  .search-input-box {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: var(--sa-space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.65rem 2.2rem 0.65rem 2.4rem;
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+    color: var(--sa-text);
+    font-size: var(--sa-text-label);
+    transition: var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--theme-accent);
+    box-shadow: var(--theme-glow);
+  }
+
+  .clear-search-btn {
+    position: absolute;
+    right: var(--sa-space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--sa-text-muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.2rem;
+  }
+
+  .view-switch-tabs {
+    display: flex;
+    background: var(--sa-surface-subtle);
+    padding: 3px;
+    border-radius: var(--sa-radius-md);
+    border: 1px solid var(--sa-line);
+  }
+
+  .view-tab-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: var(--sa-text-meta);
+    background: transparent;
+    border: none;
+    border-radius: calc(var(--sa-radius-md) - 2px);
+    color: var(--sa-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+
+  .view-tab-btn.active {
+    background: var(--sa-surface);
+    color: var(--theme-accent);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  /* 八宫药丸 */
+  .palace-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sa-space-2);
+    margin-top: var(--sa-space-2);
+  }
+
+  .filter-label {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-muted);
+    margin-right: 4px;
+  }
+
+  .palace-pill {
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: 999px;
+    padding: 0.25rem 0.65rem;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-muted);
+    cursor: pointer;
+    transition: var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+
+  .palace-pill:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+  }
+
+  .palace-pill.active {
+    background: var(--theme-accent);
+    color: #ffffff;
+    border-color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  /* 状态统计 */
+  .result-stats-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-muted);
+    padding: var(--sa-space-2) 0;
+    margin-bottom: var(--sa-space-4);
+    border-bottom: 1px dashed var(--sa-line);
+  }
+
+  .sort-select {
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    color: var(--sa-text-muted);
+    border-radius: var(--sa-radius-sm);
+    padding: 0.2rem 0.4rem;
+    font-size: var(--sa-text-meta);
+  }
+
+  /* 卡片流网格 */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--sa-space-4);
+  }
+
+  .gua-card {
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    padding: var(--sa-space-4);
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    transition: var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gua-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--theme-accent);
+    box-shadow: var(--theme-glow);
+  }
+
+  .gua-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--sa-space-2);
+  }
+
+  .gua-card__num {
+    font-size: var(--sa-text-meta);
+    font-family: var(--sa-font-mono);
+    color: var(--sa-text-muted);
+    font-weight: 600;
+  }
+
+  .gua-card__unicode {
+    font-size: 1.5rem;
+    color: var(--theme-accent);
+    line-height: 1;
+  }
+
+  .gua-card__figure-wrap {
+    display: flex;
+    justify-content: center;
+    padding: var(--sa-space-2) 0 var(--sa-space-3);
+  }
+
+  .gua-card__name {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    font-weight: 700;
+    margin: 0 0 var(--sa-space-1);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--sa-text);
+    line-height: var(--sa-leading-heading);
+  }
+
+  .gua-card__fullname {
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-meta);
+    font-weight: 400;
+    color: var(--sa-text-muted);
+  }
+
+  .gua-card__trigrams {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-muted);
+    margin-bottom: var(--sa-space-3);
+  }
+
+  .trigram-sep {
+    margin: 0 2px;
+    opacity: 0.5;
+  }
+
+  .gua-card__keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+  }
+
+  .kw-tag {
+    font-size: var(--sa-text-meta);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    padding: 1px 6px;
+    border-radius: var(--sa-radius-sm);
+    color: var(--sa-text-muted);
+  }
+
+  /* 经纬表格 */
+  .matrix-view-section {
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    padding: var(--sa-space-4);
+    overflow-x: auto;
+  }
+
+  .matrix-wrapper {
+    overflow-x: auto;
+  }
+
+  .trigram-matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+    font-size: var(--sa-text-meta);
+  }
+
+  .trigram-matrix-table th,
+  .trigram-matrix-table td {
+    border: 1px solid var(--sa-line);
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+  }
+
+  .trigram-matrix-table th {
+    background: var(--sa-surface-subtle);
+    color: var(--sa-text);
+    font-weight: 600;
+  }
+
+  .matrix-cell-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--sa-text);
+    padding: 4px;
+    border-radius: var(--sa-radius-sm);
+    transition: var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+
+  .matrix-cell-link:hover {
+    background: var(--theme-accent);
+    color: #ffffff;
+  }
+
+  .matrix-cell-num {
+    font-size: var(--sa-text-meta);
+    font-family: var(--sa-font-mono);
+    color: var(--sa-text-muted);
+  }
+
+  .matrix-cell-link:hover .matrix-cell-num {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .matrix-cell-name {
+    font-size: var(--sa-text-label);
+    font-weight: 600;
+  }
+
+  .matrix-cell-symbol {
+    font-size: var(--sa-text-label);
+  }
+
+  .matrix-hint {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-muted);
+    text-align: center;
+    margin-top: var(--sa-space-3);
+  }
+
+  /* 无结果空状态 */
+  .no-results-panel {
+    text-align: center;
+    padding: var(--sa-space-12) var(--sa-space-4);
+    background: var(--sa-surface);
+    border: 1px dashed var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    margin-top: var(--sa-space-6);
+  }
+
+  .no-results-panel__icon {
+    font-size: 2.5rem;
+    color: var(--theme-accent);
+    margin-bottom: var(--sa-space-2);
+    opacity: 0.6;
+  }
+</style>
+
+<script>
+  function initGuaIndex() {
+    const searchInput = document.getElementById("gua-search-input") as HTMLInputElement | null;
+    const clearBtn = document.getElementById("clear-search-btn");
+    const cardsContainer = document.getElementById("cards-view-container");
+    const matrixContainer = document.getElementById("matrix-view-container");
+    const noResultBox = document.getElementById("no-result-box");
+    const visibleCountEl = document.getElementById("visible-count");
+    const tabCards = document.getElementById("tab-btn-cards");
+    const tabMatrix = document.getElementById("tab-btn-matrix");
+    const palacePills = document.querySelectorAll(".palace-pill");
+    const sortSelect = document.getElementById("sort-select") as HTMLSelectElement | null;
+    const resetBtn = document.getElementById("reset-filter-btn");
+
+    if (!cardsContainer) return;
+
+    const cards = Array.from(cardsContainer.querySelectorAll(".gua-card")) as HTMLElement[];
+
+    let currentQuery = "";
+    let currentPalace = "all";
+    let currentSort = "id-asc";
+
+    function filterAndRender() {
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const id = card.dataset.id || "";
+        const name = card.dataset.name || "";
+        const fullname = card.dataset.fullname || "";
+        const upper = card.dataset.upper || "";
+        const lower = card.dataset.lower || "";
+        const keywords = card.dataset.keywords || "";
+
+        const queryMatch =
+          !currentQuery ||
+          name.includes(currentQuery) ||
+          fullname.includes(currentQuery) ||
+          id === currentQuery ||
+          keywords.includes(currentQuery);
+
+        const palaceMatch =
+          currentPalace === "all" || upper === currentPalace || lower === currentPalace;
+
+        if (queryMatch && palaceMatch) {
+          card.style.display = "flex";
+          visible++;
+        } else {
+          card.style.display = "none";
+        }
+      });
+
+      if (visibleCountEl) visibleCountEl.textContent = visible.toString();
+      if (noResultBox) noResultBox.hidden = visible > 0;
+      if (clearBtn) clearBtn.hidden = !currentQuery;
+    }
+
+    function handleSort() {
+      if (!sortSelect) return;
+      currentSort = sortSelect.value;
+      const sortedCards = [...cards].sort((a, b) => {
+        const idA = parseInt(a.dataset.id || "0", 10);
+        const idB = parseInt(b.dataset.id || "0", 10);
+        return currentSort === "id-asc" ? idA - idB : idB - idA;
+      });
+      sortedCards.forEach((c) => cardsContainer?.appendChild(c));
+    }
+
+    // 搜索输入
+    searchInput?.addEventListener("input", (e) => {
+      currentQuery = (e.target as HTMLInputElement).value.trim();
+      filterAndRender();
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      if (searchInput) searchInput.value = "";
+      currentQuery = "";
+      filterAndRender();
+      searchInput?.focus();
+    });
+
+    // 视图切换
+    tabCards?.addEventListener("click", () => {
+      tabCards.classList.add("active");
+      tabMatrix?.classList.remove("active");
+      if (cardsContainer) cardsContainer.hidden = false;
+      if (matrixContainer) matrixContainer.hidden = true;
+    });
+
+    tabMatrix?.addEventListener("click", () => {
+      tabMatrix.classList.add("active");
+      tabCards?.classList.remove("active");
+      if (cardsContainer) cardsContainer.hidden = true;
+      if (matrixContainer) matrixContainer.hidden = false;
+    });
+
+    // 八宫筛选
+    palacePills.forEach((pill) => {
+      pill.addEventListener("click", () => {
+        palacePills.forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentPalace = (pill as HTMLElement).dataset.palace || "all";
+        filterAndRender();
+      });
+    });
+
+    // 排序
+    sortSelect?.addEventListener("change", handleSort);
+
+    // 重置
+    resetBtn?.addEventListener("click", () => {
+      if (searchInput) searchInput.value = "";
+      currentQuery = "";
+      currentPalace = "all";
+      palacePills.forEach((p) => {
+        if ((p as HTMLElement).dataset.palace === "all") p.classList.add("active");
+        else p.classList.remove("active");
+      });
+      filterAndRender();
+    });
+  }
+
+  // 页面装载
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initGuaIndex);
+  } else {
+    initGuaIndex();
+  }
+</script>

@@ -1,62 +1,859 @@
 ---
 import Layout from "../../components/Layout.astro";
-import HexagramFigure from "../../components/HexagramFigure.astro";
-import { getHexagramBySlug, listHexagramDetails } from "@hlw/data/detail";
-import { idToBits } from "@hlw/core";
+import Badge from "../../components/Badge.astro";
+import { getCuoGua, getZongGua, getHuGua, getHexagramUnicode, getHexagramBitsFromDetail } from "../../lib/hexagram-relations";
+import { listHexagramDetails, getHexagramBySlug } from "@hlw/data/detail";
+import type { HexagramDetail } from "@hlw/core";
 
 export function getStaticPaths() {
-  return listHexagramDetails().map((item) => ({
-    params: { slug: item.slug }
+  const allHexagrams = listHexagramDetails();
+  return allHexagrams.map((hexagram) => ({
+    params: { slug: hexagram.slug },
+    props: { hexagram }
   }));
 }
 
-const { slug } = Astro.params;
-const detail = slug ? getHexagramBySlug(slug) : null;
-
-if (!detail) {
-  return Astro.redirect("/gua");
+interface Props {
+  hexagram: HexagramDetail;
 }
 
-const bits = idToBits(detail.id);
+const { hexagram } = Astro.props;
+
+const cuoGua = getCuoGua(hexagram.id);
+const zongGua = getZongGua(hexagram.id);
+const huGua = getHuGua(hexagram.id);
+
+const unicodeChar = getHexagramUnicode(hexagram.id);
+const bits = getHexagramBitsFromDetail(hexagram);
+const primaryLines = bits.map((b) => (b ? 7 : 8));
+
+const trigramElementMap: Record<string, { element: string; nature: string; badgeVariant: "primary" | "secondary" | "accent" | "moving" }> = {
+  乾: { element: "金", nature: "天", badgeVariant: "accent" },
+  坤: { element: "土", nature: "地", badgeVariant: "secondary" },
+  震: { element: "木", nature: "雷", badgeVariant: "moving" },
+  巽: { element: "木", nature: "风", badgeVariant: "primary" },
+  坎: { element: "水", nature: "水", badgeVariant: "secondary" },
+  离: { element: "火", nature: "火", badgeVariant: "moving" },
+  艮: { element: "土", nature: "山", badgeVariant: "secondary" },
+  兑: { element: "金", nature: "泽", badgeVariant: "accent" }
+};
+
+const upperInfo = trigramElementMap[hexagram.upperTrigram] || { element: "未知", nature: "", badgeVariant: "secondary" };
+const lowerInfo = trigramElementMap[hexagram.lowerTrigram] || { element: "未知", nature: "", badgeVariant: "secondary" };
+
+const prevId = hexagram.id > 1 ? hexagram.id - 1 : 64;
+const nextId = hexagram.id < 64 ? hexagram.id + 1 : 1;
+const allDetails = listHexagramDetails();
+const prevGua = allDetails.find((g) => g.id === prevId);
+const nextGua = allDetails.find((g) => g.id === nextId);
+
+const SYMBOLISM_LABEL_MAP: Record<string, string> = {
+  character: "人物 / 角色",
+  nature: "物候 / 景象",
+  body: "人体 / 脏腑",
+  action: "事势 / 行为",
+  state: "处境 / 心态"
+};
 ---
 
-<Layout title={`${detail.name} | Hexagrams Learning`} description={`${detail.name} 卦详情`}>
-  <section class="hero">
-    <span class="pill">单卦详情</span>
-    <h2>
-      #{detail.id} {detail.name}
-    </h2>
-    <p>
-      {detail.lowerTrigram}下 {detail.upperTrigram}上
-    </p>
-  </section>
+<Layout
+  title={`${hexagram.name}卦（第${hexagram.id}卦）· ${hexagram.upperTrigram}上${hexagram.lowerTrigram}下 · 周易详解`}
+  description={`周易第${hexagram.id}卦${hexagram.name}卦详解：${hexagram.guaci}。包含上下卦象、彖辞、大象、爻辞今译、错综互卦关系与实占象意解读。`}
+>
+  <div class="detail-container">
+    <!-- 面包屑与快捷翻卦 -->
+    <div class="breadcrumb-bar">
+      <nav class="breadcrumb">
+        <a href="/">首页</a>
+        <span class="sep">/</span>
+        <a href="/gua">64卦速查</a>
+        <span class="sep">/</span>
+        <span class="current">第 {hexagram.id} 卦 · {hexagram.name}为{hexagram.nature || hexagram.name}</span>
+      </nav>
 
-  <section class="split">
-    <article class="card">
-      <h3>卦象</h3>
-      <HexagramFigure lines={bits} showPosition ariaLabel={`${detail.name}卦象`} />
-      <p class="muted">{detail.keywords.join(" / ")}</p>
-    </article>
-    <article class="card">
-      <h3>卦辞</h3>
-      <p>{detail.guaci}</p>
-      {detail.notes ? <p class="notice">{detail.notes}</p> : null}
-    </article>
-  </section>
+      <div class="pagination-quick">
+        {prevGua && (
+          <a href={`/gua/${prevGua.slug}`} class="page-link" title={`上一卦：第${prevGua.id}卦 ${prevGua.name}`}>
+            ← 第{prevGua.id}卦 {prevGua.name}
+          </a>
+        )}
+        {nextGua && (
+          <a href={`/gua/${nextGua.slug}`} class="page-link" title={`下一卦：第${nextGua.id}卦 ${nextGua.name}`}>
+            第{nextGua.id}卦 {nextGua.name} →
+          </a>
+        )}
+      </div>
+    </div>
 
-  <h3 class="section-title">爻辞</h3>
-  <section class="card">
-    <ol>
-      {detail.yaoci.map((line) => <li>{line}</li>)}
-    </ol>
-  </section>
+    <!-- 顶部卦象主角卡片 (Hero Section) -->
+    <section class="gua-hero-card">
+      <div class="hero-left">
+        <div class="gua-symbol-large" title={`卦符：${hexagram.name}`}>
+          {unicodeChar}
+        </div>
+        <div class="gua-lines-stack" aria-label="六爻结构">
+          {primaryLines.slice().reverse().map((bit, idx) => {
+            const lineNum = 6 - idx;
+            const isYang = bit === 1;
+            return (
+              <div class="line-row">
+                <span class="line-pos">爻{lineNum}</span>
+                <div class={`mini-yao ${isYang ? "yang" : "yin"}`}>
+                  {isYang ? (
+                    <div class="segment" />
+                  ) : (
+                    <>
+                      <div class="segment" />
+                      <div class="gap" />
+                      <div class="segment" />
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
-  <div class="cta-row">
-    <a class="btn secondary" href="/start">
-      用这个结构继续起卦
-    </a>
-    <a class="btn secondary" href="/gua">
-      返回索引
-    </a>
+      <div class="hero-right">
+        <div class="hero-header-row">
+          <div class="hero-num-tag">序数 · 第 {hexagram.id} 卦</div>
+          <div class="hero-badges">
+            <Badge variant="accent">上卦：{hexagram.upperTrigram}（{upperInfo.nature}·{upperInfo.element}）</Badge>
+            <Badge variant="secondary">下卦：{hexagram.lowerTrigram}（{lowerInfo.nature}·{lowerInfo.element}）</Badge>
+          </div>
+        </div>
+
+        <h1 class="gua-main-title">
+          {hexagram.name}卦
+          <span class="gua-subtitle">{hexagram.upperTrigram}上{hexagram.lowerTrigram}下 · {hexagram.pinyin || hexagram.slug}</span>
+        </h1>
+
+        {hexagram.essence && (
+          <div class="gua-essence-banner">
+            <span class="essence-label">【卦德要义】</span>
+            <p class="essence-text">{hexagram.essence}</p>
+          </div>
+        )}
+
+        <!-- 卦辞金句卡片 -->
+        <div class="guaci-quote-box">
+          <div class="quote-tag">卦辞经文</div>
+          <div class="quote-content">{hexagram.guaci}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 错综复杂：四卦关联推导 (衍生关系透视) -->
+    <section class="relations-section">
+      <h2 class="section-title">
+        <span class="icon">☵</span> 卦变脉络 · 错综复杂推导
+        <span class="sub-desc">《周易》立体思维：对冲（错）、颠倒（综）、内聚（互）</span>
+      </h2>
+
+      <div class="relations-grid">
+        <!-- 本卦 -->
+        <div class="rel-card is-self">
+          <div class="rel-badge">本卦 · 当下状态</div>
+          <div class="rel-symbol">{unicodeChar}</div>
+          <div class="rel-name">{hexagram.name}卦</div>
+          <div class="rel-desc">当下所处的立足基点与时空定格</div>
+        </div>
+
+        <!-- 错卦 -->
+        {cuoGua ? (
+          <a href={`/gua/${cuoGua.slug}`} class="rel-card">
+            <div class="rel-badge">错卦 · 阴阳对冲</div>
+            <div class="rel-symbol">{getHexagramUnicode(cuoGua.id)}</div>
+            <div class="rel-name">{cuoGua.name}卦</div>
+            <div class="rel-desc">六爻皆反，审视对立面与外部极端环境</div>
+          </a>
+        ) : (
+          <div class="rel-card disabled">
+            <div class="rel-badge">错卦</div>
+            <div class="rel-name">自具闭环</div>
+          </div>
+        )}
+
+        <!-- 综卦 -->
+        {zongGua ? (
+          <a href={`/gua/${zongGua.slug}`} class="rel-card">
+            <div class="rel-badge">综卦 · 换位思考</div>
+            <div class="rel-symbol">{getHexagramUnicode(zongGua.id)}</div>
+            <div class="rel-name">{zongGua.name}卦</div>
+            <div class="rel-desc">整卦颠倒，从对方或未来视角审视全貌</div>
+          </a>
+        ) : (
+          <div class="rel-card disabled">
+            <div class="rel-badge">综卦</div>
+            <div class="rel-name">正反同体（反生卦）</div>
+          </div>
+        )}
+
+        <!-- 互卦 -->
+        {huGua ? (
+          <a href={`/gua/${huGua.slug}`} class="rel-card">
+            <div class="rel-badge">互卦 · 内在机理</div>
+            <div class="rel-symbol">{getHexagramUnicode(huGua.id)}</div>
+            <div class="rel-name">{huGua.name}卦</div>
+            <div class="rel-desc">取二三四/三四五爻，洞悉过程与中局暗流</div>
+          </a>
+        ) : (
+          <div class="rel-card disabled">
+            <div class="rel-badge">互卦</div>
+            <div class="rel-name">内蕴未展</div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <!-- 主体多栏内容区 -->
+    <div class="detail-main-layout">
+      <!-- 左侧主列：易传精释 + 爻辞详释 -->
+      <div class="primary-column">
+        <!-- 彖传与象传卡片 -->
+        <section class="content-block">
+          <h2 class="block-title">
+            <span class="icon">📜</span> 彖象大旨 · 易传经解
+          </h2>
+          <div class="card-stack">
+            {hexagram.tuan && (
+              <div class="commentary-card">
+                <div class="commentary-head">
+                  <span class="badge tuan">彖传</span>
+                  <span class="commentary-meta">统论一卦之义，断定全局成败进退</span>
+                </div>
+                <div class="commentary-body">{hexagram.tuan}</div>
+              </div>
+            )}
+
+            {hexagram.daxiang && (
+              <div class="commentary-card">
+                <div class="commentary-head">
+                  <span class="badge daxiang">大象传</span>
+                  <span class="commentary-meta">法天象地，君子立身治事之道</span>
+                </div>
+                <div class="commentary-body">{hexagram.daxiang}</div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <!-- 六爻爻辞详解列表 -->
+        <section class="content-block">
+          <h2 class="block-title">
+            <span class="icon">⚡</span> 六阶爻辞 · 逐爻演变与时位机先
+          </h2>
+
+          <div class="yaoci-list">
+            {hexagram.yaoci.map((yaoItem, index) => {
+              const rawText = typeof yaoItem === "string" ? yaoItem : (yaoItem as any).text || (yaoItem as any).value || "";
+              const [yaoName, ...restParts] = rawText.split("：");
+              const yaoContent = restParts.join("：");
+              const isExtraYao = index >= 6; // 用九 / 用六
+              const linePos = index + 1;
+              const bitVal = !isExtraYao ? primaryLines[index] : null;
+
+              return (
+                <div class={`yao-card ${isExtraYao ? "extra-yao" : ""}`}>
+                  <div class="yao-header">
+                    <div class="yao-name-wrap">
+                      <span class="yao-index-badge">{isExtraYao ? "化境" : `爻 ${linePos}`}</span>
+                      <strong class="yao-name">{yaoName || `第${index + 1}爻`}</strong>
+                    </div>
+                    {bitVal !== null && (
+                      <span class="yao-nature-tag">
+                        {bitVal === 1 ? "阳刚 · 得正" : "阴柔 · 顺承"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="yao-text-content">
+                    {yaoContent || rawText}
+                  </div>
+
+                  {hexagram.xiaoxiang && hexagram.xiaoxiang[index] && (
+                    <div class="xiaoxiang-bar">
+                      <span class="xx-label">《象》曰：</span>
+                      <span class="xx-text">{hexagram.xiaoxiang[index]}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      <!-- 右侧侧边栏：象意分析与研读指引 -->
+      <aside class="sidebar-column">
+        <!-- 象意分类速查 -->
+        {hexagram.symbolism && (
+          <section class="sidebar-card">
+            <h3 class="side-title">✦ 取象归类 (象意指归)</h3>
+            <div class="symbolism-tags">
+              {Object.entries(hexagram.symbolism).map(([k, val]) => (
+                <div class="sym-item">
+                  <span class="sym-key">{SYMBOLISM_LABEL_MAP[k] || k}</span>
+                  <span class="sym-val">{Array.isArray(val) ? val.join("、") : val}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- 实占提示 / 问卜断辞要义 -->
+        {hexagram.divinationNote && (
+          <section class="sidebar-card highlight">
+            <h3 class="side-title">☯ 占断要义指引</h3>
+            <p class="divination-text">{hexagram.divinationNote}</p>
+          </section>
+        )}
+
+        <!-- 研读行动号召 -->
+        <section class="sidebar-card cta">
+          <h3 class="side-title">⚡ 亲历策问</h3>
+          <p class="cta-desc">观象玩辞，拟之而后言，议之而后动。立即就心中所思起卦验证。</p>
+          <a href="/start" class="start-btn">以此卦入占 / 开始起卦</a>
+          <a href="/learn" class="link-btn">前往易道研习知识树 →</a>
+        </section>
+      </aside>
+    </div>
   </div>
 </Layout>
+
+<style>
+  .detail-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--sa-space-4) var(--sa-space-2) var(--sa-space-9);
+  }
+
+  /* 面包屑导航 */
+  .breadcrumb-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-5);
+    font-size: var(--sa-font-sm);
+  }
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    color: var(--theme-text-muted);
+  }
+  .breadcrumb a {
+    color: var(--theme-text-muted);
+    text-decoration: none;
+    transition: color var(--sa-motion-duration-fast);
+  }
+  .breadcrumb a:hover {
+    color: var(--theme-accent);
+  }
+  .breadcrumb .sep {
+    color: var(--theme-text-faint);
+  }
+  .breadcrumb .current {
+    color: var(--theme-text);
+    font-weight: 600;
+  }
+  .pagination-quick {
+    display: flex;
+    gap: var(--sa-space-3);
+  }
+  .page-link {
+    color: var(--theme-text-muted);
+    text-decoration: none;
+    font-size: var(--sa-font-xs);
+    padding: 4px 10px;
+    border-radius: var(--sa-radius-md);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    transition: all var(--sa-motion-duration-fast);
+  }
+  .page-link:hover {
+    color: var(--theme-accent);
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+
+  /* 顶部 Hero 巨幅卡片 */
+  .gua-hero-card {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: var(--sa-space-6);
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-6);
+    margin-bottom: var(--sa-space-6);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+  }
+  @media (max-width: 720px) {
+    .gua-hero-card {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: var(--sa-space-4);
+    }
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sa-space-4);
+    padding: var(--sa-space-3);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+  }
+  .gua-symbol-large {
+    font-size: 5.5rem;
+    line-height: 1;
+    color: var(--theme-accent);
+    text-shadow: var(--theme-accent-glow);
+    user-select: none;
+  }
+  .gua-lines-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: 120px;
+  }
+  .line-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .line-pos {
+    font-size: 0.65rem;
+    color: var(--theme-text-faint);
+    width: 22px;
+  }
+  .mini-yao {
+    flex: 1;
+    height: 6px;
+    display: flex;
+    gap: 6px;
+  }
+  .mini-yao .segment {
+    flex: 1;
+    height: 100%;
+    background: var(--theme-accent);
+    border-radius: 2px;
+    opacity: 0.85;
+  }
+  .mini-yao .gap {
+    width: 8px;
+  }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hero-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-3);
+  }
+  .hero-num-tag {
+    font-size: var(--sa-font-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-mono);
+  }
+  .hero-badges {
+    display: flex;
+    gap: var(--sa-space-2);
+  }
+  .gua-main-title {
+    font-family: var(--sa-font-serif);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--theme-text);
+    margin: 0 0 var(--sa-space-3);
+    line-height: 1.2;
+    display: flex;
+    align-items: baseline;
+    gap: var(--sa-space-3);
+    flex-wrap: wrap;
+  }
+  .gua-subtitle {
+    font-size: var(--sa-font-base);
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-sans);
+    font-weight: 400;
+  }
+  .gua-essence-banner {
+    display: flex;
+    gap: var(--sa-space-2);
+    align-items: baseline;
+    background: var(--theme-surface-raised);
+    padding: var(--sa-space-3) var(--sa-space-4);
+    border-left: 3px solid var(--theme-accent);
+    border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+    margin-bottom: var(--sa-space-4);
+  }
+  .essence-label {
+    font-weight: 700;
+    color: var(--theme-accent);
+    font-size: var(--sa-font-sm);
+    white-space: nowrap;
+  }
+  .essence-text {
+    margin: 0;
+    color: var(--theme-text);
+    font-size: var(--sa-font-base);
+    line-height: 1.5;
+  }
+
+  .guaci-quote-box {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-4);
+    position: relative;
+  }
+  .quote-tag {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-faint);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .quote-content {
+    font-family: var(--sa-font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--theme-text);
+    line-height: 1.6;
+    letter-spacing: 0.05em;
+  }
+
+  /* 错综复杂推导区 */
+  .relations-section {
+    margin-bottom: var(--sa-space-7);
+  }
+  .section-title {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-font-xl);
+    font-weight: 700;
+    color: var(--theme-text);
+    margin: 0 0 var(--sa-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    flex-wrap: wrap;
+  }
+  .section-title .icon {
+    color: var(--theme-accent);
+  }
+  .section-title .sub-desc {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-sans);
+    font-weight: normal;
+  }
+
+  .relations-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--sa-space-3);
+  }
+  @media (max-width: 840px) {
+    .relations-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 480px) {
+    .relations-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rel-card {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-4);
+    text-align: center;
+    text-decoration: none;
+    color: var(--theme-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .rel-card:hover:not(.is-self):not(.disabled) {
+    transform: translateY(-2px);
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+  .rel-card.is-self {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+  .rel-badge {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-accent);
+    font-weight: 600;
+    margin-bottom: var(--sa-space-2);
+  }
+  .rel-symbol {
+    font-size: 2.8rem;
+    line-height: 1;
+    color: var(--theme-text);
+    margin-bottom: 4px;
+  }
+  .rel-name {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-font-lg);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .rel-desc {
+    font-size: 0.75rem;
+    color: var(--theme-text-muted);
+    line-height: 1.4;
+  }
+
+  /* 主体双列网格 */
+  .detail-main-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: var(--sa-space-6);
+  }
+  @media (max-width: 860px) {
+    .detail-main-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 左列 */
+  .primary-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-6);
+  }
+  .content-block {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-5);
+  }
+  .block-title {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-font-lg);
+    font-weight: 700;
+    color: var(--theme-text);
+    margin: 0 0 var(--sa-space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    border-bottom: 1px solid var(--theme-line);
+    padding-bottom: var(--sa-space-3);
+  }
+  .block-title .icon {
+    color: var(--theme-accent);
+  }
+
+  .card-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-4);
+  }
+  .commentary-card {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-4);
+  }
+  .commentary-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-2);
+  }
+  .commentary-head .badge {
+    font-size: var(--sa-font-xs);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--sa-radius-sm);
+  }
+  .commentary-head .badge.tuan {
+    background: var(--theme-accent-soft);
+    color: var(--theme-accent);
+  }
+  .commentary-head .badge.daxiang {
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-line);
+  }
+  .commentary-meta {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+  }
+  .commentary-body {
+    font-family: var(--sa-font-serif);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--theme-text);
+  }
+
+  /* 逐爻卡片 */
+  .yaoci-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-3);
+  }
+  .yao-card {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-4);
+    transition: border-color var(--sa-motion-duration-fast);
+  }
+  .yao-card:hover {
+    border-color: var(--theme-accent);
+  }
+  .yao-card.extra-yao {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+  .yao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--sa-space-2);
+  }
+  .yao-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+  }
+  .yao-index-badge {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    border-radius: var(--sa-radius-sm);
+    background: var(--theme-surface-raised);
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+  .yao-name {
+    font-family: var(--sa-font-serif);
+    font-size: 1.05rem;
+    color: var(--theme-text);
+  }
+  .yao-nature-tag {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-faint);
+  }
+  .yao-text-content {
+    font-family: var(--sa-font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--theme-text);
+    margin-bottom: var(--sa-space-2);
+  }
+  .xiaoxiang-bar {
+    font-size: var(--sa-font-sm);
+    color: var(--theme-text-muted);
+    background: var(--theme-surface);
+    padding: 6px 10px;
+    border-radius: var(--sa-radius-sm);
+    border-left: 2px solid var(--theme-accent);
+    margin-top: 6px;
+  }
+  .xx-label {
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  /* 侧边栏 */
+  .sidebar-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-5);
+  }
+  .sidebar-card {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-5);
+  }
+  .sidebar-card.highlight {
+    border-color: var(--theme-line-focus);
+    background: var(--theme-surface-raised);
+  }
+  .sidebar-card.cta {
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent);
+    text-align: center;
+  }
+  .side-title {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-font-base);
+    font-weight: 700;
+    color: var(--theme-text);
+    margin: 0 0 var(--sa-space-3);
+  }
+  .sym-item {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--sa-space-3);
+    font-size: var(--sa-font-sm);
+  }
+  .sym-item:last-child {
+    margin-bottom: 0;
+  }
+  .sym-key {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    margin-bottom: 2px;
+  }
+  .sym-val {
+    color: var(--theme-text);
+    line-height: 1.4;
+  }
+  .divination-text {
+    margin: 0;
+    font-size: var(--sa-font-sm);
+    line-height: 1.6;
+    color: var(--theme-text);
+  }
+  .cta-desc {
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    margin: 0 0 var(--sa-space-4);
+    line-height: 1.5;
+  }
+  .start-btn {
+    display: block;
+    background: var(--theme-btn-gradient);
+    color: var(--theme-btn-text);
+    font-weight: 700;
+    font-size: var(--sa-font-sm);
+    text-decoration: none;
+    padding: 10px var(--sa-space-4);
+    border-radius: var(--sa-radius-md);
+    margin-bottom: var(--sa-space-2);
+    box-shadow: var(--sa-shadow-sm);
+  }
+  .link-btn {
+    display: block;
+    font-size: var(--sa-font-xs);
+    color: var(--theme-accent);
+    text-decoration: none;
+    padding: 6px;
+  }
+</style>

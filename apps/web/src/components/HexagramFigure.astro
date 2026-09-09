@@ -1,55 +1,80 @@
 ---
-import YaoLine from "./YaoLine.astro";
-import type { HexagramFigurePreset, HexagramFigureSize, HexagramFigureTheme } from "../lib/hexagram-style";
-import { buildHexagramFigureStyleVars } from "../lib/hexagram-style";
-
 interface Props {
-  lines: number[];
-  movingLines?: number[];
-  showPosition?: boolean;
-  size?: HexagramFigureSize;
-  ariaLabel?: string;
-  showMovingTag?: boolean;
-  preset?: Partial<HexagramFigurePreset>;
-  theme?: Partial<HexagramFigureTheme>;
+  lines: number[]; // 6 条二进制或爻值 (从初爻[0]到上爻[5])
+  size?: "sm" | "md" | "lg";
+  class?: string;
 }
 
-const {
-  lines,
-  movingLines = [],
-  showPosition = false,
-  size = "md",
-  ariaLabel = "卦象",
-  showMovingTag = false,
-  preset,
-  theme
-} = Astro.props;
+const { lines, size = "md", class: className = "" } = Astro.props;
 
-const normalizedLines = Array.isArray(lines) ? lines.slice(0, 6) : [];
-while (normalizedLines.length < 6) {
-  normalizedLines.push(0);
-}
+// 解析成布尔值数组 (true: 阳, false: 阴)
+const boolLines = lines.map((val) => val === 1 || val === 7 || val === 9 || Boolean(val));
 
-const movingSet = new Set(
-  movingLines.filter((line): line is number => Number.isInteger(line) && line >= 1 && line <= 6)
-);
-
-const orderedLines = normalizedLines
-  .map((value, idx) => ({ value, position: idx + 1 }))
-  .reverse();
-const styleVars = buildHexagramFigureStyleVars({ size, preset, theme });
+// 自上而下展示，所以上爻在前 [5, 4, 3, 2, 1, 0]
+const displayLines = [...boolLines].reverse();
 ---
 
-<div class={`hexagram-figure hexagram-figure--${size}`} role="img" aria-label={ariaLabel} style={styleVars}>
+<div class={`hexagram-figure hexagram-figure--${size} ${className}`} aria-hidden="true">
   {
-    orderedLines.map(({ value, position }) => (
-      <YaoLine
-        value={value}
-        position={position}
-        showPosition={showPosition}
-        moving={movingSet.has(position) || value === 6 || value === 9}
-        showMovingTag={showMovingTag}
-      />
+    displayLines.map((isYang) => (
+      <div class={`figure-line ${isYang ? "is-yang" : "is-yin"}`}>
+        {isYang ? (
+          <span class="seg" />
+        ) : (
+          <>
+            <span class="seg" />
+            <span class="gap" />
+            <span class="seg" />
+          </>
+        )}
+      </div>
     ))
   }
 </div>
+
+<style>
+  .hexagram-figure {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 64px;
+    height: 64px;
+  }
+
+  .hexagram-figure--sm {
+    width: 52px;
+    height: 52px;
+  }
+
+  .hexagram-figure--lg {
+    width: 100px;
+    height: 100px;
+  }
+
+  .figure-line {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 12%;
+  }
+
+  .figure-line .seg {
+    height: 100%;
+    background: var(--theme-text, var(--sa-text));
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--theme-accent-glow, rgba(235, 203, 139, 0.2));
+  }
+
+  .figure-line.is-yang .seg {
+    flex: 1;
+  }
+
+  .figure-line.is-yin .seg {
+    flex: 1;
+  }
+
+  .figure-line.is-yin .gap {
+    width: 20%;
+    height: 100%;
+  }
+</style>
