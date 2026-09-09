@@ -4,37 +4,267 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description?: string;
+  currentPath?: string;
 }
 
-const { title, description = "易经起卦与学习站点" } = Astro.props;
+const { title, description = "周易策问与研习实验场", currentPath = Astro.url.pathname } = Astro.props;
+
+const navItems = [
+  { href: "/", label: "总览首页" },
+  { href: "/start", label: "起卦策问" },
+  { href: "/result", label: "解卦看板" },
+  { href: "/gua", label: "64卦速查" },
+  { href: "/history", label: "历史归档" },
+  { href: "/learn", label: "研习入门" },
+  { href: "/preview/components", label: "组件契约" },
+];
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="zen-dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <script is:inline>
+      (function() {
+        try {
+          const saved = localStorage.getItem('hlw_theme') || localStorage.getItem('hlw_prototype_theme');
+          if (saved) {
+            document.documentElement.setAttribute('data-theme', saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
-    <header class="page-header">
-      <div class="container brand">
-        <h1>
-          <a href="/">Hexagrams Learning · 易经学习实验场</a>
-        </h1>
-        <nav class="nav">
-          <a href="/start">开始起卦</a>
-          <a href="/gua">64卦速查</a>
-          <a href="/learn">新手入门</a>
+    <header class="app-navbar">
+      <div class="navbar-container">
+        <a href="/" class="app-brand">
+          <div class="logo-seal">易</div>
+          <div class="brand-title">周易策问</div>
+        </a>
+        <nav class="app-nav-links" aria-label="全局导航">
+          {navItems.map((item) => {
+            const isActive = item.href === "/" 
+              ? currentPath === "/" 
+              : currentPath.startsWith(item.href);
+            return (
+              <a href={item.href} class={isActive ? "active" : ""}>
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
+        <div class="theme-toggle-group" role="group" aria-label="主题切换">
+          <button class="theme-toggle-btn" id="btn-theme-zen" type="button">☯ 玄黑</button>
+          <button class="theme-toggle-btn" id="btn-theme-cyber" type="button">✦ 玉律</button>
+        </div>
       </div>
     </header>
-    <main class="container">
+
+    <main class="app-main-viewport">
       <slot />
     </main>
-    <footer>
-      <div class="container">静态优先 · 本地隐私优先 · Bun + Astro + Cloudflare Pages</div>
+
+    <footer class="app-footer">
+      <div class="footer-container">
+        <div class="footer-meta">
+          <span>静态优先 · 本地隐私优先 · 易学研习实验场</span>
+          <span class="footer-dot">·</span>
+          <span>Bun + Astro + Cloudflare Pages</span>
+        </div>
+        <div class="footer-links">
+          <a href="/start">快速起卦</a>
+          <a href="/gua">64卦速查</a>
+          <a href="/history">本地历史</a>
+          <a href="/learn">新手研习</a>
+          <a href="/preview/components">设计规范契约</a>
+        </div>
+      </div>
     </footer>
+
+    <script>
+      function initThemeToggle() {
+        const btnZen = document.getElementById('btn-theme-zen');
+        const btnCyber = document.getElementById('btn-theme-cyber');
+
+        function applyTheme(theme: string) {
+          document.documentElement.setAttribute('data-theme', theme);
+          try {
+            localStorage.setItem('hlw_theme', theme);
+            localStorage.setItem('hlw_prototype_theme', theme);
+          } catch (e) {}
+          if (theme === 'cyber-zen') {
+            btnCyber?.classList.add('active');
+            btnZen?.classList.remove('active');
+          } else {
+            btnZen?.classList.add('active');
+            btnCyber?.classList.remove('active');
+          }
+        }
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'zen-dark';
+        applyTheme(currentTheme);
+
+        btnZen?.addEventListener('click', () => applyTheme('zen-dark'));
+        btnCyber?.addEventListener('click', () => applyTheme('cyber-zen'));
+      }
+
+      initThemeToggle();
+      document.addEventListener('astro:after-swap', initThemeToggle);
+    </script>
   </body>
 </html>
+
+<style>
+  .app-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--theme-surface);
+    border-bottom: 1px solid var(--theme-line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--sa-space-3) var(--sa-space-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sa-space-4);
+  }
+  .app-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    text-decoration: none;
+    color: var(--theme-text);
+  }
+  .logo-seal {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--theme-accent);
+    border-radius: var(--sa-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-accent);
+    font-weight: 700;
+    font-family: var(--sa-font-serif);
+    background: var(--theme-surface-subtle);
+  }
+  .brand-title {
+    font-size: var(--sa-font-lg);
+    font-weight: 700;
+    color: var(--theme-text);
+    font-family: var(--sa-font-serif);
+    letter-spacing: 0.04em;
+  }
+  .app-nav-links {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  .app-nav-links a {
+    text-decoration: none;
+    color: var(--theme-text-muted);
+    font-size: var(--sa-font-sm);
+    padding: 6px 12px;
+    border-radius: var(--sa-radius-md);
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                background-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .app-nav-links a:hover,
+  .app-nav-links a.active {
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    font-weight: 600;
+  }
+  .theme-toggle-group {
+    display: inline-flex;
+    background: var(--theme-surface-subtle);
+    padding: 3px;
+    border-radius: var(--sa-radius-full);
+    border: 1px solid var(--theme-line);
+    flex-shrink: 0;
+  }
+  .theme-toggle-btn {
+    border: none;
+    background: transparent;
+    color: var(--theme-text-muted);
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: var(--sa-radius-full);
+    cursor: pointer;
+    transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .theme-toggle-btn.active {
+    background: var(--theme-accent);
+    color: var(--theme-btn-text);
+    font-weight: 600;
+  }
+  .app-main-viewport {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .app-footer {
+    border-top: 1px solid var(--theme-line);
+    background: var(--theme-surface);
+    padding: var(--sa-space-6) var(--sa-space-4);
+    margin-top: auto;
+  }
+  .footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sa-space-3);
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+  }
+  .footer-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .footer-dot {
+    opacity: 0.5;
+  }
+  .footer-links {
+    display: flex;
+    gap: var(--sa-space-4);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .footer-links a {
+    color: var(--theme-text-muted);
+    text-decoration: none;
+  }
+  .footer-links a:hover {
+    color: var(--theme-accent);
+  }
+  @media (max-width: 768px) {
+    .navbar-container {
+      flex-wrap: wrap;
+    }
+    .app-nav-links {
+      order: 3;
+      width: 100%;
+      justify-content: center;
+      padding-top: var(--sa-space-2);
+      border-top: 1px dashed var(--theme-line);
+    }
+  }
+</style>

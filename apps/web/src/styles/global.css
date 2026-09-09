@@ -1,20 +1,21 @@
+@import "./tokens.css";
+
 :root {
-  --bg: #f5f1e7;
-  --bg-soft: #ece5d7;
-  --surface: #fffaf0;
-  --text: #1d1a16;
-  --muted: #5b5349;
-  --accent: #8c3f21;
-  --accent-soft: #b85933;
-  --line: #d8c8ad;
-  --ok: #2f6f4f;
-  /* 状态色：DESIGN.md §1.1 结构化收录（原型 _tokens.css 亦同步） */
-  --warn: #b87333; /* 警示/次要强调 · 禁作正文文字色（AA 不足，仅边框/图标/填充/焦点环） */
-  --danger: #a03030; /* 危险/破坏/校验错误 · AA 达标 */
-  --shadow: 0 10px 30px rgba(59, 36, 21, 0.12);
-  --radius-xl: 20px;
-  --radius-lg: 14px;
-  --radius-md: 10px;
+  --bg: var(--sa-bg);
+  --bg-soft: var(--sa-bg-soft);
+  --surface: var(--sa-surface);
+  --text: var(--sa-text);
+  --muted: var(--sa-muted);
+  --accent: var(--sa-accent);
+  --accent-soft: var(--sa-accent-soft);
+  --line: var(--sa-line);
+  --ok: var(--sa-ok);
+  --warn: var(--sa-warn);
+  --danger: var(--sa-danger);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  --radius-xl: var(--sa-radius-xl);
+  --radius-lg: var(--sa-radius-lg);
+  --radius-md: var(--sa-radius-md);
 }
 
 *,
@@ -29,14 +30,13 @@ html {
 
 body {
   margin: 0;
-  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
-  line-height: 1.65;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(224, 197, 151, 0.42) 0 32%, transparent 33%),
-    radial-gradient(circle at 100% 20%, rgba(170, 124, 96, 0.18) 0 24%, transparent 25%),
-    linear-gradient(180deg, #f4eee1, #f8f5ef 45%, #f6f2ea 100%);
-  color: var(--text);
+  font-family: var(--sa-font-sans);
+  line-height: var(--sa-leading-copy);
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 a {
@@ -58,10 +58,11 @@ svg {
 .page-header {
   position: sticky;
   top: 0;
-  z-index: 20;
-  backdrop-filter: blur(6px);
-  background: rgba(245, 241, 231, 0.88);
-  border-bottom: 1px solid rgba(216, 200, 173, 0.75);
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: var(--theme-surface);
+  border-bottom: 1px solid var(--theme-line);
 }
 
 .brand {
@@ -555,7 +556,7 @@ textarea {
   flex: 0 0 auto;
   text-align: right;
   font-size: 0.76rem;
-  color: var(--muted);
+  color: var(--theme-text-muted);
 }
 
 .yao-line__shape {
@@ -575,7 +576,8 @@ textarea {
   display: block;
   height: var(--hf-segment-height);
   border-radius: 3px;
-  background: var(--hf-line-color);
+  background: var(--theme-line-strong, var(--hf-line-color));
+  transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
 }
 
 .yao-line__gap {
@@ -586,11 +588,13 @@ textarea {
   min-width: 1.2rem;
   flex: 0 0 auto;
   font-size: 0.72rem;
-  color: var(--hf-tag-color);
+  font-weight: 700;
+  color: var(--theme-accent);
 }
 
 .yao-line.is-moving .yao-line__segment {
-  background: linear-gradient(180deg, var(--hf-moving-start), var(--hf-moving-end));
+  background: linear-gradient(90deg, var(--theme-accent), #e07a48);
+  box-shadow: 0 0 8px var(--theme-accent-soft);
 }
 
 footer {
