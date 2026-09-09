@@ -1,0 +1,18 @@
+---
+interface Props {
+  as?: "div" | "article" | "section";
+  variant?: "default" | "subtle" | "glow";
+  class?: string;
+  id?: string;
+}
+
+const { as: Tag = "div", variant = "default", class: className = "", id, ...rest } = Astro.props;
+
+const classes = ["sa-card", variant !== "default" ? `sa-card--${variant}` : "", className]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<Tag id={id} class={classes} {...rest}>
+  <slot />
+</Tag>

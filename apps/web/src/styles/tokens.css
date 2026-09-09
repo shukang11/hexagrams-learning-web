@@ -1,0 +1,180 @@
+/*
+ * apps/web/src/styles/tokens.css
+ * 对齐根目录 DESIGN.md 与 prototypes/_tokens.css。
+ * 提供完备的双主题 Token (--sa-*, --theme-*)，保证暗色观象玄黑 (Zen-Dark) 与 玉律 (Cyber-Zen) 一致性。
+ */
+
+:root {
+  /* 颜色（DESIGN.md §1.1 语义 token · 默认素宣浅色） */
+  --sa-bg: #f5f1e7;            /* --bg */
+  --sa-bg-soft: #ece5d7;       /* --bg-soft */
+  --sa-surface: #fffaf0;       /* --surface */
+  --sa-surface-raised: #ffffff;
+  --sa-surface-subtle: #f8f4eb;
+  --sa-text: #1d1a16;          /* --text */
+  --sa-muted: #5b5349;         /* --muted */
+  --sa-text-faint: #8f8577;
+  --sa-accent: #8c3f21;        /* --accent */
+  --sa-accent-soft: #b85933;   /* --accent-soft */
+  --sa-line: #d8c8ad;          /* --line */
+  --sa-line-focus: #8c3f21;
+  --sa-ok: #2f6f4f;            /* --ok */
+  --sa-warn: #b87333;          /* --warn 次要强调 / 警示 */
+  --sa-danger: #a03030;        /* --danger 破坏性操作 / 校验失败 */
+
+  /* 统一主题映射变量 --theme-*，无缝衔接原型与组件 */
+  --theme-bg: var(--sa-bg);
+  --theme-surface: var(--sa-surface);
+  --theme-surface-raised: var(--sa-surface-raised);
+  --theme-surface-subtle: var(--sa-surface-subtle);
+  --theme-line: var(--sa-line);
+  --theme-line-focus: var(--sa-line-focus);
+  --theme-text: var(--sa-text);
+  --theme-text-muted: var(--sa-muted);
+  --theme-text-faint: var(--sa-text-faint);
+  --theme-accent: var(--sa-accent);
+  --theme-accent-soft: rgba(140, 63, 33, 0.12);
+  --theme-accent-glow: 0 0 16px rgba(140, 63, 33, 0.3);
+  --theme-active: #d94b41;
+  --theme-active-soft: rgba(217, 75, 65, 0.15);
+  --theme-card-radius: var(--sa-radius-lg);
+  --theme-btn-gradient: linear-gradient(135deg, #8c3f21 0%, #6e2f16 100%);
+  --theme-btn-text: #ffffff;
+
+  /* 字体族（DESIGN.md §3.1） */
+  --sa-font-serif: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --sa-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --sa-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* 字号角色 */
+  --sa-text-display: clamp(1.5rem, 3.4vw, 2.7rem);
+  --sa-text-heading: 1.18rem;
+  --sa-text-copy: 1rem;
+  --sa-text-label: 0.9rem;
+  --sa-text-meta: 0.84rem;
+  --sa-text-button: 0.95rem;
+
+  /* 间距（DESIGN.md §2.1 · 4px 基数） */
+  --sa-space-1: 4px;
+  --sa-space-2: 8px;
+  --sa-space-3: 12px;
+  --sa-space-4: 16px;
+  --sa-space-5: 24px;
+  --sa-space-6: 32px;
+  --sa-space-7: 40px;
+  --sa-space-8: 64px;
+  --sa-space-9: 96px;
+
+  /* 圆角与动效 */
+  --sa-radius-sm: 6px;
+  --sa-radius-md: 10px;
+  --sa-radius-lg: 14px;
+  --sa-radius-xl: 20px;
+  --sa-radius-full: 9999px;
+
+  --sa-motion-duration-fast: 150ms;
+  --sa-motion-ease: ease;
+
+  /* 行高 */
+  --sa-leading-display: 1.25;
+  --sa-leading-heading: 1.3;
+  --sa-leading-copy: 1.65;
+  --sa-leading-label: 1.4;
+  --sa-leading-meta: 1.4;
+
+  /* 触控热区（移动端 44px） */
+  --sa-tap-target: 44px;
+
+  /* 快捷别名 */
+  --sa-space-xs: var(--sa-space-1);
+  --sa-space-sm: var(--sa-space-2);
+  --sa-space-md: var(--sa-space-4);
+  --sa-space-lg: var(--sa-space-5);
+  --sa-space-xl: var(--sa-space-6);
+  --sa-space-2xl: var(--sa-space-7);
+
+  --sa-font-xs: var(--sa-text-meta);
+  --sa-font-sm: 0.88rem;
+  --sa-font-md: var(--sa-text-copy);
+  --sa-font-lg: var(--sa-text-heading);
+  --sa-font-xl: var(--sa-text-display);
+}
+
+/* ==========================================================================
+   主题变量切换：观象玄黑 (zen-dark/dark) 与 玉律 (cyber-zen)
+   ========================================================================== */
+
+/* 🌙 观象玄黑（极简水墨黑金） */
+html[data-theme="dark"],
+html[data-theme="zen-dark"] {
+  --sa-bg: #0b0c10;
+  --sa-bg-soft: #13151f;
+  --sa-surface: #181b26;
+  --sa-surface-raised: #202433;
+  --sa-surface-subtle: #10121a;
+  --sa-text: #f0f2f7;
+  --sa-muted: #8a92a6;
+  --sa-text-faint: #4b5266;
+  --sa-line: #262c3e;
+  --sa-line-focus: #d4af37;
+  --sa-accent: #d4af37;        /* 宫廷赤金 */
+  --sa-accent-soft: #e5c358;
+  --sa-ok: #4ade80;            /* 翠竹青 */
+  --sa-warn: #fbbf24;          /* 琥珀金铜 */
+  --sa-danger: #f87171;        /* 朱砂红 */
+
+  --theme-bg: #0b0c10;
+  --theme-surface: #13151f;
+  --theme-surface-raised: #1b1e2b;
+  --theme-surface-subtle: #10121a;
+  --theme-line: #262c3e;
+  --theme-line-focus: #d4af37;
+  --theme-text: #f0f2f7;
+  --theme-text-muted: #8a92a6;
+  --theme-text-faint: #4b5266;
+  --theme-accent: #d4af37;
+  --theme-accent-soft: rgba(212, 175, 55, 0.12);
+  --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
+  --theme-active: #d94b41;
+  --theme-active-soft: rgba(217, 75, 65, 0.15);
+  --theme-card-radius: var(--sa-radius-lg);
+  --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+  --theme-btn-text: #0b0c10;
+}
+
+/* ✦ 玉律（赛博极客青碧） */
+html[data-theme="cyber-zen"] {
+  --sa-bg: #06080d;
+  --sa-bg-soft: #0a1018;
+  --sa-surface: rgba(14, 21, 30, 0.9);
+  --sa-surface-raised: rgba(20, 30, 44, 0.95);
+  --sa-surface-subtle: rgba(10, 16, 24, 0.85);
+  --sa-text: #e6fdf6;
+  --sa-muted: #7aa599;
+  --sa-text-faint: #2a473e;
+  --sa-line: rgba(0, 255, 163, 0.22);
+  --sa-line-focus: #00ffa3;
+  --sa-accent: #00ffa3;        /* 荧光青碧 */
+  --sa-accent-soft: #33ffb5;
+  --sa-ok: #00ffa3;
+  --sa-warn: #ff9e00;
+  --sa-danger: #ff5252;
+
+  --theme-bg: #06080d;
+  --theme-surface: rgba(14, 21, 30, 0.88);
+  --theme-surface-raised: rgba(20, 30, 44, 0.92);
+  --theme-surface-subtle: rgba(10, 16, 24, 0.85);
+  --theme-line: rgba(0, 255, 163, 0.22);
+  --theme-line-focus: #00ffa3;
+  --theme-text: #e6fdf6;
+  --theme-text-muted: #7aa599;
+  --theme-text-faint: #2a473e;
+  --theme-accent: #00ffa3;
+  --theme-accent-soft: rgba(0, 255, 163, 0.12);
+  --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
+  --theme-active: #ff9e00;
+  --theme-active-soft: rgba(255, 158, 0, 0.18);
+  --theme-card-radius: var(--sa-radius-md);
+  --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
+  --theme-btn-text: #04140e;
+}

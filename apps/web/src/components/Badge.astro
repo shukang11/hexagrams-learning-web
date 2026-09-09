@@ -1,0 +1,18 @@
+---
+interface Props {
+  variant?: "primary" | "secondary" | "accent" | "moving";
+  size?: "sm" | "md";
+  class?: string;
+  id?: string;
+}
+
+const { variant = "secondary", size = "md", class: className = "", id, ...rest } = Astro.props;
+
+const classes = ["sa-badge", `sa-badge--${variant}`, size === "sm" ? "sa-badge--sm" : "", className]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<span id={id} class={classes} {...rest}>
+  <slot />
+</span>
