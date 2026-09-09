@@ -1,137 +1,1129 @@
 ---
 import Layout from "../components/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Card from "../components/Card.astro";
+import Button from "../components/Button.astro";
+import YaoLine from "../components/YaoLine.astro";
 ---
 
-<Layout title="开始起卦 | Hexagrams Learning" description="随机起卦或手动录入六爻">
-  <section class="hero">
-    <span class="pill">起卦入口</span>
-    <h2>开始起卦</h2>
-    <p>你可以选择随机模拟（三枚铜钱）或手动录入六爻值（6/7/8/9）。默认顺序：下爻到上爻。</p>
-  </section>
+<Layout title="起卦问事 · 易经学习实验场" description="支持三枚铜钱摇卦模拟与手动排爻起卦，静心起卦，以察吉凶">
+  <div class="start-container">
+    <!-- Header -->
+    <header class="start-header">
+      <Badge variant="primary">☯ 筮仪观象</Badge>
+      <h1 class="start-title">起卦问事</h1>
+      <p class="start-desc">“无事不占，不动不占”。请端肃心志，默想心中所求之事（事业、情感、抉择等），而后择法起卦。</p>
+    </header>
 
-  <section class="split">
-    <article class="card">
-      <h3>方式 A：随机模拟</h3>
-      <p class="muted">适合首次使用或快速决策场景。点击后立即生成结果并跳转。</p>
-      <ul class="list-clean muted">
-        <li>自动完成三枚铜钱映射</li>
-        <li>自动识别动爻与变卦</li>
-      </ul>
-      <button id="random-cast-btn" class="btn">随机起卦</button>
-    </article>
-
-    <article class="card">
-      <h3>方式 B：手动录入</h3>
-      <p class="muted">按“下爻到上爻”顺序输入 6 条爻值。</p>
-      <form id="manual-cast-form">
-        <div class="field-grid">
-          <label>
-            初爻（下）
-            <select name="line1" required>
-              <option value="6">6 老阴（动）</option>
-              <option value="7" selected>7 少阳</option>
-              <option value="8">8 少阴</option>
-              <option value="9">9 老阳（动）</option>
-            </select>
-          </label>
-          <label>
-            二爻
-            <select name="line2" required>
-              <option value="6">6 老阴（动）</option>
-              <option value="7">7 少阳</option>
-              <option value="8" selected>8 少阴</option>
-              <option value="9">9 老阳（动）</option>
-            </select>
-          </label>
-          <label>
-            三爻
-            <select name="line3" required>
-              <option value="6">6 老阴（动）</option>
-              <option value="7" selected>7 少阳</option>
-              <option value="8">8 少阴</option>
-              <option value="9">9 老阳（动）</option>
-            </select>
-          </label>
-          <label>
-            四爻
-            <select name="line4" required>
-              <option value="6">6 老阴（动）</option>
-              <option value="7">7 少阳</option>
-              <option value="8" selected>8 少阴</option>
-              <option value="9">9 老阳（动）</option>
-            </select>
-          </label>
-          <label>
-            五爻
-            <select name="line5" required>
-              <option value="6">6 老阴（动）</option>
-              <option value="7" selected>7 少阳</option>
-              <option value="8">8 少阴</option>
-              <option value="9">9 老阳（动）</option>
-            </select>
-          </label>
-          <label>
-            上爻（上）
-            <select name="line6" required>
-              <option value="6">6 老阴（动）</option>
-              <option value="7">7 少阳</option>
-              <option value="8" selected>8 少阴</option>
-              <option value="9">9 老阳（动）</option>
-            </select>
-          </label>
+    <!-- Question Input Box -->
+    <Card variant="default" class="question-card">
+      <div class="question-inner">
+        <label for="cast-question" class="question-label">
+          <span>心中所问（可选，仅存于本地）：</span>
+          <span class="muted" style="font-size: 0.8rem; font-weight: normal;">不上传网络，保护隐私</span>
+        </label>
+        <div class="question-input-wrap">
+          <input
+            type="text"
+            id="cast-question"
+            class="question-input"
+            placeholder="例如：今年春季换工作是否顺利？当前项目走向如何？"
+            maxlength="60"
+            autocomplete="off"
+          />
+          <button type="button" id="clear-question-btn" class="clear-btn" title="清空" aria-label="清空">×</button>
         </div>
-        <div class="cta-row">
-          <button type="submit" class="btn">生成结果</button>
-          <a class="btn secondary" href="/learn">查看术语说明</a>
-        </div>
-      </form>
-      <p id="manual-error" class="notice"></p>
-    </article>
-  </section>
+      </div>
+    </Card>
 
-  <script>
-    import { castManual, castRandom } from "@hlw/core";
-    import { buildResultHref } from "../lib/url";
+    <!-- Mode Selector Tabs -->
+    <div class="cast-tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" id="tab-coin" role="tab" aria-selected="true">
+        <span class="tab-icon">🪙</span>
+        <span class="tab-text">
+          <strong>铜钱摇卦 (三钱法)</strong>
+          <small>模拟传统铜钱摇掷，体验六次掷币成卦</small>
+        </span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-manual" role="tab" aria-selected="false">
+        <span class="tab-icon">✍️</span>
+        <span class="tab-text">
+          <strong>手动排爻 (指定六爻)</strong>
+          <small>已有铜钱、蓍草或梅花起卦结果，直接排爻</small>
+        </span>
+      </button>
+    </div>
 
-    const randomBtn = document.querySelector("#random-cast-btn");
-    const manualForm = document.querySelector("#manual-cast-form");
-    const manualError = document.querySelector("#manual-error");
+    <!-- Mode 1: Coin Casting Workspace -->
+    <div id="panel-coin" class="cast-panel active" role="tabpanel">
+      <div class="cast-grid">
+        <!-- Coin Visualizer Area -->
+        <Card variant="glow" class="coin-stage-card">
+          <div class="stage-header">
+            <span class="stage-step-tag" id="coin-step-badge">第 1 / 6 次摇掷</span>
+            <span class="stage-target-tag" id="coin-target-pos">目标：初爻（最底层）</span>
+          </div>
 
-    randomBtn?.addEventListener("click", () => {
-      const result = castRandom();
-      const href = buildResultHref({
-        h: result.primaryHexagramId,
-        m: result.changingLines,
-        src: result.source
-      });
-      window.location.href = href;
-    });
+          <!-- 3 Coins Showcase -->
+          <div class="coins-plate" id="coins-plate" aria-label="三枚铜钱展示台">
+            <div class="coin-item" id="coin-1">
+              <div class="coin-inner front">
+                <span class="coin-char top">乾</span>
+                <span class="coin-char right">隆</span>
+                <span class="coin-char bottom">通</span>
+                <span class="coin-char left">宝</span>
+                <div class="coin-hole"></div>
+              </div>
+            </div>
+            <div class="coin-item" id="coin-2">
+              <div class="coin-inner front">
+                <span class="coin-char top">乾</span>
+                <span class="coin-char right">隆</span>
+                <span class="coin-char bottom">通</span>
+                <span class="coin-char left">宝</span>
+                <div class="coin-hole"></div>
+              </div>
+            </div>
+            <div class="coin-item" id="coin-3">
+              <div class="coin-inner back">
+                <span class="manchu-mark">满文背</span>
+                <div class="coin-hole"></div>
+              </div>
+            </div>
+          </div>
 
-    manualForm?.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (!(manualForm instanceof HTMLFormElement) || !manualError) {
-        return;
-      }
+          <!-- Roll Result Feedback -->
+          <div class="roll-result-box" id="roll-result-box">
+            <div class="roll-summary" id="roll-summary">字面（阴）= 2，背面（阳）= 3</div>
+            <div class="roll-line-desc" id="roll-line-desc">点击下方按钮，摇掷出本卦初爻</div>
+          </div>
 
-      const lines = Array.from({ length: 6 }, (_, idx) => {
-        const field = manualForm.elements.namedItem(`line${idx + 1}`);
-        const value = field instanceof HTMLSelectElement ? Number(field.value) : NaN;
-        return value;
-      });
+          <!-- Controls -->
+          <div class="stage-actions">
+            <button type="button" id="btn-toss-coin" class="sa-btn sa-btn--primary sa-btn--lg toss-btn">
+              <span class="btn-sparkle">🪙</span> 掷铜钱摇此爻
+            </button>
+            <button type="button" id="btn-auto-toss" class="sa-btn sa-btn--secondary">
+              ⚡ 一键摇完全卦
+            </button>
+            <button type="button" id="btn-reset-coin" class="sa-btn sa-btn--ghost">
+              重置重来
+            </button>
+          </div>
+        </Card>
 
-      if (lines.some((line) => ![6, 7, 8, 9].includes(line))) {
-        manualError.textContent = "请输入有效爻值（6/7/8/9）。";
-        return;
-      }
+        <!-- Current Lines Ladder -->
+        <Card variant="default" class="lines-ladder-card">
+          <div class="ladder-header">
+            <h3>成卦画板</h3>
+            <span class="ladder-hint">由下而上 · 自初至上</span>
+          </div>
 
-      manualError.textContent = "";
-      const result = castManual(lines);
-      const href = buildResultHref({
-        h: result.primaryHexagramId,
-        m: result.changingLines,
-        src: result.source
-      });
-      window.location.href = href;
-    });
-  </script>
+          <div class="ladder-slots" id="coin-ladder-slots">
+            <!-- 6 lines descending visual from 6 down to 1 -->
+            <div class="ladder-row" data-pos="6">
+              <span class="pos-label">上爻</span>
+              <div class="line-display slot-empty">等待掷爻</div>
+              <span class="line-math"></span>
+            </div>
+            <div class="ladder-row" data-pos="5">
+              <span class="pos-label">五爻</span>
+              <div class="line-display slot-empty">等待掷爻</div>
+              <span class="line-math"></span>
+            </div>
+            <div class="ladder-row" data-pos="4">
+              <span class="pos-label">四爻</span>
+              <div class="line-display slot-empty">等待掷爻</div>
+              <span class="line-math"></span>
+            </div>
+            <div class="ladder-row" data-pos="3">
+              <span class="pos-label">三爻</span>
+              <div class="line-display slot-empty">等待掷爻</div>
+              <span class="line-math"></span>
+            </div>
+            <div class="ladder-row" data-pos="2">
+              <span class="pos-label">二爻</span>
+              <div class="line-display slot-empty">等待掷爻</div>
+              <span class="line-math"></span>
+            </div>
+            <div class="ladder-row current" data-pos="1">
+              <span class="pos-label">初爻</span>
+              <div class="line-display slot-empty">当前摇掷爻位</div>
+              <span class="line-math"></span>
+            </div>
+          </div>
+
+          <div class="ladder-footer">
+            <button type="button" id="btn-coin-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
+              六爻已毕 · 查看卦象详解 →
+            </button>
+          </div>
+        </Card>
+      </div>
+    </div>
+
+    <!-- Mode 2: Manual Line Selection Workspace -->
+    <div id="panel-manual" class="cast-panel" role="tabpanel" hidden>
+      <div class="cast-grid">
+        <Card variant="glow" class="manual-matrix-card">
+          <div class="stage-header">
+            <span class="stage-step-tag">六爻指定</span>
+            <span class="stage-target-tag">点击对应爻位的状态（老变少不变）</span>
+          </div>
+
+          <div class="manual-rows" id="manual-rows-container">
+            <!-- Render rows 6 down to 1 -->
+            {
+              [6, 5, 4, 3, 2, 1].map((pos) => {
+                const posName = pos === 1 ? "初爻" : pos === 6 ? "上爻" : `${pos}爻`;
+                return (
+                  <div class="manual-row" data-pos={pos}>
+                    <div class="manual-pos-title">
+                      <span class="pos-badge">{posName}</span>
+                      <span class="pos-status-text" id={`manual-text-${pos}`}>少阳 7 (单背不变)</span>
+                    </div>
+                    <div class="manual-options-group" role="radiogroup">
+                      <label class="manual-opt">
+                        <input type="radio" name={`manual-line-${pos}`} value="7" checked />
+                        <span class="opt-box yang">
+                          <strong>少阳 7</strong>
+                          <small>单背 (—)</small>
+                        </span>
+                      </label>
+                      <label class="manual-opt">
+                        <input type="radio" name={`manual-line-${pos}`} value="8" />
+                        <span class="opt-box yin">
+                          <strong>少阴 8</strong>
+                          <small>双背 (--)</small>
+                        </span>
+                      </label>
+                      <label class="manual-opt">
+                        <input type="radio" name={`manual-line-${pos}`} value="9" />
+                        <span class="opt-box moving-yang">
+                          <strong>老阳 9 (动)</strong>
+                          <small>三背 (○)</small>
+                        </span>
+                      </label>
+                      <label class="manual-opt">
+                        <input type="radio" name={`manual-line-${pos}`} value="6" />
+                        <span class="opt-box moving-yin">
+                          <strong>老阴 6 (动)</strong>
+                          <small>三字 (✕)</small>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <div class="manual-actions">
+            <button type="button" id="btn-manual-random" class="sa-btn sa-btn--secondary">
+              🎲 随机生成一组卦象
+            </button>
+            <button type="button" id="btn-manual-reset" class="sa-btn sa-btn--ghost">
+              全部复位为纯阳乾卦
+            </button>
+          </div>
+        </Card>
+
+        <!-- Preview Column -->
+        <Card variant="default" class="manual-preview-card">
+          <div class="ladder-header">
+            <h3>即时卦象生成</h3>
+            <span class="ladder-hint">本卦与变卦对照预览</span>
+          </div>
+
+          <div class="preview-hexagram-box">
+            <div class="preview-diagram-wrap">
+              <div class="diagram-figure" id="manual-diagram-primary">
+                <!-- Javascript will inject preview lines -->
+              </div>
+              <div class="diagram-name" id="manual-name-primary">正在生成...</div>
+            </div>
+
+            <div class="diagram-arrow" id="manual-diagram-arrow">➔</div>
+
+            <div class="preview-diagram-wrap" id="manual-changed-wrap">
+              <div class="diagram-figure" id="manual-diagram-changed">
+                <!-- Javascript will inject changed lines -->
+              </div>
+              <div class="diagram-name" id="manual-name-changed">变卦生成中</div>
+            </div>
+          </div>
+
+          <div class="preview-moving-info" id="manual-moving-info">
+            <!-- Javascript will inject moving line count tag -->
+          </div>
+
+          <div class="ladder-footer">
+            <button type="button" id="btn-manual-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w">
+              确认排爻 · 查看卦象详解 →
+            </button>
+          </div>
+        </Card>
+      </div>
+    </div>
+  </div>
 </Layout>
+
+<script>
+  import { linesToHexagramId, changedHexagramId, type LineValue, type LinePos } from "@hlw/core";
+  import { buildResultHref } from "../lib/url";
+  import { listHexagrams } from "@hlw/data/summary";
+
+  const allSummaries = listHexagrams();
+  const summaryMap = new Map(allSummaries.map((h) => [h.id, h.name]));
+
+  // Global state for coin mode
+  const coinLines: LineValue[] = [];
+  const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+
+  // Tab switching
+  const tabCoin = document.getElementById("tab-coin");
+  const tabManual = document.getElementById("tab-manual");
+  const panelCoin = document.getElementById("panel-coin");
+  const panelManual = document.getElementById("panel-manual");
+
+  function switchTab(mode: "coin" | "manual") {
+    if (mode === "coin") {
+      tabCoin?.classList.add("active");
+      tabCoin?.setAttribute("aria-selected", "true");
+      tabManual?.classList.remove("active");
+      tabManual?.setAttribute("aria-selected", "false");
+      if (panelCoin) panelCoin.hidden = false;
+      if (panelManual) panelManual.hidden = true;
+    } else {
+      tabManual?.classList.add("active");
+      tabManual?.setAttribute("aria-selected", "true");
+      tabCoin?.classList.remove("active");
+      tabCoin?.setAttribute("aria-selected", "false");
+      if (panelManual) panelManual.hidden = false;
+      if (panelCoin) panelCoin.hidden = true;
+      updateManualPreview();
+    }
+  }
+
+  tabCoin?.addEventListener("click", () => switchTab("coin"));
+  tabManual?.addEventListener("click", () => switchTab("manual"));
+
+  // Question Input Clear
+  const questionInput = document.getElementById("cast-question") as HTMLInputElement | null;
+  const clearQuestionBtn = document.getElementById("clear-question-btn");
+  clearQuestionBtn?.addEventListener("click", () => {
+    if (questionInput) {
+      questionInput.value = "";
+      questionInput.focus();
+    }
+  });
+
+  // Coin toss visualizer logic
+  const coinStepBadge = document.getElementById("coin-step-badge");
+  const coinTargetPos = document.getElementById("coin-target-pos");
+  const rollSummary = document.getElementById("roll-summary");
+  const rollLineDesc = document.getElementById("roll-line-desc");
+  const btnTossCoin = document.getElementById("btn-toss-coin") as HTMLButtonElement | null;
+  const btnAutoToss = document.getElementById("btn-auto-toss");
+  const btnResetCoin = document.getElementById("btn-reset-coin");
+  const btnCoinComplete = document.getElementById("btn-coin-complete") as HTMLButtonElement | null;
+  const coinsPlate = document.getElementById("coins-plate");
+  const coinElements = [
+    document.getElementById("coin-1"),
+    document.getElementById("coin-2"),
+    document.getElementById("coin-3")
+  ];
+
+  function renderCoinLadder() {
+    const rows = document.querySelectorAll(".ladder-row");
+    rows.forEach((row) => {
+      const pos = parseInt(row.getAttribute("data-pos") || "1", 10);
+      const lineVal = coinLines[pos - 1];
+      const display = row.querySelector(".line-display");
+      const math = row.querySelector(".line-math");
+      
+      row.classList.remove("current");
+      if (coinLines.length === pos - 1) {
+        row.classList.add("current");
+      }
+
+      if (lineVal !== undefined) {
+        row.classList.add("filled");
+        const isYang = lineVal === 7 || lineVal === 9;
+        const isMoving = lineVal === 6 || lineVal === 9;
+        
+        let shapeHtml = "";
+        if (isYang) {
+          shapeHtml = `<div class="mini-yao-line yang ${isMoving ? 'moving' : ''}"><div class="seg"></div></div>`;
+        } else {
+          shapeHtml = `<div class="mini-yao-line yin ${isMoving ? 'moving' : ''}"><div class="seg"></div><div class="gap"></div><div class="seg"></div></div>`;
+        }
+
+        let tagText = "";
+        if (lineVal === 9) tagText = "老阳 9 (动○)";
+        else if (lineVal === 6) tagText = "老阴 6 (动✕)";
+        else if (lineVal === 7) tagText = "少阳 7";
+        else if (lineVal === 8) tagText = "少阴 8";
+
+        if (display) display.innerHTML = `${shapeHtml}<span class="line-status-label">${tagText}</span>`;
+        if (math) math.textContent = lineVal === 9 ? "3+3+3=9" : lineVal === 8 ? "2+3+3=8" : lineVal === 7 ? "2+2+3=7" : "2+2+2=6";
+      } else {
+        row.classList.remove("filled");
+        if (display) display.innerHTML = coinLines.length === pos - 1 ? "当前摇掷爻位" : "等待掷爻";
+        if (math) math.textContent = "";
+      }
+    });
+
+    // Update status
+    if (coinLines.length < 6) {
+      if (coinStepBadge) coinStepBadge.textContent = `第 ${coinLines.length + 1} / 6 次摇掷`;
+      if (coinTargetPos) coinTargetPos.textContent = `目标：${POS_NAMES[coinLines.length]}（第 ${coinLines.length + 1} 爻）`;
+      if (btnTossCoin) btnTossCoin.disabled = false;
+      if (btnCoinComplete) btnCoinComplete.disabled = true;
+    } else {
+      if (coinStepBadge) coinStepBadge.textContent = `六爻齐备`;
+      if (coinTargetPos) coinTargetPos.textContent = `已成全卦`;
+      if (btnTossCoin) btnTossCoin.disabled = true;
+      if (btnCoinComplete) btnCoinComplete.disabled = false;
+    }
+  }
+
+  function tossOneLine() {
+    if (coinLines.length >= 6) return;
+
+    // Trigger spinning animation
+    coinsPlate?.classList.add("is-tossing");
+
+    // Compute random 3 coins
+    // Each coin: 2 (Front/字面) or 3 (Back/背)
+    const c1 = Math.random() < 0.5 ? 2 : 3;
+    const c2 = Math.random() < 0.5 ? 2 : 3;
+    const c3 = Math.random() < 0.5 ? 2 : 3;
+    const sum = (c1 + c2 + c3) as LineValue;
+
+    setTimeout(() => {
+      coinsPlate?.classList.remove("is-tossing");
+
+      // Update physical coin faces
+      [c1, c2, c3].forEach((val, idx) => {
+        const el = coinElements[idx];
+        if (!el) return;
+        const inner = el.querySelector(".coin-inner");
+        if (val === 2) {
+          // 字面 (Front)
+          inner?.classList.remove("back");
+          inner?.classList.add("front");
+          inner!.innerHTML = `
+            <span class="coin-char top">乾</span>
+            <span class="coin-char right">隆</span>
+            <span class="coin-char bottom">通</span>
+            <span class="coin-char left">宝</span>
+            <div class="coin-hole"></div>
+          `;
+        } else {
+          // 背面 (Back)
+          inner?.classList.remove("front");
+          inner?.classList.add("back");
+          inner!.innerHTML = `
+            <span class="manchu-mark">满文背</span>
+            <div class="coin-hole"></div>
+          `;
+        }
+      });
+
+      // Update descriptions
+      const backs = [c1, c2, c3].filter((c) => c === 3).length;
+      const fronts = 3 - backs;
+      if (rollSummary) rollSummary.textContent = `${fronts} 面为字 (各2) + ${backs} 面为背 (各3) = 合计 ${sum}`;
+
+      let desc = "";
+      if (sum === 9) desc = "【老阳】三个背面，极阳而动，本爻为阳，变爻为阴 (○)";
+      else if (sum === 6) desc = "【老阴】三个字面，极阴而动，本爻为阴，变爻为阳 (✕)";
+      else if (sum === 7) desc = "【少阳】单背双字，静态阳爻，不变 (—)";
+      else if (sum === 8) desc = "【少阴】双背单字，静态阴爻，不变 (--)";
+      if (rollLineDesc) rollLineDesc.textContent = desc;
+
+      coinLines.push(sum);
+      renderCoinLadder();
+    }, 450);
+  }
+
+  btnTossCoin?.addEventListener("click", tossOneLine);
+
+  btnAutoToss?.addEventListener("click", () => {
+    while (coinLines.length < 6) {
+      // 随机三枚硬币 2 (字/阴) 或 3 (面/阳)
+      const c1 = Math.random() < 0.5 ? 2 : 3;
+      const c2 = Math.random() < 0.5 ? 2 : 3;
+      const c3 = Math.random() < 0.5 ? 2 : 3;
+      const line = (c1 + c2 + c3) as LineValue;
+      coinLines.push(line.value);
+    }
+    renderCoinLadder();
+    if (rollSummary) rollSummary.textContent = "全卦 6 爻已快速摇掷生成完毕";
+    if (rollLineDesc) rollLineDesc.textContent = "所有爻位已就绪，可直接进入卦象详解。";
+  });
+
+  btnResetCoin?.addEventListener("click", () => {
+    coinLines.length = 0;
+    renderCoinLadder();
+    if (rollSummary) rollSummary.textContent = "铜钱已归位";
+    if (rollLineDesc) rollLineDesc.textContent = "点击上方按钮，摇掷出本卦初爻";
+  });
+
+  btnCoinComplete?.addEventListener("click", () => {
+    if (coinLines.length !== 6) return;
+    const question = questionInput?.value?.trim() || undefined;
+    const href = buildResultHref({
+      lines: [...coinLines],
+      question
+    });
+    window.location.href = href;
+  });
+
+  // Manual Mode Logic
+  function getManualLines(): LineValue[] {
+    const lines: LineValue[] = [];
+    for (let pos = 1; pos <= 6; pos++) {
+      const radio = document.querySelector(`input[name="manual-line-${pos}"]:checked`) as HTMLInputElement | null;
+      lines.push((radio ? parseInt(radio.value, 10) : 7) as LineValue);
+    }
+    return lines;
+  }
+
+  function updateManualPreview() {
+    const lines = getManualLines();
+    const primaryId = linesToHexagramId(lines);
+    const movingPositions: LinePos[] = [];
+    lines.forEach((val, idx) => {
+      if (val === 6 || val === 9) {
+        movingPositions.push((idx + 1) as LinePos);
+      }
+    });
+    const changedId = changedHexagramId(lines, movingPositions);
+
+    const primaryName = summaryMap.get(primaryId) || `第${primaryId}卦`;
+    const changedName = summaryMap.get(changedId) || `第${changedId}卦`;
+
+    const primaryDiagram = document.getElementById("manual-diagram-primary");
+    const changedDiagram = document.getElementById("manual-diagram-changed");
+    const primaryNameEl = document.getElementById("manual-name-primary");
+    const changedNameEl = document.getElementById("manual-name-changed");
+    const changedWrap = document.getElementById("manual-changed-wrap");
+    const arrowEl = document.getElementById("manual-diagram-arrow");
+    const movingInfo = document.getElementById("manual-moving-info");
+
+    if (primaryNameEl) primaryNameEl.textContent = `本卦：${primaryName}`;
+    if (changedNameEl) changedNameEl.textContent = `变卦：${changedName}`;
+
+    // Render 6 lines in diagrams (from 6 down to 1)
+    let pLinesHtml = "";
+    let cLinesHtml = "";
+    for (let i = 5; i >= 0; i--) {
+      const val = lines[i];
+      const isYang = val === 7 || val === 9;
+      const isMoving = val === 6 || val === 9;
+      
+      pLinesHtml += `<div class="mini-yao-line ${isYang ? 'yang' : 'yin'} ${isMoving ? 'moving' : ''}">
+        <div class="seg"></div>${isYang ? '' : '<div class="gap"></div><div class="seg"></div>'}
+      </div>`;
+
+      // Changed lines
+      const cIsYang = val === 9 ? false : val === 6 ? true : isYang;
+      cLinesHtml += `<div class="mini-yao-line ${cIsYang ? 'yang' : 'yin'}">
+        <div class="seg"></div>${cIsYang ? '' : '<div class="gap"></div><div class="seg"></div>'}
+      </div>`;
+    }
+
+    if (primaryDiagram) primaryDiagram.innerHTML = pLinesHtml;
+    if (changedDiagram) changedDiagram.innerHTML = cLinesHtml;
+
+    if (movingPositions.length === 0) {
+      if (changedWrap) changedWrap.style.opacity = "0.35";
+      if (arrowEl) arrowEl.style.opacity = "0.35";
+      if (movingInfo) movingInfo.innerHTML = `<span class="sa-badge sa-badge--secondary">六爻皆静（无动爻，纯看本卦卦辞与彖传）</span>`;
+    } else {
+      if (changedWrap) changedWrap.style.opacity = "1";
+      if (arrowEl) arrowEl.style.opacity = "1";
+      const posStr = movingPositions.map((p) => POS_NAMES[p - 1]).join("、");
+      if (movingInfo) {
+        movingInfo.innerHTML = `<span class="sa-badge sa-badge--moving">有 ${movingPositions.length} 个动爻 (${posStr})</span>`;
+      }
+    }
+
+    // Update row text labels
+    for (let pos = 1; pos <= 6; pos++) {
+      const textEl = document.getElementById(`manual-text-${pos}`);
+      const val = lines[pos - 1];
+      if (textEl) {
+        if (val === 7) textEl.textContent = "少阳 7 (静态阳爻)";
+        else if (val === 8) textEl.textContent = "少阴 8 (静态阴爻)";
+        else if (val === 9) textEl.textContent = "老阳 9 (极阳动爻 ○)";
+        else if (val === 6) textEl.textContent = "老阴 6 (极阴动爻 ✕)";
+      }
+    }
+  }
+
+  // Radio button change listeners
+  for (let pos = 1; pos <= 6; pos++) {
+    const radios = document.querySelectorAll(`input[name="manual-line-${pos}"]`);
+    radios.forEach((r) => r.addEventListener("change", updateManualPreview));
+  }
+
+  // Manual Random
+  document.getElementById("btn-manual-random")?.addEventListener("click", () => {
+    const values: LineValue[] = [6, 7, 8, 9];
+    for (let pos = 1; pos <= 6; pos++) {
+      const randVal = values[Math.floor(Math.random() * values.length)];
+      const targetRadio = document.querySelector(`input[name="manual-line-${pos}"][value="${randVal}"]`) as HTMLInputElement | null;
+      if (targetRadio) targetRadio.checked = true;
+    }
+    updateManualPreview();
+  });
+
+  // Manual Reset to Qian
+  document.getElementById("btn-manual-reset")?.addEventListener("click", () => {
+    for (let pos = 1; pos <= 6; pos++) {
+      const targetRadio = document.querySelector(`input[name="manual-line-${pos}"][value="7"]`) as HTMLInputElement | null;
+      if (targetRadio) targetRadio.checked = true;
+    }
+    updateManualPreview();
+  });
+
+  // Manual Complete
+  document.getElementById("btn-manual-complete")?.addEventListener("click", () => {
+    const lines = getManualLines();
+    const question = questionInput?.value?.trim() || undefined;
+    const href = buildResultHref({
+      lines,
+      question
+    });
+    window.location.href = href;
+  });
+
+  // Init
+  renderCoinLadder();
+  updateManualPreview();
+</script>
+
+<style>
+  .start-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: var(--sa-space-4) 0 var(--sa-space-12);
+  }
+
+  .start-header {
+    text-align: center;
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .start-title {
+    font-size: var(--sa-text-3xl);
+    font-weight: 700;
+    margin: var(--sa-space-3) 0 var(--sa-space-2);
+    letter-spacing: -0.02em;
+  }
+
+  .start-desc {
+    color: var(--sa-text-secondary);
+    font-size: var(--sa-text-sm);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Question Card */
+  .question-card {
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .question-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+  }
+
+  .question-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--sa-text-sm);
+    font-weight: 600;
+  }
+
+  .question-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .question-input {
+    width: 100%;
+    padding: var(--sa-space-3) var(--sa-space-8) var(--sa-space-3) var(--sa-space-4);
+    background: var(--theme-input-bg, rgba(0,0,0,0.2));
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-md);
+    color: var(--theme-text-primary);
+    font-size: var(--sa-text-base);
+    transition: all var(--sa-motion-fast);
+  }
+
+  .question-input:focus {
+    outline: none;
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 3px var(--theme-accent-dim, rgba(212, 163, 89, 0.15));
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--sa-text-muted);
+    font-size: 1.25rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .clear-btn:hover {
+    color: var(--theme-text-primary);
+  }
+
+  /* Tabs Nav */
+  .cast-tabs-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-4);
+    background: var(--theme-card-bg);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-lg);
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--sa-motion-normal);
+  }
+
+  .tab-btn.active {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-dim, rgba(212, 163, 89, 0.08));
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  .tab-icon {
+    font-size: 2rem;
+  }
+
+  .tab-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tab-text strong {
+    font-size: var(--sa-text-base);
+    color: var(--theme-text-primary);
+  }
+
+  .tab-text small {
+    font-size: var(--sa-text-xs);
+    color: var(--sa-text-muted);
+  }
+
+  /* Main Cast Grid */
+  .cast-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: var(--sa-space-6);
+  }
+
+  @media (max-width: 840px) {
+    .cast-tabs-nav {
+      grid-template-columns: 1fr;
+    }
+    .cast-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--theme-border);
+    padding-bottom: var(--sa-space-3);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .stage-step-tag {
+    font-weight: 700;
+    color: var(--theme-accent);
+    font-size: var(--sa-text-base);
+  }
+
+  .stage-target-tag {
+    font-size: var(--sa-text-xs);
+    color: var(--sa-text-muted);
+  }
+
+  /* Coins Showcase */
+  .coins-plate {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--sa-space-6);
+    padding: var(--sa-space-8) var(--sa-space-4);
+    min-height: 180px;
+    perspective: 1000px;
+  }
+
+  .coin-item {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    position: relative;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .coins-plate.is-tossing .coin-item {
+    animation: coin-spin 0.45s ease-in-out infinite;
+  }
+
+  @keyframes coin-spin {
+    0% { transform: rotateY(0deg) translateY(0); }
+    50% { transform: rotateY(180deg) translateY(-25px); }
+    100% { transform: rotateY(360deg) translateY(0); }
+  }
+
+  .coin-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 4px 10px rgba(0,0,0,0.3);
+    border: 3px solid #cca04b;
+    position: relative;
+  }
+
+  .coin-inner.front {
+    background: radial-gradient(circle, #e2bb67 40%, #b88628 100%);
+    color: #442a00;
+  }
+
+  .coin-inner.back {
+    background: radial-gradient(circle, #ab8438 40%, #856117 100%);
+    color: #ffd88a;
+  }
+
+  .coin-hole {
+    width: 22px;
+    height: 22px;
+    background: var(--theme-bg, #0f1115);
+    border: 2px solid #6b4d13;
+    position: absolute;
+  }
+
+  .coin-char {
+    position: absolute;
+    font-size: 0.75rem;
+    font-weight: 900;
+    font-family: var(--sa-font-serif);
+  }
+
+  .coin-char.top { top: 6px; }
+  .coin-char.bottom { bottom: 6px; }
+  .coin-char.left { left: 8px; }
+  .coin-char.right { right: 8px; }
+
+  .manchu-mark {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* Roll Results */
+  .roll-result-box {
+    text-align: center;
+    padding: var(--sa-space-3);
+    background: var(--theme-bg);
+    border-radius: var(--sa-radius-md);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .roll-summary {
+    font-weight: 700;
+    font-size: var(--sa-text-sm);
+    color: var(--theme-accent);
+    margin-bottom: 4px;
+  }
+
+  .roll-line-desc {
+    font-size: var(--sa-text-xs);
+    color: var(--sa-text-secondary);
+  }
+
+  .stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    justify-content: center;
+  }
+
+  .toss-btn {
+    flex: 1 1 100%;
+  }
+
+  /* Ladder Slots */
+  .ladder-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--theme-border);
+    padding-bottom: var(--sa-space-3);
+    margin-bottom: var(--sa-space-4);
+  }
+
+  .ladder-header h3 {
+    margin: 0;
+    font-size: var(--sa-text-base);
+  }
+
+  .ladder-hint {
+    font-size: var(--sa-text-xs);
+    color: var(--sa-text-muted);
+  }
+
+  .ladder-slots {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .ladder-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-2) var(--sa-space-3);
+    border-radius: var(--sa-radius-sm);
+    background: var(--theme-bg);
+    border: 1px solid transparent;
+    transition: all var(--sa-motion-fast);
+  }
+
+  .ladder-row.current {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-dim, rgba(212, 163, 89, 0.1));
+  }
+
+  .ladder-row.filled {
+    border-color: var(--theme-border);
+  }
+
+  .pos-label {
+    font-size: var(--sa-text-xs);
+    font-weight: 600;
+    width: 32px;
+    color: var(--sa-text-muted);
+  }
+
+  .ladder-row.current .pos-label {
+    color: var(--theme-accent);
+  }
+
+  .line-display {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+  }
+
+  .slot-empty {
+    font-size: var(--sa-text-xs);
+    color: var(--sa-text-muted);
+  }
+
+  .line-math {
+    font-size: 0.75rem;
+    color: var(--sa-text-muted);
+    font-family: var(--sa-font-mono);
+  }
+
+  .line-status-label {
+    font-size: var(--sa-text-xs);
+    font-weight: 600;
+  }
+
+  .full-w {
+    width: 100%;
+  }
+
+  /* Mini Yao Line */
+  :global(.mini-yao-line) {
+    display: flex;
+    width: 80px;
+    height: 8px;
+    gap: 6px;
+    align-items: center;
+  }
+
+  :global(.mini-yao-line .seg) {
+    flex: 1;
+    height: 100%;
+    background: var(--theme-text-primary);
+    border-radius: 2px;
+  }
+
+  :global(.mini-yao-line .gap) {
+    width: 12px;
+    height: 100%;
+  }
+
+  :global(.mini-yao-line.moving .seg) {
+    background: var(--sa-color-vermilion);
+    box-shadow: 0 0 6px rgba(224, 75, 43, 0.6);
+  }
+
+  /* Manual Matrix Mode */
+  .manual-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .manual-row {
+    padding: var(--sa-space-3);
+    background: var(--theme-bg);
+    border-radius: var(--sa-radius-md);
+    border: 1px solid var(--theme-border);
+  }
+
+  .manual-pos-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--sa-space-2);
+    font-size: var(--sa-text-xs);
+  }
+
+  .pos-badge {
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+
+  .pos-status-text {
+    color: var(--sa-text-secondary);
+  }
+
+  .manual-options-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--sa-space-2);
+  }
+
+  @media (max-width: 600px) {
+    .manual-options-group {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .manual-opt {
+    cursor: pointer;
+  }
+
+  .manual-opt input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .opt-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--sa-space-2);
+    border-radius: var(--sa-radius-sm);
+    border: 1px solid var(--theme-border);
+    background: var(--theme-card-bg);
+    text-align: center;
+    transition: all var(--sa-motion-fast);
+  }
+
+  .opt-box strong {
+    font-size: var(--sa-text-xs);
+    color: var(--theme-text-primary);
+  }
+
+  .opt-box small {
+    font-size: 0.65rem;
+    color: var(--sa-text-muted);
+  }
+
+  .manual-opt input:checked + .opt-box {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-dim, rgba(212, 163, 89, 0.15));
+  }
+
+  .manual-opt input:checked + .opt-box.moving-yang,
+  .manual-opt input:checked + .opt-box.moving-yin {
+    border-color: var(--sa-color-vermilion);
+    background: rgba(224, 75, 43, 0.1);
+  }
+
+  .manual-actions {
+    display: flex;
+    gap: var(--sa-space-3);
+    justify-content: flex-end;
+  }
+
+  /* Preview Card */
+  .preview-hexagram-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: var(--sa-space-6) var(--sa-space-2);
+    background: var(--theme-bg);
+    border-radius: var(--sa-radius-md);
+    margin-bottom: var(--sa-space-4);
+  }
+
+  .preview-diagram-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sa-space-3);
+  }
+
+  :global(.diagram-figure) {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: var(--sa-space-3);
+    background: var(--theme-card-bg);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-sm);
+  }
+
+  .diagram-name {
+    font-size: var(--sa-text-sm);
+    font-weight: 700;
+  }
+
+  .diagram-arrow {
+    font-size: 1.5rem;
+    color: var(--theme-accent);
+  }
+
+  .preview-moving-info {
+    text-align: center;
+    margin-bottom: var(--sa-space-6);
+  }
+</style>
