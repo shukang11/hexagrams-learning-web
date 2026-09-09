@@ -1,0 +1,622 @@
+---
+// apps/web/src/pages/history.astro
+import Layout from "../components/Layout.astro";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import Card from "../components/Card.astro";
+---
+
+<Layout title="问卦档案 · 实践复盘与实证研习" description="本地隐私优先的问卦历史记录、复盘回溯与数据备份导出。">
+  <div class="history-page">
+    <!-- 顶部状态栏 -->
+    <div class="history-banner">
+      <div class="banner-left">
+        <span class="status-indicator"></span>
+        <span>本地档案库（IndexedDB 离线存储 · 数据完全保存在本地浏览器中）</span>
+      </div>
+      <div class="banner-right">
+        <span>已启用加密防篡改校验</span>
+      </div>
+    </div>
+
+    <!-- 顶部档案统计与数据操作条 -->
+    <header class="history-header">
+      <div class="stat-group">
+        <div class="stat-box">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-label">历史问卦总数</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-moving">0</span>
+          <span class="stat-label">带动爻卦例</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num" id="stat-recent">0</span>
+          <span class="stat-label">近7日新增</span>
+        </div>
+      </div>
+
+      <div class="data-actions">
+        <button type="button" class="action-btn" id="btn-export">
+          <span>⤓ 备份导出 (JSON)</span>
+        </button>
+        <button type="button" class="action-btn" id="btn-import">
+          <span>⤒ 导入还原</span>
+        </button>
+        <input type="file" id="file-import" accept=".json" style="display:none;" />
+        <button type="button" class="action-btn danger" id="btn-clear">
+          <span>清空档案</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 检索与筛选栏 -->
+    <div class="filter-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="history-search"
+          class="search-input"
+          placeholder="搜索卦名、所问之事、备注或标签..."
+        />
+      </div>
+      <div class="filter-buttons">
+        <button type="button" class="filter-btn active" data-filter="all">全部卦例</button>
+        <button type="button" class="filter-btn" data-filter="moving">仅看动爻</button>
+        <button type="button" class="filter-btn" data-filter="pure">仅看静卦</button>
+      </div>
+    </div>
+
+    <!-- 档案卡片列表 -->
+    <main id="record-list" class="record-list" aria-live="polite">
+      <!-- 由客户端脚本动态填充 -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-symbol">☯</div>
+        <h3>暂无历史问卦记录</h3>
+        <p>每一卦都是当下的时空切片。前往起卦台策问，记录将自动保存在此处。</p>
+        <Button href="/start" variant="primary">立即前往起卦 ➔</Button>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast-msg" role="status"></div>
+</Layout>
+
+<script>
+  import { dbGetAll, dbPutMany, dbClear } from "../lib/history-db";
+  import { buildBackupText, parseBackup, sortByNewest } from "../lib/storage";
+  import type { HistoryEntry } from "../lib/storage";
+
+  let allEntries: HistoryEntry[] = [];
+  let currentFilter = "all";
+  let searchQuery = "";
+
+  const recordListEl = document.getElementById("record-list");
+  const statTotalEl = document.getElementById("stat-total");
+  const statMovingEl = document.getElementById("stat-moving");
+  const statRecentEl = document.getElementById("stat-recent");
+  const searchInput = document.getElementById("history-search") as HTMLInputElement;
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const exportBtn = document.getElementById("btn-export");
+  const importBtn = document.getElementById("btn-import");
+  const fileImportInput = document.getElementById("file-import") as HTMLInputElement;
+  const clearBtn = document.getElementById("btn-clear");
+  const toastEl = document.getElementById("toast");
+
+  function showToast(text: string) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 2500);
+  }
+
+  async function loadData() {
+    try {
+      allEntries = await dbGetAll();
+      allEntries = sortByNewest(allEntries);
+      updateStats();
+      renderRecords();
+    } catch (e) {
+      console.error("加载历史档案失败", e);
+    }
+  }
+
+  function updateStats() {
+    if (statTotalEl) statTotalEl.textContent = String(allEntries.length);
+    if (statMovingEl) {
+      const movingCount = allEntries.filter((e) => e.changingLines && e.changingLines.length > 0).length;
+      statMovingEl.textContent = String(movingCount);
+    }
+    if (statRecentEl) {
+      const now = Date.now();
+      const sevenDays = 7 * 24 * 60 * 60 * 1000;
+      const recentCount = allEntries.filter((e) => {
+        const time = new Date(e.createdAt).getTime();
+        return now - time <= sevenDays;
+      }).length;
+      statRecentEl.textContent = String(recentCount);
+    }
+  }
+
+  function renderRecords() {
+    if (!recordListEl) return;
+
+    let filtered = allEntries;
+
+    if (currentFilter === "moving") {
+      filtered = filtered.filter((e) => e.changingLines && e.changingLines.length > 0);
+    } else if (currentFilter === "pure") {
+      filtered = filtered.filter((e) => !e.changingLines || e.changingLines.length === 0);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter((e) => {
+        const hex = (e.primaryHexagramName || "") + (e.changedHexagramName || "");
+        const queryText = (e.query || "").toLowerCase();
+        const note = (e.note || "").toLowerCase();
+        return hex.includes(q) || queryText.includes(q) || note.includes(q);
+      });
+    }
+
+    if (filtered.length === 0) {
+      recordListEl.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-symbol">☯</div>
+          <h3>${allEntries.length === 0 ? "暂无历史问卦记录" : "未找到匹配的记录"}</h3>
+          <p>${allEntries.length === 0 ? "每一卦都是当下的时空切片。前往起卦台策问，记录将自动保存在此处。" : "请尝试更换筛选关键词"}</p>
+          ${allEntries.length === 0 ? '<a href="/start" class="sa-btn sa-btn--primary">立即前往起卦 ➔</a>' : ""}
+        </div>
+      `;
+      return;
+    }
+
+    recordListEl.innerHTML = filtered
+      .map((entry) => {
+        const dateStr = new Date(entry.createdAt).toLocaleString("zh-CN", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        const hasMoving = entry.changingLines && entry.changingLines.length > 0;
+        const movingText = hasMoving
+          ? `动爻：${entry.changingLines.map((l: number) => `爻${l}`).join("、")}`
+          : "六爻安静 · 无动爻";
+
+        return `
+          <article class="record-card">
+            <div class="record-card__header">
+              <div class="record-card__title-row">
+                <span class="record-gua-name">${entry.primaryHexagramName || "本卦"}</span>
+                ${
+                  entry.changedHexagramName && entry.changedHexagramName !== entry.primaryHexagramName
+                    ? `<span class="record-arrow">➔</span><span class="record-gua-name changed">${entry.changedHexagramName}</span>`
+                    : ""
+                }
+                <span class="record-type-badge ${hasMoving ? "is-moving" : ""}">${movingText}</span>
+              </div>
+              <span class="record-time">${dateStr}</span>
+            </div>
+
+            ${entry.query ? `<div class="record-query"><strong>所问：</strong>${entry.query}</div>` : ""}
+            ${entry.note ? `<div class="record-note"><strong>备注：</strong>${entry.note}</div>` : ""}
+
+            <div class="record-card__actions">
+              <a href="/result?share=${entry.signature || ""}" class="record-link-btn">复现重演 ➔</a>
+              <button type="button" class="record-btn-copy" data-sig="${entry.signature || ""}">复制复现链接</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    // 绑定卡片内复现链接复制
+    recordListEl.querySelectorAll(".record-btn-copy").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sig = btn.getAttribute("data-sig");
+        if (!sig) return;
+        const url = `${window.location.origin}/result?share=${sig}`;
+        navigator.clipboard.writeText(url).then(() => {
+          showToast("✓ 复现链接已复制到剪贴板");
+        });
+      });
+    });
+  }
+
+  // 搜索监听
+  searchInput?.addEventListener("input", (e) => {
+    searchQuery = (e.target as HTMLInputElement).value;
+    renderRecords();
+  });
+
+  // 筛选切换
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.getAttribute("data-filter") || "all";
+      renderRecords();
+    });
+  });
+
+  // 导出备份
+  exportBtn?.addEventListener("click", () => {
+    if (allEntries.length === 0) {
+      showToast("当前暂无档案可导出");
+      return;
+    }
+    const text = buildBackupText(allEntries);
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hlw-history-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("✓ 档案备份已成功导出");
+  });
+
+  // 导入备份
+  importBtn?.addEventListener("click", () => {
+    fileImportInput?.click();
+  });
+
+  fileImportInput?.addEventListener("change", async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseBackup(text);
+      await dbPutMany(parsed);
+      await loadData();
+      showToast(`✓ 成功导入 ${parsed.length} 条问卦档案`);
+    } catch (err) {
+      alert("导入失败：文件格式不符合规范或已损坏");
+    } finally {
+      fileImportInput.value = "";
+    }
+  });
+
+  // 清空档案
+  clearBtn?.addEventListener("click", async () => {
+    if (confirm("确定要清空本地所有历史档案吗？此操作不可恢复，建议先进行备份导出。")) {
+      await dbClear();
+      await loadData();
+      showToast("已清空所有本地记录");
+    }
+  });
+
+  // 初始加载
+  loadData();
+</script>
+
+<style>
+  .history-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--sa-space-6) var(--sa-space-4) var(--sa-space-12);
+  }
+
+  /* 状态条 */
+  .history-banner {
+    background: var(--sa-bg-subtle);
+    border: 1px dashed var(--theme-border);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-2) var(--sa-space-4);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8125rem;
+    color: var(--sa-text-muted);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .banner-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+  }
+
+  .status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--theme-accent);
+    box-shadow: 0 0 6px var(--theme-accent);
+  }
+
+  /* 顶部统揽卡片 */
+  .history-header {
+    background: var(--theme-bg-card);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-lg);
+    padding: var(--sa-space-6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-4);
+    margin-bottom: var(--sa-space-6);
+  }
+
+  .stat-group {
+    display: flex;
+    gap: var(--sa-space-8);
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stat-num {
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-family: var(--sa-font-mono);
+    color: var(--theme-accent);
+    line-height: 1.1;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--sa-text-muted);
+  }
+
+  .data-actions {
+    display: flex;
+    gap: var(--sa-space-2);
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    background: var(--sa-bg-subtle);
+    border: 1px solid var(--theme-border);
+    color: var(--sa-text-primary);
+    padding: var(--sa-space-2) var(--sa-space-3);
+    border-radius: var(--sa-radius-md);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: var(--sa-motion-snappy);
+  }
+
+  .action-btn:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+  }
+
+  .action-btn.danger:hover {
+    border-color: var(--theme-danger, #d94b41);
+    color: var(--theme-danger, #d94b41);
+  }
+
+  /* 检索与筛选 */
+  .filter-bar {
+    display: flex;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-6);
+    flex-wrap: wrap;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    min-width: 260px;
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.6;
+    font-size: 0.875rem;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: var(--sa-space-2) var(--sa-space-3) var(--sa-space-2) 36px;
+    background: var(--sa-bg-subtle);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-md);
+    color: var(--sa-text-primary);
+    font-size: 0.875rem;
+    box-sizing: border-box;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 1px var(--theme-accent);
+  }
+
+  .filter-buttons {
+    display: flex;
+    background: var(--sa-bg-subtle);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-md);
+    padding: 2px;
+  }
+
+  .filter-btn {
+    border: none;
+    background: transparent;
+    color: var(--sa-text-muted);
+    padding: 6px 14px;
+    border-radius: var(--sa-radius-sm);
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .filter-btn.active {
+    background: var(--theme-accent);
+    color: var(--theme-btn-text, #0b0c10);
+    font-weight: 600;
+  }
+
+  /* 档案卡片列表 */
+  .record-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-4);
+  }
+
+  .record-card {
+    background: var(--theme-bg-card);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-lg);
+    padding: var(--sa-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-3);
+    transition: var(--sa-motion-snappy);
+  }
+
+  .record-card:hover {
+    border-color: var(--theme-accent);
+    box-shadow: var(--theme-glow);
+  }
+
+  .record-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-2);
+  }
+
+  .record-card__title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+  }
+
+  .record-gua-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--sa-text-primary);
+  }
+
+  .record-gua-name.changed {
+    color: var(--theme-accent);
+  }
+
+  .record-arrow {
+    color: var(--sa-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .record-type-badge {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: var(--sa-radius-sm);
+    background: var(--sa-bg-subtle);
+    border: 1px solid var(--theme-border);
+    color: var(--sa-text-muted);
+  }
+
+  .record-type-badge.is-moving {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+
+  .record-time {
+    font-size: 0.75rem;
+    font-family: var(--sa-font-mono);
+    color: var(--sa-text-muted);
+  }
+
+  .record-query,
+  .record-note {
+    font-size: 0.875rem;
+    color: var(--sa-text-primary);
+    line-height: 1.5;
+  }
+
+  .record-card__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    padding-top: var(--sa-space-2);
+    border-top: 1px solid var(--sa-border-default);
+  }
+
+  .record-link-btn {
+    font-size: 0.8125rem;
+    color: var(--theme-accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .record-link-btn:hover {
+    text-decoration: underline;
+  }
+
+  .record-btn-copy {
+    background: transparent;
+    border: none;
+    font-size: 0.8125rem;
+    color: var(--sa-text-muted);
+    cursor: pointer;
+  }
+
+  .record-btn-copy:hover {
+    color: var(--sa-text-primary);
+  }
+
+  /* 空状态 */
+  .empty-state {
+    text-align: center;
+    padding: var(--sa-space-12) var(--sa-space-4);
+    background: var(--theme-bg-card);
+    border: 1px dashed var(--theme-border);
+    border-radius: var(--sa-radius-lg);
+  }
+
+  .empty-symbol {
+    font-size: 3rem;
+    opacity: 0.3;
+    margin-bottom: var(--sa-space-2);
+  }
+
+  .empty-state h3 {
+    font-size: 1.15rem;
+    margin: 0 0 var(--sa-space-2);
+  }
+
+  .empty-state p {
+    font-size: 0.875rem;
+    color: var(--sa-text-muted);
+    max-width: 420px;
+    margin: 0 auto var(--sa-space-4);
+  }
+
+  /* 提示条 */
+  .toast-msg {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--theme-accent);
+    color: var(--theme-btn-text, #0b0c10);
+    padding: 8px 18px;
+    border-radius: var(--sa-radius-full);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    transition: transform 0.25s ease;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .toast-msg.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+</style>
