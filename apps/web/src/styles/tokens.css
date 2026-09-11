@@ -46,6 +46,9 @@
   --sa-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
   --sa-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 
+  /* 容器版心 */
+  --sa-container-max-width: 1280px;
+
   /* 字号角色 */
   --sa-text-display: clamp(1.5rem, 3.4vw, 2.7rem);
   --sa-text-heading: 1.18rem;

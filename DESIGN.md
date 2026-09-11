@@ -108,7 +108,7 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 - 组内元素之间保持 8px（space-2）。
 - 组与组之间保持 16px（space-4）。
 - 板块与板块之间保持 32–40px（space-6 / space-7）。
-- 页面容器宽度：`min(1080px, 92vw)`。
+- 页面主容器基准：统一放宽为 `max-width: 1280px`（`--sa-container-max-width`），紧凑型阅读维持 `1040px~1120px`。顶栏 Navbar、底栏 Footer 与主视图对齐两端垂线（左右 padding: 20px）。
 
 ### 2.3 规则
 

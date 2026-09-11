@@ -1,0 +1,236 @@
+---
+// apps/web/src/components/gua/MatrixCoordView.astro
+import type { HexagramEnriched } from "../../lib/gua-index-data";
+import { TRIGRAM_ORDER, TRIGRAM_NATURE } from "../../lib/gua-index-data";
+import HexagramFigure from "../HexagramFigure.astro";
+
+interface Props {
+  matrix: (HexagramEnriched | null)[][];
+  bitsMap: Map<number, number[]>;
+}
+
+const { matrix, bitsMap } = Astro.props;
+---
+
+<div class="matrix-table-wrap" id="matrix-coord-container">
+  <table class="gua-matrix-table">
+    <thead>
+      <tr>
+        <th class="matrix-corner-th">
+          <div class="corner-label-wrap">
+            <span class="corner-lower">贞 (内卦) ➔</span>
+            <span class="corner-upper">悔 (外卦) ⬇</span>
+          </div>
+        </th>
+        {
+          TRIGRAM_ORDER.map((tri) => (
+            <th class="col-header-th" data-col-trigram={tri}>
+              <div class="header-cell-inner">
+                <span class="tri-symbol">{tri}</span>
+                <span class="tri-nature">{TRIGRAM_NATURE[tri]}</span>
+              </div>
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        TRIGRAM_ORDER.map((upperTri, rIdx) => (
+          <tr data-row-trigram={upperTri}>
+            <th class="row-header-th" data-row-trigram={upperTri}>
+              <div class="header-cell-inner">
+                <span class="tri-symbol">{upperTri}</span>
+                <span class="tri-nature">{TRIGRAM_NATURE[upperTri]}</span>
+              </div>
+            </th>
+            {TRIGRAM_ORDER.map((lowerTri, cIdx) => {
+              const cell = matrix[rIdx][cIdx];
+              if (!cell) {
+                return <td class="matrix-cell empty-cell">-</td>;
+              }
+              const bits = bitsMap.get(cell.id) || [1, 1, 1, 1, 1, 1];
+
+              return (
+                <td
+                  class="matrix-cell"
+                  data-upper={upperTri}
+                  data-lower={lowerTri}
+                  data-search-text={`${cell.name} ${cell.fullName} ${cell.slug} ${cell.keywords.join(" ")}`}
+                >
+                  <a href={`/gua/${cell.slug}`} class="cell-link-card">
+                    <div class="cell-top-bar">
+                      <span class="cell-id">#{cell.id}</span>
+                      <span class="cell-name">{cell.name}</span>
+                    </div>
+
+                    <div class="cell-fig-wrap">
+                      <HexagramFigure
+                        lines={bits.map((v) => (v === 1 ? 7 : 8))}
+                        size="sm"
+                        showLabels={false}
+                      />
+                    </div>
+
+                    <div class="cell-fullname">{cell.fullName}</div>
+
+                    <div class="cell-adv-info">
+                      <span class="cell-adv-shi">世{cell.shi}</span>
+                      <span class="cell-adv-palace">{cell.palace[0]}</span>
+                    </div>
+                  </a>
+                </td>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .matrix-table-wrap {
+    overflow-x: auto;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius, 12px);
+    padding: 16px;
+    margin-bottom: 50px;
+  }
+
+  .gua-matrix-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 6px;
+    min-width: 800px;
+  }
+
+  .matrix-corner-th {
+    width: 100px;
+    height: 60px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: 6px;
+    padding: 6px;
+  }
+
+  .corner-label-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    font-size: 0.7rem;
+    color: var(--theme-text-faint);
+  }
+
+  .corner-lower {
+    text-align: right;
+  }
+  .corner-upper {
+    text-align: left;
+  }
+
+  .col-header-th,
+  .row-header-th {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: 6px;
+    padding: 8px 4px;
+    text-align: center;
+    transition: all 0.2s ease;
+  }
+
+  .header-cell-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .tri-symbol {
+    font-family: var(--sa-font-serif, serif);
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--theme-text);
+  }
+
+  .tri-nature {
+    font-size: 0.7rem;
+    color: var(--theme-text-faint);
+  }
+
+  .matrix-cell {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: 6px;
+    padding: 6px;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+
+  .matrix-cell:hover {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised, rgba(255, 255, 255, 0.05));
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .matrix-cell.focused-axis {
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent-border);
+  }
+
+  .cell-link-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .cell-top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.7rem;
+  }
+
+  .cell-id {
+    color: var(--theme-text-faint);
+  }
+
+  .cell-name {
+    font-family: var(--sa-font-serif, serif);
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--theme-text);
+  }
+
+  .cell-fig-wrap {
+    transform: scale(0.9);
+  }
+
+  .cell-fullname {
+    font-size: 0.68rem;
+    color: var(--theme-text-muted);
+    white-space: nowrap;
+  }
+
+  .cell-adv-info {
+    display: none;
+    width: 100%;
+    justify-content: space-between;
+    font-size: 0.62rem;
+    color: var(--theme-accent);
+    margin-top: 2px;
+    border-top: 1px dashed var(--theme-line);
+    padding-top: 2px;
+  }
+
+  :global(.show-advanced) .cell-adv-info {
+    display: flex;
+  }
+</style>

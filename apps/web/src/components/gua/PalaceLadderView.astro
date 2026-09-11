@@ -1,0 +1,297 @@
+---
+// apps/web/src/components/gua/PalaceLadderView.astro
+import type { HexagramEnriched } from "../../lib/gua-index-data";
+import { PALACE_INFOS, TRIGRAM_PALACES } from "../../lib/gua-index-data";
+import HexagramFigure from "../HexagramFigure.astro";
+
+interface Props {
+  dataMap: Map<number, HexagramEnriched>;
+  bitsMap: Map<number, number[]>;
+}
+
+const { dataMap, bitsMap } = Astro.props;
+---
+
+<div class="palace-view-container" id="palace-view-container">
+  {
+    PALACE_INFOS.map((palace) => {
+      const guaIds = TRIGRAM_PALACES[palace.code] || [];
+
+      return (
+        <section
+          class="palace-block-section"
+          id={`palace-${palace.code}`}
+          data-palace-code={palace.code}
+        >
+          <div class="palace-section-header">
+            <div class="palace-title-group">
+              <span class={`palace-wuxing-tag wx-${palace.wuxing}`}>
+                {palace.wuxing}
+              </span>
+              <h3 class="palace-heading">{palace.name}</h3>
+              <span class="palace-intro">
+                主卦为纯卦，自初爻起逐爻递变，至游魂四爻、归魂内卦复本
+              </span>
+            </div>
+          </div>
+
+          <div class="palace-ladder-track">
+            {guaIds.map((id, stepIdx) => {
+              const g = dataMap.get(id)!;
+              const bits = bitsMap.get(id) || [1, 1, 1, 1, 1, 1];
+
+              return (
+                <a
+                  href={`/gua/${g.slug}`}
+                  class={`palace-step-card ${g.isChun ? "is-chun" : ""} ${g.isYouHun ? "is-youhun" : ""} ${g.isGuiHun ? "is-guihun" : ""}`}
+                  data-search-text={`${g.name} ${g.fullName} ${g.slug} ${g.palace} ${g.keywords.join(" ")}`}
+                >
+                  <div class="step-badge-row">
+                    <span class="rank-tag">{g.rank}</span>
+                    <span class="step-num-tag">{stepIdx + 1}</span>
+                  </div>
+
+                  <div class="step-figure-center">
+                    <HexagramFigure
+                      lines={bits.map((v) => (v === 1 ? 7 : 8))}
+                      size="sm"
+                      showLabels={false}
+                    />
+                  </div>
+
+                  <div class="step-text-center">
+                    <div class="step-name">{g.name}</div>
+                    <div class="step-fullname">{g.fullName}</div>
+                  </div>
+
+                  <div class="step-keywords">
+                    {g.keywords.slice(0, 2).map((k) => (
+                      <span class="kw-tag">{k}</span>
+                    ))}
+                  </div>
+
+                  <div class="step-adv-panel">
+                    <span class="adv-shi-pill">
+                      世{g.shi} · 应{g.ying}
+                    </span>
+                    {g.xiaoXi && (
+                      <span class="adv-xiaoxi-badge">消息卦</span>
+                    )}
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      );
+    })
+  }
+</div>
+
+<style>
+  .palace-view-container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    margin-bottom: 50px;
+  }
+
+  .palace-block-section {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius, 12px);
+    padding: 20px;
+    transition: all 0.2s ease;
+  }
+
+  .palace-section-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--theme-line);
+  }
+
+  .palace-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .palace-wuxing-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .wx-金 {
+    background: rgba(234, 179, 8, 0.15);
+    color: #eab308;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+  }
+  .wx-木 {
+    background: rgba(34, 197, 94, 0.15);
+    color: #22c55e;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+  .wx-水 {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+  }
+  .wx-火 {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .wx-土 {
+    background: rgba(217, 119, 6, 0.15);
+    color: #d97706;
+    border: 1px solid rgba(217, 119, 6, 0.3);
+  }
+
+  .palace-heading {
+    margin: 0;
+    font-size: 1.15rem;
+    font-family: var(--sa-font-serif, serif);
+    font-weight: 700;
+    color: var(--theme-text);
+  }
+
+  .palace-intro {
+    font-size: 0.78rem;
+    color: var(--theme-text-faint);
+  }
+
+  .palace-ladder-track {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+    overflow-x: auto;
+  }
+
+  .palace-step-card {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: 8px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.15s ease;
+    min-width: 105px;
+  }
+
+  .palace-step-card:hover {
+    border-color: var(--theme-accent);
+    transform: translateY(-2px);
+    background: var(--theme-surface-raised, rgba(255, 255, 255, 0.05));
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .palace-step-card.is-chun {
+    border-color: var(--theme-accent-border);
+    background: var(--theme-accent-soft);
+  }
+
+  .palace-step-card.is-youhun,
+  .palace-step-card.is-guihun {
+    border-style: dashed;
+  }
+
+  .step-badge-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+  }
+
+  .rank-tag {
+    color: var(--theme-accent);
+    font-weight: 500;
+  }
+
+  .step-num-tag {
+    color: var(--theme-text-faint);
+  }
+
+  .step-text-center {
+    text-align: center;
+  }
+
+  .step-name {
+    font-size: 1.1rem;
+    font-family: var(--sa-font-serif, serif);
+    font-weight: bold;
+    color: var(--theme-text);
+  }
+
+  .step-fullname {
+    font-size: 0.72rem;
+    color: var(--theme-text-muted);
+  }
+
+  .step-keywords {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+  }
+
+  .kw-tag {
+    font-size: 0.65rem;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: var(--theme-surface);
+    color: var(--theme-text-faint);
+    max-width: 90%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .step-adv-panel {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px dashed var(--theme-line);
+    font-size: 0.68rem;
+  }
+
+  :global(.show-advanced) .step-adv-panel {
+    display: flex;
+  }
+
+  .adv-shi-pill {
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  .adv-xiaoxi-badge {
+    font-size: 0.62rem;
+    padding: 1px 4px;
+    border-radius: 2px;
+    background: rgba(234, 179, 8, 0.15);
+    color: #eab308;
+  }
+
+  @media (max-width: 1024px) {
+    .palace-ladder-track {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .palace-ladder-track {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

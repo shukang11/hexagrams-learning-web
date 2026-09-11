@@ -129,9 +129,9 @@ const navItems = [
     -webkit-backdrop-filter: blur(12px);
   }
   .navbar-container {
-    max-width: 1200px;
+    max-width: var(--sa-container-max-width, 1280px);
     margin: 0 auto;
-    padding: var(--sa-space-3) var(--sa-space-4);
+    padding: var(--sa-space-3) 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -223,8 +223,9 @@ const navItems = [
     margin-top: auto;
   }
   .footer-container {
-    max-width: 1200px;
+    max-width: var(--sa-container-max-width, 1280px);
     margin: 0 auto;
+    padding: 0 20px;
     display: flex;
     flex-direction: column;
     align-items: center;

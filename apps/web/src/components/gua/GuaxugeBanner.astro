@@ -1,0 +1,171 @@
+---
+// apps/web/src/components/gua/GuaxugeBanner.astro
+import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
+---
+
+<div class="guaxuge-banner" id="guaxuge-banner">
+  <div class="guaxuge-header">
+    <div class="guaxuge-title-group">
+      <span class="guaxuge-icon">📜</span>
+      <span class="guaxuge-title">朱熹《上下经卦序歌》伴读聚焦</span>
+      <span class="guaxuge-sub">点击诗句高亮专属对偶卦对（再次点击取消）</span>
+    </div>
+    <div class="guaxuge-tip" id="song-active-indicator">当前浏览：全景 32 对</div>
+  </div>
+
+  <div class="song-lines-wrapper">
+    <div class="song-line-row">
+      <span class="song-tag-label">上经·天道</span>
+      <div class="song-chunks-list">
+        {
+          GUAXUGE_CHUNKS.upper.map((chunk) => (
+            <button
+              type="button"
+              class="song-chunk"
+              data-pairs={chunk.pairs.join(",")}
+              title={`对偶范围：第 ${chunk.pairs[0]} ~ ${chunk.pairs[chunk.pairs.length - 1]} 对`}
+            >
+              {chunk.text}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="song-line-row">
+      <span class="song-tag-label">下经·人事</span>
+      <div class="song-chunks-list">
+        {
+          GUAXUGE_CHUNKS.lower.map((chunk) => (
+            <button
+              type="button"
+              class="song-chunk"
+              data-pairs={chunk.pairs.join(",")}
+              title={`对偶范围：第 ${chunk.pairs[0]} ~ ${chunk.pairs[chunk.pairs.length - 1]} 对`}
+            >
+              {chunk.text}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .guaxuge-banner {
+    position: sticky;
+    top: 70px;
+    z-index: 40;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-accent-border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .guaxuge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--theme-line);
+  }
+
+  .guaxuge-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--theme-accent);
+  }
+
+  .guaxuge-sub {
+    font-size: 0.76rem;
+    font-weight: normal;
+    color: var(--theme-text-muted);
+  }
+
+  .guaxuge-tip {
+    font-size: 0.76rem;
+    color: var(--theme-text-faint);
+  }
+
+  .song-lines-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .song-line-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.84rem;
+  }
+
+  .song-tag-label {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text-faint);
+    border: 1px solid var(--theme-line);
+  }
+
+  .song-chunks-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .song-chunk {
+    padding: 2px 8px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--theme-text);
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    user-select: none;
+    outline: none;
+  }
+
+  .song-chunk:hover {
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent-border);
+  }
+
+  .song-chunk.active {
+    background: var(--theme-accent) !important;
+    color: var(--theme-btn-text) !important;
+    font-weight: bold;
+    border-color: var(--theme-accent) !important;
+    box-shadow: 0 0 10px var(--theme-accent-soft);
+  }
+
+  @media (max-width: 768px) {
+    .guaxuge-banner {
+      top: 60px;
+      padding: 10px 12px;
+    }
+    .guaxuge-sub {
+      display: none;
+    }
+    .song-line-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+  }
+</style>

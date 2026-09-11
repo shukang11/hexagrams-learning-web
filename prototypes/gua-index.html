@@ -2,58 +2,66 @@
 <html lang="zh-CN" data-theme="zen-dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>64卦速查罗盘 · 象数矩阵与文王卦序</title>
-
-  <link rel="stylesheet" href="_tokens.css" />
-  <link rel="spec-anchor-spec" href="/docs/topics/knowledge-model/cheat-sheets.md" />
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>六十四卦速查罗盘 · 多维透镜原型 (周易策问)</title>
+  
+  <link rel="stylesheet" href="assets/tokens.css" />
+  
   <style>
-    /* 全局主题变量继承 */
-    html[data-theme="zen-dark"] {
-      --theme-bg: #0b0c10;
-      --theme-surface: #13151f;
-      --theme-surface-raised: #1b1e2b;
-      --theme-surface-subtle: #10121a;
-      --theme-line: #262c3e;
-      --theme-line-focus: #d4af37;
-      --theme-text: #f0f2f7;
-      --theme-text-muted: #8a92a6;
-      --theme-text-faint: #4b5266;
-      --theme-accent: #d4af37;
-      --theme-accent-soft: rgba(212, 175, 55, 0.12);
-      --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
-      --theme-active: #d94b41;
-      --theme-active-soft: rgba(217, 75, 65, 0.15);
-      --theme-card-radius: var(--sa-radius-lg);
-      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
-      --theme-btn-text: #0b0c10;
+    /* 页面基调 */
+    :root[data-theme="zen-dark"] {
+      --theme-bg: #09090b;
+      --theme-surface: #141417;
+      --theme-surface-subtle: #1c1c21;
+      --theme-surface-raised: #26262d;
+      --theme-line: #33333d;
+      --theme-line-subtle: #272730;
+      --theme-text: #f4f4f5;
+      --theme-text-muted: #a1a1aa;
+      --theme-text-faint: #71717a;
+      --theme-accent: #d4b16a;
+      --theme-accent-soft: rgba(212, 177, 106, 0.12);
+      --theme-accent-border: rgba(212, 177, 106, 0.28);
+      --theme-card-radius: 12px;
+      --theme-btn-text: #1a150b;
+      
+      /* 五行色彩体系 */
+      --wuxing-jin: #e2e8f0;
+      --wuxing-mu: #10b981;
+      --wuxing-shui: #38bdf8;
+      --wuxing-huo: #f43f5e;
+      --wuxing-tu: #d97706;
     }
 
-    html[data-theme="cyber-zen"] {
-      --theme-bg: #06080d;
-      --theme-surface: rgba(14, 21, 30, 0.88);
-      --theme-surface-raised: rgba(20, 30, 44, 0.92);
-      --theme-surface-subtle: rgba(10, 16, 24, 0.85);
-      --theme-line: rgba(0, 255, 163, 0.22);
-      --theme-line-focus: #00ffa3;
-      --theme-text: #e6fdf6;
-      --theme-text-muted: #7aa599;
-      --theme-text-faint: #2a473e;
-      --theme-accent: #00ffa3;
-      --theme-accent-soft: rgba(0, 255, 163, 0.12);
-      --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
-      --theme-active: #ff9e00;
-      --theme-active-soft: rgba(255, 158, 0, 0.18);
-      --theme-card-radius: var(--sa-radius-md);
-      --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
-      --theme-btn-text: #04140e;
+    :root[data-theme="cyber-zen"] {
+      --theme-bg: #f7f9f8;
+      --theme-surface: #ffffff;
+      --theme-surface-subtle: #eef3f1;
+      --theme-surface-raised: #e2ebe7;
+      --theme-line: #d1ded8;
+      --theme-line-subtle: #e0eae5;
+      --theme-text: #111e19;
+      --theme-text-muted: #52665e;
+      --theme-text-faint: #789086;
+      --theme-accent: #15803d;
+      --theme-accent-soft: rgba(21, 128, 61, 0.1);
+      --theme-accent-border: rgba(21, 128, 61, 0.25);
+      --theme-card-radius: 12px;
+      --theme-btn-text: #ffffff;
+
+      --wuxing-jin: #475569;
+      --wuxing-mu: #059669;
+      --wuxing-shui: #0284c7;
+      --wuxing-huo: #e11d48;
+      --wuxing-tu: #b45309;
     }
+
+    * { box-sizing: border-box; }
 
     body {
       background-color: var(--theme-bg);
       color: var(--theme-text);
-      font-family: var(--sa-font-serif);
+      font-family: var(--sa-font-serif, "Noto Serif SC", serif);
       margin: 0;
       min-height: 100vh;
       display: flex;
@@ -63,20 +71,24 @@
 
     /* 顶部导航 */
     .proto-navbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--sa-space-md) var(--sa-space-xl);
       background: var(--theme-surface);
       border-bottom: 1px solid var(--theme-line);
       position: sticky;
       top: 0;
       z-index: 100;
     }
+    .proto-navbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--sa-space-md, 12px) 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
     .proto-brand {
       display: flex;
       align-items: center;
-      gap: var(--sa-space-sm);
+      gap: 10px;
       text-decoration: none;
       color: var(--theme-text);
     }
@@ -84,21 +96,23 @@
       width: 32px;
       height: 32px;
       border: 1px solid var(--theme-accent);
-      border-radius: var(--sa-radius-sm);
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--theme-accent);
       font-weight: bold;
+      font-family: var(--sa-font-serif);
     }
     .proto-brand .brand-title {
-      font-size: var(--sa-font-lg);
+      font-size: 1.1rem;
       font-weight: 700;
+      letter-spacing: 0.05em;
     }
     .proto-nav-links {
       display: flex;
       align-items: center;
-      gap: var(--sa-space-md);
+      gap: 12px;
       list-style: none;
       margin: 0;
       padding: 0;
@@ -106,9 +120,10 @@
     .proto-nav-links a {
       text-decoration: none;
       color: var(--theme-text-muted);
-      font-size: var(--sa-font-sm);
+      font-size: 0.88rem;
       padding: 6px 12px;
-      border-radius: var(--sa-radius-md);
+      border-radius: 6px;
+      transition: all 0.2s;
     }
     .proto-nav-links a:hover,
     .proto-nav-links a.active {
@@ -120,17 +135,18 @@
       display: inline-flex;
       background: var(--theme-surface-subtle);
       padding: 3px;
-      border-radius: var(--sa-radius-full);
+      border-radius: 9999px;
       border: 1px solid var(--theme-line);
     }
     .theme-toggle-btn {
       border: none;
       background: transparent;
       color: var(--theme-text-muted);
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       padding: 4px 10px;
-      border-radius: var(--sa-radius-full);
+      border-radius: 9999px;
       cursor: pointer;
+      transition: all 0.2s;
     }
     .theme-toggle-btn.active {
       background: var(--theme-accent);
@@ -141,219 +157,647 @@
     .proto-status-banner {
       background: var(--theme-surface-subtle);
       border-bottom: 1px dashed var(--theme-line);
-      padding: 6px var(--sa-space-xl);
+      padding: 6px var(--sa-space-xl, 24px);
       font-size: 0.8rem;
       color: var(--theme-text-muted);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .proto-status-banner a {
+      color: var(--theme-accent);
+      text-decoration: underline;
     }
 
-    /* 容器 */
+    /* 主内容区 */
     .matrix-container {
-      max-width: 1200px;
-      margin: var(--sa-space-xl) auto;
-      padding: 0 var(--sa-space-md);
+      max-width: 1280px;
+      margin: 20px auto 60px;
+      padding: 0 20px;
       width: 100%;
-      box-sizing: border-box;
     }
 
-    /* 控制与搜索过滤条 */
-    .filter-dashboard {
+    /* 多维控制中枢 */
+    .lens-dashboard {
       background: var(--theme-surface);
       border: 1px solid var(--theme-line);
       border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-lg) var(--sa-space-xl);
-      margin-bottom: var(--sa-space-xl);
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
     }
-    .filter-header-row {
+
+    /* 顶行：搜索 + 高级开关 */
+    .dashboard-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: var(--sa-space-md);
+      margin-bottom: 16px;
     }
-    .filter-search-box {
+    .lens-search-box {
       flex: 1;
-      min-width: 280px;
+      min-width: 260px;
       position: relative;
     }
-    .filter-input {
+    .lens-search-input {
       width: 100%;
-      padding: 10px 16px;
+      padding: 10px 16px 10px 38px;
       background: var(--theme-surface-subtle);
       border: 1px solid var(--theme-line);
-      border-radius: var(--sa-radius-md);
+      border-radius: 8px;
       color: var(--theme-text);
-      font-size: var(--sa-font-md);
-      box-sizing: border-box;
+      font-size: 0.92rem;
       outline: none;
-      font-family: inherit;
+      transition: border-color 0.2s;
     }
-    .filter-input:focus {
+    .lens-search-input:focus {
       border-color: var(--theme-accent);
     }
-
-    .view-mode-tabs {
-      display: flex;
-      gap: 8px;
-      background: var(--theme-surface-subtle);
-      padding: 4px;
-      border-radius: var(--sa-radius-md);
-      border: 1px solid var(--theme-line);
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--theme-text-faint);
+      font-size: 0.95rem;
+      pointer-events: none;
     }
-    .view-tab-btn {
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      background: transparent;
-      border: none;
-      color: var(--theme-text-muted);
+
+    /* 高级开关 Toggle */
+    .advanced-switch-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       cursor: pointer;
-      border-radius: var(--sa-radius-sm);
+      user-select: none;
+      padding: 6px 12px;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--theme-text-muted);
+      transition: all 0.2s;
     }
-    .view-tab-btn.active {
-      background: var(--theme-surface-raised);
+    .advanced-switch-label:hover {
+      border-color: var(--theme-accent);
+      color: var(--theme-text);
+    }
+    .advanced-switch-label input[type="checkbox"] {
+      accent-color: var(--theme-accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .advanced-switch-label.checked {
+      background: var(--theme-accent-soft);
+      border-color: var(--theme-accent-border);
       color: var(--theme-accent);
-      font-weight: bold;
+      font-weight: 600;
     }
 
-    /* 快捷分类标签 */
-    .category-chips {
+    /* 第一行 Tab：大类视图透镜 */
+    .lens-primary-tabs {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      border-bottom: 1px solid var(--theme-line-subtle);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      overflow-x: auto;
     }
-    .chip {
+    .lens-tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: 8px;
+      color: var(--theme-text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .lens-tab-btn .tab-badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      background: var(--theme-surface-raised);
+      border-radius: 4px;
+      color: var(--theme-text-faint);
+    }
+    .lens-tab-btn:hover {
+      color: var(--theme-text);
+      border-color: var(--theme-accent);
+    }
+    .lens-tab-btn.active {
+      background: var(--theme-accent-soft);
+      border-color: var(--theme-accent);
+      color: var(--theme-accent);
+      font-weight: 700;
+    }
+    .lens-tab-btn.active .tab-badge {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+    }
+
+    /* 第二行：专属二级控制条（按大类动态切换） */
+    .lens-sub-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-height: 38px;
+    }
+    .sub-chips-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sub-chip {
       padding: 4px 12px;
       font-size: 0.8rem;
-      border-radius: var(--sa-radius-full);
-      background: var(--theme-surface-raised);
+      border-radius: 20px;
+      background: var(--theme-surface-subtle);
       border: 1px solid var(--theme-line);
       color: var(--theme-text-muted);
       cursor: pointer;
       transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .chip:hover, .chip.active {
+    .sub-chip:hover, .sub-chip.active {
       border-color: var(--theme-accent);
       color: var(--theme-accent);
       background: var(--theme-accent-soft);
     }
-
-    /* 64卦经典网格视图 (文王序) */
-    .hexagram-card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: var(--sa-space-md);
+    .sub-chip.active {
+      font-weight: 600;
+    }
+    .sub-desc {
+      font-size: 0.8rem;
+      color: var(--theme-text-faint);
+      margin-left: auto;
     }
 
-    .hex-card {
-      background: var(--theme-surface);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-md) var(--sa-space-lg);
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      text-decoration: none;
-      color: inherit;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-    }
-    .hex-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--theme-accent);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
-
+    /* 爻线迷你图（六爻渲染） */
     .hex-visual-mini {
       display: flex;
-      flex-direction: column-reverse;
-      gap: 3px;
-      width: 28px;
+      flex-direction: column-reverse; /* 自下而上：初爻在最下 */
+      gap: 2.5px;
+      width: 26px;
+      flex-shrink: 0;
     }
     .h-line-yang {
-      height: 3px;
+      height: 3.5px;
       background: var(--theme-accent);
       border-radius: 1px;
     }
     .h-line-yin {
       display: flex;
       gap: 4px;
-      height: 3px;
+      height: 3.5px;
     }
     .h-line-yin span {
       flex: 1;
       background: var(--theme-accent);
       border-radius: 1px;
     }
-
-    .hex-info {
-      flex: 1;
-      overflow: hidden;
+    /* 标明世爻、应爻微光 */
+    .h-line-shi {
+      box-shadow: 0 0 6px var(--theme-accent);
+      position: relative;
     }
-    .hex-top-row {
+
+    /* ========================================================
+       视图 1：文王卦序专属布局（32 对偶成对伴学）
+       ======================================================== */
+    .wenwang-view-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 卦序歌伴读折叠盒 (吸顶伴读流：紧贴在导航栏下方吸顶，不会被压出屏幕) */
+    .guaxuge-banner {
+      position: sticky;
+      top: 70px; /* 避开主导航栏高度 (~58px) + 间距，完整露在视口内 */
+      z-index: 90;
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-accent-border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      margin-bottom: 20px;
+    }
+    .guaxuge-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 2px;
-    }
-    .hex-number {
-      font-size: 0.75rem;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--theme-accent);
-      font-family: var(--sa-font-mono);
+    }
+    .guaxuge-content {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      line-height: 1.8;
+      color: var(--theme-text-muted);
+    }
+    .song-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .song-chunk {
+      padding: 2px 8px;
+      background: var(--theme-surface-subtle);
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid transparent; /* 预留 1px 边框，防止 hover 时盒模型突增 2px 引起挤压抖动 */
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      user-select: none;
+    }
+    .song-chunk:hover {
+      color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+      border-color: var(--theme-accent-border);
+    }
+    .song-chunk.active {
+      background: var(--theme-accent) !important;
+      color: var(--theme-btn-text) !important;
+      border-color: var(--theme-accent) !important;
+      box-shadow: 0 0 10px var(--theme-accent-soft);
+    }
+    .song-tip {
+      font-size: 0.76rem;
+      color: var(--theme-text-faint);
+      margin-left: auto;
+    }
+    
+    /* 聚焦伴读模式样式 */
+    .pairs-grid {
+      transition: opacity 0.3s ease;
+    }
+    .pairs-grid.has-focus-song .pair-card-box {
+      opacity: 0.25;
+      filter: grayscale(40%);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pairs-grid.has-focus-song .pair-card-box.song-focused {
+      opacity: 1;
+      filter: none;
+      border-color: var(--theme-accent);
+      box-shadow: 0 0 24px var(--theme-accent-soft);
+      transform: translateY(-2px);
+    }
+
+    /* 32 对偶组网格 */
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 600px) {
+      .pairs-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 单个对偶卡片盒 (Pair Box) */
+    .pair-card-box {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      scroll-margin-top: 260px; /* 预留导航栏(70px) + 吸顶伴读栏(~160px)的高度，停在视口舒服位置 */
+    }
+    .pair-card-box:hover {
+      border-color: var(--theme-accent);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .pair-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--theme-text-faint);
+      border-bottom: 1px dashed var(--theme-line-subtle);
+      padding-bottom: 6px;
+    }
+    .pair-relation-tag {
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--theme-surface-subtle);
+      color: var(--theme-accent);
+      font-weight: 500;
+      border: 1px solid var(--theme-line);
+    }
+    .pair-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* 对偶内部的半边卦卡 */
+    .sub-hex-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--theme-surface-subtle);
+      transition: background 0.2s;
+    }
+    .sub-hex-card:hover {
+      background: var(--theme-surface-raised);
+    }
+    .sub-hex-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .sub-hex-no {
+      font-size: 0.7rem;
+      color: var(--theme-accent);
+      font-family: var(--sa-font-mono, monospace);
       font-weight: bold;
     }
-    .hex-nature {
-      font-size: 0.75rem;
-      color: var(--theme-text-muted);
-    }
-    .hex-name {
-      font-size: 1.15rem;
+    .sub-hex-title {
+      font-size: 1rem;
       font-weight: 700;
-      margin: 0 0 4px;
-      color: var(--theme-text);
+      margin: 2px 0 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .hex-summary {
-      font-size: 0.8rem;
+    .sub-hex-nature {
+      font-size: 0.72rem;
       color: var(--theme-text-muted);
+      margin-bottom: 4px;
+    }
+    .sub-hex-keys {
+      font-size: 0.72rem;
+      color: var(--theme-text-faint);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* 8x8 交叉矩阵视图 (备选展示) */
-    .matrix-8x8-table-wrap {
+    /* 进阶象数徽章（进阶开关勾选后显示） */
+    .advanced-badge-row {
+      display: none; /* 默认隐藏 */
+      margin-top: 6px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .adv-pill {
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      color: var(--theme-accent);
+    }
+    .adv-pill.xiao-xi {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    body.show-advanced .advanced-badge-row {
+      display: flex !important;
+    }
+
+    /* ========================================================
+       视图 2：京房八宫专属布局（八殿堂演化阶梯）
+       ======================================================== */
+    .palace-view-container {
       display: none;
-      overflow-x: auto;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .palace-section {
       background: var(--theme-surface);
       border: 1px solid var(--theme-line);
       border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-lg);
+      padding: 18px 20px;
     }
-    .matrix-8x8-table {
+    .palace-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--theme-line-subtle);
+    }
+    .palace-title-area {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .palace-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .palace-wuxing-tag {
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .wuxing-jin { background: rgba(226, 232, 240, 0.12); color: var(--wuxing-jin); border: 1px solid var(--wuxing-jin); }
+    .wuxing-mu  { background: rgba(16, 185, 129, 0.12); color: var(--wuxing-mu);  border: 1px solid var(--wuxing-mu);  }
+    .wuxing-shui{ background: rgba(56, 189, 248, 0.12); color: var(--wuxing-shui);border: 1px solid var(--wuxing-shui);}
+    .wuxing-huo { background: rgba(244, 63, 94, 0.12);  color: var(--wuxing-huo); border: 1px solid var(--wuxing-huo); }
+    .wuxing-tu  { background: rgba(217, 119, 6, 0.12);  color: var(--wuxing-tu);  border: 1px solid var(--wuxing-tu);  }
+
+    .palace-rule-tip {
+      font-size: 0.78rem;
+      color: var(--theme-text-faint);
+    }
+
+    /* 8 阶演化水平/网格梯队 */
+    .palace-ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 1024px) {
+      .palace-ladder-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .palace-ladder-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .ladder-card {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: 8px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .ladder-card:hover {
+      background: var(--theme-surface-raised);
+      border-color: var(--theme-accent);
+      transform: translateY(-2px);
+    }
+    .ladder-step-name {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      background: var(--theme-surface-raised);
+      color: var(--theme-text-muted);
+      margin-bottom: 8px;
+    }
+    .ladder-card.is-chun .ladder-step-name {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+      font-weight: bold;
+    }
+    .ladder-card.is-youhun .ladder-step-name {
+      border: 1px dashed #38bdf8;
+      color: #38bdf8;
+    }
+    .ladder-card.is-guihun .ladder-step-name {
+      border: 1px dashed #f43f5e;
+      color: #f43f5e;
+    }
+
+    .ladder-card .hex-visual-mini {
+      margin-bottom: 8px;
+    }
+    .ladder-hex-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .ladder-hex-nature {
+      font-size: 0.7rem;
+      color: var(--theme-text-muted);
+    }
+    .ladder-shi-ying {
+      font-size: 0.68rem;
+      color: var(--theme-accent);
+      margin-top: 6px;
+      display: none;
+    }
+    body.show-advanced .ladder-shi-ying {
+      display: block !important;
+    }
+
+    /* ========================================================
+       视图 3：经纬方阵专属布局（8x8 罗盘十字准星）
+       ======================================================== */
+    .matrix-view-container {
+      display: none;
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: 20px;
+      overflow-x: auto;
+    }
+    .matrix-compass-table {
       width: 100%;
+      min-width: 780px;
       border-collapse: collapse;
       text-align: center;
       font-size: 0.85rem;
     }
-    .matrix-8x8-table th, .matrix-8x8-table td {
+    .matrix-compass-table th, 
+    .matrix-compass-table td {
       border: 1px solid var(--theme-line);
       padding: 10px 6px;
+      transition: background 0.15s;
     }
-    .matrix-8x8-table th {
-      background: var(--theme-surface-raised);
+    .matrix-compass-table th {
+      background: var(--theme-surface-subtle);
       color: var(--theme-accent);
+      font-weight: 600;
     }
-    .matrix-cell-link {
+    .matrix-compass-table td:hover {
+      background: var(--theme-accent-soft);
+    }
+    .matrix-compass-cell {
       color: var(--theme-text);
       text-decoration: none;
-      display: block;
-      font-weight: 600;
-      transition: color 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
-    .matrix-cell-link:hover {
+    .matrix-cell-num {
+      font-size: 0.68rem;
       color: var(--theme-accent);
+      font-family: var(--sa-font-mono, monospace);
+    }
+    .matrix-cell-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .matrix-cell-adv {
+      font-size: 0.68rem;
+      color: var(--theme-text-faint);
+      display: none;
+    }
+    body.show-advanced .matrix-cell-adv {
+      display: block !important;
+    }
+
+    /* 线性平铺单卦视图（用于搜索直达时） */
+    .flat-search-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .flat-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s;
+    }
+    .flat-card:hover {
+      border-color: var(--theme-accent);
+      transform: translateY(-2px);
+    }
+
+    /* 页脚状态 */
+    .proto-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--theme-line);
+      padding: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--theme-text-faint);
+      background: var(--theme-surface);
     }
   </style>
 </head>
@@ -361,209 +805,2343 @@
 
   <!-- 顶部导航栏 -->
   <header class="proto-navbar">
-    <a href="index.html" class="proto-brand">
-      <div class="logo-seal">易</div>
-      <div class="brand-title">周易策问</div>
-    </a>
+    <div class="proto-navbar-inner">
+      <a href="index.html" class="proto-brand">
+        <div class="logo-seal">易</div>
+        <div class="brand-title">周易策问</div>
+      </a>
 
-    <ul class="proto-nav-links">
-      <li><a href="index.html">总览首页</a></li>
-      <li><a href="start.html">起卦策问</a></li>
-      <li><a href="result.html">解卦看板</a></li>
-      <li><a href="gua-index.html" class="active">64卦速查</a></li>
-      <li><a href="gua-detail.html">单卦详解</a></li>
-      <li><a href="learn.html">研习路径</a></li>
-      <li><a href="history.html">策问档案</a></li>
-    </ul>
+      <ul class="proto-nav-links">
+        <li><a href="index.html">总览首页</a></li>
+        <li><a href="start.html">起卦策问</a></li>
+        <li><a href="result.html">解卦看板</a></li>
+        <li><a href="gua-index.html" class="active">64卦速查</a></li>
+        <li><a href="gua-detail.html">单卦详解</a></li>
+        <li><a href="learn.html">研习路径</a></li>
+        <li><a href="history.html">策问档案</a></li>
+      </ul>
 
-    <div class="theme-toggle-group">
-      <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
-      <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      <div class="theme-toggle-group">
+        <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
+        <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      </div>
     </div>
   </header>
 
   <div class="proto-status-banner">
-    <span>🔍 <strong>64 卦速查罗盘与矩阵原型</strong> · 对应规格：<a href="/docs/topics/knowledge-model/cheat-sheets.md">docs/topics/knowledge-model/cheat-sheets.md</a> (路径 C 速查)</span>
-    <span>支持全量 64 卦毫秒检索与八宫/上下卦象交叉过滤</span>
+    <span>🔍 <strong>64 卦多维速查透镜原型</strong> · 涵盖文王卦序歌对偶流、京房八宫演化殿堂与 8×8 经纬方阵</span>
+    <span>支持“基础清爽 / 进阶象数（世应·辟卦·五行）”一键切换</span>
   </div>
 
   <main class="matrix-container">
-    
-    <!-- 过滤与搜索控制台 -->
-    <div class="filter-dashboard">
-      <div class="filter-header-row">
-        <div class="filter-search-box">
+
+    <!-- 多维控制中枢 (Lenses Dashboard) -->
+    <div class="lens-dashboard">
+      
+      <!-- 顶行：搜索 + 高级象数开关 -->
+      <div class="dashboard-top-row">
+        <div class="lens-search-box">
+          <span class="search-icon">🔍</span>
           <input 
             type="text" 
-            class="filter-input" 
-            placeholder="输入卦名、拼音或关键词 (如: 鼎, 乾, 破局, 合作, 离火...)" 
+            class="lens-search-input" 
+            placeholder="输入卦名、拼音、数字或关键词 (如: 鼎, 乾, 破局, 离火, #50...)" 
             id="searchInput" 
             oninput="handleSearch()"
           />
         </div>
-        
-        <div class="view-mode-tabs">
-          <button class="view-tab-btn active" onclick="switchView('cards')">文王六十四卦卡片</button>
-          <button class="view-tab-btn" onclick="switchView('matrix')">8×8 上下卦方阵</button>
+
+        <label class="advanced-switch-label" id="advSwitchLabel">
+          <input type="checkbox" id="advancedToggle" onchange="toggleAdvancedMode(this.checked)" />
+          <span>显示进阶象数 (世应·八纯·游归·辟卦)</span>
+        </label>
+      </div>
+
+      <!-- 第一行 Tab：大类视图透镜 -->
+      <div class="lens-primary-tabs">
+        <button class="lens-tab-btn active" id="tab-wenwang" onclick="switchLens('wenwang')">
+          <span>☰ 文王卦序</span>
+          <span class="tab-badge">32 对偶相生</span>
+        </button>
+
+        <button class="lens-tab-btn" id="tab-palace" onclick="switchLens('palace')">
+          <span>🏛️ 京房八宫</span>
+          <span class="tab-badge">六爻八阶演化</span>
+        </button>
+
+        <button class="lens-tab-btn" id="tab-matrix" onclick="switchLens('matrix')">
+          <span>▦ 经纬方阵</span>
+          <span class="tab-badge">8×8 象数罗盘</span>
+        </button>
+      </div>
+
+      <!-- 第二行：专属二级控制条 (由 JS 动态切换显示) -->
+      <div class="lens-sub-controls" id="subControlsBar">
+        <!-- 文王序二级控制 -->
+        <div class="sub-chips-group" id="sub-controls-wenwang">
+          <span class="sub-chip active" onclick="filterWenwang('all', this)">全部 32 对 (64卦)</span>
+          <span class="sub-chip" onclick="filterWenwang('upper', this)">上经三十卦 · 明天道</span>
+          <span class="sub-chip" onclick="filterWenwang('lower', this)">下经三十四卦 · 明人事</span>
+          <span class="sub-chip" onclick="filterWenwang('xiaoxi', this)">十二辟卦 (消长时序)</span>
+        </div>
+
+        <!-- 京房八宫二级控制 (默认隐藏) -->
+        <div class="sub-chips-group" id="sub-controls-palace" style="display: none;">
+          <span class="sub-chip active" onclick="filterPalace('all', this)">全部八宫</span>
+          <span class="sub-chip" onclick="filterPalace('qian', this)">乾宫 (金)</span>
+          <span class="sub-chip" onclick="filterPalace('dui', this)">兑宫 (金)</span>
+          <span class="sub-chip" onclick="filterPalace('li', this)">离宫 (火)</span>
+          <span class="sub-chip" onclick="filterPalace('zhen', this)">震宫 (木)</span>
+          <span class="sub-chip" onclick="filterPalace('xun', this)">巽宫 (木)</span>
+          <span class="sub-chip" onclick="filterPalace('kan', this)">坎宫 (水)</span>
+          <span class="sub-chip" onclick="filterPalace('gen', this)">艮宫 (土)</span>
+          <span class="sub-chip" onclick="filterPalace('kun', this)">坤宫 (土)</span>
+        </div>
+
+        <!-- 经纬方阵二级控制 (默认隐藏) -->
+        <div class="sub-chips-group" id="sub-controls-matrix" style="display: none;">
+          <span class="sub-chip active" onclick="highlightTrigram('all', this)">全盘纵览</span>
+          <span class="sub-chip" onclick="highlightTrigram('乾', this)">乾 (天)</span>
+          <span class="sub-chip" onclick="highlightTrigram('兑', this)">兑 (泽)</span>
+          <span class="sub-chip" onclick="highlightTrigram('离', this)">离 (火)</span>
+          <span class="sub-chip" onclick="highlightTrigram('震', this)">震 (雷)</span>
+          <span class="sub-chip" onclick="highlightTrigram('巽', this)">巽 (风)</span>
+          <span class="sub-chip" onclick="highlightTrigram('坎', this)">坎 (水)</span>
+          <span class="sub-chip" onclick="highlightTrigram('艮', this)">艮 (山)</span>
+          <span class="sub-chip" onclick="highlightTrigram('坤', this)">坤 (地)</span>
+        </div>
+
+        <div class="sub-desc" id="lensHelpTip">
+          两两相耦 · 非覆即变 (综卦与错卦)
         </div>
       </div>
 
-      <div class="category-chips">
-        <span class="chip active" onclick="filterCategory('all')">全部 (64)</span>
-        <span class="chip" onclick="filterCategory('qian')">乾宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('kun')">坤宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('kan')">坎宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('li')">离宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('zhen')">震宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('xun')">巽宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('gen')">艮宫八卦 (8)</span>
-        <span class="chip" onclick="filterCategory('dui')">兑宫八卦 (8)</span>
-      </div>
     </div>
 
-    <!-- 视图 1：文王序 64 卦卡片网格 -->
-    <div class="hexagram-card-grid" id="cardGrid">
+    <!-- ========================================================
+         视图容器 1：文王序专属展示 (32 对偶卦对 + 卦序歌)
+         ======================================================== -->
+    <section class="wenwang-view-container" id="view-wenwang">
       
-      <!-- 01 乾卦 -->
-      <a href="gua-detail.html" class="hex-card">
-        <div class="hex-visual-mini">
-          <div class="h-line-yang"></div><div class="h-line-yang"></div><div class="h-line-yang"></div>
-          <div class="h-line-yang"></div><div class="h-line-yang"></div><div class="h-line-yang"></div>
+      <!-- 卦序歌交互伴读盒 -->
+      <div class="guaxuge-banner">
+        <div class="guaxuge-header" onclick="toggleSongBanner()">
+          <span>📜 《朱熹·上下经卦序歌》诵读与快速定位 (点击展开/收起)</span>
+          <span id="songToggleIcon">▼</span>
         </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#01</span><span class="hex-nature">上乾下乾 · 天</span></div>
-          <div class="hex-name">乾为天</div>
-          <div class="hex-summary">元亨利贞 · 纯阳刚健 · 自强不息</div>
+        <div class="guaxuge-content" id="guaxugeContent">
+          <div class="song-line">
+            <span style="color:var(--theme-accent); font-weight:bold; min-width:48px;">上经：</span>
+            <span class="song-chunk" onclick="focusSongGroup(0, this)">乾坤屯蒙需讼师</span>
+            <span class="song-chunk" onclick="focusSongGroup(1, this)">比小畜兮履泰否</span>
+            <span class="song-chunk" onclick="focusSongGroup(2, this)">同人大有谦豫随</span>
+            <span class="song-chunk" onclick="focusSongGroup(3, this)">蛊临观兮噬嗑贲</span>
+            <span class="song-chunk" onclick="focusSongGroup(4, this)">剥复无妄大畜颐</span>
+            <span class="song-chunk" onclick="focusSongGroup(5, this)">大过坎离三十备</span>
+          </div>
+          <div class="song-line">
+            <span style="color:var(--theme-accent); font-weight:bold; min-width:48px;">下经：</span>
+            <span class="song-chunk" onclick="focusSongGroup(6, this)">咸恒遁兮及大壮</span>
+            <span class="song-chunk" onclick="focusSongGroup(7, this)">晋与明夷家人睽</span>
+            <span class="song-chunk" onclick="focusSongGroup(8, this)">蹇解损益夬姤萃</span>
+            <span class="song-chunk" onclick="focusSongGroup(9, this)">升困井革鼎震继</span>
+            <span class="song-chunk" onclick="focusSongGroup(10, this)">艮渐归妹丰旅巽</span>
+            <span class="song-chunk" onclick="focusSongGroup(11, this)">兑涣节兮中孚至</span>
+            <span class="song-chunk" onclick="focusSongGroup(12, this)">小过既济兼未济</span>
+            <span style="color:var(--theme-text-faint); padding:2px 4px;">是为下经三十四</span>
+            <span class="song-tip">💡 点击诗句聚焦对应卦对，再次点击取消聚焦</span>
+          </div>
         </div>
-      </a>
+      </div>
 
-      <!-- 02 坤卦 -->
-      <a href="gua-detail.html" class="hex-card">
-        <div class="hex-visual-mini">
-          <div class="h-line-yin"><span></span><span></span></div><div class="h-line-yin"><span></span><span></span></div>
-          <div class="h-line-yin"><span></span><span></span></div><div class="h-line-yin"><span></span><span></span></div>
-          <div class="h-line-yin"><span></span><span></span></div><div class="h-line-yin"><span></span><span></span></div>
-        </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#02</span><span class="hex-nature">上坤下坤 · 地</span></div>
-          <div class="hex-name">坤为地</div>
-          <div class="hex-summary">厚德载物 · 纯阴柔顺 · 顺承天命</div>
-        </div>
-      </a>
+      <!-- 32 对偶卡片流 -->
+      <div class="pairs-grid" id="pairsGrid">
+        <!-- 由 JavaScript 动态装配 32 个对偶卡片 -->
+      </div>
+    </section>
 
-      <!-- 14 大有卦 -->
-      <a href="gua-detail.html" class="hex-card">
-        <div class="hex-visual-mini">
-          <div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div>
-          <div class="h-line-yang"></div><div class="h-line-yang"></div><div class="h-line-yang"></div>
-        </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#14</span><span class="hex-nature">上离下乾 · 火天</span></div>
-          <div class="hex-name">火天大有</div>
-          <div class="hex-summary">日丽中天 · 丰盛收获 · 遏恶扬善</div>
-        </div>
-      </a>
+    <!-- ========================================================
+         视图容器 2：京房八宫专属展示 (8 大宫系演化梯队)
+         ======================================================== -->
+    <section class="palace-view-container" id="view-palace">
+      <div id="palaceSectionsList">
+        <!-- 由 JavaScript 动态装配 8 个宫殿梯队 -->
+      </div>
+    </section>
 
-      <!-- 49 革卦 -->
-      <a href="gua-detail.html" class="hex-card">
-        <div class="hex-visual-mini">
-          <div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div><div class="h-line-yang"></div>
-          <div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div>
-        </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#49</span><span class="hex-nature">上兑下离 · 泽火</span></div>
-          <div class="hex-name">泽火革</div>
-          <div class="hex-summary">水火相息 · 破除旧规 · 适时改命</div>
-        </div>
-      </a>
-
-      <!-- 50 鼎卦 (高亮焦点) -->
-      <a href="gua-detail.html" class="hex-card" style="border-color:var(--theme-accent); background:var(--theme-surface-raised);">
-        <div class="hex-visual-mini">
-          <div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div>
-          <div class="h-line-yang"></div><div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div>
-        </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#50</span><span class="hex-nature">上离下巽 · 火风</span></div>
-          <div class="hex-name" style="color:var(--theme-accent);">火风鼎 ★</div>
-          <div class="hex-summary">燃木煮物 · 革故鼎新 · 正位凝命</div>
-        </div>
-      </a>
-
-      <!-- 63 既济卦 -->
-      <a href="gua-detail.html" class="hex-card">
-        <div class="hex-visual-mini">
-          <div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div>
-          <div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div>
-        </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#63</span><span class="hex-nature">上坎下离 · 水火</span></div>
-          <div class="hex-name">水火既济</div>
-          <div class="hex-summary">阴阳各正 · 事情已成 · 防患未然</div>
-        </div>
-      </a>
-
-      <!-- 64 未济卦 -->
-      <a href="gua-detail.html" class="hex-card">
-        <div class="hex-visual-mini">
-          <div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div>
-          <div class="h-line-yin"><span></span><span></span></div><div class="h-line-yang"></div><div class="h-line-yin"><span></span><span></span></div>
-        </div>
-        <div class="hex-info">
-          <div class="hex-top-row"><span class="hex-number">#64</span><span class="hex-nature">上离下坎 · 火水</span></div>
-          <div class="hex-name">火水未济</div>
-          <div class="hex-summary">未竟之业 · 永无止境 · 生生不息</div>
-        </div>
-      </a>
-
-    </div>
-
-    <!-- 视图 2：8x8 交叉方阵视图 -->
-    <div class="matrix-8x8-table-wrap" id="matrixWrap">
-      <table class="matrix-8x8-table">
+    <!-- ========================================================
+         视图容器 3：经纬方阵专属展示 (8×8 罗盘棋盘)
+         ======================================================== -->
+    <section class="matrix-view-container" id="view-matrix">
+      <table class="matrix-compass-table">
         <thead>
-          <tr>
+          <tr id="matrixHeaderRow">
             <th>下卦＼上卦</th>
-            <th>乾 ☰ 天</th>
-            <th>兑 ☱ 泽</th>
-            <th>离 ☲ 火</th>
-            <th>震 ☳ 雷</th>
-            <th>巽 ☴ 风</th>
-            <th>坎 ☵ 水</th>
-            <th>艮 ☶ 山</th>
-            <th>坤 ☷ 地</th>
+            <!-- 8 个上卦列头由 JS 渲染 -->
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <th>乾 ☰ 天</th>
-            <td><a class="matrix-cell-link" href="gua-detail.html">01. 乾为天</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">10. 天泽履</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">13. 天火同人</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">25. 天雷无妄</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">44. 天风姤</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">06. 天水讼</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">33. 天山遁</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">12. 天地否</a></td>
-          </tr>
-          <tr>
-            <th>巽 ☴ 风</th>
-            <td><a class="matrix-cell-link" href="gua-detail.html">09. 风天小畜</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">61. 风泽中孚</a></td>
-            <td style="background:var(--theme-accent-soft);"><a class="matrix-cell-link" href="gua-detail.html" style="color:var(--theme-accent);">50. 火风鼎 ★</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">42. 风雷益</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">57. 巽为风</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">59. 风水涣</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">53. 风山渐</a></td>
-            <td><a class="matrix-cell-link" href="gua-detail.html">20. 风地观</a></td>
-          </tr>
+        <tbody id="matrixTableBody">
+          <!-- 8 行下卦由 JS 渲染 -->
         </tbody>
       </table>
-    </div>
+    </section>
+
+    <!-- 搜索即时平铺视图 (在有搜索内容时激活，取代当前大类视图) -->
+    <section class="flat-search-grid" id="view-search-results">
+      <!-- 搜索命中卡片 -->
+    </section>
 
   </main>
 
+  <footer class="proto-footer">
+    <div>周易策问 · 64 卦多维透镜原型验证 · 契合《序卦传》《京房易传》与现代交互规范</div>
+  </footer>
+
+  <!-- 数据驱动脚本 -->
   <script>
+    // 基础八卦定义
+    const TRIGRAM_ORDER = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
+    const TRIGRAM_NATURE = {
+      乾: "天", 坤: "地", 震: "雷", 巽: "风", 坎: "水", 离: "火", 艮: "山", 兑: "泽"
+    };
+
+    // 全量 64 卦数据内嵌缓存 (离线/直接双击 file:/// 均可秒开)
+    const HEX_FULL_DATA = [
+  {
+    "id": 1,
+    "slug": "qian",
+    "name": "乾",
+    "fullName": "乾为天",
+    "upper": "乾",
+    "lower": "乾",
+    "upperNature": "天",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "刚健",
+      "开创",
+      "规则"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "巳月·立夏 (六阳纯阳)"
+  },
+  {
+    "id": 2,
+    "slug": "kun",
+    "name": "坤",
+    "fullName": "坤为地",
+    "upper": "坤",
+    "lower": "坤",
+    "upperNature": "地",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "承载",
+      "柔顺",
+      "厚德"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "亥月·立冬 (六阴纯阴)"
+  },
+  {
+    "id": 3,
+    "slug": "zhun",
+    "name": "屯",
+    "fullName": "水雷屯",
+    "upper": "坎",
+    "lower": "震",
+    "upperNature": "水",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "草创",
+      "艰难",
+      "积蓄"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 4,
+    "slug": "meng",
+    "name": "蒙",
+    "fullName": "山水蒙",
+    "upper": "艮",
+    "lower": "坎",
+    "upperNature": "山",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "启蒙",
+      "教化",
+      "求教"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 5,
+    "slug": "xu",
+    "name": "需",
+    "fullName": "水天需",
+    "upper": "坎",
+    "lower": "乾",
+    "upperNature": "水",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "等待",
+      "蓄势",
+      "守正"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 6,
+    "slug": "song",
+    "name": "讼",
+    "fullName": "天水讼",
+    "upper": "乾",
+    "lower": "坎",
+    "upperNature": "天",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "争议",
+      "审断",
+      "止讼"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 7,
+    "slug": "shi",
+    "name": "师",
+    "fullName": "地水师",
+    "upper": "坤",
+    "lower": "坎",
+    "upperNature": "地",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "纪律",
+      "用兵",
+      "统领"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 8,
+    "slug": "bi",
+    "name": "比",
+    "fullName": "水地比",
+    "upper": "坎",
+    "lower": "坤",
+    "upperNature": "水",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "亲比",
+      "联盟",
+      "互助"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 9,
+    "slug": "xiaoxu",
+    "name": "小畜",
+    "fullName": "风天小畜",
+    "upper": "巽",
+    "lower": "乾",
+    "upperNature": "风",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "积蓄",
+      "收敛",
+      "等待"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 10,
+    "slug": "lv",
+    "name": "履",
+    "fullName": "天泽履",
+    "upper": "乾",
+    "lower": "兑",
+    "upperNature": "天",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "礼法",
+      "行止",
+      "谨慎"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 11,
+    "slug": "tai",
+    "name": "泰",
+    "fullName": "地天泰",
+    "upper": "坤",
+    "lower": "乾",
+    "upperNature": "地",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "通达",
+      "顺畅",
+      "安泰"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "寅月·立春 (三阳开泰)"
+  },
+  {
+    "id": 12,
+    "slug": "pi",
+    "name": "否",
+    "fullName": "天地否",
+    "upper": "乾",
+    "lower": "坤",
+    "upperNature": "天",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "阻隔",
+      "闭塞",
+      "失联"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "申月·立秋 (三阴天地否)"
+  },
+  {
+    "id": 13,
+    "slug": "tongren",
+    "name": "同人",
+    "fullName": "天火同人",
+    "upper": "乾",
+    "lower": "离",
+    "upperNature": "天",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "同心",
+      "合作",
+      "通达"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 14,
+    "slug": "dayou",
+    "name": "大有",
+    "fullName": "火天大有",
+    "upper": "离",
+    "lower": "乾",
+    "upperNature": "火",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "丰盛",
+      "掌控",
+      "成果"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 15,
+    "slug": "qian15",
+    "name": "谦",
+    "fullName": "地山谦",
+    "upper": "坤",
+    "lower": "艮",
+    "upperNature": "地",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "谦逊",
+      "收敛",
+      "平衡"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 16,
+    "slug": "yu",
+    "name": "豫",
+    "fullName": "雷地豫",
+    "upper": "震",
+    "lower": "坤",
+    "upperNature": "雷",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "动势",
+      "和乐",
+      "准备"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 17,
+    "slug": "sui",
+    "name": "随",
+    "fullName": "泽雷随",
+    "upper": "兑",
+    "lower": "震",
+    "upperNature": "泽",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "顺随",
+      "应时",
+      "变通"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 18,
+    "slug": "gu",
+    "name": "蛊",
+    "fullName": "山风蛊",
+    "upper": "艮",
+    "lower": "巽",
+    "upperNature": "山",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "整治",
+      "修正",
+      "革弊"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 19,
+    "slug": "lin",
+    "name": "临",
+    "fullName": "地泽临",
+    "upper": "坤",
+    "lower": "兑",
+    "upperNature": "地",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "临近",
+      "领导",
+      "教化"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "丑月·大寒 (二阳)"
+  },
+  {
+    "id": 20,
+    "slug": "guan",
+    "name": "观",
+    "fullName": "风地观",
+    "upper": "巽",
+    "lower": "坤",
+    "upperNature": "风",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "观察",
+      "审视",
+      "形象"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "酉月·白露 (四阴)"
+  },
+  {
+    "id": 21,
+    "slug": "shike",
+    "name": "噬嗑",
+    "fullName": "火雷噬嗑",
+    "upper": "离",
+    "lower": "震",
+    "upperNature": "火",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "断决",
+      "法度",
+      "通达"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 22,
+    "slug": "bi22",
+    "name": "贲",
+    "fullName": "山火贲",
+    "upper": "艮",
+    "lower": "离",
+    "upperNature": "山",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "文饰",
+      "礼仪",
+      "节制"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 23,
+    "slug": "bo",
+    "name": "剥",
+    "fullName": "山地剥",
+    "upper": "艮",
+    "lower": "坤",
+    "upperNature": "山",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "削弱",
+      "损耗",
+      "衰退"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "戌月·寒露 (五阴)"
+  },
+  {
+    "id": 24,
+    "slug": "fu",
+    "name": "复",
+    "fullName": "地雷复",
+    "upper": "坤",
+    "lower": "震",
+    "upperNature": "地",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "复归",
+      "反复",
+      "回转"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "子月·冬至 (一阳生)"
+  },
+  {
+    "id": 25,
+    "slug": "wangwu",
+    "name": "无妄",
+    "fullName": "天雷无妄",
+    "upper": "乾",
+    "lower": "震",
+    "upperNature": "天",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "不妄",
+      "正直",
+      "自然"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 26,
+    "slug": "daxu",
+    "name": "大畜",
+    "fullName": "山天大畜",
+    "upper": "艮",
+    "lower": "乾",
+    "upperNature": "山",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "蓄养",
+      "止健",
+      "积德"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 27,
+    "slug": "yi",
+    "name": "颐",
+    "fullName": "山雷颐",
+    "upper": "艮",
+    "lower": "震",
+    "upperNature": "山",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "养正",
+      "节制",
+      "口实"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 28,
+    "slug": "daguo",
+    "name": "大过",
+    "fullName": "泽风大过",
+    "upper": "兑",
+    "lower": "巽",
+    "upperNature": "泽",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "过度",
+      "负重",
+      "支撑"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 29,
+    "slug": "kan",
+    "name": "坎",
+    "fullName": "坎为水",
+    "upper": "坎",
+    "lower": "坎",
+    "upperNature": "水",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "险陷",
+      "流动",
+      "谨慎"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 30,
+    "slug": "li",
+    "name": "离",
+    "fullName": "离为火",
+    "upper": "离",
+    "lower": "离",
+    "upperNature": "火",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "光明",
+      "附着",
+      "文明"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 31,
+    "slug": "xian",
+    "name": "咸",
+    "fullName": "泽山咸",
+    "upper": "兑",
+    "lower": "艮",
+    "upperNature": "泽",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "感应",
+      "交流",
+      "吸引"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 32,
+    "slug": "heng",
+    "name": "恒",
+    "fullName": "雷风恒",
+    "upper": "震",
+    "lower": "巽",
+    "upperNature": "雷",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "恒久",
+      "坚持",
+      "守正"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 33,
+    "slug": "dun",
+    "name": "遁",
+    "fullName": "天山遁",
+    "upper": "乾",
+    "lower": "艮",
+    "upperNature": "天",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "退避",
+      "收敛",
+      "保全"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "未月·大暑 (二阴)"
+  },
+  {
+    "id": 34,
+    "slug": "dazhuang",
+    "name": "大壮",
+    "fullName": "雷天大壮",
+    "upper": "震",
+    "lower": "乾",
+    "upperNature": "雷",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "强盛",
+      "刚健",
+      "克制"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "卯月·惊蛰 (四阳)"
+  },
+  {
+    "id": 35,
+    "slug": "jin",
+    "name": "晋",
+    "fullName": "火地晋",
+    "upper": "离",
+    "lower": "坤",
+    "upperNature": "火",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "进展",
+      "上升",
+      "显达"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 36,
+    "slug": "mingyi",
+    "name": "明夷",
+    "fullName": "地火明夷",
+    "upper": "坤",
+    "lower": "离",
+    "upperNature": "地",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "受挫",
+      "隐忍",
+      "守正"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 37,
+    "slug": "jiaren",
+    "name": "家人",
+    "fullName": "风火家人",
+    "upper": "巽",
+    "lower": "离",
+    "upperNature": "风",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "家道",
+      "内治",
+      "秩序"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 38,
+    "slug": "kui",
+    "name": "睽",
+    "fullName": "火泽睽",
+    "upper": "离",
+    "lower": "兑",
+    "upperNature": "火",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "分歧",
+      "对立",
+      "协调"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 39,
+    "slug": "jian",
+    "name": "蹇",
+    "fullName": "水山蹇",
+    "upper": "坎",
+    "lower": "艮",
+    "upperNature": "水",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "困难",
+      "阻碍",
+      "反身"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 40,
+    "slug": "xie",
+    "name": "解",
+    "fullName": "雷水解",
+    "upper": "震",
+    "lower": "坎",
+    "upperNature": "雷",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "化解",
+      "疏通",
+      "缓解"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 41,
+    "slug": "sun",
+    "name": "损",
+    "fullName": "山泽损",
+    "upper": "艮",
+    "lower": "兑",
+    "upperNature": "山",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "损益",
+      "节制",
+      "取舍"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 42,
+    "slug": "yi42",
+    "name": "益",
+    "fullName": "风雷益",
+    "upper": "巽",
+    "lower": "震",
+    "upperNature": "风",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "增益",
+      "扶助",
+      "进取"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 43,
+    "slug": "guai",
+    "name": "夬",
+    "fullName": "泽天夬",
+    "upper": "兑",
+    "lower": "乾",
+    "upperNature": "泽",
+    "lowerNature": "天",
+    "bits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "决断",
+      "决裂",
+      "果断"
+    ],
+    "palace": "坤宫",
+    "palaceCode": "kun",
+    "wuxing": "土",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "辰月·清明 (五阳)"
+  },
+  {
+    "id": 44,
+    "slug": "gou",
+    "name": "姤",
+    "fullName": "天风姤",
+    "upper": "乾",
+    "lower": "巽",
+    "upperNature": "天",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "keywords": [
+      "相遇",
+      "外来",
+      "突至"
+    ],
+    "palace": "乾宫",
+    "palaceCode": "qian",
+    "wuxing": "金",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": "午月·夏至 (一阴生)"
+  },
+  {
+    "id": 45,
+    "slug": "cui",
+    "name": "萃",
+    "fullName": "泽地萃",
+    "upper": "兑",
+    "lower": "坤",
+    "upperNature": "泽",
+    "lowerNature": "地",
+    "bits": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "聚集",
+      "整合",
+      "仪式"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 46,
+    "slug": "sheng",
+    "name": "升",
+    "fullName": "地风升",
+    "upper": "坤",
+    "lower": "巽",
+    "upperNature": "地",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keywords": [
+      "上升",
+      "进展",
+      "积累"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 47,
+    "slug": "kun47",
+    "name": "困",
+    "fullName": "泽水困",
+    "upper": "兑",
+    "lower": "坎",
+    "upperNature": "泽",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "困顿",
+      "守正",
+      "忍耐"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 48,
+    "slug": "jing",
+    "name": "井",
+    "fullName": "水风井",
+    "upper": "坎",
+    "lower": "巽",
+    "upperNature": "水",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "资源",
+      "供养",
+      "修治"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 49,
+    "slug": "ge",
+    "name": "革",
+    "fullName": "泽火革",
+    "upper": "兑",
+    "lower": "离",
+    "upperNature": "泽",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "变革",
+      "更新",
+      "改制"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "四世卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 50,
+    "slug": "ding",
+    "name": "鼎",
+    "fullName": "火风鼎",
+    "upper": "离",
+    "lower": "巽",
+    "upperNature": "火",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "更新",
+      "成器",
+      "养贤"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "二世卦",
+    "shi": 2,
+    "ying": 5,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 51,
+    "slug": "zhen",
+    "name": "震",
+    "fullName": "震为雷",
+    "upper": "震",
+    "lower": "震",
+    "upperNature": "雷",
+    "lowerNature": "雷",
+    "bits": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "震动",
+      "启动",
+      "警醒"
+    ],
+    "palace": "震宫",
+    "palaceCode": "zhen",
+    "wuxing": "木",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 52,
+    "slug": "gen",
+    "name": "艮",
+    "fullName": "艮为山",
+    "upper": "艮",
+    "lower": "艮",
+    "upperNature": "山",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keywords": [
+      "停止",
+      "定静",
+      "守成"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 53,
+    "slug": "jian53",
+    "name": "渐",
+    "fullName": "风山渐",
+    "upper": "巽",
+    "lower": "艮",
+    "upperNature": "风",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "渐进",
+      "稳步",
+      "次第"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 54,
+    "slug": "guimei",
+    "name": "归妹",
+    "fullName": "雷泽归妹",
+    "upper": "震",
+    "lower": "兑",
+    "upperNature": "雷",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "从属",
+      "婚合",
+      "次序"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "归魂卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": true,
+    "xiaoXi": null
+  },
+  {
+    "id": 55,
+    "slug": "feng",
+    "name": "丰",
+    "fullName": "雷火丰",
+    "upper": "震",
+    "lower": "离",
+    "upperNature": "雷",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "丰盛",
+      "光明",
+      "盛极"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 56,
+    "slug": "lv56",
+    "name": "旅",
+    "fullName": "火山旅",
+    "upper": "离",
+    "lower": "艮",
+    "upperNature": "火",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "旅途",
+      "寄居",
+      "谨慎"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 57,
+    "slug": "xun",
+    "name": "巽",
+    "fullName": "巽为风",
+    "upper": "巽",
+    "lower": "巽",
+    "upperNature": "风",
+    "lowerNature": "风",
+    "bits": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "渗透",
+      "顺入",
+      "柔行"
+    ],
+    "palace": "巽宫",
+    "palaceCode": "xun",
+    "wuxing": "木",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 58,
+    "slug": "dui",
+    "name": "兑",
+    "fullName": "兑为泽",
+    "upper": "兑",
+    "lower": "兑",
+    "upperNature": "泽",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "keywords": [
+      "喜悦",
+      "沟通",
+      "和合"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "本宫纯卦",
+    "shi": 6,
+    "ying": 3,
+    "isChun": true,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 59,
+    "slug": "huan",
+    "name": "涣",
+    "fullName": "风水涣",
+    "upper": "巽",
+    "lower": "坎",
+    "upperNature": "风",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "离散",
+      "解散",
+      "凝聚"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "五世卦",
+    "shi": 5,
+    "ying": 2,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 60,
+    "slug": "jie",
+    "name": "节",
+    "fullName": "水泽节",
+    "upper": "坎",
+    "lower": "兑",
+    "upperNature": "水",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "节制",
+      "限度",
+      "规矩"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "一世卦",
+    "shi": 1,
+    "ying": 4,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 61,
+    "slug": "zhongfu",
+    "name": "中孚",
+    "fullName": "风泽中孚",
+    "upper": "巽",
+    "lower": "兑",
+    "upperNature": "风",
+    "lowerNature": "泽",
+    "bits": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "keywords": [
+      "诚信",
+      "内实",
+      "感通"
+    ],
+    "palace": "艮宫",
+    "palaceCode": "gen",
+    "wuxing": "土",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 62,
+    "slug": "xiaoguo",
+    "name": "小过",
+    "fullName": "雷山小过",
+    "upper": "震",
+    "lower": "艮",
+    "upperNature": "雷",
+    "lowerNature": "山",
+    "bits": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "keywords": [
+      "小过",
+      "谨慎",
+      "低调"
+    ],
+    "palace": "兑宫",
+    "palaceCode": "dui",
+    "wuxing": "金",
+    "rank": "游魂卦",
+    "shi": 4,
+    "ying": 1,
+    "isChun": false,
+    "isYouHun": true,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 63,
+    "slug": "jiji",
+    "name": "既济",
+    "fullName": "水火既济",
+    "upper": "坎",
+    "lower": "离",
+    "upperNature": "水",
+    "lowerNature": "火",
+    "bits": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "keywords": [
+      "既成",
+      "守成",
+      "慎终"
+    ],
+    "palace": "坎宫",
+    "palaceCode": "kan",
+    "wuxing": "水",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  },
+  {
+    "id": 64,
+    "slug": "weiji",
+    "name": "未济",
+    "fullName": "火水未济",
+    "upper": "离",
+    "lower": "坎",
+    "upperNature": "火",
+    "lowerNature": "水",
+    "bits": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "keywords": [
+      "未成",
+      "过渡",
+      "慎终"
+    ],
+    "palace": "离宫",
+    "palaceCode": "li",
+    "wuxing": "火",
+    "rank": "三世卦",
+    "shi": 3,
+    "ying": 6,
+    "isChun": false,
+    "isYouHun": false,
+    "isGuiHun": false,
+    "xiaoXi": null
+  }
+];
+    let hexagramsData = HEX_FULL_DATA;
+    let currentLens = 'wenwang';
+    let isAdvanced = false;
+
+    // 辅助：生成 6 爻 DOM 节点 (自下而上)
+    function renderLinesHtml(bits, shiYao = null) {
+      // bits: [初爻, 2爻, 3爻, 4爻, 5爻, 上爻] (1 为阳，0 为阴)
+      let html = '<div class="hex-visual-mini">';
+      bits.forEach((b, idx) => {
+        const isShi = shiYao === (idx + 1);
+        const shiClass = isShi ? 'h-line-shi' : '';
+        if (b === 1) {
+          html += `<div class="h-line-yang ${shiClass}" title="第${idx+1}爻 · 阳"></div>`;
+        } else {
+          html += `<div class="h-line-yin ${shiClass}" title="第${idx+1}爻 · 阴"><span></span><span></span></div>`;
+        }
+      });
+      html += '</div>';
+      return html;
+    }
+
+    // 切换主题
     function switchTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       const btnZen = document.getElementById('btn-theme-zen');
@@ -578,59 +3156,403 @@
       try { localStorage.setItem('hlw_prototype_theme', theme); } catch (e) {}
     }
 
-    function switchView(mode) {
-      const btns = document.querySelectorAll('.view-tab-btn');
-      btns.forEach(b => b.classList.remove('active'));
-      const grid = document.getElementById('cardGrid');
-      const matrix = document.getElementById('matrixWrap');
-
-      if (mode === 'cards') {
-        btns[0].classList.add('active');
-        grid.style.display = 'grid';
-        matrix.style.display = 'none';
+    // 切换进阶象数开关
+    function toggleAdvancedMode(checked) {
+      isAdvanced = checked;
+      const label = document.getElementById('advSwitchLabel');
+      if (checked) {
+        document.body.classList.add('show-advanced');
+        label.classList.add('checked');
       } else {
-        btns[1].classList.add('active');
-        grid.style.display = 'none';
-        matrix.style.display = 'block';
+        document.body.classList.remove('show-advanced');
+        label.classList.remove('checked');
       }
     }
 
-    function filterCategory(cat) {
-      const chips = document.querySelectorAll('.chip');
-      chips.forEach(c => c.classList.remove('active'));
-      event.target.classList.add('active');
+    // 切换大类主透镜
+    function switchLens(lens) {
+      currentLens = lens;
+      const tabs = ['wenwang', 'palace', 'matrix'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('active', t === lens);
+        document.getElementById(`sub-controls-${t}`).style.display = (t === lens) ? 'flex' : 'none';
+        document.getElementById(`view-${t}`).style.display = (t === lens) ? (t === 'wenwang' ? 'flex' : (t === 'palace' ? 'flex' : 'block')) : 'none';
+      });
 
-      const cards = document.querySelectorAll('#cardGrid .hex-card');
-      cards.forEach(card => {
-        if (cat === 'all') {
-          card.style.display = 'flex';
+      // 更新提示语
+      const tip = document.getElementById('lensHelpTip');
+      if (lens === 'wenwang') tip.innerText = '两两相耦 · 非覆即变 (综卦与错卦)';
+      else if (lens === 'palace') tip.innerText = '京房纳甲 · 一宫统八卦 · 世应爻变递进';
+      else if (lens === 'matrix') tip.innerText = '横内纵外 · 8×8 经纬交叉定卦';
+
+      // 清理可能的搜索覆盖
+      document.getElementById('searchInput').value = '';
+      document.getElementById('view-search-results').style.display = 'none';
+    }
+
+    // 卦序歌展开/收起
+    function toggleSongBanner() {
+      const content = document.getElementById('guaxugeContent');
+      const icon = document.getElementById('songToggleIcon');
+      if (content.style.display === 'none') {
+        content.style.display = 'flex';
+        icon.innerText = '▼';
+      } else {
+        content.style.display = 'none';
+        icon.innerText = '▶';
+      }
+    }
+
+    // 《卦序歌》各句与 32 对偶卦对的严谨映射
+    const SONG_PAIRS_MAP = [
+      [1, 2, 3, 4],       // 0: 乾坤屯蒙需讼师 (Pair 1~4)
+      [4, 5, 6],          // 1: 比小畜兮履泰否 (Pair 4~6)
+      [7, 8, 9],          // 2: 同人大有谦豫随 (Pair 7~9)
+      [9, 10, 11],        // 3: 蛊临观兮噬嗑贲 (Pair 9~11)
+      [12, 13, 14],       // 4: 剥复无妄大畜颐 (Pair 12~14)
+      [14, 15],           // 5: 大过坎离三十备 (Pair 14~15)
+      [16, 17],           // 6: 咸恒遁兮及大壮 (Pair 16~17)
+      [18, 19],           // 7: 晋与明夷家人睽 (Pair 18~19)
+      [20, 21, 22, 23],   // 8: 蹇解损益夬姤萃 (Pair 20~23)
+      [23, 24, 25, 26],   // 9: 升困井革鼎震继 (Pair 23~26)
+      [26, 27, 28, 29],   // 10: 艮渐归妹丰旅巽 (Pair 26~29)
+      [29, 30, 31],       // 11: 兑涣节兮中孚至 (Pair 29~31)
+      [31, 32]            // 12: 小过既济兼未济 (Pair 31~32)
+    ];
+
+    let activeSongIndex = null;
+
+    // 聚焦伴读模式：点击某句高亮对应卦对，非本句退暗；再次点击取消聚焦
+    function focusSongGroup(songIndex, elem) {
+      const grid = document.getElementById('pairsGrid');
+      const allChunks = document.querySelectorAll('.guaxuge-content .song-chunk');
+      const allBoxes = document.querySelectorAll('.pair-card-box');
+
+      // 如果点击的是当前已经激活的句，则取消聚焦（恢复全景）
+      if (activeSongIndex === songIndex) {
+        activeSongIndex = null;
+        elem.classList.remove('active');
+        grid.classList.remove('has-focus-song');
+        allBoxes.forEach(b => b.classList.remove('song-focused'));
+        return;
+      }
+
+      // 切换激活状态
+      activeSongIndex = songIndex;
+      allChunks.forEach(c => c.classList.remove('active'));
+      elem.classList.add('active');
+
+      grid.classList.add('has-focus-song');
+      const targetPairs = SONG_PAIRS_MAP[songIndex] || [];
+
+      allBoxes.forEach(box => {
+        const pNum = parseInt(box.dataset.pair, 10);
+        if (targetPairs.includes(pNum)) {
+          box.classList.add('song-focused');
         } else {
-          const text = card.innerText;
-          const match = (cat === 'qian' && (text.includes('乾') || text.includes('#01') || text.includes('#44') || text.includes('#33'))) ||
-                        (cat === 'kun' && (text.includes('坤') || text.includes('#02'))) ||
-                        (cat === 'li' && (text.includes('离') || text.includes('#50') || text.includes('#14'))) ||
-                        (cat === 'xun' && (text.includes('巽') || text.includes('#50')));
-          card.style.display = match ? 'flex' : 'none';
+          box.classList.remove('song-focused');
+        }
+      });
+
+      // 平滑滚动到本组的第一个卦对（start 配合 scroll-margin-top 停在伴读栏下方）
+      const firstTarget = document.getElementById(`pair-box-${targetPairs[0]}`);
+      if (firstTarget) {
+        firstTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ================= 渲染视图 1：文王 32 对偶流 =================
+    function renderWenwangView(data) {
+      const grid = document.getElementById('pairsGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < 64; i += 2) {
+        const a = data[i];
+        const b = data[i + 1];
+        const pairIndex = (i / 2) + 1;
+
+        // 判断是对卦还是错卦
+        const revA = [...a.bits].reverse().join('');
+        const isFu = revA === b.bits.join('');
+        const relation = isFu ? '覆（综卦·旋转180°）' : '变（错卦·六爻全反）';
+
+        const isXiaoXi = a.xiaoXi || b.xiaoXi;
+
+        const box = document.createElement('div');
+        box.className = 'pair-card-box';
+        box.id = `pair-box-${pairIndex}`;
+        box.dataset.pair = pairIndex;
+        box.dataset.jing = pairIndex <= 15 ? 'upper' : 'lower';
+        box.dataset.xiaoxi = isXiaoXi ? 'true' : 'false';
+
+        box.innerHTML = `
+          <div class="pair-header">
+            <span>第 ${pairIndex} 对耦卦 · ${pairIndex <= 15 ? '上经天道' : '下经人伦'}</span>
+            <span class="pair-relation-tag">${relation}</span>
+          </div>
+          <div class="pair-duo">
+            ${renderSingleSubCard(a)}
+            ${renderSingleSubCard(b)}
+          </div>
+        `;
+        grid.appendChild(box);
+      }
+    }
+
+    function renderSingleSubCard(h) {
+      return `
+        <a href="gua-detail.html?slug=${h.slug}" class="sub-hex-card">
+          ${renderLinesHtml(h.bits, h.shi)}
+          <div class="sub-hex-info">
+            <div class="sub-hex-no">#${String(h.id).padStart(2, '0')}</div>
+            <div class="sub-hex-title">${h.name} · ${h.fullName}</div>
+            <div class="sub-hex-nature">${h.upperNature}${h.lowerNature} (${h.upper}${h.lower})</div>
+            <div class="sub-hex-keys">${h.keywords ? h.keywords.join(' · ') : ''}</div>
+            <div class="advanced-badge-row">
+              <span class="adv-pill">${h.palace}</span>
+              <span class="adv-pill">世${h.shi}·应${h.ying}</span>
+              ${h.xiaoXi ? `<span class="adv-pill xiao-xi">${h.xiaoXi.split(' ')[0]}</span>` : ''}
+              ${h.isChun ? `<span class="adv-pill" style="border-color:var(--theme-accent);">纯卦</span>` : ''}
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    // ================= 渲染视图 2：京房八宫演化阶梯 =================
+    function renderPalaceView(data) {
+      const container = document.getElementById('palaceSectionsList');
+      container.innerHTML = '';
+
+      const palaceDefs = [
+        { code: 'qian', name: '乾宫八卦', wuxing: '金', wxClass: 'wuxing-jin', tip: '阳金之宗 · 纯阳首领' },
+        { code: 'dui',  name: '兑宫八卦', wuxing: '金', wxClass: 'wuxing-jin', tip: '阴金悦泽 · 少女悦豫' },
+        { code: 'li',   name: '离宫八卦', wuxing: '火', wxClass: 'wuxing-huo', tip: '阴火丽明 · 日丽中天' },
+        { code: 'zhen', name: '震宫八卦', wuxing: '木', wxClass: 'wuxing-mu',  tip: '阳木动进 · 动生百物' },
+        { code: 'xun',  name: '巽宫八卦', wuxing: '木', wxClass: 'wuxing-mu',  tip: '阴木柔顺 · 顺风行令' },
+        { code: 'kan',  name: '坎宫八卦', wuxing: '水', wxClass: 'wuxing-shui',tip: '阳水陷险 · 涵容润下' },
+        { code: 'gen',  name: '艮宫八卦', wuxing: '土', wxClass: 'wuxing-tu',  tip: '阳土止静 · 厚重如山' },
+        { code: 'kun',  name: '坤宫八卦', wuxing: '土', wxClass: 'wuxing-tu',  tip: '阴土承载 · 厚德载物' }
+      ];
+
+      palaceDefs.forEach(p => {
+        const guasInPalace = data.filter(g => g.palaceCode === p.code);
+        // 按演化阶位排列
+        const rankOrder = ['本宫纯卦', '一世卦', '二世卦', '三世卦', '四世卦', '五世卦', '游魂卦', '归魂卦'];
+        guasInPalace.sort((a, b) => rankOrder.indexOf(a.rank) - rankOrder.indexOf(b.rank));
+
+        const section = document.createElement('div');
+        section.className = 'palace-section';
+        section.id = `palace-sec-${p.code}`;
+        section.dataset.palace = p.code;
+
+        section.innerHTML = `
+          <div class="palace-section-header">
+            <div class="palace-title-area">
+              <h3 class="palace-name">${p.name}</h3>
+              <span class="palace-wuxing-tag ${p.wxClass}">五行属${p.wuxing}</span>
+            </div>
+            <div class="palace-rule-tip">${p.tip} · (初世至五世 $\\to$ 游魂 $\\to$ 归魂)</div>
+          </div>
+          <div class="palace-ladder-grid">
+            ${guasInPalace.map(g => renderLadderCard(g)).join('')}
+          </div>
+        `;
+        container.appendChild(section);
+      });
+    }
+
+    function renderLadderCard(g) {
+      let stepClass = '';
+      if (g.isChun) stepClass = 'is-chun';
+      else if (g.isYouHun) stepClass = 'is-youhun';
+      else if (g.isGuiHun) stepClass = 'is-guihun';
+
+      return `
+        <a href="gua-detail.html?slug=${g.slug}" class="ladder-card ${stepClass}">
+          <span class="ladder-step-name">${g.rank}</span>
+          ${renderLinesHtml(g.bits, g.shi)}
+          <div class="ladder-hex-name">${g.name}</div>
+          <div class="ladder-hex-nature">${g.fullName}</div>
+          <div class="ladder-shi-ying">世${g.shi} · 应${g.ying}</div>
+        </a>
+      `;
+    }
+
+    // ================= 渲染视图 3：经纬 8×8 方阵 =================
+    function renderMatrixView(data) {
+      const headerRow = document.getElementById('matrixHeaderRow');
+      const tbody = document.getElementById('matrixTableBody');
+
+      // 填充表头（上卦）
+      TRIGRAM_ORDER.forEach(upper => {
+        const th = document.createElement('th');
+        th.innerHTML = `${upper} (${TRIGRAM_NATURE[upper]})`;
+        headerRow.appendChild(th);
+      });
+
+      // 建立快速查询 Map: "lower-upper" -> gua
+      const matrixMap = {};
+      data.forEach(g => {
+        matrixMap[`${g.lower}-${g.upper}`] = g;
+      });
+
+      // 填充表格各行（下卦）
+      TRIGRAM_ORDER.forEach(lower => {
+        const tr = document.createElement('tr');
+        tr.dataset.lower = lower;
+        
+        // 行头
+        const th = document.createElement('th');
+        th.innerHTML = `${lower} (${TRIGRAM_NATURE[lower]})`;
+        tr.appendChild(th);
+
+        // 各列交叉单元格
+        TRIGRAM_ORDER.forEach(upper => {
+          const td = document.createElement('td');
+          td.dataset.upper = upper;
+          td.dataset.lower = lower;
+
+          const g = matrixMap[`${lower}-${upper}`];
+          if (g) {
+            td.innerHTML = `
+              <a href="gua-detail.html?slug=${g.slug}" class="matrix-compass-cell">
+                <span class="matrix-cell-num">#${String(g.id).padStart(2, '0')}</span>
+                <span class="matrix-cell-title">${g.name}</span>
+                <span class="matrix-cell-adv">${g.palace} · 世${g.shi}</span>
+              </a>
+            `;
+          }
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ================= 二级过滤控制器 =================
+    // 1. 文王序过滤
+    function filterWenwang(type, chipElem) {
+      document.querySelectorAll('#sub-controls-wenwang .sub-chip').forEach(c => c.classList.remove('active'));
+      chipElem.classList.add('active');
+
+      const boxes = document.querySelectorAll('.pair-card-box');
+      boxes.forEach(box => {
+        if (type === 'all') box.style.display = 'flex';
+        else if (type === 'upper') box.style.display = (box.dataset.jing === 'upper') ? 'flex' : 'none';
+        else if (type === 'lower') box.style.display = (box.dataset.jing === 'lower') ? 'flex' : 'none';
+        else if (type === 'xiaoxi') box.style.display = (box.dataset.xiaoxi === 'true') ? 'flex' : 'none';
+      });
+    }
+
+    // 2. 八宫过滤
+    function filterPalace(palaceCode, chipElem) {
+      document.querySelectorAll('#sub-controls-palace .sub-chip').forEach(c => c.classList.remove('active'));
+      chipElem.classList.add('active');
+
+      const sections = document.querySelectorAll('.palace-section');
+      sections.forEach(sec => {
+        if (palaceCode === 'all') {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = (sec.dataset.palace === palaceCode) ? 'block' : 'none';
         }
       });
     }
 
-    function handleSearch() {
-      const input = document.getElementById('searchInput');
-      const q = input.value.trim().toLowerCase();
-      const cards = document.querySelectorAll('#cardGrid .hex-card');
-      cards.forEach(card => {
-        const text = card.innerText.toLowerCase();
-        card.style.display = text.includes(q) ? 'flex' : 'none';
+    // 3. 经纬方阵高亮
+    function highlightTrigram(tri, chipElem) {
+      document.querySelectorAll('#sub-controls-matrix .sub-chip').forEach(c => c.classList.remove('active'));
+      chipElem.classList.add('active');
+
+      const cells = document.querySelectorAll('#matrixTableBody td');
+      cells.forEach(td => {
+        if (tri === 'all') {
+          td.style.background = '';
+          td.style.opacity = '1';
+        } else {
+          const match = td.dataset.upper === tri || td.dataset.lower === tri;
+          td.style.background = match ? 'var(--theme-accent-soft)' : '';
+          td.style.opacity = match ? '1' : '0.35';
+        }
       });
     }
 
-    (function init() {
+    // 搜索实时检索
+    function handleSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const searchGrid = document.getElementById('view-search-results');
+      const wenwangView = document.getElementById('view-wenwang');
+      const palaceView = document.getElementById('view-palace');
+      const matrixView = document.getElementById('view-matrix');
+
+      if (!q) {
+        searchGrid.style.display = 'none';
+        switchLens(currentLens);
+        return;
+      }
+
+      // 隐藏常规三视图，激活平铺命中视图
+      wenwangView.style.display = 'none';
+      palaceView.style.display = 'none';
+      matrixView.style.display = 'none';
+      searchGrid.style.display = 'grid';
+      searchGrid.innerHTML = '';
+
+      const matched = hexagramsData.filter(g => {
+        return g.name.includes(q) ||
+               g.fullName.includes(q) ||
+               g.slug.includes(q) ||
+               String(g.id) === q ||
+               `#${g.id}`.includes(q) ||
+               (g.keywords && g.keywords.some(k => k.includes(q))) ||
+               g.palace.includes(q) ||
+               g.wuxing.includes(q) ||
+               g.upperNature.includes(q) ||
+               g.lowerNature.includes(q);
+      });
+
+      if (matched.length === 0) {
+        searchGrid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--theme-text-muted);">未找到与 “${q}” 相关的卦象</div>`;
+        return;
+      }
+
+      matched.forEach(g => {
+        const card = document.createElement('a');
+        card.href = `gua-detail.html?slug=${g.slug}`;
+        card.className = 'flat-card';
+        card.innerHTML = `
+          ${renderLinesHtml(g.bits, g.shi)}
+          <div class="sub-hex-info">
+            <div class="sub-hex-no">#${String(g.id).padStart(2, '0')} · ${g.palace}</div>
+            <div class="sub-hex-title">${g.fullName} (${g.name})</div>
+            <div class="sub-hex-nature">${g.upperNature}${g.lowerNature} · 世${g.shi}应${g.ying}</div>
+            <div class="sub-hex-keys">${g.keywords ? g.keywords.join(' · ') : ''}</div>
+          </div>
+        `;
+        searchGrid.appendChild(card);
+      });
+    }
+
+    // 初始化载入数据
+    async function init() {
       try {
         const saved = localStorage.getItem('hlw_prototype_theme');
         if (saved) switchTheme(saved);
-      } catch(e) {}
-    })();
+
+        // 直接使用内嵌数据
+
+        // 渲染三大视图
+        renderWenwangView(hexagramsData);
+        renderPalaceView(hexagramsData);
+        renderMatrixView(hexagramsData);
+
+      } catch (e) {
+        console.error('初始化数据异常:', e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
