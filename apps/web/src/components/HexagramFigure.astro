@@ -8,7 +8,9 @@ interface Props {
 const { lines, size = "md", class: className = "" } = Astro.props;
 
 // 解析成布尔值数组 (true: 阳, false: 阴)
-const boolLines = lines.map((val) => val === 1 || val === 7 || val === 9 || Boolean(val));
+// 爻值：6=老阴, 7=少阳, 8=少阴, 9=老阳；二进制：1=阳, 0=阴
+const YANG_VALUES = new Set([1, 7, 9]);
+const boolLines = lines.map((val) => YANG_VALUES.has(val));
 
 // 自上而下展示，所以上爻在前 [5, 4, 3, 2, 1, 0]
 const displayLines = [...boolLines].reverse();
