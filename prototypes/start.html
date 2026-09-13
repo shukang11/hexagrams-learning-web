@@ -204,11 +204,28 @@
       border-bottom: 2px solid transparent;
       font-family: inherit;
       transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
     }
     .tab-btn.active {
       color: var(--theme-accent);
       border-bottom-color: var(--theme-accent);
       font-weight: 600;
+    }
+    .tab-title {
+      font-size: var(--sa-font-md);
+      font-weight: 600;
+    }
+    .tab-desc {
+      font-size: 0.7rem;
+      color: var(--theme-text-muted);
+      font-weight: normal;
+    }
+    .tab-btn.active .tab-desc {
+      color: var(--theme-accent);
+      opacity: 0.8;
     }
 
     /* 起卦主体区域（左右栅格） */
@@ -285,9 +302,58 @@
       color: var(--theme-text-muted);
     }
 
-    .cast-action-zone {
-      margin-top: var(--sa-space-lg);
-      width: 100%;
+    .cast-sub-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .btn-sub-action {
+      background: transparent;
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text-muted);
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: var(--sa-radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-sub-action:hover:not(:disabled) {
+      color: var(--theme-accent);
+      border-color: var(--theme-accent);
+      background: var(--theme-surface-raised);
+    }
+    .btn-sub-action:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .bagua-stage-notice {
+      margin-top: 14px;
+      padding: 8px 16px;
+      background: var(--theme-surface-raised);
+      border: 1px dashed var(--theme-accent);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--theme-accent);
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .coin-theory-tip {
+      font-size: 0.75rem;
+      color: var(--theme-text-muted);
+      margin-top: 10px;
+      cursor: help;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px dotted var(--theme-text-muted);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .btn-throw-coins {
       width: 100%;
@@ -402,32 +468,260 @@
       width: 36px;
     }
 
-    /* 手动录入模式卡片（备选） */
+    /* 手工排爻模式 */
     .manual-mode-wrapper {
       display: none;
       width: 100%;
+    }
+    .manual-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--sa-space-xl);
+    }
+    @media (max-width: 900px) {
+      .manual-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 左侧选择面板 */
+    .manual-selector-panel {
       background: var(--theme-surface);
       border: 1px solid var(--theme-line);
       border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-xl);
+      padding: var(--sa-space-lg);
     }
-    .manual-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .manual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--sa-space-lg);
+      padding-bottom: var(--sa-space-md);
+      border-bottom: 1px solid var(--theme-line);
+    }
+    .manual-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--theme-text);
+    }
+    .manual-hint {
+      font-size: 0.75rem;
+      color: var(--theme-text-muted);
+    }
+
+    .manual-yao-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .manual-yao-row {
+      display: flex;
+      align-items: center;
       gap: 12px;
-      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--theme-surface-subtle);
+      border-radius: var(--sa-radius-md);
+      border: 1px solid var(--theme-line);
+      transition: all 0.2s;
     }
-    .btn-manual-val {
-      padding: 12px;
+    .manual-yao-row:hover {
+      border-color: var(--theme-accent);
+    }
+    .manual-yao-row.has-moving {
+      border-color: var(--theme-active);
+      background: rgba(217, 75, 65, 0.05);
+    }
+    .manual-pos-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--theme-text-muted);
+      width: 40px;
+      flex-shrink: 0;
+    }
+    .manual-yao-row.has-moving .manual-pos-label {
+      color: var(--theme-active);
+    }
+
+    .manual-yao-options {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .manual-yao-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--theme-surface-raised);
+      border: 2px solid var(--theme-line);
+      border-radius: var(--sa-radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      min-width: 56px;
+    }
+    .manual-yao-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .manual-yao-btn .yao-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    .manual-yao-btn .yao-name {
+      font-size: 0.65rem;
+      color: var(--theme-text-muted);
+      margin-top: 2px;
+    }
+    .manual-yao-btn .yao-num {
+      font-size: 0.6rem;
+      color: var(--theme-text-faint);
+    }
+
+    /* 选中状态 */
+    .manual-yao-btn.yang.active {
+      border-color: var(--theme-accent);
+      background: rgba(212, 175, 55, 0.15);
+    }
+    .manual-yao-btn.yang.active .yao-icon { color: var(--theme-accent); }
+    .manual-yao-btn.yang.active .yao-name { color: var(--theme-accent); }
+
+    .manual-yao-btn.yin.active {
+      border-color: var(--theme-text-muted);
+      background: rgba(138, 146, 166, 0.15);
+    }
+    .manual-yao-btn.yin.active .yao-icon { color: var(--theme-text); }
+    .manual-yao-btn.yin.active .yao-name { color: var(--theme-text); }
+
+    .manual-yao-btn.moving-yang.active {
+      border-color: var(--theme-active);
+      background: rgba(217, 75, 65, 0.15);
+      box-shadow: 0 0 12px rgba(217, 75, 65, 0.3);
+    }
+    .manual-yao-btn.moving-yang.active .yao-icon { color: var(--theme-active); }
+    .manual-yao-btn.moving-yang.active .yao-name { color: var(--theme-active); }
+
+    .manual-yao-btn.moving-yin.active {
+      border-color: var(--theme-active);
+      background: rgba(217, 75, 65, 0.15);
+      box-shadow: 0 0 12px rgba(217, 75, 65, 0.3);
+    }
+    .manual-yao-btn.moving-yin.active .yao-icon { color: var(--theme-active); }
+    .manual-yao-btn.moving-yin.active .yao-name { color: var(--theme-active); }
+
+    .manual-actions-bar {
+      display: flex;
+      gap: 12px;
+      margin-top: var(--sa-space-lg);
+      padding-top: var(--sa-space-md);
+      border-top: 1px solid var(--theme-line);
+    }
+    .manual-action-btn {
+      flex: 1;
+      padding: 10px 16px;
       background: var(--theme-surface-raised);
       border: 1px solid var(--theme-line);
-      color: var(--theme-text);
       border-radius: var(--sa-radius-md);
+      color: var(--theme-text);
+      font-size: 0.85rem;
       cursor: pointer;
-      text-align: left;
+      transition: all 0.2s;
     }
-    .btn-manual-val:hover {
+    .manual-action-btn:hover {
       border-color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+
+    /* 右侧预览面板 */
+    .manual-preview-panel {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      display: flex;
+      flex-direction: column;
+    }
+    .manual-preview-header {
+      padding: var(--sa-space-md) var(--sa-space-lg);
+      border-bottom: 1px solid var(--theme-line);
+    }
+    .preview-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--theme-text);
+    }
+    .manual-preview-content {
+      flex: 1;
+      padding: var(--sa-space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .preview-hexagram-pair {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: var(--sa-space-md);
+    }
+    .preview-hex {
+      text-align: center;
+    }
+    .preview-label {
+      font-size: 0.7rem;
+      color: var(--theme-text-muted);
+      margin-bottom: 8px;
+    }
+    .preview-diagram {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-sm);
+      padding: 12px;
+      min-width: 70px;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .preview-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 8px;
+      color: var(--theme-accent);
+    }
+    .preview-arrow {
+      font-size: 1.2rem;
+      color: var(--theme-accent);
+    }
+    .preview-moving-badge {
+      font-size: 0.8rem;
+      padding: 6px 16px;
+      background: var(--theme-surface-subtle);
+      border-radius: 20px;
+      color: var(--theme-text-muted);
+    }
+    .preview-moving-badge.has-moving {
+      background: var(--theme-active-soft);
+      color: var(--theme-active);
+    }
+    .manual-preview-footer {
+      padding: var(--sa-space-md) var(--sa-space-lg);
+      border-top: 1px solid var(--theme-line);
+    }
+    .manual-preview-footer .btn-to-result {
+      display: block;
+      width: 100%;
+      padding: 12px 24px;
+      background: var(--theme-btn-gradient);
+      color: var(--theme-btn-text);
+      text-align: center;
+      border-radius: var(--sa-radius-md);
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .manual-preview-footer .btn-to-result:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
     }
 
     /* 底部进入决策按钮 */
@@ -478,7 +772,7 @@
 
   <div class="proto-status-banner">
     <span>⚡ <strong>起卦仪式与录入原型</strong> · 对应规格：<a href="/docs/architecture.md">docs/architecture.md</a> (/start 链路)</span>
-    <span>起卦进度：<strong>第 5 爻 投掷中 (5/6)</strong></span>
+    <span id="protoProgressStatus">起卦进度：<strong>初爻 待推演 (0/6)</strong></span>
   </div>
 
   <main class="cast-container">
@@ -496,10 +790,22 @@
 
     <!-- 模式选择导航 -->
     <div class="tab-nav-wrapper">
-      <button class="tab-btn active" onclick="switchTab('coins')">🪙 铜钱三掷（拟真摇卦）</button>
-      <button class="tab-btn" onclick="switchTab('manual')">✍️ 手工六爻录入 (6/7/8/9)</button>
-      <button class="tab-btn" onclick="switchTab('time')">⏱️ 时间/数字起卦 (梅花易数)</button>
-      <button class="tab-btn" onclick="quickRandomCast()">⚡ 熵值随机起卦</button>
+      <button class="tab-btn active" onclick="switchTab('coins')">
+        <span class="tab-title">🪙 铜钱三掷</span>
+        <span class="tab-desc">模拟传统三枚铜钱摇掷，六次成卦，体验仪式感</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('manual')">
+        <span class="tab-title">✍️ 手工排爻</span>
+        <span class="tab-desc">已有起卦结果？直接录入 6/7/8/9 爻值</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('time')">
+        <span class="tab-title">⏱️ 梅花易数</span>
+        <span class="tab-desc">依当前时辰数理自动配卦，一键成象</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('number')">
+        <span class="tab-title">🔢 数字起卦</span>
+        <span class="tab-desc">心中默念两个数字，化为卦象</span>
+      </button>
     </div>
 
     <!-- 起卦工作台 -->
@@ -507,59 +813,392 @@
       
       <!-- 铜钱交互台 -->
       <div class="coin-altar" id="coinsAltar">
-        <div style="font-size: var(--sa-font-sm); color: var(--theme-text-muted);">
-          正在推演：<strong>六五爻（上卦中位）</strong>
+        <div id="coinStageTitle" style="font-size: var(--sa-font-sm); color: var(--theme-text-muted);">
+          正在推演：<strong>初爻（地道之始）</strong>
         </div>
 
-        <div class="coin-round-display">
-          <div class="coin">
-            <span class="coin-label">字 (阳 3)</span>
+        <div class="coin-round-display" id="coinTossGroup">
+          <div class="coin" id="coin1">
+            <span class="coin-label" id="coin1Label">字 (阳 3)</span>
           </div>
-          <div class="coin yin">
-            <span class="coin-label">背 (阴 2)</span>
+          <div class="coin yin" id="coin2">
+            <span class="coin-label" id="coin2Label">背 (阴 2)</span>
           </div>
-          <div class="coin yin">
-            <span class="coin-label">背 (阴 2)</span>
+          <div class="coin yin" id="coin3">
+            <span class="coin-label" id="coin3Label">背 (阴 2)</span>
           </div>
         </div>
 
-        <div style="font-size: 0.9rem; color: var(--theme-accent); margin-bottom: var(--sa-space-md);">
-          当前掷出：3 + 2 + 2 = 7（少阳 · 静阳爻）
+        <div id="coinCurrentResult" style="font-size: 0.9rem; color: var(--theme-accent); margin-bottom: 6px;">
+          静心屏息，点击下方或按空格摇掷铜钱
         </div>
+
+        <div class="coin-theory-tip" title="清代《增删卜易》取法：钱有字者为阴（有肉有文，静也），无字背为阳（虚而动也）。三钱相聚，纯阳纯阴交感而动。">
+          ℹ️ 为何字为阴(2)、背为阳(3)？
+        </div>
+
+        <!-- 阶段性内卦提示 -->
+        <div id="baguaStageNotice" class="bagua-stage-notice"></div>
 
         <div class="cast-action-zone">
           <button class="btn-throw-coins" id="throwBtn" onclick="nextThrow()">
-            掷出第 5 爻 (按空格键亦可)
+            摇掷初爻 (空格键亦可)
           </button>
-          <div class="step-prompt">
+
+          <div class="cast-sub-actions">
+            <button class="btn-sub-action" id="btnUndoYao" onclick="undoLastThrow()" disabled>
+              ↩ 撤销上一爻
+            </button>
+            <button class="btn-sub-action" id="btnFastThrow" onclick="fastThrowAll()">
+              ⚡ 快速掷满 6 爻
+            </button>
+            <button class="btn-sub-action" id="btnResetThrow" onclick="resetThrows()">
+              ↺ 重新起卦
+            </button>
+          </div>
+
+          <div class="step-prompt" id="stepPromptText">
             每掷一次定一爻，六掷而成卦。动爻（6 老阴 / 9 老阳）将自动跃迁转化。
           </div>
         </div>
       </div>
 
-      <!-- 手工录入模式（Tab2备选） -->
+      <!-- 时间/数字起卦模式（Tab3） -->
+      <div class="time-mode-wrapper" id="timeModeBox" style="display:none;">
+        <div style="text-align:center; padding: 40px 20px;">
+          <div style="font-size: 3rem; margin-bottom: 16px;">⏱️</div>
+          <h3 style="margin-bottom: 8px;">梅花易数 · 时间起卦</h3>
+          <p style="font-size: 0.9rem; color: var(--theme-text-muted); margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto;">
+            依当前时辰的年月日数理，自动推演上卦、下卦与动爻。
+            此法传为邵雍所创，以数起卦，简捷而灵验。
+          </p>
+          <div style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; margin-bottom: 20px; max-width: 400px; margin-left: auto; margin-right: auto;">
+            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">当前时空参数</div>
+            <div style="font-size: 0.9rem; color: var(--theme-accent);">丙午年 · 辛卯月 · 癸亥日 · 亥时</div>
+          </div>
+          <button class="btn-throw-coins" onclick="castByTime()" style="max-width: 400px; margin: 0 auto;">
+            ⏱️ 依此刻时辰起卦
+          </button>
+        </div>
+      </div>
+
+      <!-- 时间起卦结果展示（中间状态） -->
+      <div class="time-result-wrapper" id="timeResultBox" style="display:none;">
+        <div style="text-align:center; margin-bottom: 20px;">
+          <div style="font-size: 2rem; margin-bottom: 8px;">☯</div>
+          <h3 style="margin-bottom: 4px;">时辰卦象已成</h3>
+          <p style="font-size: 0.8rem; color: var(--theme-text-muted);">丙午年 辛卯月 癸亥日 亥时 · 梅花易数正法</p>
+        </div>
+
+        <div style="display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 20px;">
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">本卦</div>
+            <div id="timePrimaryDiagram" style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; border: 1px solid var(--theme-line);">
+              <!-- 卦象将在这里渲染 -->
+            </div>
+            <div id="timePrimaryName" style="margin-top: 8px; font-weight: 600; color: var(--theme-accent);">火风鼎</div>
+          </div>
+          <div style="font-size: 1.5rem; color: var(--theme-accent);">➔</div>
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">变卦</div>
+            <div id="timeChangedDiagram" style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; border: 1px solid var(--theme-line);">
+              <!-- 变卦将在这里渲染 -->
+            </div>
+            <div id="timeChangedName" style="margin-top: 8px; font-weight: 600; color: var(--theme-active);">天火同人</div>
+          </div>
+        </div>
+
+        <div id="timeMovingInfo" style="text-align: center; margin-bottom: 20px;">
+          <span style="background: var(--theme-active-soft); color: var(--theme-active); padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">有 1 个动爻 (六五)</span>
+        </div>
+
+        <div style="text-align: center;">
+          <button class="btn-throw-coins" onclick="goToTimeResult()" style="max-width: 400px; margin: 0 auto; background: var(--theme-btn-gradient);">
+            查看结果 →
+          </button>
+          <button onclick="resetTimeCast()" style="background: none; border: none; color: var(--theme-text-muted); font-size: 0.85rem; margin-top: 12px; cursor: pointer;">
+            重新起卦
+          </button>
+        </div>
+      </div>
+
+      <!-- 数字起卦模式（Tab4） -->
+      <div class="number-mode-wrapper" id="numberModeBox" style="display:none;">
+        <div style="text-align:center; padding: 40px 20px;">
+          <div style="font-size: 3rem; margin-bottom: 16px;">🔢</div>
+          <h3 style="margin-bottom: 8px;">数字起卦</h3>
+          <p style="font-size: 0.9rem; color: var(--theme-text-muted); margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto;">
+            心中默念两个数字（如车牌尾号、随想之数），
+            第一个数取上卦，第二个数取下卦，两数之和取动爻。
+          </p>
+          <div style="max-width: 400px; margin: 0 auto;">
+            <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+              <div style="flex: 1;">
+                <label style="display: block; font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 4px; text-align: left;">第一个数（上卦）</label>
+                <input type="number" id="num1" min="1" max="999" value="38" style="width: 100%; padding: 12px; background: var(--theme-surface-raised); border: 1px solid var(--theme-line); border-radius: 8px; color: var(--theme-text); font-size: 1.1rem; text-align: center; box-sizing: border-box;">
+              </div>
+              <div style="flex: 1;">
+                <label style="display: block; font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 4px; text-align: left;">第二个数（下卦）</label>
+                <input type="number" id="num2" min="1" max="999" value="15" style="width: 100%; padding: 12px; background: var(--theme-surface-raised); border: 1px solid var(--theme-line); border-radius: 8px; color: var(--theme-text); font-size: 1.1rem; text-align: center; box-sizing: border-box;">
+              </div>
+            </div>
+            <button class="btn-throw-coins" onclick="castByNumber()" style="width: 100%;">
+              🔢 以数字起卦
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 数字起卦结果展示（中间状态） -->
+      <div class="number-result-wrapper" id="numberResultBox" style="display:none;">
+        <div style="text-align:center; margin-bottom: 20px;">
+          <div style="font-size: 2rem; margin-bottom: 8px;">☯</div>
+          <h3 style="margin-bottom: 4px;">数字卦象已成</h3>
+          <p id="numberParams" style="font-size: 0.8rem; color: var(--theme-text-muted);">38 ÷ 8 余 6 = 上卦 · 15 ÷ 8 余 7 = 下卦 · 53 ÷ 6 余 5 = 五爻动</p>
+        </div>
+
+        <div style="display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 20px;">
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">本卦</div>
+            <div id="numberPrimaryDiagram" style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; border: 1px solid var(--theme-line);">
+            </div>
+            <div id="numberPrimaryName" style="margin-top: 8px; font-weight: 600; color: var(--theme-accent);">火风鼎</div>
+          </div>
+          <div style="font-size: 1.5rem; color: var(--theme-accent);">➔</div>
+          <div style="text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">变卦</div>
+            <div id="numberChangedDiagram" style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; border: 1px solid var(--theme-line);">
+            </div>
+            <div id="numberChangedName" style="margin-top: 8px; font-weight: 600; color: var(--theme-active);">天火同人</div>
+          </div>
+        </div>
+
+        <div id="numberMovingInfo" style="text-align: center; margin-bottom: 20px;">
+          <span style="background: var(--theme-active-soft); color: var(--theme-active); padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">有 1 个动爻 (六五)</span>
+        </div>
+
+        <div style="text-align: center;">
+          <button class="btn-throw-coins" onclick="goToNumberResult()" style="max-width: 400px; margin: 0 auto; background: var(--theme-btn-gradient);">
+            查看结果 →
+          </button>
+          <button onclick="resetNumberCast()" style="background: none; border: none; color: var(--theme-text-muted); font-size: 0.85rem; margin-top: 12px; cursor: pointer;">
+            重新起卦
+          </button>
+        </div>
+      </div>
+
+      <!-- 手工录入模式（Tab2） -->
       <div class="manual-mode-wrapper" id="manualModeBox">
-        <h3>手动选择当前爻数</h3>
-        <p style="font-size:0.85rem; color:var(--theme-text-muted);">
-          适合手中已有铜钱或现场实测起卦后直接录入：
-        </p>
-        <div class="manual-grid">
-          <button class="btn-manual-val" onclick="addManualYao(6)">
-            <strong>6 · 老阴 (☷ 变 ☰)</strong>
-            <div style="font-size:0.75rem; color:var(--theme-active);">三背为极 · 动爻变阳</div>
-          </button>
-          <button class="btn-manual-val" onclick="addManualYao(7)">
-            <strong>7 · 少阳 (⚊ 静)</strong>
-            <div style="font-size:0.75rem; color:var(--theme-accent);">二背一字 · 静阳不动</div>
-          </button>
-          <button class="btn-manual-val" onclick="addManualYao(8)">
-            <strong>8 · 少阴 (⚋ 静)</strong>
-            <div style="font-size:0.75rem; color:var(--theme-accent);">一背二字 · 静阴不动</div>
-          </button>
-          <button class="btn-manual-val" onclick="addManualYao(9)">
-            <strong>9 · 老阳 (☰ 变 ☷)</strong>
-            <div style="font-size:0.75rem; color:var(--theme-active);">三字为极 · 动爻变阴</div>
-          </button>
+        <div class="manual-layout">
+          <!-- 左侧：爻位选择器 -->
+          <div class="manual-selector-panel">
+            <div class="manual-header">
+              <h3>逐爻指定</h3>
+              <span class="manual-hint">点击爻位切换状态</span>
+            </div>
+            
+            <div class="manual-yao-grid">
+              <!-- 从上爻(6)到初爻(1) -->
+              <div class="manual-yao-row" data-pos="6">
+                <span class="manual-pos-label">上爻</span>
+                <div class="manual-yao-options">
+                  <button class="manual-yao-btn yang active" data-val="7" onclick="setManualYao(6, 7, this)">
+                    <span class="yao-icon">⚊</span>
+                    <span class="yao-name">少阳</span>
+                    <span class="yao-num">7</span>
+                  </button>
+                  <button class="manual-yao-btn yin" data-val="8" onclick="setManualYao(6, 8, this)">
+                    <span class="yao-icon">⚋</span>
+                    <span class="yao-name">少阴</span>
+                    <span class="yao-num">8</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yang" data-val="9" onclick="setManualYao(6, 9, this)">
+                    <span class="yao-icon">○</span>
+                    <span class="yao-name">老阳</span>
+                    <span class="yao-num">9</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yin" data-val="6" onclick="setManualYao(6, 6, this)">
+                    <span class="yao-icon">✕</span>
+                    <span class="yao-name">老阴</span>
+                    <span class="yao-num">6</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="manual-yao-row" data-pos="5">
+                <span class="manual-pos-label">五爻</span>
+                <div class="manual-yao-options">
+                  <button class="manual-yao-btn yang active" data-val="7" onclick="setManualYao(5, 7, this)">
+                    <span class="yao-icon">⚊</span>
+                    <span class="yao-name">少阳</span>
+                    <span class="yao-num">7</span>
+                  </button>
+                  <button class="manual-yao-btn yin" data-val="8" onclick="setManualYao(5, 8, this)">
+                    <span class="yao-icon">⚋</span>
+                    <span class="yao-name">少阴</span>
+                    <span class="yao-num">8</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yang" data-val="9" onclick="setManualYao(5, 9, this)">
+                    <span class="yao-icon">○</span>
+                    <span class="yao-name">老阳</span>
+                    <span class="yao-num">9</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yin" data-val="6" onclick="setManualYao(5, 6, this)">
+                    <span class="yao-icon">✕</span>
+                    <span class="yao-name">老阴</span>
+                    <span class="yao-num">6</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="manual-yao-row" data-pos="4">
+                <span class="manual-pos-label">四爻</span>
+                <div class="manual-yao-options">
+                  <button class="manual-yao-btn yang active" data-val="7" onclick="setManualYao(4, 7, this)">
+                    <span class="yao-icon">⚊</span>
+                    <span class="yao-name">少阳</span>
+                    <span class="yao-num">7</span>
+                  </button>
+                  <button class="manual-yao-btn yin" data-val="8" onclick="setManualYao(4, 8, this)">
+                    <span class="yao-icon">⚋</span>
+                    <span class="yao-name">少阴</span>
+                    <span class="yao-num">8</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yang" data-val="9" onclick="setManualYao(4, 9, this)">
+                    <span class="yao-icon">○</span>
+                    <span class="yao-name">老阳</span>
+                    <span class="yao-num">9</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yin" data-val="6" onclick="setManualYao(4, 6, this)">
+                    <span class="yao-icon">✕</span>
+                    <span class="yao-name">老阴</span>
+                    <span class="yao-num">6</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="manual-yao-row" data-pos="3">
+                <span class="manual-pos-label">三爻</span>
+                <div class="manual-yao-options">
+                  <button class="manual-yao-btn yang active" data-val="7" onclick="setManualYao(3, 7, this)">
+                    <span class="yao-icon">⚊</span>
+                    <span class="yao-name">少阳</span>
+                    <span class="yao-num">7</span>
+                  </button>
+                  <button class="manual-yao-btn yin" data-val="8" onclick="setManualYao(3, 8, this)">
+                    <span class="yao-icon">⚋</span>
+                    <span class="yao-name">少阴</span>
+                    <span class="yao-num">8</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yang" data-val="9" onclick="setManualYao(3, 9, this)">
+                    <span class="yao-icon">○</span>
+                    <span class="yao-name">老阳</span>
+                    <span class="yao-num">9</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yin" data-val="6" onclick="setManualYao(3, 6, this)">
+                    <span class="yao-icon">✕</span>
+                    <span class="yao-name">老阴</span>
+                    <span class="yao-num">6</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="manual-yao-row" data-pos="2">
+                <span class="manual-pos-label">二爻</span>
+                <div class="manual-yao-options">
+                  <button class="manual-yao-btn yang active" data-val="7" onclick="setManualYao(2, 7, this)">
+                    <span class="yao-icon">⚊</span>
+                    <span class="yao-name">少阳</span>
+                    <span class="yao-num">7</span>
+                  </button>
+                  <button class="manual-yao-btn yin" data-val="8" onclick="setManualYao(2, 8, this)">
+                    <span class="yao-icon">⚋</span>
+                    <span class="yao-name">少阴</span>
+                    <span class="yao-num">8</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yang" data-val="9" onclick="setManualYao(2, 9, this)">
+                    <span class="yao-icon">○</span>
+                    <span class="yao-name">老阳</span>
+                    <span class="yao-num">9</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yin" data-val="6" onclick="setManualYao(2, 6, this)">
+                    <span class="yao-icon">✕</span>
+                    <span class="yao-name">老阴</span>
+                    <span class="yao-num">6</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="manual-yao-row" data-pos="1">
+                <span class="manual-pos-label">初爻</span>
+                <div class="manual-yao-options">
+                  <button class="manual-yao-btn yang active" data-val="7" onclick="setManualYao(1, 7, this)">
+                    <span class="yao-icon">⚊</span>
+                    <span class="yao-name">少阳</span>
+                    <span class="yao-num">7</span>
+                  </button>
+                  <button class="manual-yao-btn yin" data-val="8" onclick="setManualYao(1, 8, this)">
+                    <span class="yao-icon">⚋</span>
+                    <span class="yao-name">少阴</span>
+                    <span class="yao-num">8</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yang" data-val="9" onclick="setManualYao(1, 9, this)">
+                    <span class="yao-icon">○</span>
+                    <span class="yao-name">老阳</span>
+                    <span class="yao-num">9</span>
+                  </button>
+                  <button class="manual-yao-btn moving-yin" data-val="6" onclick="setManualYao(1, 6, this)">
+                    <span class="yao-icon">✕</span>
+                    <span class="yao-name">老阴</span>
+                    <span class="yao-num">6</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="manual-actions-bar">
+              <button class="manual-action-btn" onclick="randomManual()">
+                🎲 随机生成
+              </button>
+              <button class="manual-action-btn" onclick="clearManual()">
+                ↺ 清空重置
+              </button>
+            </div>
+          </div>
+
+          <!-- 右侧：即时预览 -->
+          <div class="manual-preview-panel">
+            <div class="manual-preview-header">
+              <span class="preview-title">即时卦象</span>
+            </div>
+            <div class="manual-preview-content">
+              <div class="preview-hexagram-pair">
+                <div class="preview-hex">
+                  <div class="preview-label">本卦</div>
+                  <div id="manualPreviewPrimary" class="preview-diagram">
+                    <!-- 动态渲染 -->
+                  </div>
+                  <div id="manualPreviewPrimaryName" class="preview-name">乾为天</div>
+                </div>
+                <div class="preview-arrow">➔</div>
+                <div class="preview-hex">
+                  <div class="preview-label">变卦</div>
+                  <div id="manualPreviewChanged" class="preview-diagram">
+                    <!-- 动态渲染 -->
+                  </div>
+                  <div id="manualPreviewChangedName" class="preview-name">乾为天</div>
+                </div>
+              </div>
+              <div id="manualMovingBadge" class="preview-moving-badge">
+                六爻皆静
+              </div>
+            </div>
+            <div class="manual-preview-footer">
+              <button class="btn-to-result" onclick="completeManual()">
+                确认成卦 · 查看结果 →
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -574,58 +1213,18 @@
           </div>
 
           <!-- 6爻栈从下到上展示 -->
-          <div class="yao-stack">
-            <!-- 1. 初六: 阴爻 (已成) -->
-            <div class="yao-item revealed">
-              <span class="yao-pos-name">初六</span>
-              <div class="yao-draw-line"><div class="line-yin"><span></span><span></span></div></div>
-              <span class="change-badge"></span>
-            </div>
-
-            <!-- 2. 九二: 阳爻 (已成) -->
-            <div class="yao-item revealed">
-              <span class="yao-pos-name">九二</span>
-              <div class="yao-draw-line"><div class="line-yang"></div></div>
-              <span class="change-badge"></span>
-            </div>
-
-            <!-- 3. 九三: 阳爻 (已成) -->
-            <div class="yao-item revealed">
-              <span class="yao-pos-name">九三</span>
-              <div class="yao-draw-line"><div class="line-yang"></div></div>
-              <span class="change-badge"></span>
-            </div>
-
-            <!-- 4. 九四: 阳爻 (已成) -->
-            <div class="yao-item revealed">
-              <span class="yao-pos-name">九四</span>
-              <div class="yao-draw-line"><div class="line-yang"></div></div>
-              <span class="change-badge"></span>
-            </div>
-
-            <!-- 5. 六五: 变爻 (动爻高亮测试) -->
-            <div class="yao-item revealed current-focus">
-              <span class="yao-pos-name">六五</span>
-              <div class="yao-draw-line"><div class="line-yin line-changing-yin"><span></span><span></span></div></div>
-              <span class="change-badge">● 变</span>
-            </div>
-
-            <!-- 6. 上九: 待掷 -->
-            <div class="yao-item">
-              <span class="yao-pos-name">上爻</span>
-              <div class="yao-draw-line" style="border-bottom: 1px dashed var(--theme-line);"></div>
-              <span class="change-badge">待掷</span>
-            </div>
+          <div class="yao-stack" id="coinYaoStack">
+            <!-- 动态生成 6~1 爻 -->
           </div>
         </div>
 
-        <div style="background:var(--theme-surface-raised); padding:12px; border-radius:var(--sa-radius-md); text-align:center;">
-          <div style="font-size:0.8rem; color:var(--theme-text-muted);">当前已成象</div>
-          <div style="font-size:1.1rem; font-weight:bold; color:var(--theme-accent);">
-            本卦：火风鼎（第50卦）
+        <div id="coinBoardSummary" style="background:var(--theme-surface-raised); padding:12px; border-radius:var(--sa-radius-md); text-align:center;">
+          <div style="font-size:0.8rem; color:var(--theme-text-muted);">当前成象进度</div>
+          <div id="coinHexSummaryName" style="font-size:1.1rem; font-weight:bold; color:var(--theme-accent); margin-top:2px;">
+            待掷成卦 (0/6)
           </div>
-          <div style="font-size:0.75rem; color:var(--theme-active); margin-top:2px;">
-            含 1 个关键动爻：六五爻
+          <div id="coinHexSummaryMoving" style="font-size:0.75rem; color:var(--theme-text-muted); margin-top:2px;">
+            请掷出初爻以立根基
           </div>
         </div>
 
@@ -634,8 +1233,8 @@
     </div>
 
     <!-- 底部跳转进入断卦 -->
-    <div class="proceed-zone">
-      <a href="result.html" class="btn-to-result">
+    <div class="proceed-zone" id="proceedZone">
+      <a href="result.html" class="btn-to-result" id="btnToResultGlobal">
         <span>成卦已备 · 进入决策看板推演</span>
         <span>→</span>
       </a>
@@ -661,81 +1260,557 @@
       try { localStorage.setItem('hlw_prototype_theme', theme); } catch (e) {}
     }
 
+    // 模拟的卦象数据（用于时间/数字起卦演示）
+    const mockHexagram = {
+      primaryLines: [7, 8, 7, 7, 6, 7], // 初爻至上爻：火风鼎
+      primaryName: '火风鼎',
+      primaryId: 50,
+      changedLines: [7, 8, 7, 7, 9, 7], // 变卦
+      changedName: '天火同人',
+      changedId: 13,
+      movingPositions: [5] // 五爻动
+    };
+
+    function renderHexagramLines(containerId, lines, movingPositions = []) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      
+      let html = '<div style="display: flex; flex-direction: column; gap: 5px;">';
+      // 从上爻(6)到初爻(1)渲染
+      for (let i = 5; i >= 0; i--) {
+        const val = lines[i];
+        const isYang = val === 7 || val === 9;
+        const isMoving = val === 6 || val === 9;
+        const pos = i + 1;
+        
+        html += '<div style="display: flex; align-items: center; gap: 8px;">';
+        if (isYang) {
+          html += `<div style="width: 60px; height: 6px; background: ${isMoving ? 'var(--theme-active)' : 'var(--theme-accent)'}; border-radius: 2px;${isMoving ? ' box-shadow: 0 0 8px var(--theme-active-soft);' : ''}"></div>`;
+        } else {
+          html += `<div style="width: 60px; height: 6px; display: flex; gap: 8px;">
+            <div style="flex: 1; background: ${isMoving ? 'var(--theme-active)' : 'var(--theme-accent)'}; border-radius: 2px;${isMoving ? ' box-shadow: 0 0 8px var(--theme-active-soft);' : ''}"></div>
+            <div style="flex: 1; background: ${isMoving ? 'var(--theme-active)' : 'var(--theme-accent)'}; border-radius: 2px;${isMoving ? ' box-shadow: 0 0 8px var(--theme-active-soft);' : ''}"></div>
+          </div>`;
+        }
+        if (movingPositions.includes(pos)) {
+          html += '<span style="font-size: 0.7rem; color: var(--theme-active);">● 动</span>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
     function switchTab(mode) {
       const tabs = document.querySelectorAll('.tab-btn');
       tabs.forEach(t => t.classList.remove('active'));
       const altar = document.getElementById('coinsAltar');
       const manual = document.getElementById('manualModeBox');
+      const timeBox = document.getElementById('timeModeBox');
+      const timeResult = document.getElementById('timeResultBox');
+      const numberBox = document.getElementById('numberModeBox');
+      const numberResult = document.getElementById('numberResultBox');
+
+      // 隐藏所有
+      altar.style.display = 'none';
+      manual.style.display = 'none';
+      timeBox.style.display = 'none';
+      timeResult.style.display = 'none';
+      numberBox.style.display = 'none';
+      numberResult.style.display = 'none';
 
       if (mode === 'coins') {
         tabs[0].classList.add('active');
         altar.style.display = 'flex';
-        manual.style.display = 'none';
+        const proceedZone = document.getElementById('proceedZone');
+        if (proceedZone) proceedZone.style.display = (coinLines.length === 6) ? 'block' : 'none';
       } else if (mode === 'manual') {
         tabs[1].classList.add('active');
-        altar.style.display = 'none';
         manual.style.display = 'block';
+        const proceedZone = document.getElementById('proceedZone');
+        if (proceedZone) proceedZone.style.display = 'block';
       } else if (mode === 'time') {
         tabs[2].classList.add('active');
-        alert('⏱️ 梅花易数/时间起卦：根据当前年月日时辰（农历/干支数理）自动配上卦、下卦与动爻数。演示环境将直接折算成对应六爻排盘。');
-        quickRandomCast();
+        timeBox.style.display = 'block';
+        const proceedZone = document.getElementById('proceedZone');
+        if (proceedZone) proceedZone.style.display = 'none';
+      } else if (mode === 'number') {
+        tabs[3].classList.add('active');
+        numberBox.style.display = 'block';
+        const proceedZone = document.getElementById('proceedZone');
+        if (proceedZone) proceedZone.style.display = 'none';
       }
     }
 
-    function quickRandomCast() {
-      alert('⚡ 已根据当前时空微秒熵值生成卦象：火风鼎 (六五动)，直接进入断卦看板！');
+    // 时间起卦
+    function castByTime() {
+      document.getElementById('timeModeBox').style.display = 'none';
+      document.getElementById('timeResultBox').style.display = 'block';
+      
+      // 渲染卦象
+      renderHexagramLines('timePrimaryDiagram', mockHexagram.primaryLines, []);
+      renderHexagramLines('timeChangedDiagram', mockHexagram.changedLines, []);
+      document.getElementById('timePrimaryName').textContent = mockHexagram.primaryName;
+      document.getElementById('timeChangedName').textContent = mockHexagram.changedName;
+    }
+
+    function goToTimeResult() {
       window.location.href = 'result.html';
     }
 
-    let currentThrowStep = 5; // 演示从第5爻开始
-    const yaoData = [
-      { name: '初六', val: 8, isChanging: false, type: 'yin' },
-      { name: '九二', val: 7, isChanging: false, type: 'yang' },
-      { name: '九三', val: 7, isChanging: false, type: 'yang' },
-      { name: '九四', val: 7, isChanging: false, type: 'yang' },
-      { name: '六五', val: 6, isChanging: true, type: 'yin' }
-    ];
+    function resetTimeCast() {
+      document.getElementById('timeResultBox').style.display = 'none';
+      document.getElementById('timeModeBox').style.display = 'block';
+    }
+
+    // 数字起卦
+    function castByNumber() {
+      const n1 = parseInt(document.getElementById('num1').value) || 38;
+      const n2 = parseInt(document.getElementById('num2').value) || 15;
+      const total = n1 + n2;
+      const upper = n1 % 8;
+      const lower = n2 % 8;
+      const moving = total % 6 || 6;
+      
+      document.getElementById('numberParams').textContent = 
+        `${n1} ÷ 8 余 ${upper} = 上卦 · ${n2} ÷ 8 余 ${lower} = 下卦 · ${total} ÷ 6 余 ${moving} = ${moving}爻动`;
+      
+      document.getElementById('numberModeBox').style.display = 'none';
+      document.getElementById('numberResultBox').style.display = 'block';
+      
+      renderHexagramLines('numberPrimaryDiagram', mockHexagram.primaryLines, []);
+      renderHexagramLines('numberChangedDiagram', mockHexagram.changedLines, []);
+      document.getElementById('numberPrimaryName').textContent = mockHexagram.primaryName;
+      document.getElementById('numberChangedName').textContent = mockHexagram.changedName;
+    }
+
+    function goToNumberResult() {
+      window.location.href = 'result.html';
+    }
+
+    function resetNumberCast() {
+      document.getElementById('numberResultBox').style.display = 'none';
+      document.getElementById('numberModeBox').style.display = 'block';
+    }
+
+    // 铜钱六爻状态管理
+    const coinLines = []; // 存放 6, 7, 8, 9
+    const POS_TITLES = ['初爻（地道之始）', '二爻（地道之中）', '三爻（人道之初）', '四爻（人道之终）', '五爻（天道之主）', '上爻（天道之极）'];
+    const POS_SHORT_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+    let isThrowing = false;
+
+    // 64卦全名映射表供预览
+    const hexagramNames = {
+      '乾乾': '乾为天', '坤坤': '坤为地',
+      '震震': '震为雷', '坎坎': '坎为水',
+      '艮艮': '艮为山', '巽巽': '巽为风',
+      '离离': '离为火', '兑兑': '兑为泽',
+      '离巽': '火风鼎', '巽离': '风火家人',
+      '乾坤': '天地否', '坤乾': '地天泰',
+      '水雷': '水雷屯', '山水': '山水蒙',
+      '水天': '水天需', '天水': '天水讼',
+      '地水': '地水师', '水地': '水地比',
+      '风天': '风天小畜', '天泽': '天泽履',
+      '地天': '地天泰', '天地': '天地否',
+      '天火': '天火同人', '火天': '火大有'
+    };
+
+    // 八卦查找表与卦名
+    const trigramTable = {
+      '111': { name: '乾', nature: '天', symbol: '☰' },
+      '000': { name: '坤', nature: '地', symbol: '☷' },
+      '100': { name: '震', nature: '雷', symbol: '☳' },
+      '010': { name: '坎', nature: '水', symbol: '☵' },
+      '001': { name: '艮', nature: '山', symbol: '☶' },
+      '011': { name: '巽', nature: '风', symbol: '☴' },
+      '101': { name: '离', nature: '火', symbol: '☲' },
+      '110': { name: '兑', nature: '泽', symbol: '☱' }
+    };
+
+    function getYaoName(pos, val) {
+      const isYang = (val === 7 || val === 9);
+      if (pos === 1) return isYang ? '初九' : '初六';
+      if (pos === 6) return isYang ? '上九' : '上六';
+      const cnPos = ['初', '二', '三', '四', '五', '上'][pos - 1];
+      return isYang ? `九${cnPos}` : `六${cnPos}`;
+    }
+
+    function renderCoinBoard() {
+      const stack = document.getElementById('coinYaoStack');
+      if (!stack) return;
+
+      let html = '';
+      // 从上爻(6)到初爻(1)渲染，自下而上
+      for (let pos = 6; pos >= 1; pos--) {
+        const idx = pos - 1;
+        const val = coinLines[idx];
+        const isCurrent = (coinLines.length === idx);
+        
+        if (val !== undefined) {
+          const isYang = (val === 7 || val === 9);
+          const isMoving = (val === 6 || val === 9);
+          const yaoName = getYaoName(pos, val);
+          const lineClass = isYang 
+            ? (isMoving ? 'line-yang line-changing-yang' : 'line-yang')
+            : (isMoving ? 'line-yin line-changing-yin' : 'line-yin');
+          const lineInner = isYang ? '' : '<span></span><span></span>';
+          const movingBadge = isMoving 
+            ? `<span class="change-badge" style="color:var(--theme-active); font-weight:bold;">● 变</span>` 
+            : '<span class="change-badge"></span>';
+
+          html += `
+            <div class="yao-item revealed ${isCurrent ? 'current-focus' : ''}">
+              <span class="yao-pos-name">${yaoName}</span>
+              <div class="yao-draw-line"><div class="${lineClass}">${lineInner}</div></div>
+              ${movingBadge}
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="yao-item ${isCurrent ? 'current-focus' : ''}">
+              <span class="yao-pos-name">${POS_SHORT_NAMES[idx]}</span>
+              <div class="yao-draw-line" style="border-bottom: 1px dashed var(--theme-line);"></div>
+              <span class="change-badge" style="color:var(--theme-text-muted);">${isCurrent ? '待掷' : '未至'}</span>
+            </div>
+          `;
+        }
+      }
+      stack.innerHTML = html;
+
+      // 更新顶部进度提示
+      const statusBanner = document.getElementById('protoProgressStatus');
+      if (statusBanner) {
+        if (coinLines.length === 6) {
+          statusBanner.innerHTML = '起卦进度：<strong style="color:var(--theme-accent);">六爻已备 · 成卦圆满 (6/6)</strong>';
+        } else {
+          statusBanner.innerHTML = `起卦进度：<strong>${POS_SHORT_NAMES[coinLines.length]} 待推演 (${coinLines.length}/6)</strong>`;
+        }
+      }
+
+      // 更新撤销按钮状态
+      const btnUndo = document.getElementById('btnUndoYao');
+      if (btnUndo) btnUndo.disabled = (coinLines.length === 0 || isThrowing);
+
+      // 阶段性三爻（下卦成形）提示
+      const baguaNotice = document.getElementById('baguaStageNotice');
+      if (baguaNotice) {
+        if (coinLines.length >= 3) {
+          const lowerBits = coinLines.slice(0, 3).map(v => (v === 7 || v === 9) ? '1' : '0').join('');
+          const trigram = trigramTable[lowerBits] || { name: '卦', nature: '象', symbol: '☯' };
+          baguaNotice.style.display = 'block';
+          baguaNotice.innerHTML = `✨ <strong>下卦已定：${trigram.symbol}【${trigram.name}为${trigram.nature}】</strong> · 内卦奠定，继续推演外卦与变易`;
+        } else {
+          baguaNotice.style.display = 'none';
+        }
+      }
+
+      // 更新总结板
+      const summaryName = document.getElementById('coinHexSummaryName');
+      const summaryMoving = document.getElementById('coinHexSummaryMoving');
+      if (summaryName && summaryMoving) {
+        if (coinLines.length === 0) {
+          summaryName.textContent = '待掷成卦 (0/6)';
+          summaryMoving.textContent = '请掷出初爻以立根基';
+        } else if (coinLines.length < 6) {
+          summaryName.textContent = `已推演 ${coinLines.length} 爻 (${POS_SHORT_NAMES[coinLines.length - 1]}已就)`;
+          const movingCount = coinLines.filter(v => v === 6 || v === 9).length;
+          summaryMoving.textContent = movingCount > 0 ? `已现 ${movingCount} 处动爻` : '当前尚未显现动爻';
+        } else {
+          // 6爻全满
+          const lowerBits = coinLines.slice(0, 3).map(v => (v === 7 || v === 9) ? '1' : '0').join('');
+          const upperBits = coinLines.slice(3, 6).map(v => (v === 7 || v === 9) ? '1' : '0').join('');
+          const lower = trigramTable[lowerBits] || { name: '下' };
+          const upper = trigramTable[upperBits] || { name: '上' };
+          const hexName = (hexagramNames && hexagramNames[upper.name + lower.name]) || `${upper.name}${lower.name}卦`;
+          const movingPos = [];
+          coinLines.forEach((v, i) => {
+            if (v === 6 || v === 9) movingPos.push(POS_SHORT_NAMES[i]);
+          });
+
+          summaryName.textContent = `本卦：${hexName}`;
+          if (movingPos.length > 0) {
+            summaryMoving.innerHTML = `<span style="color:var(--theme-active); font-weight:bold;">${movingPos.length} 个动爻 (${movingPos.join('、')})</span>`;
+          } else {
+            summaryMoving.textContent = '六爻静卦（无变动）';
+          }
+        }
+      }
+
+      // 更新主操作按钮与底部引导
+      const throwBtn = document.getElementById('throwBtn');
+      const stageTitle = document.getElementById('coinStageTitle');
+      const proceedZone = document.getElementById('proceedZone');
+      if (proceedZone) {
+        proceedZone.style.display = (coinLines.length === 6) ? 'block' : 'none';
+      }
+      if (throwBtn && stageTitle) {
+        if (coinLines.length < 6) {
+          const nextPosName = POS_SHORT_NAMES[coinLines.length];
+          stageTitle.innerHTML = `正在推演：<strong>${POS_TITLES[coinLines.length]}</strong>`;
+          throwBtn.textContent = `摇掷${nextPosName} (空格键亦可)`;
+          throwBtn.style.background = 'var(--theme-btn-gradient)';
+          throwBtn.style.color = 'var(--theme-btn-text)';
+          throwBtn.onclick = nextThrow;
+        } else {
+          stageTitle.innerHTML = `<strong style="color:var(--theme-accent);">六爻卦气圆满 · 本卦与变卦已就</strong>`;
+          throwBtn.textContent = '成卦已就 · 查看推演结果 →';
+          throwBtn.style.background = 'var(--theme-accent)';
+          throwBtn.style.color = '#000';
+          throwBtn.onclick = () => {
+            window.location.href = 'result.html';
+          };
+        }
+      }
+    }
+
+    function executeOneThrow(c1, c2, c3) {
+      const sum = c1 + c2 + c3;
+      coinLines.push(sum);
+
+      // 更新 3 枚铜钱视觉 (2为背/阴，3为字/阳)
+      const coin1 = document.getElementById('coin1');
+      const coin2 = document.getElementById('coin2');
+      const coin3 = document.getElementById('coin3');
+      const label1 = document.getElementById('coin1Label');
+      const label2 = document.getElementById('coin2Label');
+      const label3 = document.getElementById('coin3Label');
+
+      const applyCoin = (el, lbl, val) => {
+        if (val === 3) {
+          el.className = 'coin';
+          lbl.textContent = '字 (阳 3)';
+        } else {
+          el.className = 'coin yin';
+          lbl.textContent = '背 (阴 2)';
+        }
+      };
+
+      if (coin1 && label1) applyCoin(coin1, label1, c1);
+      if (coin2 && label2) applyCoin(coin2, label2, c2);
+      if (coin3 && label3) applyCoin(coin3, label3, c3);
+
+      // 文案提示
+      const descMap = {
+        6: '老阴（极阴变阳 · 动爻 ●）',
+        7: '少阳（阳爻 · 静）',
+        8: '少阴（阴爻 · 静）',
+        9: '老阳（极阳变阴 · 动爻 ●）'
+      };
+      const resultText = document.getElementById('coinCurrentResult');
+      if (resultText) {
+        resultText.innerHTML = `第 ${coinLines.length} 爻掷出：${c1} + ${c2} + ${c3} = <strong>${sum}</strong>（${descMap[sum]}）`;
+      }
+    }
 
     function nextThrow() {
+      if (isThrowing) return;
+      if (coinLines.length >= 6) {
+        window.location.href = 'result.html';
+        return;
+      }
+
+      isThrowing = true;
       const btn = document.getElementById('throwBtn');
       const coins = document.querySelectorAll('.coin');
       
-      // 触发真实抛硬币 3D 翻转动效
       coins.forEach(c => c.classList.add('flipping'));
-      btn.disabled = true;
-      btn.textContent = '🪙 铜钱翻转落定中...';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '🪙 铜钱翻转落定中...';
+      }
 
       setTimeout(() => {
         coins.forEach(c => c.classList.remove('flipping'));
-        btn.disabled = false;
-        
-        if (currentThrowStep === 5) {
-          currentThrowStep = 6;
-          btn.textContent = '成卦完毕！点击进入决策看板';
-          btn.style.background = 'var(--theme-accent)';
-          btn.style.color = '#000';
-          
-          // 渲染上爻点亮状态
-          const topYao = document.querySelectorAll('.yao-item')[5];
-          topYao.classList.add('revealed');
-          topYao.innerHTML = `
-            <span class="yao-pos-name">上九</span>
-            <div class="yao-draw-line"><div class="line-yang"></div></div>
-            <span class="change-badge"></span>
-          `;
-          
-          btn.onclick = () => {
-            window.location.href = 'result.html';
-          };
-        } else {
-          window.location.href = 'result.html';
-        }
-      }, 700);
+        const c1 = Math.random() < 0.5 ? 2 : 3;
+        const c2 = Math.random() < 0.5 ? 2 : 3;
+        const c3 = Math.random() < 0.5 ? 2 : 3;
+
+        executeOneThrow(c1, c2, c3);
+        isThrowing = false;
+        if (btn) btn.disabled = false;
+        renderCoinBoard();
+      }, 500);
     }
 
-    function addManualYao(val) {
-      alert(`已录入爻值 ${val}（${val === 6 ? '老阴动' : val === 7 ? '少阳静' : val === 8 ? '少阴静' : '老阳动'}）。6爻录入完毕后将自动推演成卦！`);
+    function undoLastThrow() {
+      if (isThrowing || coinLines.length === 0) return;
+      coinLines.pop();
+      const resultText = document.getElementById('coinCurrentResult');
+      if (resultText) {
+        resultText.textContent = coinLines.length > 0 
+          ? `已撤销。当前处于第 ${coinLines.length + 1} 爻` 
+          : '已重置回初爻，点击下方或按空格重新起卦';
+      }
+      renderCoinBoard();
     }
+
+    function resetThrows() {
+      if (isThrowing) return;
+      coinLines.length = 0;
+      const resultText = document.getElementById('coinCurrentResult');
+      if (resultText) {
+        resultText.textContent = '静心屏息，点击下方或按空格摇掷铜钱';
+      }
+      renderCoinBoard();
+    }
+
+    function fastThrowAll() {
+      if (isThrowing) return;
+      while (coinLines.length < 6) {
+        const c1 = Math.random() < 0.5 ? 2 : 3;
+        const c2 = Math.random() < 0.5 ? 2 : 3;
+        const c3 = Math.random() < 0.5 ? 2 : 3;
+        executeOneThrow(c1, c2, c3);
+      }
+      renderCoinBoard();
+    }
+
+    // 监听空格键摇卦
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        const activeEl = document.activeElement;
+        const isInput = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+        if (isInput) return; // 输入框中打字时不触发
+        
+        // 仅在铜钱 Tab 激活时触发
+        const coinsAltar = document.getElementById('coinsAltar');
+        if (coinsAltar && coinsAltar.style.display !== 'none') {
+          e.preventDefault();
+          nextThrow();
+        }
+      }
+    });
+
+    // 初始化时默认生成一次预设（这里我们初始化渲染空白画卷，用户可自由掷出）
+    // 手工排爻状态
+    const manualLines = [7, 7, 7, 7, 7, 7]; // 默认全阳
+    const POS_NAMES_MANUAL = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+
+    function setManualYao(pos, val, btn) {
+      manualLines[pos - 1] = val;
+      
+      // 更新按钮状态
+      const row = btn.closest('.manual-yao-row');
+      row.querySelectorAll('.manual-yao-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // 更新行状态（动爻高亮）
+      if (val === 6 || val === 9) {
+        row.classList.add('has-moving');
+      } else {
+        row.classList.remove('has-moving');
+      }
+      
+      updateManualPreview();
+    }
+
+    function randomManual() {
+      const values = [6, 7, 8, 9];
+      for (let pos = 1; pos <= 6; pos++) {
+        const randVal = values[Math.floor(Math.random() * values.length)];
+        const row = document.querySelector(`.manual-yao-row[data-pos="${pos}"]`);
+        const btn = row.querySelector(`.manual-yao-btn[data-val="${randVal}"]`);
+        setManualYao(pos, randVal, btn);
+      }
+    }
+
+    function clearManual() {
+      for (let pos = 1; pos <= 6; pos++) {
+        const row = document.querySelector(`.manual-yao-row[data-pos="${pos}"]`);
+        const btn = row.querySelector('.manual-yao-btn[data-val="7"]');
+        setManualYao(pos, 7, btn);
+      }
+    }
+
+    function updateManualPreview() {
+      // 简化的卦象映射
+      const trigramMap = {
+        '777': { name: '乾', symbol: '☰' },
+        '888': { name: '坤', symbol: '☷' },
+        '788': { name: '震', symbol: '☳' },
+        '878': { name: '坎', symbol: '☵' },
+        '887': { name: '艮', symbol: '☶' },
+        '778': { name: '巽', symbol: '☴' },
+        '787': { name: '离', symbol: '☲' },
+        '877': { name: '兑', symbol: '☱' }
+      };
+
+      const hexagramNames = {
+        '乾乾': '乾为天', '坤坤': '坤为地',
+        '震震': '震为雷', '坎坎': '坎为水',
+        '艮艮': '艮为山', '巽巽': '巽为风',
+        '离离': '离为火', '兑兑': '兑为泽',
+        '离巽': '火风鼎', '巽离': '风火家人',
+        '乾坤': '天地否', '坤乾': '地天泰'
+      };
+
+      // 获取上下卦
+      const lower = trigramMap[manualLines.slice(0, 3).join('')] || { name: '?', symbol: '?' };
+      const upper = trigramMap[manualLines.slice(3, 6).join('')] || { name: '?', symbol: '?' };
+      const hexName = hexagramNames[upper.name + lower.name] || `${upper.name}${lower.name}`;
+
+      // 渲染本卦
+      const primaryContainer = document.getElementById('manualPreviewPrimary');
+      primaryContainer.innerHTML = renderMiniHex(manualLines);
+      document.getElementById('manualPreviewPrimaryName').textContent = hexName;
+
+      // 计算变卦
+      const changedLines = manualLines.map(v => {
+        if (v === 6) return 9;
+        if (v === 9) return 6;
+        return v;
+      });
+      const changedLower = trigramMap[changedLines.slice(0, 3).join('')] || { name: '?', symbol: '?' };
+      const changedUpper = trigramMap[changedLines.slice(3, 6).join('')] || { name: '?', symbol: '?' };
+      const changedName = hexagramNames[changedUpper.name + changedLower.name] || `${changedUpper.name}${changedLower.name}`;
+
+      const changedContainer = document.getElementById('manualPreviewChanged');
+      changedContainer.innerHTML = renderMiniHex(changedLines);
+      document.getElementById('manualPreviewChangedName').textContent = changedName;
+
+      // 动爻标记
+      const movingPositions = [];
+      manualLines.forEach((v, i) => {
+        if (v === 6 || v === 9) movingPositions.push(POS_NAMES_MANUAL[i]);
+      });
+      const badge = document.getElementById('manualMovingBadge');
+      if (movingPositions.length > 0) {
+        badge.textContent = `${movingPositions.length} 个动爻 (${movingPositions.join('、')})`;
+        badge.classList.add('has-moving');
+      } else {
+        badge.textContent = '六爻皆静';
+        badge.classList.remove('has-moving');
+      }
+    }
+
+    function renderMiniHex(lines) {
+      let html = '<div style="display:flex; flex-direction:column; gap:4px;">';
+      for (let i = 5; i >= 0; i--) {
+        const val = lines[i];
+        const isYang = val === 7 || val === 9;
+        const isMoving = val === 6 || val === 9;
+        const color = isMoving ? 'var(--theme-active)' : 'var(--theme-accent)';
+        const shadow = isMoving ? 'box-shadow: 0 0 6px rgba(217,75,65,0.5);' : '';
+        
+        if (isYang) {
+          html += `<div style="width:50px; height:5px; background:${color}; border-radius:2px; ${shadow}"></div>`;
+        } else {
+          html += `<div style="width:50px; height:5px; display:flex; gap:6px;">
+            <div style="flex:1; background:${color}; border-radius:2px; ${shadow}"></div>
+            <div style="flex:1; background:${color}; border-radius:2px; ${shadow}"></div>
+          </div>`;
+        }
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function completeManual() {
+      window.location.href = 'result.html';
+    }
+
+    // 初始化预览
+    updateManualPreview();
 
     function editQuestionPrompt() {
       const current = document.getElementById('mindFocusQuery').innerText.replace(/[「」]/g, '');
@@ -748,11 +1823,18 @@
 
     (function init() {
       try {
+        // 支持读取 url query
+        const urlQ = new URLSearchParams(window.location.search).get('q');
+        if (urlQ) {
+          localStorage.setItem('hlw_current_question', urlQ);
+        }
         const savedQ = localStorage.getItem('hlw_current_question');
         if (savedQ) {
           document.getElementById('mindFocusQuery').innerText = `「${savedQ}」`;
         }
       } catch(e) {}
+      // 初始化铜钱画卷
+      renderCoinBoard();
     })();
   </script>
 </body>
