@@ -52,6 +52,20 @@ import YaoLine from "../components/YaoLine.astro";
           <small>已有铜钱、蓍草或梅花起卦结果，直接排爻</small>
         </span>
       </button>
+      <button type="button" class="tab-btn" id="tab-number" role="tab" aria-selected="false">
+        <span class="tab-icon">🔢</span>
+        <span class="tab-text">
+          <strong>数字起卦 (二数法)</strong>
+          <small>心中默念两数，先天卦数化为卦象</small>
+        </span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-time" role="tab" aria-selected="false">
+        <span class="tab-icon">⏱️</span>
+        <span class="tab-text">
+          <strong>时间起卦 (梅花)</strong>
+          <small>依当下农历年月日时数理，一键成象</small>
+        </span>
+      </button>
     </div>
 
     <!-- Mode 1: Coin Casting Workspace -->
@@ -95,13 +109,16 @@ import YaoLine from "../components/YaoLine.astro";
           <!-- Roll Result Feedback -->
           <div class="roll-result-box" id="roll-result-box">
             <div class="roll-summary" id="roll-summary">字面（阴）= 2，背面（阳）= 3</div>
-            <div class="roll-line-desc" id="roll-line-desc">点击下方按钮，摇掷出本卦初爻</div>
+            <div class="roll-line-desc" id="roll-line-desc">点击按钮或按空格键，摇掷出本卦初爻</div>
           </div>
 
           <!-- Controls -->
           <div class="stage-actions">
             <button type="button" id="btn-toss-coin" class="sa-btn sa-btn--primary sa-btn--lg toss-btn">
-              <span class="btn-sparkle">🪙</span> 掷铜钱摇此爻
+              <span class="btn-sparkle">🪙</span> 掷铜钱摇此爻 <span class="kbd-hint">(空格)</span>
+            </button>
+            <button type="button" id="btn-undo-coin" class="sa-btn sa-btn--secondary" disabled title="撤销最近一次摇掷">
+              ↩ 撤销上一爻
             </button>
             <button type="button" id="btn-auto-toss" class="sa-btn sa-btn--secondary">
               ⚡ 一键摇完全卦
@@ -116,7 +133,7 @@ import YaoLine from "../components/YaoLine.astro";
         <Card variant="default" class="lines-ladder-card">
           <div class="ladder-header">
             <h3>成卦画板</h3>
-            <span class="ladder-hint">由下而上 · 自初至上</span>
+            <span class="ladder-hint" id="coin-progress-badge">由下而上 · 自初至上</span>
           </div>
 
           <div class="ladder-slots" id="coin-ladder-slots">
@@ -265,11 +282,122 @@ import YaoLine from "../components/YaoLine.astro";
         </Card>
       </div>
     </div>
+
+    <!-- Mode 3: Number Casting (二数法) -->
+    <div id="panel-number" class="cast-panel" role="tabpanel" hidden>
+      <div class="cast-grid">
+        <Card variant="glow" class="coin-stage-card">
+          <div class="stage-header">
+            <span class="stage-step-tag">数字起卦</span>
+            <span class="stage-target-tag">先天八卦数：一乾 二兑 三离 四震 五巽 六坎 七艮 八坤</span>
+          </div>
+
+          <div class="roll-result-box">
+            <div class="roll-summary">心中默念两个数字（如车牌尾号、随想之数）</div>
+            <div class="roll-line-desc" id="number-formula">输入两数后自动推演：①取上卦 ②取下卦 ③两数和定动爻</div>
+          </div>
+
+          <div class="number-inputs">
+            <label class="number-field">
+              <span class="number-field-label">第一个数（上卦）</span>
+              <input type="number" id="num-1" min="1" max="9999" value="38" class="number-input" autocomplete="off" />
+            </label>
+            <label class="number-field">
+              <span class="number-field-label">第二个数（下卦）</span>
+              <input type="number" id="num-2" min="1" max="9999" value="15" class="number-input" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="stage-actions">
+            <button type="button" id="btn-number-auto" class="sa-btn sa-btn--primary sa-btn--lg toss-btn">
+              🔢 输入两数 · 即时成卦
+            </button>
+          </div>
+        </Card>
+
+        <Card variant="default" class="manual-preview-card">
+          <div class="ladder-header">
+            <h3>卦象预览</h3>
+            <span class="ladder-hint" id="number-params">等待输入</span>
+          </div>
+
+          <div class="preview-hexagram-box">
+            <div class="preview-diagram-wrap">
+              <div class="diagram-figure" id="number-diagram-primary"></div>
+              <div class="diagram-name" id="number-name-primary">待起卦</div>
+            </div>
+            <div class="diagram-arrow" id="number-diagram-arrow">➔</div>
+            <div class="preview-diagram-wrap" id="number-changed-wrap">
+              <div class="diagram-figure" id="number-diagram-changed"></div>
+              <div class="diagram-name" id="number-name-changed">变卦生成中</div>
+            </div>
+          </div>
+
+          <div class="preview-moving-info" id="number-moving-info"></div>
+
+          <div class="ladder-footer">
+            <button type="button" id="btn-number-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
+              成卦 · 查看卦象详解 →
+            </button>
+          </div>
+        </Card>
+      </div>
+    </div>
+
+    <!-- Mode 4: Time Casting (梅花易数) -->
+    <div id="panel-time" class="cast-panel" role="tabpanel" hidden>
+      <div class="cast-grid">
+        <Card variant="glow" class="coin-stage-card">
+          <div class="stage-header">
+            <span class="stage-step-tag">时间起卦</span>
+            <span class="stage-target-tag">依当下农历年月日时取数（邵雍梅花正法）</span>
+          </div>
+
+          <div class="roll-result-box">
+            <div class="roll-summary" id="time-now-label">正在读取此刻时空...</div>
+            <div class="roll-line-desc" id="time-formula">年支序＋月＋日 → 上卦；＋时辰 → 下卦与动爻</div>
+          </div>
+
+          <div class="stage-actions">
+            <button type="button" id="btn-time-auto" class="sa-btn sa-btn--primary sa-btn--lg toss-btn">
+              ⏱️ 依此刻时辰起卦
+            </button>
+          </div>
+        </Card>
+
+        <Card variant="default" class="manual-preview-card">
+          <div class="ladder-header">
+            <h3>卦象预览</h3>
+            <span class="ladder-hint" id="time-params">等待起卦</span>
+          </div>
+
+          <div class="preview-hexagram-box">
+            <div class="preview-diagram-wrap">
+              <div class="diagram-figure" id="time-diagram-primary"></div>
+              <div class="diagram-name" id="time-name-primary">待起卦</div>
+            </div>
+            <div class="diagram-arrow" id="time-diagram-arrow">➔</div>
+            <div class="preview-diagram-wrap" id="time-changed-wrap">
+              <div class="diagram-figure" id="time-diagram-changed"></div>
+              <div class="diagram-name" id="time-name-changed">变卦生成中</div>
+            </div>
+          </div>
+
+          <div class="preview-moving-info" id="time-moving-info"></div>
+
+          <div class="ladder-footer">
+            <button type="button" id="btn-time-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
+              成卦 · 查看卦象详解 →
+            </button>
+          </div>
+        </Card>
+      </div>
+    </div>
   </div>
 </Layout>
 
 <script>
-  import { linesToHexagramId, changedHexagramId, type LineValue, type LinePos } from "@hlw/core";
+  import { linesToHexagramId, changedHexagramId, castManual, castByNumbers, castByTime, type LineValue, type LinePos } from "@hlw/core";
   import { buildResultHref } from "../lib/url";
   import { listHexagrams } from "@hlw/data/summary";
 
@@ -279,38 +407,62 @@ import YaoLine from "../components/YaoLine.astro";
   // Global state for coin mode
   const coinLines: LineValue[] = [];
   const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+  let isTossing = false;
 
   // Tab switching
-  const tabCoin = document.getElementById("tab-coin");
-  const tabManual = document.getElementById("tab-manual");
-  const panelCoin = document.getElementById("panel-coin");
-  const panelManual = document.getElementById("panel-manual");
+  const tabs = {
+    coin: { tab: document.getElementById("tab-coin"), panel: document.getElementById("panel-coin") },
+    manual: { tab: document.getElementById("tab-manual"), panel: document.getElementById("panel-manual") },
+    number: { tab: document.getElementById("tab-number"), panel: document.getElementById("panel-number") },
+    time: { tab: document.getElementById("tab-time"), panel: document.getElementById("panel-time") }
+  };
+  const ALL_MODES = ["coin", "manual", "number", "time"] as const;
 
-  function switchTab(mode: "coin" | "manual") {
-    if (mode === "coin") {
-      tabCoin?.classList.add("active");
-      tabCoin?.setAttribute("aria-selected", "true");
-      tabManual?.classList.remove("active");
-      tabManual?.setAttribute("aria-selected", "false");
-      if (panelCoin) panelCoin.hidden = false;
-      if (panelManual) panelManual.hidden = true;
-    } else {
-      tabManual?.classList.add("active");
-      tabManual?.setAttribute("aria-selected", "true");
-      tabCoin?.classList.remove("active");
-      tabCoin?.setAttribute("aria-selected", "false");
-      if (panelManual) panelManual.hidden = false;
-      if (panelCoin) panelCoin.hidden = true;
-      updateManualPreview();
+  function switchTab(mode: "coin" | "manual" | "number" | "time") {
+    for (const m of ALL_MODES) {
+      const { tab, panel } = tabs[m];
+      if (m === mode) {
+        tab?.classList.add("active");
+        tab?.setAttribute("aria-selected", "true");
+        if (panel) panel.hidden = false;
+      } else {
+        tab?.classList.remove("active");
+        tab?.setAttribute("aria-selected", "false");
+        if (panel) panel.hidden = true;
+      }
     }
+    if (mode === "manual") updateManualPreview();
+    if (mode === "number") updateNumberPreview();
+    if (mode === "time") updateTimePreview();
   }
 
   tabCoin?.addEventListener("click", () => switchTab("coin"));
   tabManual?.addEventListener("click", () => switchTab("manual"));
+  document.getElementById("tab-number")?.addEventListener("click", () => switchTab("number"));
+  document.getElementById("tab-time")?.addEventListener("click", () => switchTab("time"));
 
   // Question Input Clear
   const questionInput = document.getElementById("cast-question") as HTMLInputElement | null;
   const clearQuestionBtn = document.getElementById("clear-question-btn");
+
+  // 接受首页 /start?q=... 的问事预填
+  const initialQuestion = new URLSearchParams(window.location.search).get("q")?.trim();
+  if (initialQuestion && questionInput) {
+    questionInput.value = initialQuestion;
+  }
+
+  /** 把六爻值转成分享链接（h/m/src），并携带问事参数。 */
+  function buildHrefFromLines(lines: LineValue[], source: "random" | "manual", rawQuestion?: string): string {
+    const result = castManual(lines);
+    return buildResultHref(
+      {
+        h: result.primaryHexagramId,
+        m: result.changingLines,
+        src: source
+      },
+      rawQuestion
+    );
+  }
   clearQuestionBtn?.addEventListener("click", () => {
     if (questionInput) {
       questionInput.value = "";
@@ -324,15 +476,38 @@ import YaoLine from "../components/YaoLine.astro";
   const rollSummary = document.getElementById("roll-summary");
   const rollLineDesc = document.getElementById("roll-line-desc");
   const btnTossCoin = document.getElementById("btn-toss-coin") as HTMLButtonElement | null;
+  const btnUndoCoin = document.getElementById("btn-undo-coin") as HTMLButtonElement | null;
   const btnAutoToss = document.getElementById("btn-auto-toss");
   const btnResetCoin = document.getElementById("btn-reset-coin");
   const btnCoinComplete = document.getElementById("btn-coin-complete") as HTMLButtonElement | null;
+  const coinProgressBadge = document.getElementById("coin-progress-badge");
   const coinsPlate = document.getElementById("coins-plate");
   const coinElements = [
     document.getElementById("coin-1"),
     document.getElementById("coin-2"),
     document.getElementById("coin-3")
   ];
+
+  // 爻题映射：规范称呼（初九/六二/上六）
+  function yaoTitle(pos: number, lineVal: LineValue | undefined): string {
+    const isYang = lineVal === 7 || lineVal === 9;
+    if (pos === 1) return isYang ? "初九" : "初六";
+    if (pos === 6) return isYang ? "上九" : "上六";
+    const cn = ["初", "二", "三", "四", "五", "上"][pos - 1];
+    return isYang ? `九${cn}` : `六${cn}`;
+  }
+
+  // 八卦映射（下卦成形提示用）
+  const TRIGRAM_NAMES: Record<string, string> = {
+    "111": "乾☰天",
+    "000": "坤☷地",
+    "100": "震☳雷",
+    "010": "坎☵水",
+    "001": "艮☶山",
+    "011": "巽☴风",
+    "101": "离☲火",
+    "110": "兑☱泽"
+  };
 
   function renderCoinLadder() {
     const rows = document.querySelectorAll(".ladder-row");
@@ -341,11 +516,13 @@ import YaoLine from "../components/YaoLine.astro";
       const lineVal = coinLines[pos - 1];
       const display = row.querySelector(".line-display");
       const math = row.querySelector(".line-math");
-      
+      const posLabel = row.querySelector(".pos-label");
+
       row.classList.remove("current");
       if (coinLines.length === pos - 1) {
         row.classList.add("current");
       }
+      if (posLabel) posLabel.textContent = yaoTitle(pos, lineVal);
 
       if (lineVal !== undefined) {
         row.classList.add("filled");
@@ -374,24 +551,50 @@ import YaoLine from "../components/YaoLine.astro";
       }
     });
 
+    // 进度徽章 + 下卦成形提示
+    let extraHint = "";
+    if (coinLines.length >= 3) {
+      const lowerBits = coinLines.slice(0, 3).map((v) => (v === 7 || v === 9 ? "1" : "0")).join("");
+      const lowerName = TRIGRAM_NAMES[lowerBits];
+      if (lowerName) extraHint = ` · 内卦已定 ${lowerName}`;
+    }
+    if (coinProgressBadge) {
+      coinProgressBadge.textContent =
+        coinLines.length === 6
+          ? `六爻齐备 6/6${extraHint}`
+          : `进度 ${coinLines.length}/6${extraHint}`;
+    }
+
     // Update status
     if (coinLines.length < 6) {
       if (coinStepBadge) coinStepBadge.textContent = `第 ${coinLines.length + 1} / 6 次摇掷`;
       if (coinTargetPos) coinTargetPos.textContent = `目标：${POS_NAMES[coinLines.length]}（第 ${coinLines.length + 1} 爻）`;
       if (btnTossCoin) btnTossCoin.disabled = false;
       if (btnCoinComplete) btnCoinComplete.disabled = true;
+      if (btnUndoCoin) btnUndoCoin.disabled = coinLines.length === 0 || isTossing;
     } else {
       if (coinStepBadge) coinStepBadge.textContent = `六爻齐备`;
       if (coinTargetPos) coinTargetPos.textContent = `已成全卦`;
       if (btnTossCoin) btnTossCoin.disabled = true;
       if (btnCoinComplete) btnCoinComplete.disabled = false;
+      if (btnUndoCoin) btnUndoCoin.disabled = isTossing;
     }
   }
 
+  function undoLastToss() {
+    if (coinLines.length === 0) return;
+    coinLines.pop();
+    renderCoinLadder();
+    if (rollSummary) rollSummary.textContent = "↩ 已撤销上一爻";
+    if (rollLineDesc) rollLineDesc.textContent = `可继续摇掷${POS_NAMES[coinLines.length]}，或点撤销退回更前`;
+  }
+
   function tossOneLine() {
-    if (coinLines.length >= 6) return;
+    if (coinLines.length >= 6 || isTossing) return;
 
     // Trigger spinning animation
+    isTossing = true;
+    if (btnTossCoin) btnTossCoin.disabled = true;
     coinsPlate?.classList.add("is-tossing");
 
     // Compute random 3 coins
@@ -403,6 +606,8 @@ import YaoLine from "../components/YaoLine.astro";
 
     setTimeout(() => {
       coinsPlate?.classList.remove("is-tossing");
+      isTossing = false;
+
 
       // Update physical coin faces
       [c1, c2, c3].forEach((val, idx) => {
@@ -457,7 +662,7 @@ import YaoLine from "../components/YaoLine.astro";
       const c2 = Math.random() < 0.5 ? 2 : 3;
       const c3 = Math.random() < 0.5 ? 2 : 3;
       const line = (c1 + c2 + c3) as LineValue;
-      coinLines.push(line.value);
+      coinLines.push(line);
     }
     renderCoinLadder();
     if (rollSummary) rollSummary.textContent = "全卦 6 爻已快速摇掷生成完毕";
@@ -471,13 +676,27 @@ import YaoLine from "../components/YaoLine.astro";
     if (rollLineDesc) rollLineDesc.textContent = "点击上方按钮，摇掷出本卦初爻";
   });
 
+  btnUndoCoin?.addEventListener("click", undoLastToss);
+
+  // 空格键摇掷（仅铜钱模式、且未聚焦输入控件时）
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space" || e.repeat) return;
+    const active = document.activeElement;
+    const inInput =
+      active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || (active as HTMLElement).isContentEditable);
+    if (inInput) return;
+    const coinPanel = document.getElementById("panel-coin");
+    if (!coinPanel || coinPanel.hidden) return;
+    e.preventDefault();
+    if (coinLines.length < 6 && !btnTossCoin?.disabled) {
+      tossOneLine();
+    }
+  });
+
   btnCoinComplete?.addEventListener("click", () => {
     if (coinLines.length !== 6) return;
     const question = questionInput?.value?.trim() || undefined;
-    const href = buildResultHref({
-      lines: [...coinLines],
-      question
-    });
+    const href = buildHrefFromLines([...coinLines], "random", question);
     window.location.href = href;
   });
 
@@ -594,12 +813,128 @@ import YaoLine from "../components/YaoLine.astro";
   document.getElementById("btn-manual-complete")?.addEventListener("click", () => {
     const lines = getManualLines();
     const question = questionInput?.value?.trim() || undefined;
-    const href = buildResultHref({
-      lines,
-      question
-    });
+    const href = buildHrefFromLines(lines, "manual", question);
     window.location.href = href;
   });
+
+  // ---------- 数字起卦 / 时间起卦（共用渲染） ----------
+
+  let numberResult: ReturnType<typeof castByNumbers> | null = null;
+  let timeResult: Awaited<ReturnType<typeof castByTime>> | null = null;
+
+  function renderHexagramPair(result: { primaryHexagramId: number; changedHexagramId: number; changingLines: LinePos[]; lines: LineValue[] }, prefix: string) {
+    const primaryDiagram = document.getElementById(`${prefix}-diagram-primary`);
+    const changedDiagram = document.getElementById(`${prefix}-diagram-changed`);
+    const primaryNameEl = document.getElementById(`${prefix}-name-primary`);
+    const changedNameEl = document.getElementById(`${prefix}-name-changed`);
+    const changedWrap = document.getElementById(`${prefix}-changed-wrap`);
+    const arrowEl = document.getElementById(`${prefix}-diagram-arrow`);
+    const movingInfo = document.getElementById(`${prefix}-moving-info`);
+
+    const primaryName = summaryMap.get(result.primaryHexagramId) || `第${result.primaryHexagramId}卦`;
+    const changedName = summaryMap.get(result.changedHexagramId) || `第${result.changedHexagramId}卦`;
+    if (primaryNameEl) primaryNameEl.textContent = `本卦：${primaryName}`;
+    if (changedNameEl) changedNameEl.textContent = `变卦：${changedName}`;
+
+    let pLinesHtml = "";
+    let cLinesHtml = "";
+    for (let i = 5; i >= 0; i--) {
+      const val = result.lines[i];
+      const isYang = val === 7 || val === 9;
+      const isMoving = val === 6 || val === 9;
+      pLinesHtml += `<div class="mini-yao-line ${isYang ? "yang" : "yin"} ${isMoving ? "moving" : ""}>
+        <div class="seg"></div>${isYang ? "" : '<div class="gap"></div><div class="seg"></div>'}
+      </div>`;
+      const cIsYang = val === 9 ? false : val === 6 ? true : isYang;
+      cLinesHtml += `<div class="mini-yao-line ${cIsYang ? "yang" : "yin"}>
+        <div class="seg"></div>${cIsYang ? "" : '<div class="gap"></div><div class="seg"></div>'}
+      </div>`;
+    }
+    if (primaryDiagram) primaryDiagram.innerHTML = pLinesHtml;
+    if (changedDiagram) changedDiagram.innerHTML = cLinesHtml;
+
+    const moving = result.changingLines;
+    if (moving.length === 0) {
+      if (changedWrap) changedWrap.style.opacity = "0.35";
+      if (arrowEl) arrowEl.style.opacity = "0.35";
+      if (movingInfo) movingInfo.innerHTML = `<span class="sa-badge sa-badge--secondary">六爻皆静（无动爻，纯看本卦卦辞与彖传）</span>`;
+    } else {
+      if (changedWrap) changedWrap.style.opacity = "1";
+      if (arrowEl) arrowEl.style.opacity = "1";
+      const posStr = moving.map((p) => POS_NAMES[p - 1]).join("、");
+      if (movingInfo) movingInfo.innerHTML = `<span class="sa-badge sa-badge--moving">有 ${moving.length} 个动爻 (${posStr})</span>`;
+    }
+  }
+
+  function numberFormulaText(n1: number, n2: number, result: ReturnType<typeof castByNumbers>): string {
+    const upper = n1 % 8 === 0 ? 8 : n1 % 8;
+    const lower = n2 % 8 === 0 ? 8 : n2 % 8;
+    const moving = ((n1 % 6) + (n2 % 6)) % 6 === 0 ? 6 : ((n1 % 6) + (n2 % 6)) % 6;
+    const uNames = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
+    return `${n1} ÷ 8 余 ${upper} ${uNames[upper - 1]}（上卦） · ${n2} ÷ 8 余 ${lower} ${uNames[lower - 1]}（下卦） · 和 ${n1 + n2} ÷ 6 余 ${moving}（${moving}爻动）`;
+  }
+
+  function updateNumberPreview() {
+    const n1 = parseInt((document.getElementById("num-1") as HTMLInputElement | null)?.value ?? "", 10);
+    const n2 = parseInt((document.getElementById("num-2") as HTMLInputElement | null)?.value ?? "", 10);
+    const btn = document.getElementById("btn-number-complete") as HTMLButtonElement | null;
+    if (!Number.isInteger(n1) || !Number.isInteger(n2) || n1 <= 0 || n2 <= 0) {
+      if (btn) btn.disabled = true;
+      return;
+    }
+    try {
+      numberResult = castByNumbers(n1, n2);
+      renderHexagramPair(numberResult, "number");
+      const paramsEl = document.getElementById("number-params");
+      if (paramsEl) paramsEl.textContent = numberFormulaText(n1, n2, numberResult);
+      if (btn) btn.disabled = false;
+    } catch {
+      if (btn) btn.disabled = true;
+    }
+  }
+
+  function updateTimePreview() {
+    const btn = document.getElementById("btn-time-complete") as HTMLButtonElement | null;
+    castByTime()
+      .then((result) => {
+        timeResult = result;
+        renderHexagramPair(result, "time");
+        if (btn) btn.disabled = false;
+      })
+      .catch(() => {
+        if (btn) btn.disabled = true;
+      });
+  }
+
+  (document.getElementById("num-1") as HTMLInputElement | null)?.addEventListener("input", updateNumberPreview);
+  (document.getElementById("num-2") as HTMLInputElement | null)?.addEventListener("input", updateNumberPreview);
+  document.getElementById("btn-number-auto")?.addEventListener("click", updateNumberPreview);
+  document.getElementById("btn-number-complete")?.addEventListener("click", () => {
+    if (!numberResult) return;
+    const question = questionInput?.value?.trim() || undefined;
+    const href = buildHrefFromLines(numberResult.lines, "number", question);
+    window.location.href = href;
+  });
+
+  document.getElementById("btn-time-auto")?.addEventListener("click", updateTimePreview);
+  document.getElementById("btn-time-complete")?.addEventListener("click", () => {
+    if (!timeResult) return;
+    const question = questionInput?.value?.trim() || undefined;
+    const href = buildHrefFromLines(timeResult.lines, "time", question);
+    window.location.href = href;
+  });
+
+  // 时间面板：刷新当前农历时空参数标签
+  if (typeof window !== "undefined") {
+    castByTime().then((result) => {
+      const label = document.getElementById("time-now-label");
+      const paramsEl = document.getElementById("time-params");
+      if (label) {
+        label.textContent = `${new Date().toLocaleString("zh-CN", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} · 依此农历时刻起卦`;
+      }
+      if (paramsEl) paramsEl.textContent = `年支+月+日 → 上卦；+时辰 → 下卦、动爻`;
+    }).catch(() => { });
+  }
 
   // Init
   renderCoinLadder();
@@ -693,7 +1028,7 @@ import YaoLine from "../components/YaoLine.astro";
   /* Tabs Nav */
   .cast-tabs-nav {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--sa-space-3);
     margin-bottom: var(--sa-space-6);
   }
@@ -746,10 +1081,54 @@ import YaoLine from "../components/YaoLine.astro";
 
   @media (max-width: 840px) {
     .cast-tabs-nav {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
     }
     .cast-grid {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .cast-tabs-nav {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* 数字/时间起卦输入 */
+  .number-inputs {
+    display: flex;
+    gap: var(--sa-space-4);
+    margin-bottom: var(--sa-space-6);
+  }
+  .number-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .number-field-label {
+    font-size: var(--sa-text-xs);
+    color: var(--sa-text-muted);
+  }
+  .number-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--sa-space-3);
+    background: var(--theme-input-bg, rgba(0, 0, 0, 0.2));
+    border: 1px solid var(--theme-border);
+    border-radius: var(--sa-radius-md);
+    color: var(--theme-text-primary);
+    font-size: 1.25rem;
+    text-align: center;
+  }
+  .number-input:focus {
+    outline: none;
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 3px var(--theme-accent-dim, rgba(212, 163, 89, 0.15));
+  }
+  @media (max-width: 560px) {
+    .number-inputs {
+      flex-direction: column;
     }
   }
 
@@ -880,6 +1259,17 @@ import YaoLine from "../components/YaoLine.astro";
 
   .toss-btn {
     flex: 1 1 100%;
+  }
+
+  .kbd-hint {
+    font-size: 0.7em;
+    font-weight: 500;
+    opacity: 0.75;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    vertical-align: middle;
   }
 
   /* Ladder Slots */

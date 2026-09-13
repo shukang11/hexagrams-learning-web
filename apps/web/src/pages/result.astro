@@ -744,7 +744,7 @@ import Button from "../components/Button.astro";
   } from "@hlw/core";
   import { fetchHexagramDetail } from "../lib/hexagram-detail";
   import { copyText } from "../lib/copy";
-  import { buildResultHref, parseShareFromLocation } from "../lib/url";
+  import { buildResultHref, getQuestionFromSearch, parseShareFromLocation } from "../lib/url";
   import { saveHistory } from "../lib/storage";
   import { getHexagramUnicode } from "../lib/hexagram-relations";
 
@@ -783,22 +783,25 @@ import Button from "../components/Button.astro";
       primaryDetail = pDet;
       changedDetail = cDet;
 
+      // 问事从 URL ?q= 读取（分享链接不回带敏感文本，故不作为复现要素）
+      const question = getQuestionFromSearch(window.location.search);
+
       // 保存到本地历史 (IndexedDB)
       try {
         await saveHistory({
           createdAt: new Date().toISOString(),
-          question: payload.question || "未设所问",
+          question: question || "未设所问",
           payload,
           primaryHexagramName: primaryDetail?.name || "未知卦",
           changedHexagramName: changedDetail?.name || "无变卦",
-          changingCount: payload.changingLines.length
+          changingCount: result.changingLines.length
         });
       } catch (err) {
         console.warn("保存历史记录失败:", err);
       }
 
       // 渲染 DOM 节点
-      renderView(payload, result, pDet, cDet);
+      renderView(payload, result, pDet, cDet, question);
 
       // 显示内容面板
       if (statusEl) statusEl.style.display = "none";
@@ -816,11 +819,11 @@ import Button from "../components/Button.astro";
     }
   }
 
-  function renderView(payload: any, result: any, pDet: any, cDet: any) {
+  function renderView(payload: any, result: any, pDet: any, cDet: any, question?: string) {
     // 1. 顶部概要
     const titleEl = document.querySelector(".query-title");
     if (titleEl) {
-      titleEl.textContent = payload.question ? `问事：「${payload.question}」` : "问事：观象明理·心诚自应";
+      titleEl.textContent = question ? `问事：「${question}」` : "问事：观象明理·心诚自应";
     }
 
     const timeEl = document.querySelector(".query-time");
@@ -843,7 +846,7 @@ import Button from "../components/Button.astro";
     }
 
     // 本卦爻线
-    renderYaoDeck(".gua-box-card.primary .modern-yao-deck", payload.lines, payload.changingLines);
+    renderYaoDeck(".gua-box-card.primary .modern-yao-deck", result.lines, result.changingLines);
 
     // 本卦大象与彖辞
     const daxiangEl = document.getElementById("res-daxiang");
@@ -854,7 +857,7 @@ import Button from "../components/Button.astro";
 
     // 3. 变卦展示
     const cCard = document.querySelector(".gua-box-card.secondary");
-    if (cDet && payload.changingLines.length > 0) {
+    if (cDet && result.changingLines.length > 0) {
       const cNameEl = cCard?.querySelector(".gua-name-title");
       if (cNameEl) {
         cNameEl.innerHTML = `${cDet.name}卦 <span class="badge-idx">第${cDet.id}卦</span>`;
@@ -866,7 +869,7 @@ import Button from "../components/Button.astro";
       }
 
       // 计算变卦爻值 (6变7, 9变8)
-      const changedLines = payload.lines.map((val: number) => {
+      const changedLines = result.lines.map((val: number) => {
         if (val === 6) return 7;
         if (val === 9) return 8;
         return val;
@@ -878,13 +881,13 @@ import Button from "../components/Button.astro";
       if (cNameEl) cNameEl.innerHTML = `无变卦 <span class="badge-idx">纯静卦</span>`;
       const cNatureEl = cCard.querySelector(".nature-desc");
       if (cNatureEl) cNatureEl.textContent = "六爻皆静，纯依本卦彖象占之";
-      renderYaoDeck(".gua-box-card.secondary .modern-yao-deck", payload.lines, []);
+      renderYaoDeck(".gua-box-card.secondary .modern-yao-deck", result.lines, []);
     }
 
     // 4. 动爻释义卡片
     const yaociContainer = document.getElementById("moving-yaoci-container");
     if (yaociContainer) {
-      if (!payload.changingLines || payload.changingLines.length === 0) {
+      if (!result.changingLines || result.changingLines.length === 0) {
         yaociContainer.innerHTML = `
           <div style="padding: 1.5rem; text-align: center; color: var(--sa-text-secondary); background: var(--sa-card-bg); border-radius: var(--sa-radius-md); border: 1px dashed var(--sa-border-subtle);">
             六爻安详皆为静爻，取本卦卦辞及大象断事即可，无动爻相冲。
@@ -893,9 +896,9 @@ import Button from "../components/Button.astro";
       } else {
         const linesMap = ["初", "二", "三", "四", "五", "上"];
         let html = "";
-        payload.changingLines.forEach((pos: number) => {
+        result.changingLines.forEach((pos: number) => {
           const idx = pos - 1;
-          const val = payload.lines[idx];
+          const val = result.lines[idx];
           const isYang = val === 7 || val === 9;
           const label = isYang ? (pos === 1 ? "初九" : pos === 6 ? "上九" : `九${linesMap[idx]}`) : (pos === 1 ? "初六" : pos === 6 ? "上六" : `六${linesMap[idx]}`);
           const yaociText = pDet?.yaoci?.[idx] || "爻辞研读中...";

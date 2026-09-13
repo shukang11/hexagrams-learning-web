@@ -1,9 +1,16 @@
 import type { LinePos, LineValue } from "./types";
+import { WENWANG_BITS, WENWANG_TAG_TO_ID } from "./wenwang-bits";
 
 const YIN_VALUES = new Set<LineValue>([6, 8]);
 const YANG_VALUES = new Set<LineValue>([7, 9]);
 
-const TRIGRAM_BY_BITS = ["坤", "艮", "坎", "巽", "震", "离", "兑", "乾"] as const;
+// 先天八卦：索引 = (初爻)*4 + (中爻)*2 + (上爻)*1（初爻为最高位）。
+// 000坤 001艮 010坎 011巽 100震 101离 110兑 111乾
+export const TRIGRAM_BY_BITS = ["坤", "艮", "坎", "巽", "震", "离", "兑", "乾"] as const;
+
+function trigramIndex(bits3: number[]): number {
+  return bits3[0]! * 4 + bits3[1]! * 2 + bits3[2]!;
+}
 
 export function assertLineValues(lines: LineValue[]): void {
   if (lines.length !== 6) {
@@ -29,20 +36,31 @@ export function linesToBits(lines: LineValue[]): number[] {
   return lines.map((line) => (YANG_VALUES.has(line) ? 1 : 0));
 }
 
+/** 6 bits（初爻→上爻）→ 文王卦序 id。查 WENWANG_BITS 反查表。 */
 export function bitsToId(bits: number[]): number {
   if (bits.length !== 6) {
     throw new Error("bits 长度必须是 6");
   }
-  const value = bits.reduce((acc, bit, idx) => acc + (bit ? 1 << idx : 0), 0);
-  return value + 1;
+  if (bits.some((b) => b !== 0 && b !== 1)) {
+    throw new Error("bits 必须是 0/1");
+  }
+  // 下卦 = bits[0..2]（初二三），上卦 = bits[3..5]（四五上）
+  const lowerIdx = trigramIndex(bits.slice(0, 3));
+  const upperIdx = trigramIndex(bits.slice(3, 6));
+  const tag = `${TRIGRAM_BY_BITS[upperIdx]}${TRIGRAM_BY_BITS[lowerIdx]}`;
+  const id = WENWANG_TAG_TO_ID[tag];
+  if (!id) {
+    throw new Error(`未知上下卦组合: ${tag} (bits=${bits.join("")})`);
+  }
+  return id;
 }
 
+/** 文王卦序 id → 6 bits（初爻→上爻）。 */
 export function idToBits(id: number): number[] {
   if (!Number.isInteger(id) || id < 1 || id > 64) {
     throw new Error("卦序必须在 1..64");
   }
-  const value = id - 1;
-  return [0, 1, 2, 3, 4, 5].map((shift) => ((value >> shift) & 1) as 0 | 1);
+  return [...WENWANG_BITS[id - 1]!];
 }
 
 export function idToBaseLines(id: number): LineValue[] {
@@ -78,8 +96,8 @@ export function changedHexagramId(lines: LineValue[], changingLines: LinePos[]):
 
 export function linesToTrigrams(lines: LineValue[]): { lower: string; upper: string } {
   const bits = linesToBits(lines);
-  const lowerIdx = bits[0] + bits[1] * 2 + bits[2] * 4;
-  const upperIdx = bits[3] + bits[4] * 2 + bits[5] * 4;
+  const lowerIdx = trigramIndex(bits.slice(0, 3));
+  const upperIdx = trigramIndex(bits.slice(3, 6));
   return {
     lower: TRIGRAM_BY_BITS[lowerIdx],
     upper: TRIGRAM_BY_BITS[upperIdx]

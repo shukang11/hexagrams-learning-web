@@ -38,4 +38,17 @@ describe("构建产物守护（需先 bun run build）", () => {
       expect(existsSync(join(DIST, "data", "hexagrams", `${id}.json`)), `缺 ${id}.json`).toBe(true);
     }
   });
+
+  it("start 页客户端 JS 中 buildResultHref 调用携带 {h,m,src}（防树摇剪参 → 空对象崩溃）", () => {
+    if (!built) return;
+    const jsDir = join(DIST, "_astro");
+    if (!existsSync(jsDir)) return;
+    const f = readdirSync(jsDir).find((x) => x.startsWith("start.astro_astro_type_script"));
+    if (!f) return;
+    const code = readFileSync(join(jsDir, f), "utf8");
+    // src 属性必须出现（encodeShare 用它路由）；h/m/src 是复现负载三要素
+    expect(code).toContain("src:");
+    // 禁止空对象调用 buildResultHref 的形态：{}/ 后紧跟 )
+    expect(code).not.toMatch(/\(\{\}\)/);
+  });
 });

@@ -25,8 +25,8 @@ export function encodeShare(payload: SharePayload): string {
   if (h < 1 || h > 64) {
     throw new Error("h 必须在 1..64");
   }
-  if (payload.src !== "manual" && payload.src !== "random") {
-    throw new Error("src 必须是 random 或 manual");
+  if (payload.src !== "manual" && payload.src !== "random" && payload.src !== "number" && payload.src !== "time") {
+    throw new Error("src 必须是 random/manual/number/time");
   }
   const v = payload.v ?? 1;
   if (!Number.isInteger(v) || v < 1) {
@@ -45,7 +45,7 @@ export function decodeShare(search: URLSearchParams): SharePayload | null {
   }
 
   const src = search.get("src");
-  if (src !== "manual" && src !== "random") {
+  if (src !== "manual" && src !== "random" && src !== "number" && src !== "time") {
     return null;
   }
 

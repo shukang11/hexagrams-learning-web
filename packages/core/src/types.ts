@@ -50,8 +50,10 @@ export interface HexagramDetail extends HexagramSummary {
   notes?: string;
 }
 
+export type CastingSource = "random" | "manual" | "number" | "time";
+
 export interface CastingInput {
-  mode: "random" | "manual";
+  mode: CastingSource;
   lines?: LineValue[];
 }
 
@@ -59,14 +61,14 @@ export interface CastingResult {
   primaryHexagramId: number;
   changingLines: LinePos[];
   changedHexagramId: number;
-  source: "random" | "manual";
+  source: CastingSource;
   lines: LineValue[];
 }
 
 export interface SharePayload {
   h: number;
   m: LinePos[];
-  src: "random" | "manual";
+  src: CastingSource;
   /** 复现协议版本（缺省 1）。派生逻辑升级时 bump，旧链接按旧版本还原。 */
   v?: number;
 }
