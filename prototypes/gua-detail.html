@@ -50,6 +50,10 @@
       --theme-btn-text: #04140e;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--theme-bg);
       color: var(--theme-text);
@@ -239,7 +243,7 @@
       border: 1px solid var(--theme-line);
       border-radius: var(--theme-card-radius);
       padding: var(--sa-space-xl);
-      margin-bottom: var(--sa-space-2xl);
+      margin-bottom: var(--sa-space-xl);
     }
     .section-head {
       display: flex;
@@ -276,26 +280,228 @@
       text-decoration: none;
       color: inherit;
       transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
     }
     .quad-card:hover {
       border-color: var(--theme-accent);
       transform: translateY(-2px);
     }
+    .quad-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
     .quad-type-badge {
       font-size: 0.75rem;
       font-weight: bold;
       color: var(--theme-accent);
-      margin-bottom: 4px;
+    }
+    .quad-logic-tag {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text-muted);
     }
     .quad-gua-name {
       font-size: 1.15rem;
       font-weight: 700;
-      margin: 4px 0;
+      margin: 2px 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quad-gua-symbol {
+      font-size: 1.4rem;
+      color: var(--theme-accent);
+      line-height: 1;
     }
     .quad-gua-desc {
+      font-size: 0.82rem;
+      color: var(--theme-text-muted);
+      line-height: 1.55;
+      flex-grow: 1;
+    }
+    .quad-card-foot {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--theme-line);
+      font-size: 0.75rem;
+      color: var(--theme-accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 序卦承上启下导航导引条 */
+    .xugua-chain-box {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-lg) var(--sa-space-xl);
+      margin-bottom: var(--sa-space-xl);
+    }
+    .xugua-flow-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 768px) {
+      .xugua-flow-grid {
+        grid-template-columns: 1fr;
+      }
+      .xugua-connector-node {
+        display: none;
+      }
+    }
+    .xugua-node-card {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: 12px 16px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s;
+    }
+    .xugua-node-card:hover {
+      border-color: var(--theme-accent);
+      transform: translateY(-2px);
+    }
+    .xugua-node-label {
+      font-size: 0.72rem;
+      color: var(--theme-text-muted);
+      margin-bottom: 4px;
+    }
+    .xugua-node-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .xugua-node-reason {
       font-size: 0.8rem;
       color: var(--theme-text-muted);
       line-height: 1.5;
+    }
+    .xugua-connector-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--theme-text-faint);
+      font-size: 1.2rem;
+      padding: 0 4px;
+    }
+
+    /* 交互式爻变沙盒微应用 (Interactive Yao Sandbox) */
+    .yao-sandbox-section {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-xl);
+      margin-bottom: var(--sa-space-xl);
+    }
+    .sandbox-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .sandbox-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sandbox-interactive-yao-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sandbox-yao-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-sm);
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      color: inherit;
+    }
+    .sandbox-yao-btn:hover {
+      border-color: var(--theme-accent);
+      background: var(--theme-surface-raised);
+    }
+    .sandbox-yao-btn.is-changed {
+      border-color: var(--theme-active);
+      background: var(--theme-active-soft);
+    }
+    .sandbox-yao-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: 44px;
+      color: var(--theme-text-muted);
+    }
+    .sandbox-yao-visual {
+      font-family: var(--sa-font-mono);
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      color: var(--theme-accent);
+    }
+    .sandbox-yao-toggle-tip {
+      font-size: 0.72rem;
+      color: var(--theme-text-muted);
+    }
+    .sandbox-target-preview {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: 20px;
+    }
+    .sandbox-preview-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--theme-accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sandbox-result-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin: 4px 0 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sandbox-result-desc {
+      font-size: 0.85rem;
+      color: var(--theme-text-muted);
+      line-height: 1.6;
+    }
+    .sandbox-reset-btn {
+      font-size: 0.75rem;
+      color: var(--theme-text-muted);
+      background: none;
+      border: 1px solid var(--theme-line);
+      border-radius: 4px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+    .sandbox-reset-btn:hover {
+      color: var(--theme-text);
+      border-color: var(--theme-accent);
     }
 
     /* 六爻层析大卡片 */
@@ -328,6 +534,27 @@
       align-items: center;
       gap: 10px;
     }
+    .line-shiyi-badges {
+      display: flex;
+      gap: 6px;
+      margin-left: 8px;
+    }
+    .shiyi-tag {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--theme-line);
+      background: var(--theme-surface-raised);
+      color: var(--theme-text-muted);
+    }
+    .shiyi-tag.good {
+      border-color: rgba(0, 255, 163, 0.4);
+      color: var(--theme-accent);
+    }
+    .shiyi-tag.bad {
+      border-color: rgba(255, 158, 0, 0.4);
+      color: var(--theme-active);
+    }
     .line-symbol-mark {
       color: var(--theme-accent);
       font-family: var(--sa-font-mono);
@@ -359,80 +586,138 @@
       color: var(--theme-text);
     }
 
-    /* 底部相关阅读节点（打通路径 B 知识图谱） */
+    /* 底部相关阅读列表（按文章 List 布局呈现，方便从上到下线性阅读） */
     .knowledge-backlinks-section {
       background: var(--theme-surface);
       border: 1px solid var(--theme-line);
       border-radius: var(--theme-card-radius);
       padding: var(--sa-space-xl);
+      margin-top: var(--sa-space-2xl);
       margin-bottom: var(--sa-space-2xl);
     }
-    .backlink-tags-deck {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .backlink-card-item {
+    .backlink-article-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 14px 16px;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .backlink-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 20px;
       background: var(--theme-surface-raised);
       border: 1px solid var(--theme-line);
       border-radius: var(--sa-radius-md);
       color: var(--theme-text);
       text-decoration: none;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
-    .backlink-card-item:hover {
+    .backlink-list-item:hover {
       border-color: var(--theme-accent);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      background: rgba(0, 255, 163, 0.03);
+      transform: translateX(4px);
     }
-    .backlink-meta-row {
+    .backlink-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+    .backlink-item-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 0.75rem;
+      gap: 10px;
+    }
+    .backlink-cat-tag {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: rgba(0, 255, 163, 0.1);
+      border: 1px solid rgba(0, 255, 163, 0.3);
       color: var(--theme-accent);
+      white-space: nowrap;
     }
     .backlink-title {
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--theme-text);
     }
-    .backlink-card-item:hover .backlink-title {
+    .backlink-list-item:hover .backlink-title {
       color: var(--theme-accent);
     }
     .backlink-summary {
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       color: var(--theme-text-muted);
       line-height: 1.5;
     }
+    .backlink-action-col {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--theme-accent);
+      white-space: nowrap;
+      padding-left: 12px;
+      border-left: 1px solid var(--theme-line);
+    }
+    @media (max-width: 768px) {
+      .backlink-list-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .backlink-action-col {
+        border-left: none;
+        padding-left: 0;
+        align-self: flex-end;
+      }
+    }
 
-    /* 多维详解 Tab 切换控制栏与内容区 */
+    /* 多维详解 Tab 切换控制栏与内容区（吸顶粘性常驻设计） */
     .view-tab-deck {
       display: flex;
-      gap: 12px;
+      gap: 8px;
       margin-bottom: var(--sa-space-xl);
       border-bottom: 1px solid var(--theme-line);
-      padding-bottom: 8px;
+      padding: 10px 0;
+      position: sticky;
+      top: 65px; /* 吸附在 proto-navbar 下方 */
+      scroll-margin-top: 75px; /* 当 scrollIntoView 时避开顶部 65px 导航栏 */
+      z-index: 90;
+      background: rgba(10, 15, 13, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--sa-radius-md) var(--sa-radius-md) 0 0;
+      transition: all 0.2s ease;
+    }
+    /* 配合亮色/cyber-zen 主题背景色 */
+    [data-theme="cyber-zen"] .view-tab-deck {
+      background: rgba(244, 247, 245, 0.85);
     }
     .view-tab-item {
-      background: none;
-      border: none;
-      font-size: 1rem;
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
       font-weight: 600;
       color: var(--theme-text-muted);
       cursor: pointer;
       padding: 8px 16px;
       border-radius: var(--sa-radius-md);
       transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .view-tab-item:hover {
+      color: var(--theme-text);
+      background: var(--theme-surface-raised);
     }
     .view-tab-item.active {
       color: var(--theme-accent);
       background: var(--theme-accent-soft);
+      border-color: rgba(0, 255, 163, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 255, 163, 0.1);
     }
     .view-content-pane {
       display: none;
@@ -441,34 +726,47 @@
       display: block;
     }
 
-    /* 象义扩展与实战断卦网格 */
-    .data-fields-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    /* 象义扩展与实战断卦条目（改用纵向 List 布局，阅读舒适度更佳） */
+    .data-fields-list {
+      display: flex;
+      flex-direction: column;
       gap: 16px;
       margin-bottom: var(--sa-space-xl);
     }
-    .data-field-card {
+    .data-field-item {
       background: var(--theme-surface);
       border: 1px solid var(--theme-line);
       border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-lg);
+      padding: var(--sa-space-lg) var(--sa-space-xl);
+      transition: border-color 0.2s;
+    }
+    .data-field-item:hover {
+      border-color: rgba(0, 255, 163, 0.3);
     }
     .data-field-title {
-      font-size: 0.9rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: var(--theme-accent);
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .data-field-list {
+    .data-field-bullets {
       margin: 0;
-      padding-left: 18px;
-      font-size: 0.85rem;
-      color: var(--theme-text-muted);
-      line-height: 1.6;
+      padding-left: 20px;
+      font-size: 0.95rem;
+      color: var(--theme-text);
+      line-height: 1.8;
+    }
+    .data-field-bullets li {
+      margin-bottom: 6px;
+    }
+    .data-field-bullets li:last-child {
+      margin-bottom: 0;
+    }
+    .data-field-bullets strong {
+      color: var(--theme-accent);
     }
   </style>
 </head>
@@ -540,13 +838,188 @@
 
     <!-- 维度视图切换 Tab -->
     <div class="view-tab-deck">
-      <button class="view-tab-item active" id="btn-tab-lines" onclick="switchDetailTab('lines')">📜 六爻辞传与当代决策</button>
+      <button class="view-tab-item active" id="btn-tab-network" onclick="switchDetailTab('network')">🕸️ 四维卦变与动态演化</button>
+      <button class="view-tab-item" id="btn-tab-lines" onclick="switchDetailTab('lines')">📜 六爻辞传与当代决策</button>
       <button class="view-tab-item" id="btn-tab-aspects" onclick="switchDetailTab('aspects')">🧭 万物类象与断卦要诀 (实战字段)</button>
-      <button class="view-tab-item" id="btn-tab-network" onclick="switchDetailTab('network')">🕸️ 四维卦变拓扑网络</button>
     </div>
 
-    <!-- TAB 1: 六爻逐爻层析 -->
-    <div id="pane-lines" class="view-content-pane active">
+    <!-- TAB 1: 四维卦变拓扑网络（错综互变 + 演化沙盒） -->
+    <div id="pane-network" class="view-content-pane active">
+      
+      <!-- 1.1 四维关系卡片 -->
+      <div class="relation-quad-section">
+        <div class="section-head">
+          <h3 class="section-title">
+            <span>🕸️</span>
+            <span>四维卦变网络 · 空间多维视界</span>
+          </h3>
+          <span style="font-size:0.8rem; color:var(--theme-text-muted);">不仅看孤立一卦，更洞悉因果、镜鉴与潜藏张力</span>
+        </div>
+
+        <div class="quad-grid">
+          <!-- 综卦：泽火革 -->
+          <a href="gua-detail.html" class="quad-card">
+            <div class="quad-header-row">
+              <span class="quad-type-badge">☯ 综卦 · 因果相承</span>
+              <span class="quad-logic-tag">旋转 180° (覆卦)</span>
+            </div>
+            <div class="quad-gua-name">
+              <span>第 49 卦 · 泽火革</span>
+              <span class="quad-gua-symbol">䷰</span>
+            </div>
+            <div class="quad-gua-desc">
+              倒转视之即为革。革为打破陈规旧俗，鼎为确立新体制法度。「革去故，鼎取新」，不革不足以鼎。
+            </div>
+            <div class="quad-card-foot">
+              <span>研读伴生因果</span>
+              <span>查看 ➔</span>
+            </div>
+          </a>
+
+          <!-- 错卦：水雷屯 -->
+          <a href="gua-detail.html" class="quad-card">
+            <div class="quad-header-row">
+              <span class="quad-type-badge">🪞 错卦 · 阴阳对偶</span>
+              <span class="quad-logic-tag">六爻反相 (对卦)</span>
+            </div>
+            <div class="quad-gua-name">
+              <span>第 03 卦 · 水雷屯</span>
+              <span class="quad-gua-symbol">䷂</span>
+            </div>
+            <div class="quad-gua-desc">
+              六爻阴阳全反。屯卦为草创初期的艰难稚嫩，鼎卦为大功告成的化食正位。两相对照明得失，防于未然。
+            </div>
+            <div class="quad-card-foot">
+              <span>对照镜面底色</span>
+              <span>查看 ➔</span>
+            </div>
+          </a>
+
+          <!-- 互卦：泽天夬 -->
+          <a href="gua-detail.html" class="quad-card">
+            <div class="quad-header-row">
+              <span class="quad-type-badge">⚡ 互卦 · 核心动量</span>
+              <span class="quad-logic-tag">取二三四 / 三四五爻</span>
+            </div>
+            <div class="quad-gua-name">
+              <span>第 43 卦 · 泽天夬</span>
+              <span class="quad-gua-symbol">䷪</span>
+            </div>
+            <div class="quad-gua-desc">
+              内部深层基因。鼎卦之中潜藏着强烈的决断与破决意志，成鼎必须经历果断抉择，去伪存真。
+            </div>
+            <div class="quad-card-foot">
+              <span>剖析深层动机</span>
+              <span>查看 ➔</span>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 1.2 序卦因果链条 (承上启下) -->
+      <div class="xugua-chain-box">
+        <div class="section-head" style="margin-bottom:12px; padding-bottom:8px;">
+          <h3 class="section-title" style="font-size:1.1rem;">
+            <span>⛓️</span>
+            <span>序卦传因果链 · 事物演进的时空序列</span>
+          </h3>
+          <span style="font-size:0.75rem; color:var(--theme-text-muted);">《周易·序卦传》承前启后</span>
+        </div>
+        <div class="xugua-flow-grid">
+          <a href="gua-detail.html" class="xugua-node-card">
+            <div class="xugua-node-label">前承所自 · 第 49 卦</div>
+            <div class="xugua-node-name"><span>䷰</span> 泽火革 (革卦)</div>
+            <div class="xugua-node-reason">“革物者莫若鼎，故受之以鼎。”——破旧之后，万物归宿在于建章立制。</div>
+          </a>
+
+          <div class="xugua-connector-node">
+            <span>➔</span>
+            <span style="font-size:0.7rem; color:var(--theme-accent); margin-top:2px;">本卦：火风鼎</span>
+            <span>➔</span>
+          </div>
+
+          <a href="gua-detail.html" class="xugua-node-card">
+            <div class="xugua-node-label">后启所趋 · 第 51 卦</div>
+            <div class="xugua-node-name"><span>䷲</span> 震为雷 (震卦)</div>
+            <div class="xugua-node-reason">“主器者莫若长子，故受之以震。”——大器既成，须有继起者奋发掌舵、震动作为。</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 1.3 交互式爻变沙盒 (互动探索) -->
+      <div class="yao-sandbox-section">
+        <div class="section-head">
+          <h3 class="section-title">
+            <span>🧪</span>
+            <span>交互式爻变沙盒 · 探索之卦（变卦）</span>
+          </h3>
+          <button class="sandbox-reset-btn" onclick="resetSandbox()">重置变爻</button>
+        </div>
+        <div style="font-size:0.82rem; color:var(--theme-text-muted); margin-bottom:16px;">
+          点击任意爻线模拟“爻动”，即时观察阴阳互变，体悟“动则变，变则通”的易理推演：
+        </div>
+
+        <div class="sandbox-layout">
+          <!-- 左侧：爻线切换开关 -->
+          <div class="sandbox-interactive-yao-list" id="sandbox-yao-container">
+            <button class="sandbox-yao-btn" data-pos="6" onclick="toggleSandboxYao(6)">
+              <span class="sandbox-yao-tag">上九</span>
+              <span class="sandbox-yao-visual" id="sb-vis-6">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-toggle-tip" id="sb-tip-6">阳 (点击变阴)</span>
+            </button>
+            <button class="sandbox-yao-btn is-changed" data-pos="5" onclick="toggleSandboxYao(5)">
+              <span class="sandbox-yao-tag" style="color:var(--theme-active);">六五 ★</span>
+              <span class="sandbox-yao-visual" id="sb-vis-5" style="color:var(--theme-active);">⚊⚊ ⚊⚊</span>
+              <span class="sandbox-yao-toggle-tip" id="sb-tip-5" style="color:var(--theme-active);">已动 ➔ 阳</span>
+            </button>
+            <button class="sandbox-yao-btn" data-pos="4" onclick="toggleSandboxYao(4)">
+              <span class="sandbox-yao-tag">九四</span>
+              <span class="sandbox-yao-visual" id="sb-vis-4">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-toggle-tip" id="sb-tip-4">阳 (点击变阴)</span>
+            </button>
+            <button class="sandbox-yao-btn" data-pos="3" onclick="toggleSandboxYao(3)">
+              <span class="sandbox-yao-tag">九三</span>
+              <span class="sandbox-yao-visual" id="sb-vis-3">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-toggle-tip" id="sb-tip-3">阳 (点击变阴)</span>
+            </button>
+            <button class="sandbox-yao-btn" data-pos="2" onclick="toggleSandboxYao(2)">
+              <span class="sandbox-yao-tag">九二</span>
+              <span class="sandbox-yao-visual" id="sb-vis-2">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-toggle-tip" id="sb-tip-2">阳 (点击变阴)</span>
+            </button>
+            <button class="sandbox-yao-btn" data-pos="1" onclick="toggleSandboxYao(1)">
+              <span class="sandbox-yao-tag">初六</span>
+              <span class="sandbox-yao-visual" id="sb-vis-1">⚊⚊ ⚊⚊</span>
+              <span class="sandbox-yao-toggle-tip" id="sb-tip-1">阴 (点击变阳)</span>
+            </button>
+          </div>
+
+          <!-- 右侧：变卦演变与启示即时预览 -->
+          <div class="sandbox-target-preview">
+            <div class="sandbox-preview-title">
+              <span>衍化之卦 (变卦) 预览</span>
+              <span style="font-size:0.75rem; color:var(--theme-text-faint);">实时计算</span>
+            </div>
+            <div class="sandbox-result-name" id="sb-res-name">
+              <span style="font-size:1.6rem; color:var(--theme-accent);" id="sb-res-symbol">䷍</span>
+              <span id="sb-res-text">火风鼎 之 火天大有 (第 14 卦)</span>
+            </div>
+            <div class="sandbox-result-desc" id="sb-res-desc">
+              五爻变动（六五变九五，阴变为阳）：柔中之君转为刚健大中，上下五阳同心归附。从“立新制之鼎”跃升为“盛大丰足、受天休命之大有”。
+            </div>
+            <div style="margin-top:14px; display:flex; gap:12px;">
+              <a href="gua-detail.html" class="quad-card-foot" style="text-decoration:none; border:none; padding:0;" id="sb-res-link">
+                研读变卦火天大有详情 ➔
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: 六爻逐爻层析 -->
+    <div id="pane-lines" class="view-content-pane">
       <div class="lines-breakdown-section">
         <div class="section-head">
           <h3 class="section-title">
@@ -559,7 +1032,14 @@
         <!-- 上九 -->
         <div class="line-card">
           <div class="line-card-header">
-            <div class="line-card-title"><span class="line-symbol-mark">⚊</span> 上九爻 · 鼎之玉铉</div>
+            <div class="line-card-title">
+              <span class="line-symbol-mark">⚊</span> 上九爻 · 鼎之玉铉
+              <div class="line-shiyi-badges">
+                <span class="shiyi-tag bad">不当位(阳居阴)</span>
+                <span class="shiyi-tag">无应</span>
+                <span class="shiyi-tag good">居宗庙高位·刚柔相济</span>
+              </div>
+            </div>
             <span class="line-status-pill">阳爻 · 亢位大成</span>
           </div>
           <div class="line-ci-original">上九：鼎玉铉，大吉，无不利。</div>
@@ -571,6 +1051,11 @@
           <div class="line-card-header">
             <div class="line-card-title" style="color:var(--theme-active);">
               <span class="line-symbol-mark">⚋</span> 六五爻 · 黄耳金铉 (起卦策问动爻 ★)
+              <div class="line-shiyi-badges">
+                <span class="shiyi-tag good">当位(阴居阳君位而柔)</span>
+                <span class="shiyi-tag good">居中(上卦中位)</span>
+                <span class="shiyi-tag good">正应(与九二阴阳相应)</span>
+              </div>
             </div>
             <span class="line-status-pill" style="border-color:var(--theme-active); color:var(--theme-active);">君位 · 柔得中道</span>
           </div>
@@ -586,7 +1071,14 @@
         <!-- 九四 -->
         <div class="line-card">
           <div class="line-card-header">
-            <div class="line-card-title"><span class="line-symbol-mark">⚊</span> 九四爻 · 折足覆餗</div>
+            <div class="line-card-title">
+              <span class="line-symbol-mark">⚊</span> 九四爻 · 折足覆餗
+              <div class="line-shiyi-badges">
+                <span class="shiyi-tag bad">不当位(阳居阴)</span>
+                <span class="shiyi-tag bad">不中</span>
+                <span class="shiyi-tag">应初六(承载失衡)</span>
+              </div>
+            </div>
             <span class="line-status-pill">阳爻 · 险位过刚</span>
           </div>
           <div class="line-ci-original">九四：鼎折足，覆公餗，其形渥，凶。</div>
@@ -596,7 +1088,14 @@
         <!-- 初六 -->
         <div class="line-card">
           <div class="line-card-header">
-            <div class="line-card-title"><span class="line-symbol-mark">⚋</span> 初六爻 · 鼎颠趾</div>
+            <div class="line-card-title">
+              <span class="line-symbol-mark">⚋</span> 初六爻 · 鼎颠趾
+              <div class="line-shiyi-badges">
+                <span class="shiyi-tag bad">不当位(阴居初阳)</span>
+                <span class="shiyi-tag">正应九四</span>
+                <span class="shiyi-tag good">利出否·去垢纳新</span>
+              </div>
+            </div>
             <span class="line-status-pill">阴爻 · 潜龙初位</span>
           </div>
           <div class="line-ci-original">初六：鼎颠趾，利出否，得妾以其子，无咎。</div>
@@ -606,84 +1105,42 @@
       </div>
     </div>
 
-    <!-- TAB 2: 实战万物类象与断卦要诀（完整对齐 gua/03_64卦 模板规范与 packages/data 扩展字段） -->
+    <!-- TAB 3: 实战万物类象与断卦要诀（完整对齐 gua/03_64卦 模板规范与 packages/data 扩展字段，采用舒适的 List 纵向排版） -->
     <div id="pane-aspects" class="view-content-pane">
-      <div class="data-fields-grid">
-        <div class="data-field-card">
+      <div class="data-fields-list">
+        <div class="data-field-item">
           <div class="data-field-title">📌 卦义核心要点 (Markdown 基础库)</div>
-          <ul class="data-field-list">
+          <ul class="data-field-bullets">
             <li><strong>革故鼎新</strong>：旧制度彻底废除，新制度法度正位建立。</li>
             <li><strong>调和鼎鼐</strong>：木入火中化生食物，比喻调和多方利益、化解矛盾冲突。</li>
             <li><strong>正位凝命</strong>：稳固大局根基，确立不可撼动的威望与合法性。</li>
           </ul>
         </div>
 
-        <div class="data-field-card">
+        <div class="data-field-item">
           <div class="data-field-title">🌍 万物类象扩展 (全场景映射)</div>
-          <ul class="data-field-list">
+          <ul class="data-field-bullets">
             <li><strong>人物</strong>：创始人、首席改革官、法务长、德高望重之贤达。</li>
             <li><strong>事务</strong>：组织架构重组、重大换届选举、新商业模式奠基、公司上市。</li>
             <li><strong>身体/心理</strong>：脾胃运化、胸膈之火；心理处于渴望立信与立足之迫切状态。</li>
           </ul>
         </div>
 
-        <div class="data-field-card">
+        <div class="data-field-item">
           <div class="data-field-title">🎯 实战断卦提示 (决策参考)</div>
-          <ul class="data-field-list">
+          <ul class="data-field-bullets">
             <li><strong>问事业</strong>：大吉之象，宜建功立业、确立规章，但须防止九四“折足覆餗”之贪功冒进。</li>
             <li><strong>问合作</strong>：以柔克刚，彼此互补，木火相生，能成大事。</li>
             <li><strong>问动向</strong>：不宜轻举妄动频繁更迭，重在稳中求实、扎稳根基。</li>
           </ul>
         </div>
 
-        <div class="data-field-card">
+        <div class="data-field-item">
           <div class="data-field-title">⚠️ 常见理解误区 (避坑警示)</div>
-          <ul class="data-field-list">
+          <ul class="data-field-bullets">
             <li><strong>误区一</strong>：误以为鼎卦全是吉祥。九四爻即为著名凶兆，警示团队承担了远超承载力的指标。</li>
             <li><strong>误区二</strong>：将鼎卦等同于革命。革是打破（破旧），鼎是建设（立新），鼎卦重在建章立制与休养生息。</li>
           </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: 四维卦变拓扑网络（错综互变） -->
-    <div id="pane-network" class="view-content-pane">
-      <div class="relation-quad-section">
-        <div class="section-head">
-          <h3 class="section-title">
-            <span>🕸️</span>
-            <span>四维卦变网络 · 空间多维视界</span>
-          </h3>
-          <span style="font-size:0.8rem; color:var(--theme-text-muted);">不仅看孤立一卦，更洞悉因果、镜鉴与潜藏张力</span>
-        </div>
-
-        <div class="quad-grid">
-          <!-- 综卦：泽火革 -->
-          <a href="gua-detail.html" class="quad-card">
-            <div class="quad-type-badge">☯ 综卦 · 因果相承之伴生卦</div>
-            <div class="quad-gua-name">第 49 卦 · 泽火革 (䷰)</div>
-            <div class="quad-gua-desc">
-              倒转视之即为革。革为打破陈规旧俗，鼎为确立新体制法度。「革去故，鼎取新」，不革不足以鼎。
-            </div>
-          </a>
-
-          <!-- 错卦：水雷屯 -->
-          <a href="gua-detail.html" class="quad-card">
-            <div class="quad-type-badge">🪞 错卦 · 阴阳对偶之镜面</div>
-            <div class="quad-gua-name">第 03 卦 · 水雷屯 (䷂)</div>
-            <div class="quad-gua-desc">
-              六爻阴阳全反。屯卦为草创初期的艰难稚嫩，鼎卦为大功告成的化食正位。两相对照明得失。
-            </div>
-          </a>
-
-          <!-- 互卦：泽天夬 -->
-          <a href="gua-detail.html" class="quad-card">
-            <div class="quad-type-badge">⚡ 互卦 · 核心潜藏演变张力</div>
-            <div class="quad-gua-name">第 43 卦 · 泽天夬 (䷪)</div>
-            <div class="quad-gua-desc">
-              提取二三四/三四五爻为互卦。鼎卦之中潜藏着强烈的决断与破决意志，成鼎必须经历果断抉择。
-            </div>
-          </a>
         </div>
       </div>
     </div>
@@ -698,41 +1155,57 @@
         <span style="font-size:0.8rem; color:var(--theme-text-muted);">读懂本卦所需的背景知识与义理图谱</span>
       </div>
 
-      <div class="backlink-tags-deck">
-        <a href="learn.html" class="backlink-card-item">
-          <div class="backlink-meta-row">
-            <span>经卦象数 · 基础</span>
-            <span>查阅 ➔</span>
+      <div class="backlink-article-list">
+        <a href="learn.html" class="backlink-list-item">
+          <div class="backlink-item-main">
+            <div class="backlink-item-header">
+              <span class="backlink-cat-tag">经卦象数 · 基础</span>
+              <span class="backlink-title">离火 (☲) · 上卦自然象与文明之德</span>
+            </div>
+            <div class="backlink-summary">离为火、为日、为明。在鼎卦中代表文明、光明、烹饪之火与向上的向心力。</div>
           </div>
-          <div class="backlink-title">离火 (☲) · 上卦自然象与文明之德</div>
-          <div class="backlink-summary">离为火、为日、为明。在鼎卦中代表文明、光明、烹饪之火与向上的向心力。</div>
+          <div class="backlink-action-col">
+            <span>查阅导读 ➔</span>
+          </div>
         </a>
 
-        <a href="learn.html" class="backlink-card-item">
-          <div class="backlink-meta-row">
-            <span>经卦象数 · 基础</span>
-            <span>查阅 ➔</span>
+        <a href="learn.html" class="backlink-list-item">
+          <div class="backlink-item-main">
+            <div class="backlink-item-header">
+              <span class="backlink-cat-tag">经卦象数 · 基础</span>
+              <span class="backlink-title">巽风 (☴) · 下卦谦逊与顺风之木</span>
+            </div>
+            <div class="backlink-summary">巽为木、为风、为顺入。在鼎卦中象征薪柴入火、谦逊承载、深入肌理的渗透力。</div>
           </div>
-          <div class="backlink-title">巽风 (☴) · 下卦谦逊与顺风之木</div>
-          <div class="backlink-summary">巽为木、为风、为顺入。在鼎卦中象征薪柴入火、谦逊承载、深入肌理的渗透力。</div>
+          <div class="backlink-action-col">
+            <span>查阅导读 ➔</span>
+          </div>
         </a>
 
-        <a href="learn.html" class="backlink-card-item">
-          <div class="backlink-meta-row">
-            <span>五行义理 · 原理</span>
-            <span>查阅 ➔</span>
+        <a href="learn.html" class="backlink-list-item">
+          <div class="backlink-item-main">
+            <div class="backlink-item-header">
+              <span class="backlink-cat-tag">五行义理 · 原理</span>
+              <span class="backlink-title">木火通明 · 顺天休命的能量循环</span>
+            </div>
+            <div class="backlink-summary">木生火，木助火旺，鼎象生成；比喻政通人和、新政建立时物质资源对战略方向的全力支撑。</div>
           </div>
-          <div class="backlink-title">木火通明 · 顺天休命的能量循环</div>
-          <div class="backlink-summary">木生火，木助火旺，鼎象生成；比喻政通人和、新政建立时物质资源对战略方向的全力支撑。</div>
+          <div class="backlink-action-col">
+            <span>查阅导读 ➔</span>
+          </div>
         </a>
 
-        <a href="learn.html" class="backlink-card-item">
-          <div class="backlink-meta-row">
-            <span>卦序逻辑 · 经典</span>
-            <span>查阅 ➔</span>
+        <a href="learn.html" class="backlink-list-item">
+          <div class="backlink-item-main">
+            <div class="backlink-item-header">
+              <span class="backlink-cat-tag">卦序逻辑 · 经典</span>
+              <span class="backlink-title">文王序卦 · 为什么革卦之后必是鼎卦？</span>
+            </div>
+            <div class="backlink-summary">「革去故，鼎取新。」旧秩序破除之后，若不立新规立重器，天下必乱，故革后受之以鼎。</div>
           </div>
-          <div class="backlink-title">文王序卦 · 为什么革卦之后必是鼎卦？</div>
-          <div class="backlink-summary">「革去故，鼎取新。」旧秩序破除之后，若不立新规立重器，天下必乱，故革后受之以鼎。</div>
+          <div class="backlink-action-col">
+            <span>查阅导读 ➔</span>
+          </div>
         </a>
       </div>
     </div>
@@ -746,6 +1219,23 @@
     }
 
     function switchDetailTab(tabId) {
+      const currentActiveBtn = document.querySelector('.view-tab-item.active');
+      const isAlreadyActive = currentActiveBtn && currentActiveBtn.id === `btn-tab-${tabId}`;
+
+      // 特性：若已经处于当前 Tab，再次点击则平滑回到 Tab 顶部（吸顶处）
+      if (isAlreadyActive) {
+        const heroCard = document.querySelector('.hex-hero-card');
+        if (heroCard) {
+          // 目标位置即为 heroCard 的底部高度（加上间距），即 Tab 刚进入吸顶状态的绝对 Y 坐标
+          const targetY = heroCard.offsetTop + heroCard.offsetHeight;
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      // 切换到其他 Tab
       const tabs = ['lines', 'aspects', 'network'];
       tabs.forEach(t => {
         const btn = document.getElementById(`btn-tab-${t}`);
@@ -757,6 +1247,97 @@
       const activePane = document.getElementById(`pane-${tabId}`);
       if (activeBtn) activeBtn.classList.add('active');
       if (activePane) activePane.classList.add('active');
+
+      // 切换 Tab 时，若当前视口已经滚过了 Tab 吸附位置，贴心回正到 Tab 开头
+      const heroCard = document.querySelector('.hex-hero-card');
+      if (heroCard) {
+        const thresholdY = heroCard.offsetTop + heroCard.offsetHeight;
+        if (window.pageYOffset > thresholdY) {
+          window.scrollTo({ top: thresholdY, behavior: 'smooth' });
+        }
+      }
+    }
+
+    // 交互式爻变沙盒状态
+    // 火风鼎标准六爻 (初至上: 0, 1, 1, 1, 0, 1 -> 阴阳阳阳阴阳)
+    const baseLines = [0, 1, 1, 1, 0, 1]; // pos 1 to 6 (0:阴, 1:阳)
+    let currentChanged = [false, false, false, false, true, false]; // 默认五爻变
+
+    const sampleGuaDict = {
+      '111111': { id: 1, name: '乾为天', symbol: '䷀', desc: '纯阳刚健，群龙无首，元亨利贞。' },
+      '000000': { id: 2, name: '坤为地', symbol: '䷁', desc: '纯阴顺承，地道博厚，含弘光大。' },
+      '011101': { id: 50, name: '火风鼎 (本卦)', symbol: '䷱', desc: '木上有火，调和鼎鼐，革故立新，正位凝命。' },
+      '011111': { id: 14, name: '火天大有', symbol: '䷍', desc: '柔得尊位大中，上下应之，火在天上，顺天休命。' },
+      '011100': { id: 56, name: '火山旅', symbol: '䷷', desc: '山上有火，羁旅流离，亲寡智明，得中小亨。' },
+      '001101': { id: 18, name: '山风蛊', symbol: '䷑', desc: '风落山下，事久生弊，振疲起衰，终则有始。' },
+      '111010': { id: 49, name: '泽火革 (综卦)', symbol: '䷰', desc: '泽中有火，去旧从新，顺天应人，大亨以正。' },
+      '100010': { id: 3, name: '水雷屯 (错卦)', symbol: '䷂', desc: '云雷方屯，草创初启，万物萌生，屯而未发。' },
+    };
+
+    function toggleSandboxYao(pos) {
+      const idx = pos - 1;
+      currentChanged[idx] = !currentChanged[idx];
+      renderSandbox();
+    }
+
+    function resetSandbox() {
+      currentChanged = [false, false, false, false, false, false];
+      renderSandbox();
+    }
+
+    function renderSandbox() {
+      // 计算当前6爻形态
+      let currentPattern = '';
+      const changedIndices = [];
+      for (let i = 0; i < 6; i++) {
+        const val = currentChanged[i] ? (1 - baseLines[i]) : baseLines[i];
+        currentPattern += val;
+        if (currentChanged[i]) changedIndices.push(i + 1);
+
+        // 更新按钮DOM
+        const btn = document.querySelector(`.sandbox-yao-btn[data-pos="${i + 1}"]`);
+        const vis = document.getElementById(`sb-vis-${i + 1}`);
+        const tip = document.getElementById(`sb-tip-${i + 1}`);
+        if (!btn || !vis || !tip) continue;
+
+        if (currentChanged[i]) {
+          btn.classList.add('is-changed');
+          vis.style.color = 'var(--theme-active)';
+          vis.innerText = val === 1 ? '⚊⚊⚊⚊⚊' : '⚊⚊ ⚊⚊';
+          tip.style.color = 'var(--theme-active)';
+          tip.innerText = `动爻 ➔ 变${val === 1 ? '阳' : '阴'}`;
+        } else {
+          btn.classList.remove('is-changed');
+          vis.style.color = 'var(--theme-accent)';
+          vis.innerText = baseLines[i] === 1 ? '⚊⚊⚊⚊⚊' : '⚊⚊ ⚊⚊';
+          tip.style.color = 'var(--theme-text-muted)';
+          tip.innerText = baseLines[i] === 1 ? '阳 (点击变阴)' : '阴 (点击变阳)';
+        }
+      }
+
+      const resText = document.getElementById('sb-res-text');
+      const resSymbol = document.getElementById('sb-res-symbol');
+      const resDesc = document.getElementById('sb-res-desc');
+      const resLink = document.getElementById('sb-res-link');
+
+      if (changedIndices.length === 0) {
+        resSymbol.innerText = '䷱';
+        resText.innerText = '火风鼎 (六爻皆静 · 本卦自身)';
+        resDesc.innerText = '六爻无动爻，宜以本卦卦辞「元吉，亨」及彖象传为主旨，观其全貌，稳守正道。';
+        resLink.style.display = 'none';
+      } else {
+        const target = sampleGuaDict[currentPattern] || {
+          id: '?',
+          name: '演化之卦',
+          symbol: '䷀',
+          desc: `爻变位置：第 ${changedIndices.join('、')} 爻动。阴阳交感，格局移转。`
+        };
+        resSymbol.innerText = target.symbol;
+        resText.innerText = `火风鼎 之 ${target.name} (第 ${target.id} 卦)`;
+        resDesc.innerText = `动爻 [${changedIndices.map(p => ['初','二','三','四','五','上'][p-1] + '爻').join('、')}] 发生阴阳逆转。${target.desc}`;
+        resLink.style.display = 'inline-flex';
+        resLink.innerText = `研读变卦 ${target.name} 详情 ➔`;
+      }
     }
 
     (function init() {
@@ -764,6 +1345,7 @@
         const saved = localStorage.getItem('hlw_prototype_theme');
         if (saved) switchTheme(saved);
       } catch(e) {}
+      renderSandbox();
     })();
   </script>
 </body>
