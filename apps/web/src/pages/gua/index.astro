@@ -98,6 +98,29 @@ summaries.forEach((s) => {
     matrix[rIdx][cIdx] = dataMap.get(s.id)!;
   }
 });
+
+// 前端搜索数据：全部卦的完整字段 + 六爻位（注入 define:vars）
+const searchSeed = Array.from(dataMap.values()).map((g) => ({
+  id: g.id,
+  slug: g.slug,
+  name: g.name,
+  fullName: g.fullName,
+  upper: g.upper,
+  lower: g.lower,
+  upperNature: g.upperNature,
+  lowerNature: g.lowerNature,
+  keywords: g.keywords || [],
+  palace: g.palace,
+  wuxing: g.wuxing,
+  shi: g.shi,
+  ying: g.ying,
+  xiaoXi: g.xiaoXi,
+  isChun: g.isChun,
+  isYouHun: g.isYouHun,
+  isGuiHun: g.isGuiHun,
+  bits: bitsMap.get(g.id) || []
+}));
+const searchSeedJson = JSON.stringify(searchSeed);
 ---
 
 <Layout title="六十四卦多维速查 | 周易六十四卦多重视角检索">
@@ -124,10 +147,9 @@ summaries.forEach((s) => {
           />
         </div>
 
-        <label class="advanced-toggle-label">
+        <label class="advanced-toggle-label" id="advSwitchLabel">
           <input type="checkbox" id="advanced-toggle-checkbox" />
-          <span class="toggle-custom-box"></span>
-          <span class="toggle-label-text">显示进阶象数 (世应/辟卦/五行)</span>
+          <span class="toggle-label-text">显示进阶象数 (世应·八纯·游归·辟卦)</span>
         </label>
       </div>
     </header>
@@ -195,6 +217,9 @@ summaries.forEach((s) => {
 
     {/* 视图内容容器 */}
     <main class="lens-main-views-wrapper">
+      {/* 搜索结果平铺直达视图 */}
+      <section class="flat-search-grid" id="view-search-results"></section>
+
       {/* 视图一：文王卦序 32 对偶流 */}
       <section class="lens-view-section active" id="view-wenwang">
         <GuaxugeBanner />
@@ -214,16 +239,19 @@ summaries.forEach((s) => {
   </div>
 </Layout>
 
-<script is:inline>
+<script is:inline define:vars={{ searchSeedJson }}>
   document.addEventListener("DOMContentLoaded", () => {
     let currentLens = "wenwang";
     let activeSongPairs = null;
+    const hexagramsData = JSON.parse(searchSeedJson);
 
     const tabBtns = document.querySelectorAll(".lens-tab-btn");
     const subPanes = document.querySelectorAll(".sub-controls-pane");
     const viewSections = document.querySelectorAll(".lens-view-section");
     const advCheckbox = document.getElementById("advanced-toggle-checkbox");
     const searchInput = document.getElementById("gua-search-input");
+    const searchResultsView = document.getElementById("view-search-results");
+    const subControlsBar = document.querySelector(".lens-sub-controls-bar");
     const pairsContainer = document.getElementById("pairs-grid-container");
     const songBanner = document.getElementById("guaxuge-banner");
     const songChunks = document.querySelectorAll(".song-chunk");
@@ -250,8 +278,11 @@ summaries.forEach((s) => {
     });
 
     // 2. 进阶象数开关
+    const advSwitchLabel = document.getElementById("advSwitchLabel");
     advCheckbox?.addEventListener("change", (e) => {
-      document.body.classList.toggle("show-advanced", e.target.checked);
+      const checked = e.target.checked;
+      document.body.classList.toggle("show-advanced", checked);
+      advSwitchLabel?.classList.toggle("checked", checked);
     });
 
     // 3. 文王序二级筛选
@@ -370,30 +401,106 @@ summaries.forEach((s) => {
     function applySearch() {
       const q = (searchInput?.value || "").trim().toLowerCase();
 
-      if (currentLens === "wenwang") {
+      // 当搜索框有输入时，切换到平铺直达搜索结果网格；无输入时恢复当前透镜视图
+      if (q) {
+        // 隐藏子控制条和常规三视图
+        if (subControlsBar) subControlsBar.style.display = "none";
+        viewSections.forEach((s) => s.classList.remove("active"));
+        if (searchResultsView) {
+          searchResultsView.style.display = "grid";
+          searchResultsView.innerHTML = "";
+
+          const matched = hexagramsData.filter((g) => {
+            const idStr = String(g.id);
+            return (
+              g.name.toLowerCase().includes(q) ||
+              g.fullName.toLowerCase().includes(q) ||
+              g.slug.toLowerCase().includes(q) ||
+              idStr === q ||
+              `#${idStr}` === q ||
+              `第${idStr}卦`.includes(q) ||
+              (g.keywords && g.keywords.some((k) => k.toLowerCase().includes(q))) ||
+              g.palace.toLowerCase().includes(q) ||
+              g.wuxing.toLowerCase().includes(q) ||
+              g.upperNature.toLowerCase().includes(q) ||
+              g.lowerNature.toLowerCase().includes(q) ||
+              g.upper.toLowerCase().includes(q) ||
+              g.lower.toLowerCase().includes(q)
+            );
+          });
+
+          if (matched.length === 0) {
+            searchResultsView.innerHTML = `
+              <div class="search-empty-state">
+                <div class="search-empty-icon">🔍</div>
+                <div class="search-empty-title">未找到与 “<strong>${q}</strong>” 相关的卦象</div>
+                <div class="search-empty-hint">支持输入卦名（如 泰）、全称（地天泰）、拼音 slug（tai）、卦序（#11 或 11）、五行、宫位或关键词检索</div>
+              </div>
+            `;
+            return;
+          }
+
+          matched.forEach((g) => {
+            const card = document.createElement("a");
+            card.href = `/gua/${g.slug}`;
+            card.className = "flat-search-card";
+            card.innerHTML = `
+              <div class="flat-card-figure">
+                ${renderHexagramVisual(g.bits, g.shi)}
+              </div>
+              <div class="flat-card-info">
+                <div class="flat-card-meta">
+                  <span class="flat-card-no">#${String(g.id).padStart(2, "0")}</span>
+                  <span class="flat-card-palace">${g.palace} · ${g.wuxing}</span>
+                  ${g.xiaoXi ? `<span class="flat-card-badge xiaoxi">${g.xiaoXi}</span>` : ""}
+                  ${g.isChun ? `<span class="flat-card-badge chun">八纯</span>` : ""}
+                  ${g.isYouHun ? `<span class="flat-card-badge youhun">游魂</span>` : ""}
+                  ${g.isGuiHun ? `<span class="flat-card-badge guihun">归魂</span>` : ""}
+                </div>
+                <div class="flat-card-title">${g.fullName} <span class="flat-card-name">(${g.name})</span></div>
+                <div class="flat-card-nature">${g.upperNature}${g.lowerNature} (${g.upper}${g.lower}) · 世${g.shi} 应${g.ying}</div>
+                ${g.keywords && g.keywords.length ? `<div class="flat-card-keys">${g.keywords.join(" · ")}</div>` : ""}
+              </div>
+            `;
+            searchResultsView.appendChild(card);
+          });
+        }
+      } else {
+        // 无搜索关键词：恢复当前大类视图及子控制栏
+        if (subControlsBar) subControlsBar.style.display = "";
+        if (searchResultsView) {
+          searchResultsView.style.display = "none";
+          searchResultsView.innerHTML = "";
+        }
+        viewSections.forEach((s) => {
+          s.classList.toggle("active", s.id === `view-${currentLens}`);
+        });
+
+        // 还原文王视图的卡片筛选状态
         const boxes = document.querySelectorAll(".pair-card-box");
         boxes.forEach((b) => {
-          const txt = (b.getAttribute("data-search-text") || "").toLowerCase();
-          const g1 = b.getAttribute("data-g1-id");
-          const g2 = b.getAttribute("data-g2-id");
-          const match = !q || txt.includes(q) || q === `#${g1}` || q === `#${g2}`;
-          b.style.display = match ? "" : "none";
-        });
-      } else if (currentLens === "palace") {
-        const cards = document.querySelectorAll(".palace-step-card");
-        cards.forEach((c) => {
-          const txt = (c.getAttribute("data-search-text") || "").toLowerCase();
-          const match = !q || txt.includes(q);
-          c.style.display = match ? "" : "none";
-        });
-      } else if (currentLens === "matrix") {
-        const cells = document.querySelectorAll(".matrix-cell");
-        cells.forEach((c) => {
-          const txt = (c.getAttribute("data-search-text") || "").toLowerCase();
-          const match = !q || txt.includes(q);
-          c.style.opacity = match ? "1" : "0.2";
+          b.style.display = "";
         });
       }
+    }
+
+    // 辅助渲染卦象六爻线条（阳爻单段、阴爻双段、世爻强调）
+    function renderHexagramVisual(bits, shiYao = null) {
+      // bits: [初爻, 2爻, 3爻, 4爻, 5爻, 上爻] (从初爻到上爻)
+      // 展示上自上而下：上爻在最上面，初爻在最下面
+      const reversed = [...bits].map((bit, idx) => ({ bit, pos: idx + 1 })).reverse();
+      let html = '<div class="hex-visual-mini">';
+      reversed.forEach((item) => {
+        const isShi = shiYao === item.pos;
+        const shiClass = isShi ? "h-line-shi" : "";
+        if (item.bit === 1) {
+          html += `<div class="h-line ${shiClass}"><span class="solid"></span></div>`;
+        } else {
+          html += `<div class="h-line broken ${shiClass}"><span></span><span></span></div>`;
+        }
+      });
+      html += "</div>";
+      return html;
     }
 
     searchInput?.addEventListener("input", applySearch);
@@ -448,48 +555,71 @@ summaries.forEach((s) => {
 
   .search-icon {
     position: absolute;
-    left: 12px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
     color: var(--theme-text-faint);
+    font-size: 0.95rem;
     pointer-events: none;
   }
 
   .lens-search-input {
     width: 100%;
-    padding: 8px 12px 8px 36px;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px 0 40px;
     border-radius: 8px;
     border: 1px solid var(--theme-line);
     background: var(--theme-surface-subtle);
     color: var(--theme-text);
     font-family: inherit;
-    font-size: 0.86rem;
+    font-size: 0.9rem;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .lens-search-input:focus {
     border-color: var(--theme-accent);
+    box-shadow: 0 0 0 2px var(--theme-accent-soft);
   }
 
   .advanced-toggle-label {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     cursor: pointer;
     user-select: none;
-    font-size: 0.82rem;
-    color: var(--theme-text-muted);
-    padding: 6px 12px;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px;
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: 8px;
+    font-size: 0.88rem;
+    color: var(--theme-text-muted);
+    white-space: nowrap;
     transition: all 0.2s;
   }
 
   .advanced-toggle-label:hover {
     border-color: var(--theme-accent);
     color: var(--theme-text);
+  }
+
+  .advanced-toggle-label input[type="checkbox"] {
+    accent-color: var(--theme-accent);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .advanced-toggle-label:has(input:checked),
+  .advanced-toggle-label.checked {
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+    font-weight: 600;
   }
 
   /* 第一行大类视图 Tab */
@@ -608,6 +738,180 @@ summaries.forEach((s) => {
     display: block;
   }
 
+  /* 平铺搜索结果网格 */
+  .flat-search-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    padding: 10px 0 40px;
+  }
+
+  .flat-search-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .flat-search-card:hover {
+    border-color: var(--theme-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  /* 迷你卦形图样式 */
+  :global(.hex-visual-mini) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 32px;
+    flex-shrink: 0;
+  }
+
+  :global(.hex-visual-mini .h-line) {
+    height: 4px;
+    display: flex;
+    gap: 4px;
+  }
+
+  :global(.hex-visual-mini .h-line span) {
+    background: var(--theme-text);
+    border-radius: 2px;
+    height: 100%;
+    flex: 1;
+    opacity: 0.85;
+  }
+
+  :global(.hex-visual-mini .h-line.broken span) {
+    flex: 1;
+  }
+
+  :global(.hex-visual-mini .h-line.solid span) {
+    width: 100%;
+  }
+
+  :global(.hex-visual-mini .h-line.h-line-shi span) {
+    background: var(--theme-accent);
+    opacity: 1;
+  }
+
+  .flat-card-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .flat-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .flat-card-no {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .flat-card-palace {
+    font-size: 0.75rem;
+    color: var(--theme-text-faint);
+  }
+
+  .flat-card-badge {
+    font-size: 0.7rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+
+  .flat-card-badge.xiaoxi {
+    background: rgba(184, 115, 51, 0.15);
+    color: var(--theme-accent);
+  }
+
+  .flat-card-badge.chun {
+    background: rgba(43, 114, 186, 0.15);
+    color: #2b72ba;
+  }
+
+  .flat-card-badge.youhun {
+    background: rgba(142, 68, 173, 0.15);
+    color: #8e44ad;
+  }
+
+  .flat-card-badge.guihun {
+    background: rgba(39, 174, 96, 0.15);
+    color: #27ae60;
+  }
+
+  .flat-card-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--theme-text);
+    margin-bottom: 2px;
+  }
+
+  .flat-card-name {
+    font-size: 0.85rem;
+    color: var(--theme-text-muted);
+    font-weight: normal;
+  }
+
+  .flat-card-nature {
+    font-size: 0.78rem;
+    color: var(--theme-text-muted);
+    margin-bottom: 4px;
+  }
+
+  .flat-card-keys {
+    font-size: 0.74rem;
+    color: var(--theme-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--theme-surface-subtle);
+    border: 1px dashed var(--theme-line);
+    border-radius: 12px;
+    margin: 20px 0;
+  }
+
+  .search-empty-icon {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  .search-empty-title {
+    font-size: 1rem;
+    color: var(--theme-text);
+    margin-bottom: 8px;
+  }
+
+  .search-empty-hint {
+    font-size: 0.82rem;
+    color: var(--theme-text-faint);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
   @media (max-width: 768px) {
     .gua-index-container {
       padding: 0 12px;
@@ -615,6 +919,11 @@ summaries.forEach((s) => {
     .control-console-box {
       flex-direction: column;
       align-items: stretch;
+      gap: 12px;
+    }
+    .advanced-toggle-label {
+      min-height: var(--sa-tap-target, 44px);
+      justify-content: center;
     }
   }
 </style>
