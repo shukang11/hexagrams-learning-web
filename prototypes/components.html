@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="zen-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -183,12 +183,28 @@
       gap: var(--sa-hf-gap);
       width: var(--sa-hf-w);
     }
-    .sa-hf--lg { --sa-hf-w: 288px; --sa-hf-gap: 8px; --sa-hf-h: 12px; --sa-hf-yin-gap: 16px; --sa-hf-pos-w: 40px; }
-    .sa-hf--md { --sa-hf-w: 240px; --sa-hf-gap: 7px; --sa-hf-h: 11px; --sa-hf-yin-gap: 15px; --sa-hf-pos-w: 36px; }
-    .sa-hf--sm { --sa-hf-w: 168px; --sa-hf-gap: 5px; --sa-hf-h: 10px; --sa-hf-yin-gap: 10px; --sa-hf-pos-w: 34px; }
+    .sa-hf--lg { --sa-hf-w: 288px; --sa-hf-gap: 8px; --sa-hf-h: 12px; --sa-hf-yin-gap: 16px; --sa-hf-pos-w: 48px; }
+    .sa-hf--md { --sa-hf-w: 240px; --sa-hf-gap: 7px; --sa-hf-h: 11px; --sa-hf-yin-gap: 15px; --sa-hf-pos-w: 44px; }
+    .sa-hf--sm { --sa-hf-w: 168px; --sa-hf-gap: 5px; --sa-hf-h: 10px; --sa-hf-yin-gap: 10px; --sa-hf-pos-w: 38px; }
 
-    .sa-hf__line { display: flex; align-items: center; gap: var(--sa-space-2); min-height: var(--sa-hf-h); }
-    .sa-hf__pos { width: var(--sa-hf-pos-w); text-align: right; font-family: var(--sa-font-sans); font-size: var(--sa-text-meta); color: var(--sa-muted); flex: 0 0 auto; }
+    .sa-hf__line {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      min-height: var(--sa-hf-h);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .sa-hf__pos {
+      width: var(--sa-hf-pos-w);
+      text-align: right;
+      font-family: var(--sa-font-sans);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      flex: 0 0 auto;
+      white-space: nowrap;
+      line-height: 1;
+    }
     .sa-hf__shape { flex: 1 1 auto; display: flex; align-items: center; min-height: var(--sa-hf-h); }
     .sa-hf--yang .sa-hf__shape { }
     .sa-hf__seg { height: var(--sa-hf-h); border-radius: 3px; background: var(--sa-text); flex: 1 1 40%; }
@@ -241,9 +257,13 @@
       border-radius: var(--sa-radius-md); background: var(--sa-surface); color: var(--sa-text);
       font: inherit; font-size: var(--sa-text-label); font-family: var(--sa-font-sans);
     }
-    /* 动爻不“只靠颜色”：在位标后加“动”字诀 */
+    .sw-sandbox__actions {
+      width: 100%;
+      margin-top: var(--sa-space-2);
+    }
+    /* 动爻不“只靠颜色”：在位标后加“动”字诀，严格单行不折行以保障高度不变 */
     .sa-hf__line.is-moving .sa-hf__pos::after {
-      content: "·动"; font-weight: 700;
+      content: "·动"; font-weight: 700; color: var(--sa-accent); white-space: nowrap;
     }
     .sw-sandbox__result { display: flex; flex-wrap: wrap; gap: var(--sa-space-6); align-items: stretch; justify-content: center; }
     .sw-sandbox__side { display: flex; flex-direction: column; align-items: center; gap: var(--sa-space-2); text-align: center; }
@@ -269,6 +289,502 @@
 
     .sw-confirm { max-width: 480px; border-color: rgba(160, 48, 48, 0.38) !important; }
     .sw-confirm .sw-caption { color: var(--sa-danger); font-weight: 600; }
+
+    /* —— 答题组件 (Quiz Components) 样式 —— */
+    /*
+      答题组件内的卦象片段（爻线）默认以 .sa-hf / .sa-hf--* 容器提供
+      --sa-hf-* 变量；答题板里没有该容器，故在此就近补一份基础值，
+      避免 --sa-hf-h 解析失败导致爻线高度塌陷（不可见）。
+    */
+    .sa-quiz-card {
+      --sa-hf-h: 11px;
+      --sa-hf-gap: 7px;
+      --sa-hf-yin-gap: 15px;
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-5);
+      position: relative;
+      margin-bottom: var(--sa-space-5);
+    }
+    /* 爻线在答题板里必须吃满可用宽度，不再写死 140px */
+    .sa-quiz-card .sa-hf__shape { width: 100%; }
+    .sa-quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sa-space-3);
+      margin-bottom: var(--sa-space-3);
+    }
+    .sa-quiz-stem {
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-heading);
+      color: var(--sa-text);
+      line-height: 1.6;
+      margin: 0 0 var(--sa-space-4);
+    }
+    .sa-quiz-prompt {
+      font-family: var(--sa-font-sans);
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      margin-top: calc(-1 * var(--sa-space-2));
+      margin-bottom: var(--sa-space-4);
+    }
+    /* 选项网格：窄屏单列，宽屏两列（minmax 用百分比下限，避免小屏溢出） */
+    .sa-quiz-options {
+      display: grid;
+      gap: var(--sa-space-3);
+      grid-template-columns: 1fr;
+      margin-bottom: var(--sa-space-4);
+    }
+    @media (min-width: 560px) {
+      .sa-quiz-options { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    }
+    .sa-quiz-option {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      min-height: var(--sa-tap-target);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-surface);
+      color: var(--sa-text);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--sa-font-sans);
+      font-size: var(--sa-text-copy);
+      transition: all 0.15s ease;
+      user-select: none;
+      width: 100%;
+    }
+    .sa-quiz-option:hover:not(:disabled) {
+      border-color: var(--sa-accent);
+      background: var(--sa-bg-soft);
+      transform: translateY(-1px);
+    }
+    .sa-quiz-option.is-selected {
+      border-color: var(--sa-accent);
+      background: var(--sa-bg-soft);
+      box-shadow: 0 0 0 1px var(--sa-accent);
+      font-weight: 600;
+      color: var(--sa-accent);
+    }
+    /* 选中不只靠颜色：键位圆环同步填充 */
+    .sa-quiz-option.is-selected::after {
+      content: "已选";
+      margin-left: auto;
+      font-size: var(--sa-text-meta);
+      font-weight: 600;
+      color: var(--sa-accent);
+      flex-shrink: 0;
+    }
+    .sa-quiz-option.is-correct::after { content: "✓ 正确"; color: var(--sa-ok); }
+    .sa-quiz-option.is-wrong::after { content: "✕ 误选"; color: var(--sa-danger); }
+    .sa-quiz-option.is-correct {
+      border-color: var(--sa-ok) !important;
+      background: rgba(47, 111, 79, 0.08) !important;
+      color: var(--sa-ok) !important;
+      box-shadow: 0 0 0 1px var(--sa-ok);
+    }
+    .sa-quiz-option.is-wrong {
+      border-color: var(--sa-danger) !important;
+      background: rgba(160, 48, 48, 0.08) !important;
+      color: var(--sa-danger) !important;
+      box-shadow: 0 0 0 1px var(--sa-danger);
+    }
+    .sa-quiz-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--sa-line);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sa-muted);
+      flex-shrink: 0;
+    }
+    .sa-quiz-option.is-selected .sa-quiz-key {
+      border-color: var(--sa-accent);
+      color: var(--sa-accent);
+    }
+    .sa-quiz-option.is-correct .sa-quiz-key {
+      border-color: var(--sa-ok);
+      background: var(--sa-ok);
+      color: #fff;
+    }
+    .sa-quiz-option.is-wrong .sa-quiz-key {
+      border-color: var(--sa-danger);
+      background: var(--sa-danger);
+      color: #fff;
+    }
+    /* 爻位点击标定题 YaoPin
+       边界要求：每一行都是独立可点的“卡”，与板底、与相邻行都留出明确界线。 */
+    .sa-yaopin-board {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-2);
+      max-width: 420px;
+      margin: 0 auto var(--sa-space-4);
+      background: var(--sa-bg-soft);
+      padding: var(--sa-space-4);
+      border-radius: var(--sa-radius-md);
+      border: 1px solid var(--sa-line);
+    }
+    .sa-yaopin-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      min-height: var(--sa-tap-target);
+      padding: var(--sa-space-2) var(--sa-space-3);
+      border-radius: var(--sa-radius-sm);
+      border: 1px solid var(--sa-line);
+      background: var(--sa-surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sa-yaopin-row:hover:not(:disabled) {
+      border-color: var(--sa-accent);
+      background: var(--sa-bg);
+    }
+    .sa-yaopin-row.is-selected {
+      border-color: var(--sa-accent);
+      background: var(--sa-bg);
+      box-shadow: 0 0 0 1px var(--sa-accent);
+    }
+    .sa-yaopin-row.is-correct {
+      background: rgba(47, 111, 79, 0.08);
+      border-color: var(--sa-ok);
+      box-shadow: 0 0 0 1px var(--sa-ok);
+    }
+    .sa-yaopin-row.is-wrong {
+      background: rgba(160, 48, 48, 0.08);
+      border-color: var(--sa-danger);
+      box-shadow: 0 0 0 1px var(--sa-danger);
+    }
+    .sa-yaopin-pos {
+      width: 44px;
+      flex: 0 0 auto;
+      font-size: var(--sa-text-meta);
+      font-family: var(--sa-font-sans);
+      color: var(--sa-muted);
+      font-weight: 600;
+    }
+    .sa-yaopin-line {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    /* 判定标记独立成列，避免与爻线抢宽度造成行高参差 */
+    .sa-yaopin-tag {
+      flex: 0 0 auto;
+      min-width: 8.5em;
+      font-size: var(--sa-text-meta);
+      color: var(--sa-accent);
+      font-weight: 600;
+      text-align: right;
+    }
+    .sa-yaopin-row.is-correct .sa-yaopin-tag { color: var(--sa-ok); }
+    .sa-yaopin-row.is-wrong .sa-yaopin-tag { color: var(--sa-danger); }
+
+    /* 拼卦/翻转答题手势交互 GuaAssembler
+       槽位 = 左侧位名 + 中间爻线 + 右侧状态；整行可点，触点 ≥ 44px。 */
+    .sa-assembler-board {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--sa-space-2);
+      padding: var(--sa-space-4);
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      margin-bottom: var(--sa-space-4);
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .sa-assembler-slot {
+      width: 100%;
+      min-height: var(--sa-tap-target);
+      display: grid;
+      grid-template-columns: 3.5em 1fr 4.5em;
+      align-items: center;
+      gap: var(--sa-space-3);
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: var(--sa-space-2) var(--sa-space-3);
+      font-family: var(--sa-font-sans);
+      text-align: left;
+      color: var(--sa-text);
+    }
+    .sa-assembler-slot:hover {
+      border-color: var(--sa-accent);
+      background: var(--sa-bg);
+    }
+    .sa-assembler-slot:active {
+      background: var(--sa-bg-soft);
+    }
+    /* 阴阳分量对比：整体左右两块，色块 + 位名 + 状态字三重表达 */
+    .sa-assembler-slot[data-val="yin"] { background: var(--sa-bg); }
+    .sa-assembler-slot .sa-slot-tip {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .sa-assembler-slot[data-val="yin"] .sa-slot-tip { color: var(--sa-accent); font-weight: 600; }
+    /* 判定结果只用边框着色，不改动爻线本身的语义色 */
+    .sa-assembler-slot.is-correct { border-color: var(--sa-ok); }
+    .sa-assembler-slot.is-wrong { border-color: var(--sa-danger); }
+
+    /* 判题解析折叠框 Explanation Drawer */
+    .sa-quiz-exp {
+      margin-top: var(--sa-space-4);
+      padding: var(--sa-space-4);
+      border-radius: var(--sa-radius-sm);
+      border-left: 3px solid var(--sa-line);
+      background: var(--sa-bg-soft);
+      font-size: var(--sa-text-copy);
+      line-height: 1.7;
+    }
+    .sa-quiz-exp.is-ok {
+      border-left-color: var(--sa-ok);
+      background: rgba(47, 111, 79, 0.05);
+    }
+    .sa-quiz-exp.is-err {
+      border-left-color: var(--sa-danger);
+      background: rgba(160, 48, 48, 0.05);
+    }
+    .sa-quiz-exp-title {
+      font-family: var(--sa-font-serif);
+      font-weight: 700;
+      margin-bottom: var(--sa-space-2);
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+    }
+    .sa-quiz-exp-title.is-correct { color: var(--sa-ok); }
+    .sa-quiz-exp-title.is-wrong { color: var(--sa-danger); }
+    /* 行内提示：替代 alert()，就地说明且不阻断交互 */
+    .sa-quiz-hint {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      margin: var(--sa-space-2) 0 0;
+      font-size: var(--sa-text-meta);
+      color: var(--sa-danger);
+      font-weight: 500;
+    }
+    .sa-quiz-hint[hidden] { display: none; }
+
+    /* 题型四：连线配对题样式 (MatchMatrix)
+       两列等高网格 + 中间连线轨道；已配对行显示实线连接。
+       左右对应行等高：采用 subgrid (降级 auto-rows: 1fr)，确保左1与右1、左2与右2高度完全对齐。 */
+    .sa-match-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, auto);
+      column-gap: var(--sa-space-6);
+      row-gap: var(--sa-space-2);
+      margin: var(--sa-space-3) 0;
+    }
+    /* 连线画布：绝对定位铺满，只做视觉，不吃点击 */
+    .sa-match-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .sa-match-lines .sa-match-line {
+      stroke: var(--sa-ok);
+      stroke-width: 2;
+      stroke-linecap: round;
+      fill: none;
+    }
+    .sa-match-lines .sa-match-line.is-pending {
+      stroke: var(--sa-accent);
+      stroke-dasharray: 6 5;
+    }
+    .sa-match-col {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      gap: var(--sa-space-2);
+      align-content: stretch;
+    }
+    @supports not (grid-template-rows: subgrid) {
+      .sa-match-col {
+        grid-auto-rows: 1fr;
+      }
+    }
+    .sa-match-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-2);
+      min-height: var(--sa-tap-target);
+      padding: var(--sa-space-2) var(--sa-space-4);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-surface);
+      cursor: pointer;
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-copy);
+      transition: all 0.15s ease;
+      user-select: none;
+      text-align: left;
+    }
+    .sa-match-item:hover {
+      border-color: var(--sa-accent);
+    }
+    .sa-match-item.is-active {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent-soft);
+      color: var(--sa-accent);
+      font-weight: 600;
+      box-shadow: 0 0 0 1px var(--sa-accent);
+    }
+    .sa-match-item.is-matched {
+      border-color: var(--sa-ok);
+      background: rgba(47, 111, 79, 0.08);
+      color: var(--sa-ok);
+      cursor: default;
+    }
+    /* 状态不只靠颜色：配上对序号角标 */
+    .sa-match-item.is-matched::after {
+      content: "✓";
+      font-family: var(--sa-font-sans);
+      font-weight: 700;
+      flex-shrink: 0;
+      color: var(--sa-ok);
+    }
+    .sa-match-item.is-wrong {
+      border-color: var(--sa-danger);
+      background: rgba(160, 48, 48, 0.08);
+    }
+    .sa-match-item.is-wrong::after {
+      content: "✕";
+      font-family: var(--sa-font-sans);
+      font-weight: 700;
+      flex-shrink: 0;
+      color: var(--sa-danger);
+    }
+    /* 吸附点：两列靠中间一侧留出连线起止位 */
+    .sa-match-col--left .sa-match-item { position: relative; }
+    .sa-match-col--left .sa-match-item::before,
+    .sa-match-col--right .sa-match-item::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      margin-top: -3.5px;
+      border-radius: 50%;
+      border: 1px solid var(--sa-line);
+      background: var(--sa-surface);
+    }
+    .sa-match-col--left .sa-match-item::before { right: -4px; }
+    .sa-match-col--right .sa-match-item::before { left: -4px; }
+    .sa-match-item.is-matched::before { border-color: var(--sa-ok); background: var(--sa-ok); }
+    .sa-match-item.is-active::before { border-color: var(--sa-accent); background: var(--sa-accent); }
+
+    /* 窄屏：两列改为上下两段，连线退化为序号配对提示 */
+    @media (max-width: 560px) {
+      .sa-match-grid { grid-template-columns: 1fr; row-gap: var(--sa-space-3); }
+      .sa-match-lines { display: none; }
+      .sa-match-col--left .sa-match-item::before,
+      .sa-match-col--right .sa-match-item::before { display: none; }
+    }
+
+    /* 题型五：卦变推演题样式 (GuaTransformLab)
+       原卦 / 操作 / 变卦 三段等宽对齐，两侧卡等高不再参差。 */
+    .sa-transform-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--sa-space-3);
+      align-items: stretch;
+      margin: var(--sa-space-3) 0;
+      padding: var(--sa-space-3);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      background: var(--sa-bg-soft);
+    }
+    .sa-transform-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: var(--sa-space-2);
+      padding: var(--sa-space-4) var(--sa-space-3);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-surface);
+      min-width: 0;
+    }
+    .sa-transform-side.is-flipped {
+      border-color: var(--sa-ok);
+      background: rgba(47, 111, 79, 0.06);
+    }
+    /* 卦符与问号统一居中、统一定高与字号档位，确保翻转前后卡片与素材视觉居中且高度稳定 */
+    .sa-transform-glyph {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 3.2rem;
+      font-family: var(--sa-font-serif);
+      font-size: 2.8rem;
+      line-height: 1;
+      text-align: center;
+      color: var(--sa-text);
+      transition: transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      transform-origin: 50% 50%;
+    }
+    .sa-transform-glyph.is-flipping { transform: rotate(180deg); }
+    .sa-transform-side.is-flipped .sa-transform-glyph { color: var(--sa-ok); }
+    .sa-transform-meta {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      min-height: var(--sa-text-meta);
+    }
+    .sa-transform-ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-2);
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 窄屏：推演三段纵排，箭头转为竖向提示，两卡仍等宽 */
+    @media (max-width: 640px) {
+      .sa-transform-box {
+        grid-template-columns: 1fr;
+      }
+      .sa-transform-ctrl { padding: var(--sa-space-1) 0; }
+    }
+
+    /* —— 答题区移动端收紧（≤640px）—— */
+    @media (max-width: 640px) {
+      .sa-quiz-card { padding: var(--sa-space-4); }
+      .sa-quiz-header { flex-wrap: wrap; }
+      .sa-quiz-stem { font-size: var(--sa-text-copy); }
+      .sa-quiz-options { grid-template-columns: 1fr; }
+      .sa-yaopin-board,
+      .sa-assembler-board { max-width: 100%; }
+      .sa-yaopin-pos { width: 2.6em; }
+      .sa-yaopin-tag { min-width: 0; }
+      .sa-assembler-slot { grid-template-columns: 2.6em 1fr 3.6em; gap: var(--sa-space-2); }
+      .sa-quiz-card .sw-cluster { gap: var(--sa-space-3); }
+      .sa-quiz-card .sw-cluster .sa-btn { flex: 1 1 100%; }
+    }
 
     /* —— 右上角明暗模式切换按钮 —— */
     .sw-header-row {
@@ -340,7 +856,7 @@
         </div>
       </div>
 
-      <!-- Tablist（同源结构与 a11y）：key 固定为 tokens / base / domain / feedback，供 hash 深链 -->
+      <!-- Tablist（同源结构与 a11y）：key 固定为 tokens / base / domain / quiz / feedback，供 hash 深链 -->
       <div class="sa-tabs" role="tablist" id="sw-tablist" aria-label="设计系统分区">
         <button class="sa-tab-item is-active" role="tab" id="tab-tokens" aria-controls="panel-tokens" aria-selected="true" data-tab="tokens">
           1 · 视觉基准 <span aria-hidden="true">Tokens</span>
@@ -351,8 +867,11 @@
         <button class="sa-tab-item" role="tab" id="tab-domain" aria-controls="panel-domain" aria-selected="false" data-tab="domain">
           3 · 六爻核心 <span aria-hidden="true">Domain</span>
         </button>
+        <button class="sa-tab-item" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" data-tab="quiz">
+          4 · 研习题库 <span aria-hidden="true">Quiz UI</span>
+        </button>
         <button class="sa-tab-item" role="tab" id="tab-feedback" aria-controls="panel-feedback" aria-selected="false" data-tab="feedback">
-          4 · 反馈状态 <span aria-hidden="true">Feedback</span>
+          5 · 反馈状态 <span aria-hidden="true">Feedback</span>
         </button>
       </div>
 
@@ -455,6 +974,12 @@
               <button class="sa-btn sa-btn--secondary" disabled>次要（不可用）</button>
               <button class="sa-btn sa-btn--ghost" disabled>虚框（不可用）</button>
               <button class="sa-btn sa-btn--danger" disabled>清空（不可用）</button>
+            </div>
+            <div class="sw-cap" style="margin-top: var(--sa-space-3);">按钮组封装 · sa-btn-group（§8 标准间距 16px · 杜绝拥挤紧贴）</div>
+            <div class="sa-btn-group" style="margin-top: var(--sa-space-2);">
+              <button class="sa-btn sa-btn--primary">主操作 · 确定起卦</button>
+              <button class="sa-btn sa-btn--secondary">次要 · 暂存草稿</button>
+              <button class="sa-btn sa-btn--ghost">取消放弃</button>
             </div>
           </div>
         </article>
@@ -646,7 +1171,7 @@
                   <option value="7" selected>7 · 少阳</option>
                   <option value="6">6 · 老阴 · 动</option>
                 </select></div>
-                <div class="sw-sandbox__actions" style="display:flex; gap: var(--sa-space-3); align-items:center; margin-top: var(--sa-space-2);">
+                <div class="sa-btn-group sw-sandbox__actions">
                   <button class="sa-btn sa-btn--primary" id="sbRandom">掷一枚虚拟铜钱</button>
                   <button class="sa-btn sa-btn--secondary" id="sbReset">复位到演示值</button>
                 </div>
@@ -661,7 +1186,283 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- TAB 4 · 反馈状态 (Feedback & States)                             -->
+      <!-- TAB 4 · 研习题库 (Quiz & Practice)                               -->
+      <!-- ================================================================ -->
+      <section class="sa-tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <article class="sw-block">
+          <h2 class="sw-block-title">题型一 · 象数图文选择题 <small>QuizChoice · 基础卦象认读与五行对应</small></h2>
+          <p class="sw-kicker">经典单选/多选题交互卡片，支持网格排布。选项点击即时反馈选中、正确（竹青）、错误（朱砂红）状态，并可展开易理速记解析。</p>
+          
+          <div class="sa-quiz-card" id="demo-quiz-choice">
+            <div class="sa-quiz-header">
+              <span class="sa-badge">八卦基础 · 单选</span>
+              <span class="sw-status">难度：★☆☆</span>
+            </div>
+            <h3 class="sa-quiz-stem">八卦中，“离”卦所对应的自然物象与五行属性是什么？</h3>
+            <p class="sa-quiz-prompt" id="hint-choice">请选择一项最准确的描述：</p>
+
+            <div class="sa-quiz-options" role="radiogroup" aria-label="选项列表">
+              <button type="button" class="sa-quiz-option" data-quiz-opt="A">
+                <span class="sa-quiz-key">A</span>
+                <span>☲ 火 · 属火（离中虚）</span>
+              </button>
+              <button type="button" class="sa-quiz-option" data-quiz-opt="B">
+                <span class="sa-quiz-key">B</span>
+                <span>☵ 水 · 属水（坎中满）</span>
+              </button>
+              <button type="button" class="sa-quiz-option" data-quiz-opt="C">
+                <span class="sa-quiz-key">C</span>
+                <span>☳ 雷 · 属木（震仰盂）</span>
+              </button>
+              <button type="button" class="sa-quiz-option" data-quiz-opt="D">
+                <span class="sa-quiz-key">D</span>
+                <span>☴ 风 · 属木（巽下断）</span>
+              </button>
+            </div>
+
+            <div class="sw-cluster" style="margin-top: var(--sa-space-3); margin-bottom: 0;">
+              <button type="button" class="sa-btn sa-btn--primary" id="btn-submit-choice">提交答案</button>
+              <button type="button" class="sa-btn sa-btn--ghost" id="btn-reset-choice">重置题目</button>
+            </div>
+
+            <!-- 解析抽屉（默认隐藏，判题后展开） -->
+            <div class="sa-quiz-exp" id="exp-choice" style="display: none;">
+              <div class="sa-quiz-exp-title" id="exp-choice-title">
+                <span>解析说明</span>
+              </div>
+              <p style="margin: 0 0 var(--sa-space-2);"><strong>【速记口诀】</strong> 乾三连，坤六断，震仰盂，艮覆碗，离中虚，坎中满，兑上缺，巽下断。</p>
+              <p style="margin: 0; color: var(--sa-muted);"><strong>【易理】</strong> 离为日、为火、为电，在五行中属火，方位在正南（后天八卦），卦形上下皆阳爻，中纳一阴爻，故称“离中虚”。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">题型二 · 爻位标定题 <small>YaoPin · 世应/六亲/动爻目标爻位判定</small></h2>
+          <p class="sw-kicker">六爻空间位置认知核心组件。学员直接点击对应爻线进行标定选择，考察世应寻宫、伏神爻位或动爻辨识。</p>
+
+          <div class="sa-quiz-card" id="demo-quiz-yaopin">
+            <div class="sa-quiz-header">
+              <span class="sa-badge">寻宫世应 · 爻位标定</span>
+              <span class="sw-status">难度：★★☆</span>
+            </div>
+            <h3 class="sa-quiz-stem">根据八宫卦世应口诀，“天风姤”卦的一世卦特性，其【世爻】应当标在第几爻？</h3>
+            <p class="sa-quiz-prompt">请直接点击下方六爻图中你认为是世爻的行：</p>
+            <p class="sa-quiz-hint" id="hint-yaopin" role="status" hidden></p>
+
+            <div class="sa-yaopin-board" role="radiogroup" aria-label="爻位选择">
+              <div class="sa-yaopin-row" data-pos="6" role="radio" aria-checked="false">
+                <span class="sa-yaopin-pos">上爻</span>
+                <div class="sa-yaopin-line"><div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div></div>
+                <span class="sa-yaopin-tag" data-tag-pos="6"></span>
+              </div>
+              <div class="sa-yaopin-row" data-pos="5" role="radio" aria-checked="false">
+                <span class="sa-yaopin-pos">五爻</span>
+                <div class="sa-yaopin-line"><div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div></div>
+                <span class="sa-yaopin-tag" data-tag-pos="5"></span>
+              </div>
+              <div class="sa-yaopin-row" data-pos="4" role="radio" aria-checked="false">
+                <span class="sa-yaopin-pos">四爻</span>
+                <div class="sa-yaopin-line"><div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div></div>
+                <span class="sa-yaopin-tag" data-tag-pos="4"></span>
+              </div>
+              <div class="sa-yaopin-row" data-pos="3" role="radio" aria-checked="false">
+                <span class="sa-yaopin-pos">三爻</span>
+                <div class="sa-yaopin-line"><div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div></div>
+                <span class="sa-yaopin-tag" data-tag-pos="3"></span>
+              </div>
+              <div class="sa-yaopin-row" data-pos="2" role="radio" aria-checked="false">
+                <span class="sa-yaopin-pos">二爻</span>
+                <div class="sa-yaopin-line"><div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div></div>
+                <span class="sa-yaopin-tag" data-tag-pos="2"></span>
+              </div>
+              <div class="sa-yaopin-row" data-pos="1" role="radio" aria-checked="false">
+                <span class="sa-yaopin-pos">初爻</span>
+                <div class="sa-yaopin-line"><div class="sa-hf__shape"><span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span></div></div>
+                <span class="sa-yaopin-tag" data-tag-pos="1"></span>
+              </div>
+            </div>
+
+            <div class="sw-cluster" style="margin-top: var(--sa-space-3); margin-bottom: 0;">
+              <button type="button" class="sa-btn sa-btn--primary" id="btn-submit-yaopin">判定爻位</button>
+              <button type="button" class="sa-btn sa-btn--ghost" id="btn-reset-yaopin">重置</button>
+            </div>
+
+            <div class="sa-quiz-exp" id="exp-yaopin" style="display: none;">
+              <div class="sa-quiz-exp-title" id="exp-yaopin-title">
+                <span>解析说明</span>
+              </div>
+              <p style="margin: 0 0 var(--sa-space-2);"><strong>【世应歌诀】</strong> 天同二世天变五，地同四世地变初。本宫六世三世异，人同游魂人变归。</p>
+              <p style="margin: 0; color: var(--sa-muted);"><strong>【易理】</strong> 姤卦为乾宫一世卦，乾为天（全阳），初爻变为阴爻，故为一世卦，世爻在“初爻”，相应地应爻相隔两爻在“四爻”。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">题型三 · 画卦与拼爻交互题 <small>GuaAssembler · 从初爻到上爻亲手排卦</small></h2>
+          <p class="sw-kicker">互动式手动画卦。点击每个爻位插槽，可以在“少阳（—）”与“少阴（- -）”之间循环切换。考验学员由下而上的真实排盘手感。</p>
+
+          <div class="sa-quiz-card" id="demo-quiz-assembler">
+            <div class="sa-quiz-header">
+              <span class="sa-badge">重卦排布 · 交互排爻</span>
+              <span class="sw-status">目标：雷地豫卦</span>
+            </div>
+            <h3 class="sa-quiz-stem">请点击各爻位，将其排成【雷地豫】（上震下坤）的卦象：</h3>
+            <p class="sa-quiz-prompt">提示：点击任意爻位可切换阳爻与阴爻（默认为全阳）。</p>
+            <p class="sa-quiz-hint" id="hint-assembler" role="status" hidden></p>
+
+            <div class="sa-assembler-board" aria-label="排爻看板">
+              <!-- 上爻到初爻 -->
+              <div class="sa-assembler-slot" data-slot="6" data-val="yang" role="checkbox" aria-checked="false" aria-label="上爻，当前阳爻" tabindex="0">
+                <span class="sa-yaopin-pos">上爻</span>
+                <div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div>
+                <span class="sa-slot-tip">阳爻</span>
+              </div>
+              <div class="sa-assembler-slot" data-slot="5" data-val="yang" role="checkbox" aria-checked="false" aria-label="五爻，当前阳爻" tabindex="0">
+                <span class="sa-yaopin-pos">五爻</span>
+                <div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div>
+                <span class="sa-slot-tip">阳爻</span>
+              </div>
+              <div class="sa-assembler-slot" data-slot="4" data-val="yang" role="checkbox" aria-checked="false" aria-label="四爻，当前阳爻" tabindex="0">
+                <span class="sa-yaopin-pos">四爻</span>
+                <div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div>
+                <span class="sa-slot-tip">阳爻</span>
+              </div>
+              <div class="sa-assembler-slot" data-slot="3" data-val="yang" role="checkbox" aria-checked="false" aria-label="三爻，当前阳爻" tabindex="0">
+                <span class="sa-yaopin-pos">三爻</span>
+                <div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div>
+                <span class="sa-slot-tip">阳爻</span>
+              </div>
+              <div class="sa-assembler-slot" data-slot="2" data-val="yang" role="checkbox" aria-checked="false" aria-label="二爻，当前阳爻" tabindex="0">
+                <span class="sa-yaopin-pos">二爻</span>
+                <div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div>
+                <span class="sa-slot-tip">阳爻</span>
+              </div>
+              <div class="sa-assembler-slot" data-slot="1" data-val="yang" role="checkbox" aria-checked="false" aria-label="初爻，当前阳爻" tabindex="0">
+                <span class="sa-yaopin-pos">初爻</span>
+                <div class="sa-hf__shape"><span class="sa-hf__seg sa-hf__seg--full"></span></div>
+                <span class="sa-slot-tip">阳爻</span>
+              </div>
+            </div>
+
+            <div class="sw-cluster" style="margin-top: var(--sa-space-3); margin-bottom: 0;">
+              <button type="button" class="sa-btn sa-btn--primary" id="btn-submit-assembler">核对卦象</button>
+              <button type="button" class="sa-btn sa-btn--ghost" id="btn-reset-assembler">重设为初始</button>
+            </div>
+
+            <div class="sa-quiz-exp" id="exp-assembler" style="display: none;">
+              <div class="sa-quiz-exp-title" id="exp-assembler-title">
+                <span>解析说明</span>
+              </div>
+              <p style="margin: 0 0 var(--sa-space-2);"><strong>【豫卦卦象】</strong> 上卦为震（☳ 阴阴阳），下卦为坤（☷ 阴阴阴）。自下而上爻象依次为：初六(阴)、六二(阴)、六三(阴)、九四(阳)、六五(阴)、上六(阴)。</p>
+              <p style="margin: 0; color: var(--sa-muted);"><strong>【易理】</strong> 雷出于地，阳气振动，万物欣欣向荣，故名“豫”。全卦唯有九四一阳爻居尊位之下，众阴宗之，为一阳统五阴之卦。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">题型四 · 八卦与五行配对连线题 <small>MatchMatrix · 象数属性配对</small></h2>
+          <p class="sw-kicker">点击左侧八卦卡片，再点击右侧对应的五行/自然物象进行成对消除或高亮配对。适合速记练习与记忆巩固。</p>
+
+          <div class="sa-quiz-card" id="demo-quiz-match">
+            <div class="sa-quiz-header">
+              <span class="sa-badge">象数配对 · 交互连线</span>
+              <span class="sw-status" id="match-status-text">进度：0 / 3 对已配对</span>
+            </div>
+            <h3 class="sa-quiz-stem">请将下列八卦与它们在《说卦传》中的自然物象一一配对：</h3>
+            <p class="sa-quiz-prompt">提示：先在左列点选一个卦，再在右列点选对应的物象。</p>
+            <p class="sa-quiz-hint" id="hint-match" role="status" hidden></p>
+
+            <div class="sa-match-grid" id="match-grid">
+              <svg class="sa-match-lines" id="match-lines" aria-hidden="true"></svg>
+              <div class="sa-match-col sa-match-col--left" id="match-col-left">
+                <div class="sa-match-item" data-id="qian" data-side="left">☰ 乾卦 <span class="sa-badge sa-badge--accent">天</span></div>
+                <div class="sa-match-item" data-id="kan" data-side="left">☵ 坎卦 <span class="sa-badge sa-badge--accent">水</span></div>
+                <div class="sa-match-item" data-id="gen" data-side="left">☶ 艮卦 <span class="sa-badge sa-badge--accent">山</span></div>
+              </div>
+              <div class="sa-match-col sa-match-col--right" id="match-col-right">
+                <div class="sa-match-item" data-id="kan" data-side="right">云雨 / 沟渎 / 水险</div>
+                <div class="sa-match-item" data-id="gen" data-side="right">安止 / 径路 / 高山</div>
+                <div class="sa-match-item" data-id="qian" data-side="right">健动 / 刚健 / 苍天</div>
+              </div>
+            </div>
+
+            <div class="sw-cluster" style="margin-top: var(--sa-space-3); margin-bottom: 0;">
+              <button type="button" class="sa-btn sa-btn--ghost" id="btn-reset-match">重置配对</button>
+            </div>
+
+            <div class="sa-quiz-exp" id="exp-match" style="display: none;">
+              <div class="sa-quiz-exp-title is-correct">
+                <span>✓ 配对全部完成！</span>
+              </div>
+              <p style="margin: 0 0 var(--sa-space-2);"><strong>【说卦传象数】</strong> 乾为天、为圆、为君、为父；坎为水、为沟渎、为隐伏、为弓轮；艮为山、为径路、为小石、为门阙。</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="sw-block">
+          <h2 class="sw-block-title">题型五 · 卦变推演题 <small>GuaTransformLab · 错卦与综卦推演</small></h2>
+          <p class="sw-kicker">错卦（阴阳全反）、综卦（上下颠倒 180°）。点击变卦操作按钮，观察卦象演变，并输入或选择变形后的重卦名称。</p>
+
+          <div class="sa-quiz-card" id="demo-quiz-transform">
+            <div class="sa-quiz-header">
+              <span class="sa-badge">卦变拓扑 · 综卦推演</span>
+              <span class="sw-status">难度：★★★</span>
+            </div>
+            <h3 class="sa-quiz-stem">求【水雷屯】（䷂）的【综卦】（颠倒上下翻转180度）是哪一卦？</h3>
+            <p class="sa-quiz-prompt">你可以点击下方的【综卦翻转】按钮直观观察翻转过程：</p>
+            <p class="sa-quiz-hint" id="hint-transform" role="status" hidden></p>
+
+            <div class="sa-transform-box">
+              <div class="sa-transform-side">
+                <span class="sa-badge">原卦 · 水雷屯 ䷂</span>
+                <div class="sa-transform-glyph" id="transform-source-glyph">䷂</div>
+                <div class="sa-transform-meta">上坎 ☵ · 下震 ☳</div>
+              </div>
+              <div class="sa-transform-ctrl">
+                <button type="button" class="sa-btn sa-btn--secondary" id="btn-toggle-transform">
+                  ⇄ 综卦翻转
+                </button>
+              </div>
+              <div class="sa-transform-side" id="transform-target-side">
+                <span class="sa-badge sa-badge--accent" id="transform-target-title">翻转结果</span>
+                <div class="sa-transform-glyph" id="transform-shape-display">？</div>
+                <div class="sa-transform-meta" id="transform-tip-display">点击按钮查看</div>
+              </div>
+            </div>
+
+            <div class="sa-quiz-options" role="radiogroup" aria-label="推演结果选择" style="margin-top:var(--sa-space-3);">
+              <button type="button" class="sa-quiz-option" data-transform-opt="meng">
+                <span class="sa-quiz-key">A</span>
+                <span>山水蒙 ䷃（上艮下坎）</span>
+              </button>
+              <button type="button" class="sa-quiz-option" data-transform-opt="ding">
+                <span class="sa-quiz-key">B</span>
+                <span>火风鼎 ䷱（上离下巽）</span>
+              </button>
+              <button type="button" class="sa-quiz-option" data-transform-opt="jian">
+                <span class="sa-quiz-key">C</span>
+                <span>水山蹇 ䷦（上坎下艮）</span>
+              </button>
+            </div>
+
+            <div class="sw-cluster" style="margin-top: var(--sa-space-3); margin-bottom: 0;">
+              <button type="button" class="sa-btn sa-btn--primary" id="btn-submit-transform">提交推演</button>
+              <button type="button" class="sa-btn sa-btn--ghost" id="btn-reset-transform">重置</button>
+            </div>
+
+            <div class="sa-quiz-exp" id="exp-transform" style="display: none;">
+              <div class="sa-quiz-exp-title" id="exp-transform-title">
+                <span>解析说明</span>
+              </div>
+              <p style="margin: 0 0 var(--sa-space-2);"><strong>【屯蒙相综】</strong> 水雷屯（䷂）初九为阳、六二至五阴、上六阴。将其上下翻转180度后，初爻变成上爻，得到上艮下坎之【山水蒙】（䷃）。</p>
+              <p style="margin: 0; color: var(--sa-muted);"><strong>【易理】</strong> 《杂卦传》云：“屯见而不失其居，蒙杂而著”。屯为物之初生，蒙为物之稚昧，二者互为覆卦（综卦），一体两面。</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 5 · 反馈状态 (Feedback & States)                             -->
       <!-- ================================================================ -->
       <section class="sa-tab-panel" id="panel-feedback" role="tabpanel" aria-labelledby="tab-feedback" hidden>
         <article class="sw-block">
@@ -773,7 +1574,7 @@
       const tablist = document.getElementById('sw-tablist');
       const tabs = Array.from(tablist.querySelectorAll('.sa-tab-item'));
       const panels = Array.from(document.querySelectorAll('.sa-tab-panel'));
-      const VALID = ['tokens', 'base', 'domain', 'feedback'];
+      const VALID = ['tokens', 'base', 'domain', 'quiz', 'feedback'];
 
       function activate(key, writeHash = true) {
         tabs.forEach((t) => {
@@ -915,6 +1716,467 @@
 
       // 初始绘
       rerender();
+    })();
+
+    /* ============================================================
+       研习题库 (Quiz & Practice) 原型组件交互脚本
+       ============================================================ */
+    (function () {
+      /* 就地提示：取代 alert()，不阻断交互。 */
+      function bindHint(id) {
+        var el = document.getElementById(id);
+        return {
+          show: function (msg) {
+            if (!el) return;
+            el.textContent = msg;
+            el.hidden = false;
+          },
+          clear: function () {
+            if (!el) return;
+            el.textContent = '';
+            el.hidden = true;
+          }
+        };
+      }
+
+      // 1. 象数图文选择题 (QuizChoice)
+      var choiceCard = document.getElementById('demo-quiz-choice');
+      if (choiceCard) {
+        var choiceHint = bindHint('hint-choice');
+        var options = Array.from(choiceCard.querySelectorAll('.sa-quiz-option'));
+        var submitBtn = document.getElementById('btn-submit-choice');
+        var resetBtn = document.getElementById('btn-reset-choice');
+        var expBox = document.getElementById('exp-choice');
+        var expTitle = document.getElementById('exp-choice-title');
+        var selectedVal = null;
+        var CORRECT_VAL = 'A';
+
+        options.forEach(function (opt) {
+          opt.addEventListener('click', function () {
+            // 如果已提交且在看解析，允许重选前清除结果态
+            options.forEach(function (o) { o.classList.remove('is-selected'); });
+            this.classList.add('is-selected');
+            selectedVal = this.getAttribute('data-quiz-opt');
+          });
+        });
+
+        submitBtn.addEventListener('click', function () {
+          if (!selectedVal) {
+            choiceHint.show('请先选择一个答案选项');
+            return;
+          }
+          choiceHint.clear();
+          expBox.style.display = 'block';
+          options.forEach(function (opt) {
+            var val = opt.getAttribute('data-quiz-opt');
+            opt.classList.remove('is-correct', 'is-wrong');
+            if (val === CORRECT_VAL) {
+              opt.classList.add('is-correct');
+            } else if (val === selectedVal) {
+              opt.classList.add('is-wrong');
+            }
+          });
+
+          if (selectedVal === CORRECT_VAL) {
+            expTitle.className = 'sa-quiz-exp-title is-correct';
+            expTitle.innerHTML = '<span>✓ 回答正确 · 易理解析</span>';
+          } else {
+            expTitle.className = 'sa-quiz-exp-title is-wrong';
+            expTitle.innerHTML = '<span>✕ 回答有误 · 正确答案为 A · 易理解析</span>';
+          }
+        });
+
+        resetBtn.addEventListener('click', function () {
+          selectedVal = null;
+          choiceHint.clear();
+          options.forEach(function (opt) {
+            opt.classList.remove('is-selected', 'is-correct', 'is-wrong');
+          });
+          expBox.style.display = 'none';
+        });
+      }
+
+      // 2. 爻位标定题 (YaoPin)
+      var yaopinCard = document.getElementById('demo-quiz-yaopin');
+      if (yaopinCard) {
+        var yaopinHint = bindHint('hint-yaopin');
+        var rows = Array.from(yaopinCard.querySelectorAll('.sa-yaopin-row'));
+        var submitBtn = document.getElementById('btn-submit-yaopin');
+        var resetBtn = document.getElementById('btn-reset-yaopin');
+        var expBox = document.getElementById('exp-yaopin');
+        var expTitle = document.getElementById('exp-yaopin-title');
+        var selectedPos = null;
+        var CORRECT_POS = '1'; // 初爻为世爻
+
+        rows.forEach(function (row) {
+          row.addEventListener('click', function () {
+            rows.forEach(function (r) {
+              r.classList.remove('is-selected');
+              r.setAttribute('aria-checked', 'false');
+              var tag = r.querySelector('.sa-yaopin-tag');
+              if (tag) tag.textContent = '';
+            });
+            this.classList.add('is-selected');
+            this.setAttribute('aria-checked', 'true');
+            selectedPos = this.getAttribute('data-pos');
+            var tag = this.querySelector('.sa-yaopin-tag');
+            if (tag) tag.textContent = '标定为世爻';
+          });
+        });
+
+        submitBtn.addEventListener('click', function () {
+          if (!selectedPos) {
+            yaopinHint.show('请先在六爻图中点击一行标定世爻');
+            return;
+          }
+          yaopinHint.clear();
+          expBox.style.display = 'block';
+          rows.forEach(function (r) {
+            r.classList.remove('is-correct', 'is-wrong');
+            var p = r.getAttribute('data-pos');
+            var tag = r.querySelector('.sa-yaopin-tag');
+            if (p === CORRECT_POS) {
+              r.classList.add('is-correct');
+              if (tag) tag.textContent = '正确：一世卦世爻在初';
+            } else if (p === selectedPos) {
+              r.classList.add('is-wrong');
+              if (tag) tag.textContent = '误标';
+            }
+          });
+
+          if (selectedPos === CORRECT_POS) {
+            expTitle.className = 'sa-quiz-exp-title is-correct';
+            expTitle.innerHTML = '<span>✓ 标定正确 · 姤卦世爻居初爻</span>';
+          } else {
+            expTitle.className = 'sa-quiz-exp-title is-wrong';
+            expTitle.innerHTML = '<span>✕ 标定错误 · 正确世爻在初爻</span>';
+          }
+        });
+
+        resetBtn.addEventListener('click', function () {
+          selectedPos = null;
+          yaopinHint.clear();
+          rows.forEach(function (r) {
+            r.classList.remove('is-selected', 'is-correct', 'is-wrong');
+            r.setAttribute('aria-checked', 'false');
+            var tag = r.querySelector('.sa-yaopin-tag');
+            if (tag) tag.textContent = '';
+          });
+          expBox.style.display = 'none';
+        });
+      }
+
+      // 3. 画卦与拼爻交互题 (GuaAssembler)
+      var assemblerCard = document.getElementById('demo-quiz-assembler');
+      if (assemblerCard) {
+        var assemblerHint = bindHint('hint-assembler');
+        var slots = Array.from(assemblerCard.querySelectorAll('.sa-assembler-slot'));
+        var submitBtn = document.getElementById('btn-submit-assembler');
+        var resetBtn = document.getElementById('btn-reset-assembler');
+        var expBox = document.getElementById('exp-assembler');
+        var expTitle = document.getElementById('exp-assembler-title');
+        // 豫卦目标：上震下坤。从上到下为：6(阴), 5(阴), 4(阳), 3(阴), 2(阴), 1(阴)
+        var TARGET = {
+          '6': 'yin',
+          '5': 'yin',
+          '4': 'yang',
+          '3': 'yin',
+          '2': 'yin',
+          '1': 'yin'
+        };
+
+        var SLOT_LABEL = { '6': '上爻', '5': '五爻', '4': '四爻', '3': '三爻', '2': '二爻', '1': '初爻' };
+
+        function renderSlotShape(slotEl, val) {
+          slotEl.setAttribute('data-val', val);
+          var shapeEl = slotEl.querySelector('.sa-hf__shape');
+          if (val === 'yang') {
+            shapeEl.innerHTML = '<span class="sa-hf__seg sa-hf__seg--full"></span>';
+          } else {
+            shapeEl.innerHTML = '<span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span>';
+          }
+          // 状态不只靠颜色：位名旁同步文字与 aria 状态
+          var tip = slotEl.querySelector('.sa-slot-tip');
+          if (tip) tip.textContent = val === 'yang' ? '阳爻' : '阴爻';
+          var slotNum = slotEl.getAttribute('data-slot');
+          slotEl.setAttribute('aria-checked', val === 'yin' ? 'true' : 'false');
+          slotEl.setAttribute('aria-label', (SLOT_LABEL[slotNum] || ('第' + slotNum + '爻')) +
+            (val === 'yang' ? '，阳爻' : '，阴爻'));
+        }
+
+        function toggleSlot(slotEl) {
+          var curr = slotEl.getAttribute('data-val');
+          var next = curr === 'yang' ? 'yin' : 'yang';
+          renderSlotShape(slotEl, next);
+          // 已判定过则清除上一轮判定色，避免新状态与旧结果矛盾
+          slotEl.classList.remove('is-correct', 'is-wrong');
+        }
+
+        slots.forEach(function (slot) {
+          slot.addEventListener('click', function () {
+            toggleSlot(this);
+          });
+          // 键盘可达：空格 / 回车等价于点击
+          slot.addEventListener('keydown', function (e) {
+            if (e.key !== ' ' && e.key !== 'Enter' && e.key !== 'Spacebar') return;
+            e.preventDefault();
+            toggleSlot(this);
+          });
+        });
+
+        submitBtn.addEventListener('click', function () {
+          assemblerHint.clear();
+          expBox.style.display = 'block';
+          var allCorrect = true;
+          var wrongNames = [];
+          slots.forEach(function (s) {
+            var slotNum = s.getAttribute('data-slot');
+            var currentVal = s.getAttribute('data-val');
+            // 用类而非内联 style，便于 reset 一次性清干净
+            s.classList.remove('is-correct', 'is-wrong');
+            if (currentVal === TARGET[slotNum]) {
+              s.classList.add('is-correct');
+            } else {
+              s.classList.add('is-wrong');
+              wrongNames.push(SLOT_LABEL[slotNum] || ('第' + slotNum + '爻'));
+              allCorrect = false;
+            }
+          });
+
+          if (allCorrect) {
+            expTitle.className = 'sa-quiz-exp-title is-correct';
+            expTitle.innerHTML = '<span>✓ 卦象完全正确 · 雷地豫卦</span>';
+          } else {
+            expTitle.className = 'sa-quiz-exp-title is-wrong';
+            expTitle.innerHTML = '<span>✕ 卦象有误 · 请检查上震(☳)与下坤(☷)的阴阳爻位</span>';
+            assemblerHint.show('待更正：' + wrongNames.join('、'));
+          }
+        });
+
+        resetBtn.addEventListener('click', function () {
+          assemblerHint.clear();
+          slots.forEach(function (s) {
+            renderSlotShape(s, 'yang');
+            s.classList.remove('is-correct', 'is-wrong');
+          });
+          expBox.style.display = 'none';
+        });
+      }
+
+      // 4. 八卦物象连线配对题 (MatchMatrix)
+      var matchCard = document.getElementById('demo-quiz-match');
+      if (matchCard) {
+        var matchHint = bindHint('hint-match');
+        var leftItems = Array.from(document.querySelectorAll('#match-col-left .sa-match-item'));
+        var rightItems = Array.from(document.querySelectorAll('#match-col-right .sa-match-item'));
+        var resetBtn = document.getElementById('btn-reset-match');
+        var expBox = document.getElementById('exp-match');
+        var statusText = document.getElementById('match-status-text');
+        var gridEl = document.getElementById('match-grid');
+        var linesEl = document.getElementById('match-lines');
+
+        var activeLeft = null;
+        var activeRight = null;
+        var matchedCount = 0;
+        var TOTAL_PAIRS = 3;
+        // 已配对记录：[{ left: el, right: el }]，用于重绘连线
+        var pairs = [];
+
+        /* 连线：取两列朝中间侧的中心点，用 SVG 直线连接。
+           坐标相对 .sa-match-grid，随容器尺寸变化重算。 */
+        function renderLines() {
+          if (!gridEl || !linesEl) return;
+          var gridRect = gridEl.getBoundingClientRect();
+          if (!gridRect.width) return;
+          linesEl.setAttribute('viewBox', '0 0 ' + gridRect.width + ' ' + gridRect.height);
+          linesEl.setAttribute('preserveAspectRatio', 'none');
+          linesEl.innerHTML = '';
+
+          pairs.forEach(function (pair) {
+            var a = pair.left.getBoundingClientRect();
+            var b = pair.right.getBoundingClientRect();
+            var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('class', 'sa-match-line' +
+              (pair.right.classList.contains('is-matched') ? '' : ' is-pending'));
+            line.setAttribute('x1', (a.right - gridRect.left).toFixed(1));
+            line.setAttribute('y1', (a.top + a.height / 2 - gridRect.top).toFixed(1));
+            line.setAttribute('x2', (b.left - gridRect.left).toFixed(1));
+            line.setAttribute('y2', (b.top + b.height / 2 - gridRect.top).toFixed(1));
+            linesEl.appendChild(line);
+          });
+        }
+
+        function clearLines() {
+          pairs = [];
+          if (linesEl) linesEl.innerHTML = '';
+        }
+
+        function checkMatch() {
+          if (!activeLeft || !activeRight) return;
+          var leftId = activeLeft.getAttribute('data-id');
+          var rightId = activeRight.getAttribute('data-id');
+
+          if (leftId === rightId) {
+            // 配对成功
+            activeLeft.classList.remove('is-active');
+            activeRight.classList.remove('is-active');
+            activeLeft.classList.add('is-matched');
+            activeRight.classList.add('is-matched');
+            activeLeft.style.pointerEvents = 'none';
+            activeRight.style.pointerEvents = 'none';
+            pairs.push({ left: activeLeft, right: activeRight });
+            renderLines();
+            matchHint.clear();
+            matchedCount++;
+            statusText.textContent = '进度：' + matchedCount + ' / ' + TOTAL_PAIRS + ' 对已配对';
+            if (matchedCount === TOTAL_PAIRS) {
+              expBox.style.display = 'block';
+            }
+          } else {
+            // 配对失败：先画出待定连线，再连同红色提示一起收回
+            var l = activeLeft;
+            var r = activeRight;
+            l.classList.add('is-wrong');
+            r.classList.add('is-wrong');
+            matchHint.show('这一对不匹配：' + l.textContent.trim() + ' 对应的是其他物象');
+            setTimeout(function () {
+              l.classList.remove('is-wrong', 'is-active');
+              r.classList.remove('is-wrong', 'is-active');
+            }, 600);
+          }
+          activeLeft = null;
+          activeRight = null;
+        }
+
+        leftItems.forEach(function (item) {
+          item.addEventListener('click', function () {
+            if (this.classList.contains('is-matched')) return;
+            leftItems.forEach(function (i) { i.classList.remove('is-active'); });
+            this.classList.add('is-active');
+            activeLeft = this;
+            if (activeRight) checkMatch();
+          });
+        });
+
+        rightItems.forEach(function (item) {
+          item.addEventListener('click', function () {
+            if (this.classList.contains('is-matched')) return;
+            rightItems.forEach(function (i) { i.classList.remove('is-active'); });
+            this.classList.add('is-active');
+            activeRight = this;
+            if (activeLeft) checkMatch();
+          });
+        });
+
+        resetBtn.addEventListener('click', function () {
+          matchedCount = 0;
+          activeLeft = null;
+          activeRight = null;
+          statusText.textContent = '进度：0 / ' + TOTAL_PAIRS + ' 对已配对';
+          expBox.style.display = 'none';
+          matchHint.clear();
+          clearLines();
+          leftItems.concat(rightItems).forEach(function (i) {
+            i.classList.remove('is-active', 'is-matched', 'is-wrong');
+            i.style.pointerEvents = '';
+          });
+        });
+
+        // 视口/容器变化后连线坐标失效，需重算
+        window.addEventListener('resize', renderLines);
+        if (typeof ResizeObserver === 'function') {
+          new ResizeObserver(renderLines).observe(gridEl);
+        }
+      }
+
+      // 5. 卦变推演题 (GuaTransformLab)
+      var transformCard = document.getElementById('demo-quiz-transform');
+      if (transformCard) {
+        var transformHint = bindHint('hint-transform');
+        var toggleBtn = document.getElementById('btn-toggle-transform');
+        var shapeDisplay = document.getElementById('transform-shape-display');
+        var tipDisplay = document.getElementById('transform-tip-display');
+        var sourceGlyph = document.getElementById('transform-source-glyph');
+        var targetSide = document.getElementById('transform-target-side');
+        var options = Array.from(transformCard.querySelectorAll('.sa-quiz-option'));
+        var submitBtn = document.getElementById('btn-submit-transform');
+        var resetBtn = document.getElementById('btn-reset-transform');
+        var expBox = document.getElementById('exp-transform');
+        var expTitle = document.getElementById('exp-transform-title');
+        var selectedOpt = null;
+        var CORRECT_OPT = 'meng';
+        var flipped = false;
+
+        /* 翻转：两侧同步表现出“倒过来”，不只改结果卡文案。
+           动效只用 DESIGN.md §5.2 的 150ms 档。 */
+        function renderFlip() {
+          if (flipped) {
+            shapeDisplay.textContent = '䷃';
+            tipDisplay.textContent = '翻转后卦象：山水蒙';
+            targetSide.classList.add('is-flipped');
+            shapeDisplay.classList.add('is-flipping');
+            if (sourceGlyph) sourceGlyph.classList.add('is-flipping');
+          } else {
+            shapeDisplay.textContent = '？';
+            tipDisplay.textContent = '点击按钮查看';
+            targetSide.classList.remove('is-flipped');
+            shapeDisplay.classList.remove('is-flipping');
+            if (sourceGlyph) sourceGlyph.classList.remove('is-flipping');
+          }
+          toggleBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+          toggleBtn.textContent = flipped ? '⇅ 复原原卦' : '⇄ 综卦翻转';
+        }
+
+        toggleBtn.addEventListener('click', function () {
+          flipped = !flipped;
+          renderFlip();
+        });
+
+        options.forEach(function (opt) {
+          opt.addEventListener('click', function () {
+            options.forEach(function (o) { o.classList.remove('is-selected'); });
+            this.classList.add('is-selected');
+            selectedOpt = this.getAttribute('data-transform-opt');
+          });
+        });
+
+        submitBtn.addEventListener('click', function () {
+          if (!selectedOpt) {
+            transformHint.show('请先选择一个推演结果');
+            return;
+          }
+          transformHint.clear();
+          expBox.style.display = 'block';
+          options.forEach(function (opt) {
+            var val = opt.getAttribute('data-transform-opt');
+            opt.classList.remove('is-correct', 'is-wrong');
+            if (val === CORRECT_OPT) {
+              opt.classList.add('is-correct');
+            } else if (val === selectedOpt) {
+              opt.classList.add('is-wrong');
+            }
+          });
+
+          if (selectedOpt === CORRECT_OPT) {
+            expTitle.className = 'sa-quiz-exp-title is-correct';
+            expTitle.innerHTML = '<span>✓ 推演正确 · 屯卦综卦为蒙卦</span>';
+          } else {
+            expTitle.className = 'sa-quiz-exp-title is-wrong';
+            expTitle.innerHTML = '<span>✕ 推演有误 · 水雷屯覆卦实为山水蒙</span>';
+          }
+        });
+
+        resetBtn.addEventListener('click', function () {
+          selectedOpt = null;
+          flipped = false;
+          transformHint.clear();
+          renderFlip();
+          options.forEach(function (opt) {
+            opt.classList.remove('is-selected', 'is-correct', 'is-wrong');
+          });
+          expBox.style.display = 'none';
+        });
+      }
     })();
 
     /* ============================================================

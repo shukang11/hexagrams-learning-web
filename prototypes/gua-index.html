@@ -5,25 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>六十四卦速查罗盘 · 多维透镜原型 (周易策问)</title>
   
-  <link rel="stylesheet" href="assets/tokens.css" />
+  <link rel="stylesheet" href="_tokens.css" />
   
   <style>
-    /* 页面基调 */
-    :root[data-theme="zen-dark"] {
-      --theme-bg: #09090b;
-      --theme-surface: #141417;
-      --theme-surface-subtle: #1c1c21;
-      --theme-surface-raised: #26262d;
-      --theme-line: #33333d;
-      --theme-line-subtle: #272730;
-      --theme-text: #f4f4f5;
-      --theme-text-muted: #a1a1aa;
-      --theme-text-faint: #71717a;
-      --theme-accent: #d4b16a;
-      --theme-accent-soft: rgba(212, 177, 106, 0.12);
-      --theme-accent-border: rgba(212, 177, 106, 0.28);
-      --theme-card-radius: 12px;
-      --theme-btn-text: #1a150b;
+    /* 页面基调：对齐 DESIGN.md 及其他原型页面规范 (zen-dark / cyber-zen) */
+    html[data-theme="zen-dark"] {
+      --theme-bg: #0b0c10;
+      --theme-surface: #13151f;
+      --theme-surface-raised: #1b1e2b;
+      --theme-surface-subtle: #10121a;
+      --theme-line: #262c3e;
+      --theme-line-subtle: rgba(38, 44, 62, 0.6);
+      --theme-line-focus: #d4af37;
+      --theme-text: #f0f2f7;
+      --theme-text-muted: #8a92a6;
+      --theme-text-faint: #4b5266;
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-accent-border: rgba(212, 175, 55, 0.28);
+      --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
+      --theme-active: #d94b41;
+      --theme-active-soft: rgba(217, 75, 65, 0.15);
+      --theme-card-radius: var(--sa-radius-lg, 16px);
+      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+      --theme-btn-text: #0b0c10;
       
       /* 五行色彩体系 */
       --wuxing-jin: #e2e8f0;
@@ -33,27 +38,33 @@
       --wuxing-tu: #d97706;
     }
 
-    :root[data-theme="cyber-zen"] {
-      --theme-bg: #f7f9f8;
-      --theme-surface: #ffffff;
-      --theme-surface-subtle: #eef3f1;
-      --theme-surface-raised: #e2ebe7;
-      --theme-line: #d1ded8;
-      --theme-line-subtle: #e0eae5;
-      --theme-text: #111e19;
-      --theme-text-muted: #52665e;
-      --theme-text-faint: #789086;
-      --theme-accent: #15803d;
-      --theme-accent-soft: rgba(21, 128, 61, 0.1);
-      --theme-accent-border: rgba(21, 128, 61, 0.25);
-      --theme-card-radius: 12px;
-      --theme-btn-text: #ffffff;
+    html[data-theme="cyber-zen"] {
+      --theme-bg: #06080d;
+      --theme-surface: rgba(14, 21, 30, 0.88);
+      --theme-surface-raised: rgba(20, 30, 44, 0.92);
+      --theme-surface-subtle: rgba(10, 16, 24, 0.85);
+      --theme-line: rgba(0, 255, 163, 0.22);
+      --theme-line-subtle: rgba(0, 255, 163, 0.12);
+      --theme-line-focus: #00ffa3;
+      --theme-text: #e6fdf6;
+      --theme-text-muted: #7aa599;
+      --theme-text-faint: #2a473e;
+      --theme-accent: #00ffa3;
+      --theme-accent-soft: rgba(0, 255, 163, 0.12);
+      --theme-accent-border: rgba(0, 255, 163, 0.35);
+      --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
+      --theme-active: #ff9e00;
+      --theme-active-soft: rgba(255, 158, 0, 0.18);
+      --theme-card-radius: var(--sa-radius-md, 10px);
+      --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
+      --theme-btn-text: #04140e;
 
-      --wuxing-jin: #475569;
-      --wuxing-mu: #059669;
-      --wuxing-shui: #0284c7;
-      --wuxing-huo: #e11d48;
-      --wuxing-tu: #b45309;
+      /* 赛博五行色彩体系 */
+      --wuxing-jin: #e2e8f0;
+      --wuxing-mu: #00ffa3;
+      --wuxing-shui: #38bdf8;
+      --wuxing-huo: #f43f5e;
+      --wuxing-tu: #fbbf24;
     }
 
     * { box-sizing: border-box; }
@@ -69,85 +80,7 @@
       line-height: 1.6;
     }
 
-    /* 顶部导航 */
-    .proto-navbar {
-      background: var(--theme-surface);
-      border-bottom: 1px solid var(--theme-line);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .proto-navbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: var(--sa-space-md, 12px) 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .proto-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--theme-text);
-    }
-    .proto-brand .logo-seal {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--theme-accent);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--theme-accent);
-      font-weight: bold;
-      font-family: var(--sa-font-serif);
-    }
-    .proto-brand .brand-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-    }
-    .proto-nav-links {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .proto-nav-links a {
-      text-decoration: none;
-      color: var(--theme-text-muted);
-      font-size: 0.88rem;
-      padding: 6px 12px;
-      border-radius: 6px;
-      transition: all 0.2s;
-    }
-    .proto-nav-links a:hover,
-    .proto-nav-links a.active {
-      color: var(--theme-accent);
-      background: var(--theme-accent-soft);
-    }
-
-    .theme-toggle-group {
-      display: inline-flex;
-      background: var(--theme-surface-subtle);
-      padding: 3px;
-      border-radius: 9999px;
-      border: 1px solid var(--theme-line);
-    }
-    .theme-toggle-btn {
-      border: none;
-      background: transparent;
-      color: var(--theme-text-muted);
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    /* 顶部导航统一使用 _tokens.css 中标准规范，此处无需覆盖 */
     .theme-toggle-btn.active {
       background: var(--theme-accent);
       color: var(--theme-btn-text);

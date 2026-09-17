@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>易道研习 · 交互练习与智能题库</title>
+
+  <!-- 全局设计 Token 契约 -->
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/DESIGN.md" />
+
+  <style>
+    /* ============================================================
+       基础排版与布局 (严格遵循 --sa-* 设计契约)
+       ============================================================ */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--sa-bg);
+      color: var(--sa-text);
+      font-family: var(--sa-font-serif);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部应用栏 */
+    .qz-header {
+      background: var(--sa-surface);
+      border-bottom: 1px solid var(--sa-line);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .qz-header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--sa-space-3) var(--sa-space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-3);
+    }
+    .qz-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      text-decoration: none;
+      color: var(--sa-text);
+    }
+    .qz-seal {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--sa-accent);
+      border-radius: var(--sa-radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sa-accent);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .qz-title {
+      font-size: var(--sa-text-copy);
+      font-weight: 700;
+      margin: 0;
+    }
+    .qz-header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+    }
+
+    /* 主题切换胶囊 */
+    .qz-theme-toggle {
+      display: inline-flex;
+      background: var(--sa-bg-soft);
+      border: 1px solid var(--sa-line);
+      border-radius: 9999px;
+      padding: 2px;
+    }
+    .qz-theme-btn {
+      background: transparent;
+      border: none;
+      color: var(--sa-muted);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      font-family: var(--sa-font-sans);
+      transition: all 0.15s ease;
+    }
+    .qz-theme-btn.is-active {
+      background: var(--sa-accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    html[data-theme="dark"] .qz-theme-btn.is-active {
+      color: #0b0c10;
+    }
+
+    /* 顶栏做题进度条与计分器仪表盘 */
+    .qz-dashboard {
+      background: var(--sa-surface);
+      border-bottom: 1px solid var(--sa-line);
+      padding: var(--sa-space-2) var(--sa-space-4);
+    }
+    .qz-dashboard-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: var(--sa-space-4);
+    }
+    @media (max-width: 640px) {
+      .qz-dashboard-inner {
+        grid-template-columns: 1fr;
+        gap: var(--sa-space-2);
+      }
+    }
+    .qz-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .qz-progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      font-family: var(--sa-font-sans);
+    }
+    .qz-progress-track {
+      height: 6px;
+      background: var(--sa-bg-soft);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+    .qz-progress-bar {
+      height: 100%;
+      background: var(--sa-accent);
+      width: 20%;
+      transition: width 0.3s ease;
+    }
+    .qz-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      font-family: var(--sa-font-sans);
+    }
+    .qz-stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .qz-stat-label {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+    }
+    .qz-stat-val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--sa-accent);
+    }
+
+    /* 主体内容区 */
+    .qz-main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--sa-space-4);
+    }
+
+    /* 答题卡片容器 */
+    .qz-card {
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-5);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+    }
+    .qz-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--sa-space-3);
+      padding-bottom: var(--sa-space-2);
+      border-bottom: 1px dashed var(--sa-line);
+    }
+    .qz-stem {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 var(--sa-space-2);
+      line-height: 1.5;
+    }
+    .qz-prompt {
+      font-size: var(--sa-text-copy);
+      color: var(--sa-muted);
+      margin: 0 0 var(--sa-space-4);
+    }
+
+    /* 选项组（QuizChoice） */
+    .qz-options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--sa-space-2);
+      margin-bottom: var(--sa-space-4);
+    }
+    .qz-opt-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-bg-soft);
+      color: var(--sa-text);
+      cursor: pointer;
+      font-family: var(--sa-font-serif);
+      font-size: var(--sa-text-copy);
+      text-align: left;
+      transition: all 0.15s ease;
+      user-select: none;
+      min-height: var(--sa-tap-target);
+    }
+    .qz-opt-btn:hover {
+      border-color: var(--sa-accent);
+      background: var(--sa-surface);
+    }
+    .qz-opt-btn.is-selected {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent-soft);
+      font-weight: 600;
+    }
+    .qz-opt-btn.is-correct {
+      border-color: var(--sa-ok) !important;
+      background: rgba(47, 111, 79, 0.12) !important;
+      color: var(--sa-ok);
+    }
+    .qz-opt-btn.is-wrong {
+      border-color: var(--sa-danger) !important;
+      background: rgba(160, 48, 48, 0.12) !important;
+      color: var(--sa-danger);
+    }
+    .qz-opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--sa-line);
+      border-radius: 9999px;
+      font-family: var(--sa-font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sa-muted);
+      flex-shrink: 0;
+    }
+    .qz-opt-btn.is-selected .qz-opt-key {
+      border-color: var(--sa-accent);
+      color: var(--sa-accent);
+    }
+
+    /* 爻位标定题（YaoPin） */
+    .qz-yaopin-board {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-2);
+      max-width: 440px;
+      margin: var(--sa-space-3) 0 var(--sa-space-4);
+    }
+    .qz-yaopin-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      padding: 8px 12px;
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-bg-soft);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: var(--sa-tap-target);
+    }
+    .qz-yaopin-row:hover {
+      border-color: var(--sa-accent);
+    }
+    .qz-yaopin-row.is-selected {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent-soft);
+    }
+    .qz-yaopin-row.is-correct {
+      border-color: var(--sa-ok) !important;
+      background: rgba(47, 111, 79, 0.12) !important;
+    }
+    .qz-yaopin-row.is-wrong {
+      border-color: var(--sa-danger) !important;
+      background: rgba(160, 48, 48, 0.12) !important;
+    }
+
+    /* 爻位符号基础结构与 Token 补齐（防止独立答题板内缺少 .sa-hf 上下文导致坍塌） */
+    .sa-hf__shape {
+      display: flex;
+      align-items: center;
+      min-height: 11px;
+    }
+    .sa-hf__seg {
+      height: 11px;
+      border-radius: 3px;
+      background: var(--sa-text);
+      flex: 1 1 40%;
+    }
+    .sa-hf__gap {
+      width: 15px;
+      flex: 0 0 auto;
+    }
+    .sa-hf__seg--full {
+      flex: 1 1 auto;
+    }
+
+    /* 画卦排爻题（GuaAssembler） */
+    .qz-assembler-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-2);
+      max-width: 420px;
+      margin: var(--sa-space-3) 0 var(--sa-space-4);
+    }
+    .qz-assembler-slot {
+      width: 100%;
+      min-height: var(--sa-tap-target);
+      display: grid;
+      grid-template-columns: 3.5em 1fr 4.5em;
+      align-items: center;
+      gap: var(--sa-space-3);
+      background: var(--sa-surface);
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: var(--sa-space-2) var(--sa-space-3);
+      font-family: var(--sa-font-sans);
+      text-align: left;
+      color: var(--sa-text);
+      user-select: none;
+    }
+    .qz-assembler-slot:hover {
+      border-color: var(--sa-accent);
+      background: var(--sa-bg);
+    }
+    .qz-assembler-slot:active {
+      background: var(--sa-bg-soft);
+    }
+    .qz-assembler-slot[data-val="yin"] {
+      background: var(--sa-bg);
+    }
+    .qz-assembler-slot .qz-slot-pos {
+      font-size: var(--sa-text-meta);
+      font-weight: 700;
+      color: var(--sa-muted);
+    }
+    .qz-assembler-slot .qz-slot-tip {
+      font-size: var(--sa-text-meta);
+      color: var(--sa-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .qz-assembler-slot[data-val="yin"] .qz-slot-tip {
+      color: var(--sa-accent);
+      font-weight: 600;
+    }
+    .qz-assembler-slot.is-correct {
+      border-color: var(--sa-ok) !important;
+    }
+    .qz-assembler-slot.is-wrong {
+      border-color: var(--sa-danger) !important;
+    }
+
+    /* 连线配对题（MatchMatrix）
+       左右对应行等高：采用 subgrid (降级 auto-rows: 1fr)，确保左1与右1、左2与右2高度完全对齐。
+       column-gap 留出连线距离；position: relative 供 SVG 连线画布绝对铺满。 */
+    .qz-match-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, auto);
+      column-gap: var(--sa-space-6);
+      row-gap: var(--sa-space-2);
+      margin: var(--sa-space-3) 0 var(--sa-space-4);
+    }
+    /* 连线画布：绝对定位铺满，只做视觉，不吃点击 */
+    .qz-match-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .qz-match-lines .qz-match-line {
+      stroke: var(--sa-ok);
+      stroke-width: 2;
+      stroke-linecap: round;
+      fill: none;
+    }
+    .qz-match-lines .qz-match-line.is-pending {
+      stroke: var(--sa-accent);
+      stroke-dasharray: 6 5;
+    }
+    @media (max-width: 640px) {
+      .qz-match-lines { display: none; }
+      .qz-match-grid { column-gap: var(--sa-space-3); }
+    }
+    .qz-match-col {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      gap: var(--sa-space-2);
+    }
+    @supports not (grid-template-rows: subgrid) {
+      .qz-match-col {
+        grid-auto-rows: 1fr;
+      }
+    }
+    .qz-match-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-bg-soft);
+      cursor: pointer;
+      font-size: var(--sa-text-copy);
+      transition: all 0.15s ease;
+      user-select: none;
+      min-height: var(--sa-tap-target);
+    }
+    .qz-match-item:hover {
+      border-color: var(--sa-accent);
+    }
+    .qz-match-item.is-active {
+      border-color: var(--sa-accent);
+      background: var(--sa-accent-soft);
+      color: var(--sa-accent);
+      font-weight: 600;
+    }
+    .qz-match-item.is-matched {
+      border-color: var(--sa-ok) !important;
+      background: rgba(47, 111, 79, 0.1) !important;
+      color: var(--sa-ok);
+      cursor: default;
+    }
+    .qz-match-item.is-wrong {
+      border-color: var(--sa-danger) !important;
+      background: rgba(160, 48, 48, 0.1) !important;
+    }
+
+    /* 卦变推演题（GuaTransformLab） */
+    .qz-transform-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: var(--sa-space-3);
+      align-items: center;
+      margin: var(--sa-space-3) 0 var(--sa-space-4);
+      padding: var(--sa-space-4);
+      border: 1px dashed var(--sa-line);
+      border-radius: var(--sa-radius-sm);
+      background: var(--sa-bg-soft);
+    }
+    @media (max-width: 640px) {
+      .qz-transform-box {
+        grid-template-columns: 1fr;
+      }
+    }
+    .qz-transform-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sa-space-1);
+    }
+
+    /* 解析抽屉 */
+    .qz-exp-box {
+      margin-top: var(--sa-space-4);
+      padding: var(--sa-space-4);
+      border-radius: var(--sa-radius-sm);
+      border-left: 3px solid var(--sa-line);
+      background: var(--sa-bg-soft);
+      font-size: var(--sa-text-copy);
+      line-height: 1.7;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .qz-exp-box.is-ok {
+      border-left-color: var(--sa-ok);
+      background: rgba(47, 111, 79, 0.06);
+    }
+    .qz-exp-box.is-err {
+      border-left-color: var(--sa-danger);
+      background: rgba(160, 48, 48, 0.06);
+    }
+    .qz-exp-title {
+      font-weight: 700;
+      margin-bottom: var(--sa-space-2);
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+    }
+    .qz-exp-title.is-ok { color: var(--sa-ok); }
+    .qz-exp-title.is-err { color: var(--sa-danger); }
+
+    /* 答题底部操作区 */
+    .qz-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-3);
+      margin-top: var(--sa-space-4);
+      padding-top: var(--sa-space-3);
+      border-top: 1px solid var(--sa-line);
+      flex-wrap: wrap;
+    }
+
+    /* 结算结果面板 (Quiz Summary) */
+    .qz-summary-view {
+      text-align: center;
+      padding: var(--sa-space-6) var(--sa-space-4);
+    }
+    .qz-score-badge {
+      font-size: 3.5rem;
+      font-weight: 700;
+      color: var(--sa-accent);
+      font-family: var(--sa-font-serif);
+      line-height: 1;
+      margin: var(--sa-space-2) 0;
+    }
+    .qz-summary-stats {
+      display: flex;
+      justify-content: center;
+      gap: var(--sa-space-5);
+      margin: var(--sa-space-4) 0;
+      flex-wrap: wrap;
+    }
+    .qz-summary-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="qz-header">
+    <div class="qz-header-inner">
+      <a href="index.html" class="qz-brand">
+        <div class="qz-seal">易</div>
+        <h1 class="qz-title">易道研习 · 智能题库与实战测验</h1>
+      </a>
+      <div class="qz-header-actions">
+        <a href="components.html#quiz" class="sa-btn sa-btn--ghost" style="font-size:0.8rem; padding: 4px 10px;">查看组件规范</a>
+        <div class="qz-theme-toggle" role="group" aria-label="主题切换">
+          <button type="button" class="qz-theme-btn is-active" data-theme-val="zen-dark">玄黑 (Dark)</button>
+          <button type="button" class="qz-theme-btn" data-theme-val="cyber-zen">玉律 (Cyber)</button>
+          <button type="button" class="qz-theme-btn" data-theme-val="light">素雅 (Light)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 答题进度与仪表盘 -->
+  <div class="qz-dashboard" id="qz-dashboard">
+    <div class="qz-dashboard-inner">
+      <div class="qz-progress-wrap">
+        <div class="qz-progress-info">
+          <span id="qz-progress-label">第 1 / 5 题</span>
+          <span id="qz-category-label">分类：八卦物象速认</span>
+        </div>
+        <div class="qz-progress-track">
+          <div class="qz-progress-bar" id="qz-progress-bar" style="width: 20%;"></div>
+        </div>
+      </div>
+      <div class="qz-stats">
+        <div class="qz-stat-item">
+          <span class="qz-stat-label">当前得分：</span>
+          <span class="qz-stat-val" id="qz-score-val">0</span>
+        </div>
+        <div class="qz-stat-item">
+          <span class="qz-stat-label">用时：</span>
+          <span class="qz-stat-val" id="qz-timer-val">00:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主体作答容器 -->
+  <main class="qz-main">
+    <!-- 题目卡片挂载点 -->
+    <div id="qz-stage"></div>
+
+    <!-- 结算卡片挂载点（默认隐藏） -->
+    <div id="qz-summary" class="qz-card qz-summary-view" style="display: none;">
+      <span class="sa-badge sa-badge--accent" style="font-size:0.9rem; padding:4px 12px;">测验圆满完成</span>
+      <div class="qz-score-badge" id="sum-final-score">0</div>
+      <p style="color:var(--sa-muted); margin:0;" id="sum-score-desc">本次练习共 5 题，满分 100 分</p>
+
+      <div class="qz-summary-stats">
+        <div class="qz-summary-col">
+          <span style="font-size:0.85rem; color:var(--sa-muted);">正确率</span>
+          <strong style="font-size:1.4rem; color:var(--sa-ok);" id="sum-accuracy">0%</strong>
+        </div>
+        <div class="qz-summary-col">
+          <span style="font-size:0.85rem; color:var(--sa-muted);">总耗时</span>
+          <strong style="font-size:1.4rem;" id="sum-total-time">0秒</strong>
+        </div>
+        <div class="qz-summary-col">
+          <span style="font-size:0.85rem; color:var(--sa-muted);">易理精通度</span>
+          <strong style="font-size:1.4rem; color:var(--sa-accent);" id="sum-mastery-level">初窥门径</strong>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:var(--sa-space-3); margin-top:var(--sa-space-4);">
+        <button type="button" class="sa-btn sa-btn--primary" id="btn-restart-quiz">重新生成一套新题</button>
+        <a href="learn.html" class="sa-btn sa-btn--ghost">返回研习路径</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       自动出题引擎与交互核心逻辑
+       ============================================================ -->
+  <script>
+    (function () {
+      /* ------------------------------------------------------------
+         1. 题库题目定义（统一抽象结构，支持程序化生成）
+         ------------------------------------------------------------ */
+      var QUESTIONS_BANK = [
+        // 题型 1: QuizChoice (象数图文单选)
+        {
+          id: 'q1',
+          type: 'choice',
+          meta: {
+            category: '八卦物象',
+            points: 20,
+            difficulty: 1,
+            tag: '重卦拼合'
+          },
+          stem: '下列哪一个重卦属于“水火既济”（䷾）？',
+          prompt: '提示：注意观察上卦（外卦）与下卦（内卦）的阴阳爻象组合。',
+          payload: {
+            options: [
+              { key: 'A', text: '☵ 坎水在上，☲ 离火在下（水火既济）', symbol: '䷾' },
+              { key: 'B', text: '☲ 离火在上，☵ 坎水在下（火水未济）', symbol: '䷿' },
+              { key: 'C', text: '☱ 兑泽在上，☲ 离火在下（泽火革）', symbol: '䷰' },
+              { key: 'D', text: '☶ 艮山在上，☳ 震雷在下（山雷颐）', symbol: '䷚' }
+            ]
+          },
+          correctAnswer: 'A',
+          explanation: {
+            mnemonic: '坎水在上离火下，水火相济万物成。',
+            detail: '水火既济卦上卦为坎（水），下卦为离（火）。水性就下，火性炎上，二气交感互润，象征事务处于和谐完满之态。'
+          }
+        },
+
+        // 题型 2: YaoPin (六爻爻位标定)
+        {
+          id: 'q2',
+          type: 'yao-pin',
+          meta: {
+            category: '六爻装卦',
+            points: 20,
+            difficulty: 2,
+            tag: '世应定位'
+          },
+          stem: '【天风姤】卦（䷫，乾宫一世卦）的【世爻】位于第几爻？',
+          prompt: '请在下方的六爻排盘中，点击标定世爻所在的行。',
+          payload: {
+            hexagramName: '天风姤',
+            hexagramSymbol: '䷫',
+            lines: [
+              { pos: 6, name: '上九', nature: 'yang' },
+              { pos: 5, name: '九五', nature: 'yang' },
+              { pos: 4, name: '九四', nature: 'yang' },
+              { pos: 3, name: '九三', nature: 'yang' },
+              { pos: 2, name: '九二', nature: 'yang' },
+              { pos: 1, name: '初六', nature: 'yin' }
+            ]
+          },
+          correctAnswer: 1,
+          explanation: {
+            mnemonic: '天同二世天变五，地同四世地变初。一二三六外卦宫，四五游归内卦同。',
+            detail: '姤卦纯阳乾卦初爻变为阴，为乾宫一世卦，故其世爻在初爻，应爻在四爻。'
+          }
+        },
+
+        // 题型 3: Assembler (画卦排爻)
+        {
+          id: 'q3',
+          type: 'assembler',
+          meta: {
+            category: '卦象重构',
+            points: 20,
+            difficulty: 3,
+            tag: '上下卦拼合'
+          },
+          stem: '请点击爻位槽，将卦象调整为【雷地豫】（䷏）卦象：',
+          prompt: '提示：雷地豫为上震（☳）下坤（☷）。点击爻位可在阳爻（—）与阴爻（- -）间切换。',
+          payload: {
+            targetGua: '雷地豫',
+            targetSymbol: '䷏'
+          },
+          // 目标自上而下 6 -> 1: [yin, yin, yang, yin, yin, yin]
+          correctAnswer: {
+            '6': 'yin',
+            '5': 'yin',
+            '4': 'yang',
+            '3': 'yin',
+            '2': 'yin',
+            '1': 'yin'
+          },
+          explanation: {
+            mnemonic: '雷出于地，阳气舒发，顺以动，故豫。',
+            detail: '上卦为震雷（初阳二阴），下卦为坤地（纯阴）。全卦九四一阳爻居尊位之下，众阴宗之，为一阳统五阴之卦。'
+          }
+        },
+
+        // 题型 4: MatchMatrix (连线配对)
+        {
+          id: 'q4',
+          type: 'match-matrix',
+          meta: {
+            category: '象数归类',
+            points: 20,
+            difficulty: 2,
+            tag: '说卦传物象'
+          },
+          stem: '请将下列八卦与它们在《说卦传》中的自然物象配对：',
+          prompt: '先在左列点击一个八卦，再在右列点击对应的物象属性。',
+          payload: {
+            pairs: [
+              { id: 'qian', left: '☰ 乾卦', badge: '天', right: '刚健 / 苍天 / 君父' },
+              { id: 'kan', left: '☵ 坎卦', badge: '水', right: '云雨 / 水险 / 隐伏' },
+              { id: 'gen', left: '☶ 艮卦', badge: '山', right: '安止 / 高山 / 径路' }
+            ]
+          },
+          correctAnswer: { 'qian': 'qian', 'kan': 'kan', 'gen': 'gen' },
+          explanation: {
+            mnemonic: '乾健坤顺，震动巽入，坎险离丽，艮止兑说。',
+            detail: '八卦各自具备本质属性与物象拓展：乾为天为健、坎为水为险陷、艮为山为止。'
+          }
+        },
+
+        // 题型 5: Transform (卦变推演)
+        {
+          id: 'q5',
+          type: 'transform',
+          meta: {
+            category: '卦变拓扑',
+            points: 20,
+            difficulty: 3,
+            tag: '综卦反转'
+          },
+          stem: '求【水雷屯】（䷂）的【综卦】（颠倒翻转180°）是哪一重卦？',
+          prompt: '你可以点击【综卦翻转】按钮观察立体翻转，并在下方选出正确卦名。',
+          payload: {
+            sourceGua: '水雷屯 ䷂',
+            sourceDesc: '上坎 ☵ · 下震 ☳',
+            targetSymbol: '䷃',
+            targetDesc: '翻转后卦象：山水蒙',
+            options: [
+              { key: 'A', text: '山水蒙 ䷃（上艮 ☶ 下坎 ☵）', isCorrect: true },
+              { key: 'B', text: '火风鼎 ䷱（上离 ☲ 下巽 ☴）', isCorrect: false },
+              { key: 'C', text: '水山蹇 ䷦（上坎 ☵ 下艮 ☶）', isCorrect: false },
+              { key: 'D', text: '泽水困 ䷮（上兑 ☱ 下坎 ☵）', isCorrect: false }
+            ]
+          },
+          correctAnswer: 'A',
+          explanation: {
+            mnemonic: '屯见而不失其居，蒙杂而著。屯蒙互覆，生发而启蒙。',
+            detail: '水雷屯（䷂）初九为阳、上六为阴。将其上下翻转180度后，初爻变成上爻，得到上艮下坎之【山水蒙】（䷃）。'
+          }
+        }
+      ];
+
+      /* ------------------------------------------------------------
+         2. 做题会话与状态机 (QuizSession State Machine)
+         ------------------------------------------------------------ */
+      var state = {
+        currentIndex: 0,
+        score: 0,
+        startTime: Date.now(),
+        timerInterval: null,
+        answers: [], // 记录每题的用户作答与得分
+        currentAnswer: null, // 当前题的临时作答
+        isSubmitted: false
+      };
+
+      var stageEl = document.getElementById('qz-stage');
+      var summaryEl = document.getElementById('qz-summary');
+      var dashboardEl = document.getElementById('qz-dashboard');
+      var scoreValEl = document.getElementById('qz-score-val');
+      var timerValEl = document.getElementById('qz-timer-val');
+      var progressLabelEl = document.getElementById('qz-progress-label');
+      var categoryLabelEl = document.getElementById('qz-category-label');
+      var progressBarEl = document.getElementById('qz-progress-bar');
+
+      // 计时器启动
+      function startTimer() {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        state.startTime = Date.now();
+        state.timerInterval = setInterval(function () {
+          var elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+          var m = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+          var s = String(elapsedSec % 60).padStart(2, '0');
+          timerValEl.textContent = m + ':' + s;
+        }, 1000);
+      }
+
+      // 更新顶栏仪表
+      function updateDashboard() {
+        var q = QUESTIONS_BANK[state.currentIndex];
+        progressLabelEl.textContent = '第 ' + (state.currentIndex + 1) + ' / ' + QUESTIONS_BANK.length + ' 题';
+        categoryLabelEl.textContent = '分类：' + q.meta.category + ' · ' + q.meta.tag;
+        progressBarEl.style.width = ((state.currentIndex + 1) / QUESTIONS_BANK.length * 100) + '%';
+        scoreValEl.textContent = state.score;
+      }
+
+      /* ------------------------------------------------------------
+         3. 题型组件渲染器 (Component Renderers)
+         ------------------------------------------------------------ */
+      function renderQuestion(q) {
+        state.currentAnswer = null;
+        state.isSubmitted = false;
+        updateDashboard();
+
+        var card = document.createElement('div');
+        card.className = 'qz-card';
+
+        var metaHtml = `
+          <div class="qz-card-meta">
+            <span class="sa-badge sa-badge--accent">${q.meta.category}</span>
+            <span class="sw-status" style="font-size:0.8rem; color:var(--sa-muted);">难度：${'★'.repeat(q.meta.difficulty)} · 分值：${q.meta.points}分</span>
+          </div>
+          <h2 class="qz-stem">${q.stem}</h2>
+          <p class="qz-prompt">${q.prompt || ''}</p>
+        `;
+
+        var bodyHtml = '';
+
+        // 题型 1: Choice
+        if (q.type === 'choice') {
+          bodyHtml = `
+            <div class="qz-options-grid" id="qz-choice-opts">
+              ${q.payload.options.map(opt => `
+                <button type="button" class="qz-opt-btn" data-key="${opt.key}">
+                  <span class="qz-opt-key">${opt.key}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // 题型 2: YaoPin
+        else if (q.type === 'yao-pin') {
+          bodyHtml = `
+            <div class="qz-yaopin-board" id="qz-yaopin-board">
+              ${q.payload.lines.map(line => `
+                <div class="qz-yaopin-row" data-pos="${line.pos}">
+                  <span style="font-family:var(--sa-font-sans); font-size:0.85rem; width:44px; color:var(--sa-muted);">${line.name}</span>
+                  <div class="sa-hf__shape" style="width:140px;">
+                    ${line.nature === 'yang'
+                      ? '<span class="sa-hf__seg sa-hf__seg--full"></span>'
+                      : '<span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span>'}
+                  </div>
+                  <span class="qz-yaopin-tag" style="margin-left:auto; font-size:0.75rem; color:var(--sa-accent);"></span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // 题型 3: Assembler
+        else if (q.type === 'assembler') {
+          var POS_LABELS = { '6': '上爻', '5': '五爻', '4': '四爻', '3': '三爻', '2': '二爻', '1': '初爻' };
+          bodyHtml = `
+            <div class="qz-assembler-grid" id="qz-assembler-grid" role="group" aria-label="排爻看板">
+              ${[6, 5, 4, 3, 2, 1].map(slot => `
+                <div class="qz-assembler-slot" data-slot="${slot}" data-val="yang" role="button" tabindex="0" aria-label="${POS_LABELS[slot]}，当前阳爻，点击切换阴阳">
+                  <span class="qz-slot-pos">${POS_LABELS[slot]}</span>
+                  <div class="sa-hf__shape" style="width:100%;">
+                    <span class="sa-hf__seg sa-hf__seg--full"></span>
+                  </div>
+                  <span class="qz-slot-tip">阳爻 ⇄</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // 题型 4: MatchMatrix
+        else if (q.type === 'match-matrix') {
+          var shuffledRight = [...q.payload.pairs].sort(() => Math.random() - 0.5);
+          bodyHtml = `
+            <div class="qz-match-grid" id="qz-match-grid">
+              <svg class="qz-match-lines" id="qz-match-lines" aria-hidden="true"></svg>
+              <div class="qz-match-col" id="qz-match-left">
+                ${q.payload.pairs.map(p => `
+                  <div class="qz-match-item" data-id="${p.id}">
+                    <span>${p.left}</span>
+                    <span class="sa-badge sa-badge--accent">${p.badge}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="qz-match-col" id="qz-match-right">
+                ${shuffledRight.map(p => `
+                  <div class="qz-match-item" data-id="${p.id}">
+                    <span>${p.right}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        // 题型 5: Transform
+        else if (q.type === 'transform') {
+          bodyHtml = `
+            <div class="qz-transform-box">
+              <div class="qz-transform-side">
+                <span class="sa-badge">${q.payload.sourceGua}</span>
+                <div style="font-size:2.6rem; line-height:1;">䷂</div>
+                <div style="font-size:0.8rem; color:var(--sa-muted);">${q.payload.sourceDesc}</div>
+              </div>
+              <div class="qz-transform-side">
+                <button type="button" class="sa-btn sa-btn--secondary" id="btn-trans-toggle">
+                  ⇄ 综卦翻转
+                </button>
+              </div>
+              <div class="qz-transform-side">
+                <span class="sa-badge sa-badge--accent">推演结果</span>
+                <div id="trans-target-sym" style="font-size:2.6rem; line-height:1; transition:transform 0.4s ease;">？</div>
+                <div id="trans-target-desc" style="font-size:0.8rem; color:var(--sa-muted);">点击翻转观察</div>
+              </div>
+            </div>
+            <div class="qz-options-grid" id="qz-trans-opts">
+              ${q.payload.options.map(opt => `
+                <button type="button" class="qz-opt-btn" data-key="${opt.key}">
+                  <span class="qz-opt-key">${opt.key}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // 底部提交与解析抽屉
+        var footerHtml = `
+          <div class="qz-exp-box" id="qz-exp-drawer" style="display:none;">
+            <div class="qz-exp-title" id="qz-exp-title"></div>
+            <p style="margin:0 0 var(--sa-space-2);"><strong>【口诀秘旨】</strong> ${q.explanation.mnemonic || '理数合一'}</p>
+            <p style="margin:0; color:var(--sa-muted);"><strong>【易理解析】</strong> ${q.explanation.detail}</p>
+          </div>
+
+          <div class="qz-footer-actions">
+            <button type="button" class="sa-btn sa-btn--primary" id="btn-submit-q">提交判定</button>
+            <button type="button" class="sa-btn sa-btn--secondary" id="btn-next-q" style="display:none;">
+              ${state.currentIndex === QUESTIONS_BANK.length - 1 ? '完成测验并结算 ➔' : '下一题 ➔'}
+            </button>
+          </div>
+        `;
+
+        card.innerHTML = metaHtml + bodyHtml + footerHtml;
+        stageEl.innerHTML = '';
+        stageEl.appendChild(card);
+
+        // 绑定该题型交互事件
+        bindQuestionEvents(q, card);
+      }
+
+      /* ------------------------------------------------------------
+         4. 交互事件与答案采集
+         ------------------------------------------------------------ */
+      function bindQuestionEvents(q, card) {
+        var submitBtn = card.querySelector('#btn-submit-q');
+        var nextBtn = card.querySelector('#btn-next-q');
+        var expDrawer = card.querySelector('#qz-exp-drawer');
+        var expTitle = card.querySelector('#qz-exp-title');
+
+        // Choice 单选
+        if (q.type === 'choice') {
+          var opts = Array.from(card.querySelectorAll('#qz-choice-opts .qz-opt-btn'));
+          opts.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (state.isSubmitted) return;
+              opts.forEach(b => b.classList.remove('is-selected'));
+              this.classList.add('is-selected');
+              state.currentAnswer = this.getAttribute('data-key');
+            });
+          });
+        }
+
+        // YaoPin 爻位标定
+        else if (q.type === 'yao-pin') {
+          var rows = Array.from(card.querySelectorAll('#qz-yaopin-board .qz-yaopin-row'));
+          rows.forEach(function (row) {
+            row.addEventListener('click', function () {
+              if (state.isSubmitted) return;
+              rows.forEach(function (r) {
+                r.classList.remove('is-selected');
+                r.querySelector('.qz-yaopin-tag').textContent = '';
+              });
+              this.classList.add('is-selected');
+              this.querySelector('.qz-yaopin-tag').textContent = '标定为世爻';
+              state.currentAnswer = parseInt(this.getAttribute('data-pos'), 10);
+            });
+          });
+        }
+
+        // Assembler 排爻
+        else if (q.type === 'assembler') {
+          var slots = Array.from(card.querySelectorAll('#qz-assembler-grid .qz-assembler-slot'));
+          state.currentAnswer = { '6': 'yang', '5': 'yang', '4': 'yang', '3': 'yang', '2': 'yang', '1': 'yang' };
+          slots.forEach(function (slot) {
+            function toggleSlot(target) {
+              if (state.isSubmitted) return;
+              var sNum = target.getAttribute('data-slot');
+              var curr = target.getAttribute('data-val');
+              var next = curr === 'yang' ? 'yin' : 'yang';
+              target.setAttribute('data-val', next);
+              state.currentAnswer[sNum] = next;
+
+              var shapeEl = target.querySelector('.sa-hf__shape');
+              var tipEl = target.querySelector('.qz-slot-tip');
+              var posLabel = target.querySelector('.qz-slot-pos') ? target.querySelector('.qz-slot-pos').textContent : ('第 ' + sNum + ' 爻');
+              if (next === 'yang') {
+                shapeEl.innerHTML = '<span class="sa-hf__seg sa-hf__seg--full"></span>';
+                if (tipEl) tipEl.textContent = '阳爻 ⇄';
+                target.setAttribute('aria-label', posLabel + '，当前阳爻，点击切换阴阳');
+              } else {
+                shapeEl.innerHTML = '<span class="sa-hf__seg"></span><span class="sa-hf__gap"></span><span class="sa-hf__seg"></span>';
+                if (tipEl) tipEl.textContent = '阴爻 ⇄';
+                target.setAttribute('aria-label', posLabel + '，当前阴爻，点击切换阴阳');
+              }
+            }
+
+            slot.addEventListener('click', function () {
+              toggleSlot(this);
+            });
+
+            slot.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleSlot(this);
+              }
+            });
+          });
+        }
+
+        // MatchMatrix 连线配对与 SVG 连线渲染
+        else if (q.type === 'match-matrix') {
+          var gridEl = card.querySelector('#qz-match-grid');
+          var linesEl = card.querySelector('#qz-match-lines');
+          var lefts = Array.from(card.querySelectorAll('#qz-match-left .qz-match-item'));
+          var rights = Array.from(card.querySelectorAll('#qz-match-right .qz-match-item'));
+          var curLeft = null;
+          var curRight = null;
+          var matchMap = {};
+          var pairedItems = [];
+
+          function renderLines() {
+            if (!gridEl || !linesEl) return;
+            var gridRect = gridEl.getBoundingClientRect();
+            if (!gridRect.width) return;
+            linesEl.setAttribute('viewBox', '0 0 ' + gridRect.width + ' ' + gridRect.height);
+            linesEl.setAttribute('preserveAspectRatio', 'none');
+            linesEl.innerHTML = '';
+
+            pairedItems.forEach(function (pair) {
+              var a = pair.left.getBoundingClientRect();
+              var b = pair.right.getBoundingClientRect();
+              var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+              line.setAttribute('class', 'qz-match-line');
+              line.setAttribute('x1', (a.right - gridRect.left).toFixed(1));
+              line.setAttribute('y1', (a.top + a.height / 2 - gridRect.top).toFixed(1));
+              line.setAttribute('x2', (b.left - gridRect.left).toFixed(1));
+              line.setAttribute('y2', (b.top + b.height / 2 - gridRect.top).toFixed(1));
+              linesEl.appendChild(line);
+            });
+          }
+
+          function tryPair() {
+            if (!curLeft || !curRight) return;
+            var lId = curLeft.getAttribute('data-id');
+            var rId = curRight.getAttribute('data-id');
+
+            if (lId === rId) {
+              curLeft.classList.remove('is-active');
+              curRight.classList.remove('is-active');
+              curLeft.classList.add('is-matched');
+              curRight.classList.add('is-matched');
+              pairedItems.push({ left: curLeft, right: curRight });
+              renderLines();
+              matchMap[lId] = rId;
+              state.currentAnswer = matchMap;
+            } else {
+              var l = curLeft;
+              var r = curRight;
+              l.classList.add('is-wrong');
+              r.classList.add('is-wrong');
+              setTimeout(function () {
+                l.classList.remove('is-wrong', 'is-active');
+                r.classList.remove('is-wrong', 'is-active');
+              }, 500);
+            }
+            curLeft = null;
+            curRight = null;
+          }
+
+          lefts.forEach(function (item) {
+            item.addEventListener('click', function () {
+              if (state.isSubmitted || this.classList.contains('is-matched')) return;
+              lefts.forEach(i => i.classList.remove('is-active'));
+              this.classList.add('is-active');
+              curLeft = this;
+              if (curRight) tryPair();
+            });
+          });
+
+          rights.forEach(function (item) {
+            item.addEventListener('click', function () {
+              if (state.isSubmitted || this.classList.contains('is-matched')) return;
+              rights.forEach(i => i.classList.remove('is-active'));
+              this.classList.add('is-active');
+              curRight = this;
+              if (curLeft) tryPair();
+            });
+          });
+
+          window.addEventListener('resize', renderLines);
+        }
+
+        // Transform 综卦翻转
+        else if (q.type === 'transform') {
+          var transBtn = card.querySelector('#btn-trans-toggle');
+          var symEl = card.querySelector('#trans-target-sym');
+          var descEl = card.querySelector('#trans-target-desc');
+          var flipped = false;
+
+          transBtn.addEventListener('click', function () {
+            flipped = !flipped;
+            if (flipped) {
+              symEl.textContent = q.payload.targetSymbol;
+              descEl.textContent = q.payload.targetDesc;
+              symEl.style.transform = 'rotate(180deg)';
+            } else {
+              symEl.textContent = '？';
+              descEl.textContent = '点击翻转观察';
+              symEl.style.transform = 'rotate(0deg)';
+            }
+          });
+
+          var opts = Array.from(card.querySelectorAll('#qz-trans-opts .qz-opt-btn'));
+          opts.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              if (state.isSubmitted) return;
+              opts.forEach(b => b.classList.remove('is-selected'));
+              this.classList.add('is-selected');
+              state.currentAnswer = this.getAttribute('data-key');
+            });
+          });
+        }
+
+        // 提交答题判定
+        submitBtn.addEventListener('click', function () {
+          if (state.isSubmitted) return;
+
+          // 判空检查
+          if (state.currentAnswer === null || (typeof state.currentAnswer === 'object' && Object.keys(state.currentAnswer).length === 0)) {
+            alert('请先完成本题的互动操作后再提交！');
+            return;
+          }
+
+          state.isSubmitted = true;
+          var isCorrect = false;
+
+          if (q.type === 'choice' || q.type === 'transform') {
+            isCorrect = (state.currentAnswer === q.correctAnswer);
+            var optBtns = Array.from(card.querySelectorAll('.qz-opt-btn'));
+            optBtns.forEach(function (btn) {
+              var k = btn.getAttribute('data-key');
+              if (k === q.correctAnswer) btn.classList.add('is-correct');
+              else if (k === state.currentAnswer) btn.classList.add('is-wrong');
+            });
+          } else if (q.type === 'yao-pin') {
+            isCorrect = (state.currentAnswer === q.correctAnswer);
+            var yaopinRows = Array.from(card.querySelectorAll('.qz-yaopin-row'));
+            yaopinRows.forEach(function (row) {
+              var p = parseInt(row.getAttribute('data-pos'), 10);
+              if (p === q.correctAnswer) row.classList.add('is-correct');
+              else if (p === state.currentAnswer) row.classList.add('is-wrong');
+            });
+          } else if (q.type === 'assembler') {
+            var allMatch = true;
+            for (var key in q.correctAnswer) {
+              if (state.currentAnswer[key] !== q.correctAnswer[key]) {
+                allMatch = false;
+                break;
+              }
+            }
+            isCorrect = allMatch;
+            var asmSlots = Array.from(card.querySelectorAll('.qz-assembler-slot'));
+            asmSlots.forEach(function (slot) {
+              var sNum = slot.getAttribute('data-slot');
+              if (state.currentAnswer[sNum] === q.correctAnswer[sNum]) {
+                slot.style.borderColor = 'var(--sa-ok)';
+              } else {
+                slot.style.borderColor = 'var(--sa-danger)';
+              }
+            });
+          } else if (q.type === 'match-matrix') {
+            var matchCount = Object.keys(state.currentAnswer).length;
+            isCorrect = (matchCount === q.payload.pairs.length);
+          }
+
+          // 计分
+          var pointsEarned = isCorrect ? q.meta.points : 0;
+          state.score += pointsEarned;
+          scoreValEl.textContent = state.score;
+
+          state.answers.push({
+            questionId: q.id,
+            isCorrect: isCorrect,
+            points: pointsEarned
+          });
+
+          // 展开解析
+          expDrawer.style.display = 'block';
+          if (isCorrect) {
+            expDrawer.className = 'qz-exp-box is-ok';
+            expTitle.className = 'qz-exp-title is-ok';
+            expTitle.innerHTML = '<span>✓ 判定正确（+' + pointsEarned + ' 分）</span>';
+          } else {
+            expDrawer.className = 'qz-exp-box is-err';
+            expTitle.className = 'qz-exp-title is-err';
+            expTitle.innerHTML = '<span>✕ 判定有误（正确答案已高亮展示）</span>';
+          }
+
+          submitBtn.style.display = 'none';
+          nextBtn.style.display = 'inline-flex';
+        });
+
+        // 下一题 / 结算
+        nextBtn.addEventListener('click', function () {
+          if (state.currentIndex < QUESTIONS_BANK.length - 1) {
+            state.currentIndex++;
+            renderQuestion(QUESTIONS_BANK[state.currentIndex]);
+          } else {
+            finishQuiz();
+          }
+        });
+      }
+
+      /* ------------------------------------------------------------
+         5. 结算与回顾面板 (Finish & Summary)
+         ------------------------------------------------------------ */
+      function finishQuiz() {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+
+        stageEl.style.display = 'none';
+        summaryEl.style.display = 'block';
+
+        var finalScoreEl = document.getElementById('sum-final-score');
+        var accuracyEl = document.getElementById('sum-accuracy');
+        var totalTimeEl = document.getElementById('sum-total-time');
+        var masteryLevelEl = document.getElementById('sum-mastery-level');
+
+        var totalQuestions = QUESTIONS_BANK.length;
+        var correctCount = state.answers.filter(a => a.isCorrect).length;
+        var accuracy = Math.round((correctCount / totalQuestions) * 100);
+        var elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+
+        finalScoreEl.textContent = state.score;
+        accuracyEl.textContent = accuracy + '%';
+        totalTimeEl.textContent = elapsedSec + '秒';
+
+        var level = '初窥门径';
+        if (state.score >= 90) level = '易理通达 · 大师';
+        else if (state.score >= 70) level = '研习进阶 · 善断';
+        else if (state.score >= 50) level = '基础扎实 · 知象';
+        masteryLevelEl.textContent = level;
+      }
+
+      // 重新开始答题
+      document.getElementById('btn-restart-quiz').addEventListener('click', function () {
+        state.currentIndex = 0;
+        state.score = 0;
+        state.answers = [];
+        state.currentAnswer = null;
+        state.isSubmitted = false;
+        summaryEl.style.display = 'none';
+        stageEl.style.display = 'block';
+        startTimer();
+        renderQuestion(QUESTIONS_BANK[0]);
+      });
+
+      // 初始化启动第一题
+      startTimer();
+      renderQuestion(QUESTIONS_BANK[0]);
+    })();
+
+    /* ============================================================
+       全站统一主题切换 (zen-dark / cyber-zen / light)
+       ============================================================ */
+    (function () {
+      var STORAGE_KEY = 'hlw_prototype_theme';
+      var modeBtns = Array.from(document.querySelectorAll('[data-theme-val]'));
+
+      function setMode(mode) {
+        document.documentElement.setAttribute('data-theme', mode);
+        try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+        modeBtns.forEach(function (btn) {
+          if (btn.getAttribute('data-theme-val') === mode) {
+            btn.classList.add('is-active');
+          } else {
+            btn.classList.remove('is-active');
+          }
+        });
+      }
+
+      modeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(this.getAttribute('data-theme-val'));
+        });
+      });
+
+      var initialMode = 'zen-dark';
+      try {
+        var cached = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hlw_theme');
+        if (cached === 'cyber-zen' || cached === 'light' || cached === 'zen-dark' || cached === 'dark') {
+          initialMode = cached === 'dark' ? 'zen-dark' : cached;
+        }
+      } catch (e) {}
+      setMode(initialMode);
+    })();
+  </script>
+</body>
+</html>

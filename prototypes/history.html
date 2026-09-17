@@ -62,76 +62,7 @@
     }
 
     /* 顶部导航 */
-    .proto-navbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--sa-space-md) var(--sa-space-xl);
-      background: var(--theme-surface);
-      border-bottom: 1px solid var(--theme-line);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .proto-brand {
-      display: flex;
-      align-items: center;
-      gap: var(--sa-space-sm);
-      text-decoration: none;
-      color: var(--theme-text);
-    }
-    .proto-brand .logo-seal {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--theme-accent);
-      border-radius: var(--sa-radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--theme-accent);
-      font-weight: bold;
-    }
-    .proto-brand .brand-title {
-      font-size: var(--sa-font-lg);
-      font-weight: 700;
-    }
-    .proto-nav-links {
-      display: flex;
-      align-items: center;
-      gap: var(--sa-space-md);
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .proto-nav-links a {
-      text-decoration: none;
-      color: var(--theme-text-muted);
-      font-size: var(--sa-font-sm);
-      padding: 6px 12px;
-      border-radius: var(--sa-radius-md);
-    }
-    .proto-nav-links a:hover,
-    .proto-nav-links a.active {
-      color: var(--theme-accent);
-      background: var(--theme-accent-soft);
-    }
-
-    .theme-toggle-group {
-      display: inline-flex;
-      background: var(--theme-surface-subtle);
-      padding: 3px;
-      border-radius: var(--sa-radius-full);
-      border: 1px solid var(--theme-line);
-    }
-    .theme-toggle-btn {
-      border: none;
-      background: transparent;
-      color: var(--theme-text-muted);
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: var(--sa-radius-full);
-      cursor: pointer;
-    }
+    /* 顶部导航统一使用 _tokens.css 中标准规范，此处无需覆盖 */
     .theme-toggle-btn.active {
       background: var(--theme-accent);
       color: var(--theme-btn-text);
@@ -318,26 +249,28 @@
 </head>
 <body>
 
-  <!-- 顶部导航栏 -->
+  <!-- 顶部导航栏 (统一采用 _tokens.css 规范) -->
   <header class="proto-navbar">
-    <a href="index.html" class="proto-brand">
-      <div class="logo-seal">易</div>
-      <div class="brand-title">周易策问</div>
-    </a>
+    <div class="proto-navbar-inner">
+      <a href="index.html" class="proto-brand">
+        <div class="logo-seal">易</div>
+        <div class="brand-title">周易策问</div>
+      </a>
 
-    <ul class="proto-nav-links">
-      <li><a href="index.html">总览首页</a></li>
-      <li><a href="start.html">起卦策问</a></li>
-      <li><a href="result.html">解卦看板</a></li>
-      <li><a href="gua-index.html">64卦速查</a></li>
-      <li><a href="gua-detail.html">单卦详解</a></li>
-      <li><a href="learn.html">研习路径</a></li>
-      <li><a href="history.html" class="active">策问档案</a></li>
-    </ul>
+      <ul class="proto-nav-links">
+        <li><a href="index.html">总览首页</a></li>
+        <li><a href="start.html">起卦策问</a></li>
+        <li><a href="result.html">解卦看板</a></li>
+        <li><a href="gua-index.html">64卦速查</a></li>
+        <li><a href="gua-detail.html">单卦详解</a></li>
+        <li><a href="learn.html">研习路径</a></li>
+        <li><a href="history.html" class="active">策问档案</a></li>
+      </ul>
 
-    <div class="theme-toggle-group">
-      <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
-      <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      <div class="theme-toggle-group">
+        <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
+        <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      </div>
     </div>
   </header>
 

@@ -772,26 +772,28 @@
 </head>
 <body>
 
-  <!-- 顶部导航栏 -->
+  <!-- 顶部导航栏 (统一采用 _tokens.css 规范) -->
   <header class="proto-navbar">
-    <a href="index.html" class="proto-brand">
-      <div class="logo-seal">易</div>
-      <div class="brand-title">周易策问</div>
-    </a>
+    <div class="proto-navbar-inner">
+      <a href="index.html" class="proto-brand">
+        <div class="logo-seal">易</div>
+        <div class="brand-title">周易策问</div>
+      </a>
 
-    <ul class="proto-nav-links">
-      <li><a href="index.html">总览首页</a></li>
-      <li><a href="start.html">起卦策问</a></li>
-      <li><a href="result.html">解卦看板</a></li>
-      <li><a href="gua-index.html">64卦速查</a></li>
-      <li><a href="gua-detail.html" class="active">单卦详解</a></li>
-      <li><a href="learn.html">研习路径</a></li>
-      <li><a href="history.html">策问档案</a></li>
-    </ul>
+      <ul class="proto-nav-links">
+        <li><a href="index.html">总览首页</a></li>
+        <li><a href="start.html">起卦策问</a></li>
+        <li><a href="result.html">解卦看板</a></li>
+        <li><a href="gua-index.html">64卦速查</a></li>
+        <li><a href="gua-detail.html" class="active">单卦详解</a></li>
+        <li><a href="learn.html">研习路径</a></li>
+        <li><a href="history.html">策问档案</a></li>
+      </ul>
 
-    <div class="theme-toggle-group">
-      <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
-      <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      <div class="theme-toggle-group">
+        <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
+        <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      </div>
     </div>
   </header>
 

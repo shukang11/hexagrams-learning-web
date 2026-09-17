@@ -226,15 +226,80 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 |------|---------|------|
 | 主按钮 `.btn` | accent 渐变底、白字、radius-md，hover 轻位移+阴影 | global.css |
 | 次级按钮 `.btn.secondary` | 半透明白底、line 边框、主文字色 | global.css |
+| 操作按钮组 `.sa-btn-group` | flex-wrap、gap-4 (16px) 标准呼吸间距；支持 `--sm` (8px) / `--end` / `--center` / 响应式撑满，杜绝紧贴 | `prototypes/_tokens.css` |
 | 卡片 `.card` | surface 底、line 边框、radius-lg | global.css |
 | 动爻徽章 `.moving-badge` | accent 系：边框+淡背景+文字；`is-empty` 用中性色 | global.css |
 | 导航 `.nav a` | 胶囊 999px、44px 触控、hover 提亮 | global.css |
 | 卦象图 `.hexagram-figure` | 爻线 `--hf-line-color`（接近主文字色）；动爻段用 accent 渐变；尺寸档 sm/md/lg 用 `--hf-*` 变量 | global.css |
 | 表单 `.field-grid input/select` | line 边框、surface 底、44px 触控 | global.css |
+| 答题卡 `.sa-quiz-card` | surface 底、line 边框、radius-md；主题干与选项共用一套状态类 | `prototypes/components.html` |
+| 选项 `.sa-quiz-option` | line 边框、radius-sm、44px 触控；`is-selected/is-correct/is-wrong` 三态同步给键位圆环与尾部文字 | `prototypes/components.html` |
+| 爻位标定 `.sa-yaopin-row` | 每行一张卡：surface 底 + line 边框，与板底和邻行都留边界；判定标记独立成列 | `prototypes/components.html` |
+| 排爻板 `.sa-assembler-slot` | 三列网格（位名 / 爻线 / 状态字），整行可点且键盘可达 | `prototypes/components.html` |
+| 配对矩阵 `.sa-match-item` | 两列等高网格 + SVG 连接线；匹配项带 ✓ 角标而非只换颜色 | `prototypes/components.html` |
+| 卦变推演 `.sa-transform-side` | 原卦 / 操作 / 变卦 三段等宽等高；卦符统一 `.sa-transform-glyph` 字号档 | `prototypes/components.html` |
+
+上述答题组件目前仅存于原型，尚未进入 `apps/web`；实现时按本节与 §9 的契约重建，不逐像素复制原型。
 
 新组件不得另起一套视觉语言；样式与上述组件对齐，或直接复用。
 
-## 9. 审查顺序（改动任何界面前自查）
+### 8.1 卦象与结构化图示防抖防折行规则
+
+卦象（`HexagramFigure` / `.sa-hf`）是易学界面的视觉重心，六爻遵循严密的纵向等间距律（rowGap）：
+
+1. **严格禁止折行（No-Wrap Invariant）**：
+   - 爻线行（`yao-line` / `.sa-hf__line`）及其内部的所有文本元素（位标 `yao-line__position`、动爻提示、六亲世应等），**必须强制声明 `white-space: nowrap` 与 `line-height: 1`**。
+   - 严禁任何状态追加（如静爻切换为动爻追加「·动」或变卦标记）导致文本被挤压换行。
+2. **状态增量高度守恒（Zero Layout Shift）**：
+   - 爻行的高度与垂直间距必须完全由预设规范（`--hf-segment-height` / `--hf-row-gap`）决定。
+   - 出现动爻标记或文字高亮时，单爻高度绝对不允许发生跳变（禁止单爻从 11px 被撑高到 30px+），确保六爻整体轮廓与对齐基准稳固。
+3. **伴随标记槽位分配**：
+   - **解耦式（推荐）**：左侧位标槽仅保留纯爻位（初至上），动爻或六亲标记作为独立标签挂载于爻线右侧（如 `.yao-line__tag`），互不挤占空间。
+   - **伴随式（文字双码）**：若动爻文本紧随位标（如「四·动」），必须分配充足的弹性或最小固定槽宽（如 sm ≥ 38px / md ≥ 44px / lg ≥ 48px），确保同卦中未动之爻与动爻的爻线起始垂线严格对齐。
+
+### 8.2 多按钮操作流与间距规范（`.sa-btn-group`）
+
+在涉及多个操作按钮并排（如「掷铜钱 / 复位」、「起卦 / 暂存」、「提交 / 放弃」）的场景中，**严禁仅使用狭窄内联样式或零散 flex item 随意排列**：
+
+1. **标准间距与防误触（16px Invariant）**：
+   - 必须统一包裹容器 `.sa-btn-group`（或带有标准样式的操作栏容器），默认按钮间距统一为 `var(--sa-space-4)`（16px）。
+   - 杜绝小于 12px 的拥挤紧贴，既保障桌面端主次层级的呼吸感，又防止移动端触控误触邻近按钮。
+2. **结构独立与自适应换行**：
+   - 当按钮组与大量输入控件（如 6 个爻位下拉框）同处一个父级容器时，按钮组必须独立成行（`width: 100%`），严禁混入选项队列导致错位。
+   - 按钮组内部必须开启 `flex-wrap: wrap; align-items: center;`，窄屏下自然折行而非溢出。
+3. **修饰变体**：
+   - `.sa-btn-group--sm`：用于工具栏微操作、卡片右上角微操作（`gap: 8px`）。
+   - `.sa-btn-group--end` / `--center`：用于弹窗底部确认区、居中引导区。
+   - `.sa-btn-group--responsive`：移动端（≤640px）按钮自动 100% 撑满上下排布。
+
+## 9. 响应式与移动端
+
+### 9.1 断点（只有三档）
+
+响应式以 **内容何时挤坏** 为准，不追求设备列表。全站只用三个断点：
+
+| 断点 | 范围 | 形态 |
+|------|------|------|
+| 宽屏 | > 900px | 完整多列布局 |
+| 平板 | 641–900px | 收窄至单列，主容器 `min(1080px, 92vw)` |
+| 移动 | ≤ 640px | 单列优先，容器 `min(1080px, 94vw)` |
+
+例外：局部密集组件可在 `≤ 560px` 再降一档（如“两列并排选项”转纵排），但不得新增除 900 / 640 / 560 以外的断点。
+
+### 9.2 移动端规则
+
+- **触控目标**：可点元素最小 44×44px（`--sa-tap-target`）；仅靠内边距撑起的小控件在移动端必须显式给 `min-height`。
+- **不出横向滚动**：任何网格列宽下限不得用固定 px 超过 320px；窄屏一律降为 `1fr`。
+- **表格/矩阵类**：两列以上并排结构在 ≤ 640px 转纵排；依赖空间关系的可视化（连线、坐标）在窄屏隐藏并补文字等价物，不允许“缩小到看不清”。
+- **全文可读**：正文字号不得因小屏而低于 1rem；标题可缩，辅助文字不缩至 0.72rem 以下。
+- **宽度自适应**：不出现在组件内写死宽度（如 `width:140px`）的做法；用 `100%` / `flex` / `grid` 由容器决定。
+- **动效**：移动端不新增动效；`prefers-reduced-motion` 的压缩规则照常生效。
+
+### 9.3 极端数据验证
+
+按 §0 的四态要求，移动端交付前至少验证：极长卦名/物象描述不撑破卡片、爻位数最大（6 爻）时不留空白、答错提示出现后布局不跳动。
+
+## 10. 审查顺序（改动任何界面前自查）
 
 1. 这段内容的是什么语义角色？（标题 / 正文 / 标签 / 辅助？）
 2. 用到的颜色、间距、字号、动效是否都来自本文件与 global.css？有没有造新值？
@@ -242,3 +307,4 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 4. 文案是否通过 §4 的检查（动作+对象、错误给两步、完成只说变化）？
 5. 动效是否在档位表内？去掉它是否依然成立？
 6. 对比度、焦点态、触控目标是否达标？状态变化是否不只靠颜色？
+7. 在 ≤ 640px 下是否仍可用——有无横向滚动、触控目标是否仍 ≥ 44px、并排结构是否已转纵排？（见 §9）
