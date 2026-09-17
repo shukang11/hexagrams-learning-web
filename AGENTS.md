@@ -122,7 +122,7 @@ bun test packages/core/src/casting.test.ts
 | 路径 | Git | 用途 |
 |------|-----|------|
 | `docs/` | 是 | 产品规格 Markdown（spec-anchor 预览；职责见 `docs/AGENTS.md`） |
-| `prototypes/` | 可选 | HTML 原型；有界面时从 `_template.html` 复制 |
+| `prototypes/` | 可选 | HTML 原型（**设计参考，非真源**；见 `DESIGN.md` §0.1）；有界面时从 `_template.html` 复制 |
 | `.agents/notes/` | 是 | 决策记录（proposed / implemented / rejected / archived） |
 | `.agents/skills/` | 是 | 项目内 Agent 技能 |
 

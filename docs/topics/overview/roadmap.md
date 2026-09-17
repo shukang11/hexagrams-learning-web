@@ -25,7 +25,7 @@ nav:
 - [x] 复现分享稳定可还原同一次卦象（卦象级回归已覆盖：真实起卦 → encode → decode → 还原逐字段一致；分享协议加版本位 `v`，未知版本拒绝）
 - [x] **以 `gua/` MD 为唯一真源**，由 `from-gua.ts` 构建期生成 JSON（已落地，替换手工 `hexagrams.json`/`sample-json`），业务 API 不变（见 [数据管线](../knowledge-model/data-pipeline.md)）
 - [ ] 学习路径三点打通：起卦结果页 ↔ 单卦页 ↔ 知识地图
-- [ ] `/learn` 新手说明完善
+- [~] `/learn` 新手说明完善 — 首批落地：概念类文章按 `kind` 上线，第 1 站「阴阳」已可读（`/learn/yin-yang`）；其余站排队
 - [x] 八卦象意数据（乾/坤/震/巽/坎/离/艮/兑 象征）进入 JSON 模板（`from-gua` 解析 `gua/02_八卦/` → `trigrams.generated.json` → `buildJsonTemplate` 输出上下卦象意）
 
 ## 内容上线与搜索（延后）
@@ -46,6 +46,7 @@ nav:
 
 | 日期 | 变更 |
 |------|------|
+| 2026-09-15 | 学习路径首批：frontmatter 解析器加固（BOM/CRLF/嵌套报错 + 12 项守护测试）；契约新增 `kind` 分层与专用语法登记制；概念类文章上线管道（`learn-content` + 极简 Markdown 渲染器）落地，第 1 站「阴阳」上线 |
 | 2026-09-02 | 复现分享回归落地：卦象级还原测试（全动爻/无动爻/来源透传）+ 分享协议版本位 `v=1`（未知版本拒绝，旧链接缺省兼容） |
 | 2026-09-02 | 本地记录迁 IndexedDB（hlw-history DB + localStorage 一次性迁移），结果页新增导出/导入备份按钮 |
 | 2026-09-02 | 八卦象意进 JSON 模板：`gua/02_八卦/` 解析为 `trigrams.generated.json`；core 类型对齐生成物；`buildJsonTemplate` 输出 `trigramSymbols`（上下卦象意） |

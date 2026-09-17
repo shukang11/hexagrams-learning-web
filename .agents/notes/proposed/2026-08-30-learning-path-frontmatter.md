@@ -49,7 +49,7 @@ Status: proposed
 - 核心决策有变——独立图谱文件整个否决，改为 **`gua/` 各文件 frontmatter 承载知识关联**，已作为契约固化进 [docs/topics/knowledge-model/](../../docs/topics/knowledge-model/)（clusters / nodes-and-links / content-standards），并随 [2026-08-31-md-data-architecture](../implemented/2026-08-31-md-data-architecture.md) 一并落实为 `from-gua.ts` 的解析与校验 gate。
 - 机械 gate 已建：`gua/` 内容含 `[[]]` 校验失败（content-standards）。
 
-**未落地（保持 proposed 的原因）**：为站点服务的四件事一个都没做——速查表（八卦+天干地支）、学习主干（哲学→文本）、单卦页尾部"相关阅读"、起卦结果页↔单卦页↔地图三点打通。这对应 roadmap V1 的"学习路径三点打通"与"`/learn` 完善"，属 V1 未完成项。
+**未落地（保持 proposed 的原因）**：为站点服务的四件事中，**契约与管道已落地（见 [2026-09-15 学习路径首批](../implemented/2026-09-15-learning-path-first-batch.md)）**，但仍有三件未做——速查表（八卦+天干地支）、单卦页尾部"相关阅读"、起卦结果页↔单卦页↔地图三点打通。学习主干（哲学→文本）**只上线第 1 站**，其余 6 站排队。这对应 roadmap V1 的"学习路径三点打通"与"`/learn` 完善"，仍属 V1 未完成项。
 
 ## Acceptance criteria
 

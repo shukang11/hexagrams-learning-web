@@ -53,6 +53,28 @@ keywords: [刚健, 开创, 自强]
 
 > 机器字段**全部收敛进 frontmatter**；正文不再维护"卦象信息"表格，避免两处记录同一事实。
 
+### frontmatter 子集（解析契约）
+
+解析器为纯函数模块 `packages/data/scripts/frontmatter.ts`，**刻意只支持最小子集**（不引入 YAML 依赖，保持边缘环境兼容）：
+
+| 支持 | 写法 |
+|------|------|
+| 标量 | `k: v`（值内可含冒号） |
+| 行内数组 | `k: [a, b]`（忽略空项） |
+| 空值 | `k:` → 等价于未写（键不出现） |
+
+| 不支持（**报错，不静默**） | 原因 |
+|------|------|
+| 嵌套结构 | 无 YAML 依赖；静默拍平会产出错键 |
+| 多行字符串 / 块标量 | 同上 |
+| 注释 | 不必要的复杂度 |
+
+**失败策略：响亮失败**。文本以 `---` 开头但无法解析出合法块（缺失闭合、嵌套、非法字段行）→ **抛错**，而非静默返回空 data。静默会产出错误数据且无提示。
+
+BOM 与 CRLF/CR 行尾由解析器归一化，不构成失败。
+
+> 边界行为由 `packages/data/scripts/frontmatter.test.ts` 钉住（BOM / 纯 CR / 嵌套报错 / 引号保留 / 静默失败）。
+
 > **当前状态**：存量 64 卦 md 尚未补 frontmatter，仍用旧格式（`## 卦象信息` 表格 + `## 经文`）；`from-gua.ts` 为此写了表格/经文回退解析（`parseInfoTable`/`parseJingwen`）保证能跑。frontmatter 为**目标态**、回退解析为**过渡兼容**——新增内容用 frontmatter，存量迁移按需。
 
 ## 正文小节 = 内容 schema
@@ -215,6 +237,7 @@ keywords: [柔顺, 承载, 包容]
 ## 相关链接
 
 - 节点与关系 [nodes-and-links](./nodes-and-links.md) — frontmatter 字段语义
+- 内容地图 [content-map](./content-map.md) — 目录 ↔ 簇映射、管线覆盖与落位判据
 - 内容规范 [content-standards](./content-standards.md) — 语法白名单与 gate
 - 簇模型 [clusters](./clusters.md) — `cluster` 枚举
 - 决策记录 `.agents/notes/implemented/2026-08-31-md-data-architecture.md`

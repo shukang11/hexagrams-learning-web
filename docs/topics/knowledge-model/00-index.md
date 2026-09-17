@@ -28,4 +28,5 @@ nav:
 
 - [学习路径](../learning-path/) — 读者如何使用本模型的知识
 - 簇模型 [clusters](./clusters.md) · 节点与关系 [nodes-and-links](./nodes-and-links.md) · 速查表 [cheat-sheets](./cheat-sheets.md) · 内容规范 [content-standards](./content-standards.md)
+- 内容地图 [content-map](./content-map.md) — 目录 ↔ 簇映射与管线覆盖（新增内容落位判据）
 - `gua/` — 知识内容真源

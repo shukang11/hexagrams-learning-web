@@ -1,41 +1,28 @@
 ---
+// apps/web/src/pages/learn/[slug].astro
+// 学习路径文章页：内容真源为 gua/01_基础概念/*.md（见 docs/topics/knowledge-model/content-map.md）。
+// 本页只负责渲染，不持有内容副本。
 import Layout from "../../components/Layout.astro";
 import Badge from "../../components/Badge.astro";
-import Card from "../../components/Card.astro";
-import Button from "../../components/Button.astro";
-
-interface ArticleMeta {
-  slug: string;
-  title: string;
-  category: string;
-  readTime: string;
-  summary: string;
-  keyRule: string;
-}
-
-const article: ArticleMeta = {
-  slug: "wuxing-shengke",
-  title: "五行生克与时序旺相休囚死：断卦动静生克心法",
-  category: "进阶心法 · 理法研析",
-  readTime: "约 8 分钟研读",
-  summary:
-    "五行并非五种固定孤立的元素，而是天地阴阳流转的五种动态生克运化。在易学与六爻预测中，五行配合日月建（时令）呈现出的“旺、相、休、囚、死”状态，是衡量世应吉凶、用神得力与否的根本度量衡。",
-  keyRule: "春木旺火相，夏火旺土相，秋金旺水相，冬水旺木相，四季月土旺金相。"
-};
+import { listLearnArticles } from "../../lib/learn-content";
+import { renderMarkdown } from "../../lib/markdown";
 
 export function getStaticPaths() {
-  return [
-    {
-      params: { slug: "wuxing-shengke" }
+  return listLearnArticles().map((article, idx, all) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      prev: idx > 0 ? all[idx - 1] : null,
+      next: idx < all.length - 1 ? all[idx + 1] : null
     }
-  ];
+  }));
 }
+
+const { article, prev, next } = Astro.props;
+const html = renderMarkdown(article.body);
 ---
 
-<Layout
-  title={`${article.title} | 易道研习`}
-  description={article.summary}
->
+<Layout title={`${article.title} | 易道研习`} description={article.summary}>
   <!-- 顶部阅读进度指示条 -->
   <div id="read-progress-bar" class="read-progress-bar" style="width: 0%;"></div>
 
@@ -44,7 +31,7 @@ export function getStaticPaths() {
     <nav class="article-breadcrumb">
       <a href="/learn">研习体系</a>
       <span class="sep">/</span>
-      <span class="current">{article.category}</span>
+      <span class="current">第 {article.order} 站 · {article.title}</span>
     </nav>
 
     <div class="article-layout">
@@ -55,28 +42,31 @@ export function getStaticPaths() {
             <span>📜 研读脉络</span>
           </div>
           <ul class="toc-list">
-            <li><a href="#section-1" class="toc-link active">一、五行体象与动态生克</a></li>
-            <li><a href="#section-2" class="toc-link">二、时令法则：旺相休囚死</a></li>
-            <li><a href="#section-3" class="toc-link">三、六爻用神实占生克生杀律</a></li>
-            <li><a href="#section-4" class="toc-link">四、核心心法口诀与避坑警示</a></li>
+            {article.sections.map((s, i) => (
+              <li>
+                <a href={`#${s.id}`} class={i === 0 ? "toc-link active" : "toc-link"}>
+                  {s.title}
+                </a>
+              </li>
+            ))}
           </ul>
 
           <hr class="toc-divider" />
 
           <div class="quick-gua-widget">
-            <span class="widget-label">研习联动卦象</span>
-            <a href="/gua/qian" class="widget-gua-pill">
-              <span class="gua-icon">䷀</span>
+            <span class="widget-label">相关工具</span>
+            <a href="/start" class="widget-gua-pill">
+              <span class="gua-icon">☯</span>
               <div class="gua-info">
-                <span class="gua-name">乾为天 (金)</span>
-                <span class="gua-desc">刚健开创 · 纯阳刚劲</span>
+                <span class="gua-name">起卦策问</span>
+                <span class="gua-desc">带着具体问题学更快</span>
               </div>
             </a>
-            <a href="/gua/kun" class="widget-gua-pill">
-              <span class="gua-icon">䷁</span>
+            <a href="/gua" class="widget-gua-pill">
+              <span class="gua-icon">䷀</span>
               <div class="gua-info">
-                <span class="gua-name">坤为地 (土)</span>
-                <span class="gua-desc">顺天承载 · 坤土生金</span>
+                <span class="gua-name">64 卦速查</span>
+                <span class="gua-desc">象数全览</span>
               </div>
             </a>
           </div>
@@ -87,128 +77,39 @@ export function getStaticPaths() {
       <article class="article-main">
         <header class="article-header">
           <div class="header-badges">
-            <Badge variant="accent">{article.category}</Badge>
-            <Badge variant="secondary">{article.readTime}</Badge>
+            <Badge variant="accent">第一阶 · 哲学本源</Badge>
+            {article.cluster && <Badge variant="secondary">Cluster: {article.cluster}</Badge>}
           </div>
           <h1 class="article-title">{article.title}</h1>
-          <p class="article-lead">{article.summary}</p>
+          {article.summary && <p class="article-lead">{article.summary}</p>}
         </header>
 
-        <!-- 核心提示框 (Callout) -->
-        <div class="callout-box">
-          <div class="callout-icon">💡</div>
-          <div class="callout-body">
-            <strong>核心总诀：</strong>
-            <p>{article.keyRule}</p>
-          </div>
-        </div>
-
-        <div class="article-content">
-          <h2 id="section-1">一、五行体象与动态生克</h2>
-          <p>
-            《尚书·洪范》曰：“水曰润下，火曰炎上，木曰曲直，金曰从革，土爰稼穑。”
-            五行之间的关系从来不是单向的，而是生中有克、克中有生的双向动态平衡。
-          </p>
-          <div class="grid-pair">
-            <div class="pair-card">
-              <h4>相生运化（滋养与生发）</h4>
-              <p>木生火，火生土，土生金，金生水，水生木。如同母子依傍，主和缓、促进与顺遂之象。</p>
-            </div>
-            <div class="pair-card">
-              <h4>相克制约（规约与制衡）</h4>
-              <p>木克土，土克水，水克火，火克金，金克木。如将帅驭兵，主节制、冲激与磨砺之象。</p>
-            </div>
-          </div>
-
-          <h2 id="section-2">二、时令法则：旺相休囚死</h2>
-          <p>
-            得时者旺，失时者衰。任何五行在一年四季不同令神（月建）之下，其力量强度有着本质悬殊：
-          </p>
-          <div class="table-container">
-            <table class="wuxing-table">
-              <thead>
-                <tr>
-                  <th>时令（月令）</th>
-                  <th>旺（当令最强）</th>
-                  <th>相（生令次强）</th>
-                  <th>休（生令泄气）</th>
-                  <th>囚（克令乏力）</th>
-                  <th>死（受克最极）</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>春令（寅卯月）</td>
-                  <td><span class="status-wang">木</span></td>
-                  <td><span class="status-xiang">火</span></td>
-                  <td>水</td>
-                  <td>金</td>
-                  <td><span class="status-si">土</span></td>
-                </tr>
-                <tr>
-                  <td>夏令（巳午月）</td>
-                  <td><span class="status-wang">火</span></td>
-                  <td><span class="status-xiang">土</span></td>
-                  <td>木</td>
-                  <td>水</td>
-                  <td><span class="status-si">金</span></td>
-                </tr>
-                <tr>
-                  <td>秋令（申酉月）</td>
-                  <td><span class="status-wang">金</span></td>
-                  <td><span class="status-xiang">水</span></td>
-                  <td>土</td>
-                  <td>木</td>
-                  <td><span class="status-si">木</span></td>
-                </tr>
-                <tr>
-                  <td>冬令（亥子月）</td>
-                  <td><span class="status-wang">水</span></td>
-                  <td><span class="status-xiang">木</span></td>
-                  <td>金</td>
-                  <td>土</td>
-                  <td><span class="status-si">火</span></td>
-                </tr>
-                <tr>
-                  <td>季月（辰戌丑未）</td>
-                  <td><span class="status-wang">土</span></td>
-                  <td><span class="status-xiang">金</span></td>
-                  <td>火</td>
-                  <td>木</td>
-                  <td><span class="status-si">水</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 id="section-3">三、六爻用神实占生克生杀律</h2>
-          <p>
-            在六爻占卜中，取用神为核心。若用神旺相，便有抗克制化之力；若休囚死绝，稍遇动爻冲克便主破败：
-          </p>
-          <ul>
-            <li><strong>生扶得力</strong>：日月建生扶，动爻生合，虽遇阻难亦有贵人相助、化险为夷。</li>
-            <li><strong>贪生忘克</strong>：若有生克并存之爻，水生木而木生火，水不克火，以化凶为吉断。</li>
-            <li><strong>衰极反克</strong>：金本克木，若木旺极而金至脆，反受其钝，不可一概执滞论克。</li>
-          </ul>
-
-          <h2 id="section-4">四、核心心法口诀与避坑警示</h2>
-          <div class="warning-box">
-            <h4>⚠️ 新手易犯误区</h4>
-            <p>1. <strong>只论生克，不辨旺衰</strong>：见水克火即断凶，不知夏令午月火极旺而水极衰，水不仅不能克火，反而化为蒸汽。</p>
-            <p>2. <strong>孤立看爻，不见日月</strong>：月建为提纲，日辰为主宰。脱离日月令单独看卦内六爻，如同无源之水。</p>
-          </div>
-        </div>
+        <div class="article-content" set:html={html} />
 
         <footer class="article-footer">
           <div class="nav-prev-next">
-            <a href="/learn" class="nav-button">
-              <span class="nav-label">← 返回研习大纲</span>
-              <span class="nav-text">易道阶梯知识图谱</span>
-            </a>
-            <a href="/start" class="nav-button nav-button--next">
-              <span class="nav-label">实操演练 →</span>
-              <span class="nav-text">进入灵龟起卦实战</span>
-            </a>
+            {prev ? (
+              <a href={`/learn/${prev.slug}`} class="nav-button">
+                <span class="nav-label">← 上一站</span>
+                <span class="nav-text">{prev.title}</span>
+              </a>
+            ) : (
+              <a href="/learn" class="nav-button">
+                <span class="nav-label">← 返回</span>
+                <span class="nav-text">易道阶梯知识图谱</span>
+              </a>
+            )}
+            {next ? (
+              <a href={`/learn/${next.slug}`} class="nav-button nav-button--next">
+                <span class="nav-label">下一站 →</span>
+                <span class="nav-text">{next.title}</span>
+              </a>
+            ) : (
+              <a href="/start" class="nav-button nav-button--next">
+                <span class="nav-label">实操演练 →</span>
+                <span class="nav-text">进入起卦实战</span>
+              </a>
+            )}
           </div>
         </footer>
       </article>
@@ -221,7 +122,7 @@ export function getStaticPaths() {
   window.addEventListener("scroll", () => {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const scrollPos = window.scrollY;
-    const percent = Math.min(100, Math.max(0, (scrollPos / docHeight) * 100));
+    const percent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollPos / docHeight) * 100)) : 0;
     const bar = document.getElementById("read-progress-bar");
     if (bar) {
       bar.style.width = percent + "%";
@@ -370,18 +271,21 @@ export function getStaticPaths() {
     border-radius: var(--theme-card-radius);
     padding: var(--sa-space-2xl);
     box-shadow: var(--sa-shadow-sm);
+    min-width: 0;
   }
   .header-badges {
     display: flex;
     gap: var(--sa-space-xs);
     margin-bottom: var(--sa-space-md);
+    flex-wrap: wrap;
   }
   .article-title {
-    font-size: 2rem;
+    font-size: clamp(1.6rem, 3.5vw, 2rem);
     font-weight: 800;
     margin: 0 0 var(--sa-space-md);
     line-height: 1.3;
     letter-spacing: -0.02em;
+    color: var(--theme-text);
   }
   .article-lead {
     font-size: var(--sa-font-md);
@@ -392,129 +296,118 @@ export function getStaticPaths() {
     padding-bottom: var(--sa-space-lg);
   }
 
-  .callout-box {
-    display: flex;
-    gap: var(--sa-space-md);
-    background: var(--theme-accent-soft);
-    border-left: 4px solid var(--theme-accent);
-    border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
-    padding: var(--sa-space-md) var(--sa-space-lg);
-    margin-bottom: var(--sa-space-xl);
-  }
-  .callout-icon {
-    font-size: 1.4rem;
-  }
-  .callout-body strong {
-    color: var(--theme-accent);
-    font-size: var(--sa-font-sm);
-  }
-  .callout-body p {
-    margin: 4px 0 0;
-    color: var(--theme-text);
-    font-size: var(--sa-font-sm);
-    line-height: 1.6;
-  }
-
-  .article-content h2 {
+  /* Markdown 渲染产物样式（作用于 set:html 注入内容，需 :global） */
+  .article-content :global(h2) {
     font-size: var(--sa-font-xl);
     font-weight: 700;
     margin: var(--sa-space-2xl) 0 var(--sa-space-md);
     padding-bottom: var(--sa-space-xs);
     border-bottom: 1px solid var(--theme-line);
     color: var(--theme-text);
+    scroll-margin-top: 80px;
   }
-  .article-content p {
+  .article-content :global(h3) {
+    font-size: var(--sa-font-lg);
+    font-weight: 700;
+    margin: var(--sa-space-xl) 0 var(--sa-space-sm);
+    color: var(--theme-text);
+    scroll-margin-top: 80px;
+  }
+  .article-content :global(p) {
     color: var(--theme-text-muted);
     line-height: 1.8;
-    margin-bottom: var(--sa-space-md);
+    margin: 0 0 var(--sa-space-md);
     font-size: var(--sa-font-md);
   }
-  .article-content ul {
+  .article-content :global(ul) {
     color: var(--theme-text-muted);
     line-height: 1.8;
     padding-left: 20px;
-    margin-bottom: var(--sa-space-xl);
+    margin: 0 0 var(--sa-space-md);
   }
-  .article-content strong {
+  .article-content :global(li) {
+    margin-bottom: 6px;
+  }
+  .article-content :global(strong) {
     color: var(--theme-text);
   }
-
-  .grid-pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--sa-space-md);
-    margin: var(--sa-space-lg) 0 var(--sa-space-xl);
+  .article-content :global(a) {
+    color: var(--theme-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--theme-accent-soft);
   }
-  .pair-card {
+  .article-content :global(a:hover) {
+    border-bottom-color: var(--theme-accent);
+  }
+  .article-content :global(code) {
+    font-family: var(--sa-font-mono);
+    font-size: 0.86em;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    padding: 1px 5px;
+    color: var(--theme-accent);
+  }
+  .article-content :global(pre) {
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-md);
     padding: var(--sa-space-md);
-  }
-  .pair-card h4 {
-    margin: 0 0 var(--sa-space-xs);
-    font-size: var(--sa-font-sm);
-    color: var(--theme-accent);
-  }
-  .pair-card p {
-    font-size: var(--sa-font-xs);
-    margin: 0;
-  }
-
-  .table-container {
     overflow-x: auto;
-    margin: var(--sa-space-lg) 0 var(--sa-space-xl);
+    margin: 0 0 var(--sa-space-md);
   }
-  .wuxing-table {
+  .article-content :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--theme-text-muted);
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .article-content :global(blockquote) {
+    border-left: 3px solid var(--theme-accent);
+    background: var(--theme-accent-soft);
+    margin: 0 0 var(--sa-space-md);
+    padding: var(--sa-space-sm) var(--sa-space-md);
+    color: var(--theme-text-muted);
+    font-size: var(--sa-font-sm);
+    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+  }
+  .article-content :global(hr) {
+    border: none;
+    border-top: 1px dashed var(--theme-line);
+    margin: var(--sa-space-2xl) 0;
+  }
+  .article-content :global(.md-table-wrap) {
+    overflow-x: auto;
+    margin: 0 0 var(--sa-space-lg);
+  }
+  .article-content :global(table) {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--sa-font-sm);
     text-align: left;
   }
-  .wuxing-table th,
-  .wuxing-table td {
+  .article-content :global(th),
+  .article-content :global(td) {
     padding: 10px 14px;
     border: 1px solid var(--theme-line);
   }
-  .wuxing-table th {
+  .article-content :global(th) {
     background: var(--theme-surface-raised);
     color: var(--theme-text);
     font-weight: 600;
   }
-  .wuxing-table td {
+  .article-content :global(td) {
     background: var(--theme-surface-subtle);
     color: var(--theme-text-muted);
   }
-  .status-wang {
+  /* 行内旁注（登记于 content-standards.md） */
+  .article-content :global(.md-note) {
+    font-size: 0.85em;
     color: var(--theme-accent);
-    font-weight: 700;
-  }
-  .status-xiang {
-    color: #4ade80;
-    font-weight: 600;
-  }
-  .status-si {
-    color: var(--theme-active);
-    font-weight: 600;
-  }
-
-  .warning-box {
-    background: var(--theme-surface-subtle);
-    border: 1px solid var(--theme-line);
-    border-left: 4px solid var(--theme-active);
-    border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
-    padding: var(--sa-space-lg);
-    margin: var(--sa-space-xl) 0;
-  }
-  .warning-box h4 {
-    margin: 0 0 var(--sa-space-sm);
-    color: var(--theme-active);
-    font-size: var(--sa-font-sm);
-  }
-  .warning-box p {
-    font-size: var(--sa-font-xs);
-    margin: 0 0 6px;
-    line-height: 1.6;
+    border-bottom: 1px dotted var(--theme-accent);
+    cursor: help;
   }
 
   .article-footer {
@@ -563,9 +456,6 @@ export function getStaticPaths() {
     }
     .article-toc-aside {
       display: none;
-    }
-    .grid-pair {
-      grid-template-columns: 1fr;
     }
   }
 </style>

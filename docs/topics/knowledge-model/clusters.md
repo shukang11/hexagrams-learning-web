@@ -36,5 +36,6 @@ nav:
 ## 相关链接
 
 - 节点与关系 [nodes-and-links](./nodes-and-links.md) — `cluster` 字段的实际写法
+- 内容地图 [content-map](./content-map.md) — 簇 ↔ 目录映射与新增内容落位
 - 学习路径 [learning-path](../learning-path/) — 簇如何被读者使用
 - 内容规范 [content-standards](./content-standards.md)

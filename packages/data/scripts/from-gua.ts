@@ -21,6 +21,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseFrontmatter } from "./frontmatter";
 
 /** CLI 可选参数 */
 const SIZE_LIMIT_MB = Number(process.env.FROM_GUA_SIZE_LIMIT_MB ?? 1); // size gate 默认 1MB
@@ -70,6 +71,35 @@ const HEXAGRAM_SEQ: { id: number; name: string; slug: string }[] = [
 /** cluster 合法枚举（来自 docs knowledge-model clusters.md） */
 const VALID_CLUSTERS = new Set(["philosophy", "symbol", "space-time", "text", "application", "practice"]);
 
+/**
+ * kind 类型登记表（来自 docs knowledge-model nodes-and-links.md）。
+ * 每类登记「专有字段集」与「推荐小节集」；写在类型定义处而非每篇 frontmatter，
+ * 避免同一约束在数十篇中重复维护。
+ */
+interface KindSpec {
+  /** 该类文章特有的 frontmatter 字段（机器读） */
+  fields?: string[];
+  /** 推荐小节名（人与渲染器读）；推荐不是强制，同类可加自由小节 */
+  sections?: string[];
+}
+
+const KINDS: Record<string, KindSpec> = {
+  concept: {
+    sections: ["核心定义", "应用要点", "常见误区", "简短示例"],
+  },
+  trigram: {
+    fields: ["nature", "wuxing", "direction", "family", "yaoxing"],
+    sections: ["卦象信息", "核心象义", "类象扩展", "应用提示", "常见误区", "简短示例"],
+  },
+  hexagram: {
+    fields: ["id", "upperTrigram", "lowerTrigram", "guaci", "yaoci"],
+    sections: ["卦辞", "爻辞", "彖传", "象传", "卦义要点", "象义扩展", "断卦提示", "常见误区", "简短示例"],
+  },
+  method: {
+    sections: ["方法概览", "流程", "选用建议", "常见误区"],
+  },
+};
+
 // ---------- 文本工具 ---------- //
 
 /** 从文件名提取卦序号，如 `01_乾.md` → 1；非卦文件返回 null。 */
@@ -78,25 +108,6 @@ function seqFromFilename(name: string): number | null {
   if (!m) return null;
   const n = Number(m[1]);
   return n >= 1 && n <= 64 ? n : null;
-}
-
-/** 简单 frontmatter 解析。返回 { 字段表, 正文 }。字段支持 `k: v` 与 `k: [a, b]`。 */
-function parseFrontmatter(raw: string): { data: Record<string, string | string[]>; body: string } {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(raw);
-  if (!m) return { data: {}, body: raw };
-  const data: Record<string, string | string[]> = {};
-  for (const line of m[1].split(/\r?\n/)) {
-    const kv = /^(\w+)\s*:\s*(.+)$/.exec(line.trim());
-    if (!kv) continue;
-    const [, key, v] = kv;
-    const val = v.trim();
-    if (val.startsWith("[") && val.endsWith("]")) {
-      data[key] = val.slice(1, -1).split(",").map((s) => s.trim()).filter(Boolean);
-    } else {
-      data[key] = val.replace(/['"]/g, "");
-    }
-  }
-  return { data, body: raw.slice(m[0].length) };
 }
 
 /** 把正文按 `## 小节` 切分成 { 小节名: 内容 }（含标题行后的文本）。 */
