@@ -162,7 +162,7 @@
       box-sizing: border-box;
     }
 
-    /* 单卦全景头部卡 */
+    /* 单卦全景头部卡（融合典雅左右结构 + 象数微型梯子 + 结构化属性矩阵） */
     .hex-hero-card {
       background: var(--theme-surface);
       border: 1px solid var(--theme-line);
@@ -171,7 +171,7 @@
       margin-bottom: var(--sa-space-2xl);
       display: flex;
       gap: var(--sa-space-2xl);
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
       position: relative;
     }
@@ -179,13 +179,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      min-width: 140px;
-    }
-    .hex-symbol-large {
-      font-size: 4.5rem;
-      line-height: 1;
-      color: var(--theme-accent);
+      min-width: 100px;
+      padding: 16px 12px;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
     }
     .hex-order-badge {
       font-size: 0.8rem;
@@ -195,38 +195,231 @@
       border: 1px solid var(--theme-accent);
       border-radius: var(--sa-radius-full);
       background: var(--theme-accent-soft);
+      font-weight: 600;
+    }
+    /* 六爻象数图 (Mini-Ladder) */
+    .mini-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 56px;
+      margin: 4px 0 2px;
+    }
+    .mini-yao {
+      display: flex;
+      gap: 6px;
+      height: 7px;
+    }
+    .mini-yao .bar {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--theme-accent);
+    }
+    .mini-yao.yang .bar {
+      width: 100%;
+    }
+    .mini-yao.yin .bar {
+      width: calc(50% - 2px);
     }
 
     .hex-hero-info {
       flex: 1;
       min-width: 300px;
     }
+    .hex-header-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .hex-pinyin {
       font-size: 0.9rem;
       color: var(--theme-text-muted);
       letter-spacing: 0.15em;
-      text-transform: uppercase;
+      font-family: var(--sa-font-mono);
     }
-    .hex-main-title {
-      font-size: 2.4rem;
-      font-weight: 800;
-      margin: 4px 0 10px;
-    }
-    .hex-tag-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .hex-tag {
-      font-size: 0.75rem;
-      padding: 3px 10px;
+    .hex-category-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
       border-radius: 4px;
       background: var(--theme-surface-raised);
       border: 1px solid var(--theme-line);
       color: var(--theme-text-muted);
     }
+    .hex-main-title {
+      font-size: 2.3rem;
+      font-weight: 800;
+      margin: 4px 0 12px;
+      line-height: 1.2;
+    }
 
+    /* 结构化紧凑属性矩阵 (Compact Meta Grid) */
+    .hex-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .meta-pill {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: relative;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .meta-pill:hover {
+      border-color: var(--theme-accent);
+      background: var(--theme-surface-raised);
+    }
+    .meta-pill-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .meta-pill-label {
+      font-size: 0.7rem;
+      color: var(--theme-text-faint);
+      font-weight: 600;
+    }
+    .meta-help-btn {
+      background: transparent;
+      border: none;
+      color: var(--theme-text-muted);
+      cursor: pointer;
+      padding: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      min-width: 24px;
+      min-height: 24px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .meta-help-btn:hover, .meta-help-btn:focus-visible {
+      color: var(--theme-accent);
+      background: var(--theme-surface);
+      outline: none;
+    }
+    .meta-pill-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      line-height: 1.3;
+    }
+    .meta-pill-sub {
+      font-size: 0.68rem;
+      color: var(--theme-text-muted);
+    }
+
+    /* 研习教学抽屉 (Teaching Drawer <dialog>) */
+    .teaching-drawer {
+      border: none;
+      border-radius: var(--sa-radius-lg) 0 0 var(--sa-radius-lg);
+      background: var(--theme-surface);
+      color: var(--theme-text);
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4);
+      width: min(440px, 92vw);
+      height: 100vh;
+      max-height: 100vh;
+      position: fixed;
+      top: 0;
+      right: 0;
+      margin: 0 0 0 auto;
+      padding: 0;
+      overflow-y: auto;
+      z-index: 1000;
+      transform: translateX(100%);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .teaching-drawer[open] {
+      transform: translateX(0);
+    }
+    .teaching-drawer::backdrop {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+    }
+    .drawer-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--theme-line);
+    }
+    .drawer-badge {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--theme-surface-raised);
+      color: var(--theme-accent);
+      border: 1px solid var(--theme-line);
+    }
+    .drawer-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+    .drawer-close-btn {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text-muted);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.15s;
+    }
+    .drawer-close-btn:hover {
+      color: var(--theme-text);
+      background: var(--theme-surface-raised);
+    }
+    .drawer-sec-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--theme-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .drawer-box {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .drawer-cite {
+      font-size: 0.78rem;
+      color: var(--theme-text-muted);
+      border-left: 2px solid var(--theme-accent);
+      padding-left: 8px;
+      margin-top: 8px;
+    }
+
+    /* 经文区引文与折叠 */
+    .hero-scripture-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
     .hex-ci-quote {
       font-size: 1.15rem;
       color: var(--theme-text);
@@ -234,7 +427,54 @@
       border-left: 3px solid var(--theme-accent);
       padding: 12px 16px;
       border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
-      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .hex-ci-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--theme-accent);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hex-xiang-box {
+      font-size: 0.92rem;
+      color: var(--theme-text-muted);
+      background: var(--theme-surface-subtle);
+      border-left: 3px solid var(--theme-line);
+      padding: 10px 14px;
+      border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+      line-height: 1.6;
+    }
+    .hex-tuan-details {
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      overflow: hidden;
+    }
+    .hex-tuan-summary {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--theme-text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .hex-tuan-summary:hover {
+      background: var(--theme-surface-raised);
+      color: var(--theme-text);
+    }
+    .hex-tuan-body {
+      padding: 10px 14px 12px;
+      border-top: 1px dashed var(--theme-line);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--theme-text-muted);
     }
 
     /* 四维卦变网络（核心知识模型展示） */
@@ -804,36 +1044,116 @@
 
   <main class="detail-container">
     
-    <!-- 单卦头部全景 -->
+    <!-- 单卦头部全景（融合原型左右结构 + 象数微型六爻图 + 紧凑属性矩阵 + 折叠彖传） -->
     <div class="hex-hero-card">
+      <!-- 左侧：序号徽章 + 纯正六爻象数画 (去重 Unicode 字符，放大梯子更加直观) -->
       <div class="hex-hero-left">
-        <div class="hex-symbol-large">䷱</div>
         <span class="hex-order-badge">第 50 卦</span>
+        <!-- 六爻象数图 (从上爻至初爻依次渲染) -->
+        <div class="mini-ladder" aria-label="火风鼎六爻卦象排布">
+          <div class="mini-yao yang" title="上九：阳爻"><div class="bar"></div></div>
+          <div class="mini-yao yin" title="六五：阴爻"><div class="bar"></div><div class="bar"></div></div>
+          <div class="mini-yao yang" title="九四：阳爻"><div class="bar"></div></div>
+          <div class="mini-yao yang" title="九三：阳爻"><div class="bar"></div></div>
+          <div class="mini-yao yang" title="九二：阳爻"><div class="bar"></div></div>
+          <div class="mini-yao yin" title="初六：阴爻"><div class="bar"></div><div class="bar"></div></div>
+        </div>
       </div>
 
+      <!-- 右侧：拼音/标题 + 紧凑属性徽章矩阵 + 经文区 (卦辞/象/折叠彖) -->
       <div class="hex-hero-info">
-        <div class="hex-pinyin">
-          <span>dǐng</span> · <span>ㄉㄧㄥˇ</span> · <span>The Caldron / Vessel (ID: 50, slug: ding)</span>
+        <div class="hex-header-meta-row">
+          <span class="hex-pinyin">dǐng</span>
+          <span class="hex-category-badge">革故鼎新对偶对</span>
+          <span class="hex-category-badge" style="color:var(--theme-accent); border-color:var(--theme-accent);">离宫二世卦</span>
         </div>
-        <h1 class="hex-main-title">火风鼎（鼎卦）</h1>
         
-        <div class="hex-tag-row">
-          <span class="hex-tag">上卦：离 ☲ 火</span>
-          <span class="hex-tag">下卦：巽 ☴ 风</span>
-          <span class="hex-tag">五行：火木相生 (上火/下木)</span>
-          <span class="hex-tag">卦德：离明巽顺</span>
-          <span class="hex-tag">八宫：离宫属火</span>
-          <span class="hex-tag" style="border-color:var(--theme-accent); color:var(--theme-accent);">数据完整度：100% 详解</span>
+        <h1 class="hex-main-title">鼎卦（火风鼎）</h1>
+        
+        <!-- 紧凑结构化属性条 (Compact Meta Strip 带问号教学抽屉) -->
+        <div class="hex-meta-strip">
+          <div class="meta-pill">
+            <div class="meta-pill-header">
+              <span class="meta-pill-label">上卦（外卦）</span>
+              <button type="button" class="meta-help-btn" onclick="openTeachingDrawer('upper')" aria-label="查看上卦教学解释">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </button>
+            </div>
+            <span class="meta-pill-val">离 ☲ 火</span>
+            <span class="meta-pill-sub">日丽中天 · 明也</span>
+          </div>
+
+          <div class="meta-pill">
+            <div class="meta-pill-header">
+              <span class="meta-pill-label">下卦（内卦）</span>
+              <button type="button" class="meta-help-btn" onclick="openTeachingDrawer('lower')" aria-label="查看下卦教学解释">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </button>
+            </div>
+            <span class="meta-pill-val">巽 ☴ 风</span>
+            <span class="meta-pill-sub">木入风行 · 顺也</span>
+          </div>
+
+          <div class="meta-pill">
+            <div class="meta-pill-header">
+              <span class="meta-pill-label">五行气化</span>
+              <button type="button" class="meta-help-btn" onclick="openTeachingDrawer('wuxing')" aria-label="查看五行气化教学解释">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </button>
+            </div>
+            <span class="meta-pill-val">木生火 · 下生上</span>
+            <span class="meta-pill-sub">以木巽火 · 亨饪烹调</span>
+          </div>
+
+          <div class="meta-pill">
+            <div class="meta-pill-header">
+              <span class="meta-pill-label">八宫宿位</span>
+              <button type="button" class="meta-help-btn" onclick="openTeachingDrawer('palace')" aria-label="查看八宫宿位教学解释">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </button>
+            </div>
+            <span class="meta-pill-val">离宫属火</span>
+            <span class="meta-pill-sub">第三变「二世卦」· 世2应5</span>
+          </div>
+
+          <div class="meta-pill">
+            <div class="meta-pill-header">
+              <span class="meta-pill-label">卦德主轴</span>
+              <button type="button" class="meta-help-btn" onclick="openTeachingDrawer('nature')" aria-label="查看卦德主轴教学解释">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </button>
+            </div>
+            <span class="meta-pill-val">文明以顺</span>
+            <span class="meta-pill-sub">内柔顺而外洞明</span>
+          </div>
         </div>
 
-        <div class="hex-ci-quote">
-          <div style="margin-bottom:8px;"><strong>【卦辞】</strong>：鼎：元吉，亨。</div>
-          <div style="margin-bottom:8px; font-size:0.85rem; color:var(--theme-text-muted);">
-            <strong>【彖传】</strong>：鼎，象也。以木巽火，亨饪也。圣人亨以享上帝，而大亨以养圣贤。巽而耳目聪明，柔进而上行，得中而应乎刚，是以元亨。
+        <!-- 经文文辞区 -->
+        <div class="hero-scripture-area">
+          <!-- 卦辞 -->
+          <div class="hex-ci-quote">
+            <div class="hex-ci-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>【卦辞】</span>
+            </div>
+            <div><strong>鼎：元吉，亨。</strong></div>
           </div>
-          <div style="font-size:0.85rem; color:var(--theme-text-muted);">
-            <strong>【大象传】</strong>：木上有火，鼎；君子以正位凝命。
+
+          <!-- 大象传 -->
+          <div class="hex-xiang-box">
+            <strong style="color:var(--theme-text);">【大象传】</strong>：木上有火，鼎；君子以正位凝命。
           </div>
+
+          <!-- 彖传折叠面板 -->
+          <details class="hex-tuan-details">
+            <summary class="hex-tuan-summary">
+              <span>📖 研读【彖传大旨】(以木巽火，圣人亨以养圣贤...)</span>
+              <span style="font-size:0.75rem; color:var(--theme-accent);">展开释文 ▾</span>
+            </summary>
+            <div class="hex-tuan-body">
+              <strong>《彖》曰：</strong>鼎，象也。以木巽火，亨饪也。圣人亨以享上帝，而大亨以养圣贤。巽而耳目聪明，柔进而上行，得中而应乎刚，是以元亨。
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -1213,6 +1533,119 @@
     </div>
 
   </main>
+
+  <!-- 研习教学抽屉 (原生语义化 <dialog> 满足键盘 Esc/焦点管理/触控无障碍) -->
+  <dialog id="teaching-drawer" class="teaching-drawer" aria-labelledby="drawer-title">
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <div>
+          <span id="drawer-layer-badge" class="drawer-badge">L1 体系层</span>
+          <h2 id="drawer-title" class="drawer-title">概念详解</h2>
+        </div>
+        <button type="button" class="drawer-close-btn" onclick="closeTeachingDrawer()" aria-label="关闭教学抽屉">×</button>
+      </div>
+
+      <!-- 第一段：通俗白话（初学者一读就懂） -->
+      <div>
+        <div class="drawer-sec-title">
+          <span>💡</span>
+          <span>通俗白话解析</span>
+        </div>
+        <div id="drawer-plain" class="drawer-box"></div>
+      </div>
+
+      <!-- 第二段：象数推导与学派机制 -->
+      <div>
+        <div class="drawer-sec-title">
+          <span>📐</span>
+          <span>象数推导原理</span>
+        </div>
+        <div id="drawer-logic" class="drawer-box"></div>
+      </div>
+
+      <!-- 第三段：经典出处 -->
+      <div>
+        <div class="drawer-sec-title">
+          <span>📖</span>
+          <span>经典文献出处</span>
+        </div>
+        <div id="drawer-cite" class="drawer-box" style="font-style: italic;"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // 教学抽屉知识库字典（三段式：通俗人话 + 象数推导 + 经典出处）
+    const teachingDict = {
+      upper: {
+        layer: 'L0 结构层 · 八卦象意',
+        title: '上卦（外卦）：离 ☲ 火',
+        plain: '外卦代表事物的外在显现、面对的客观大环境，或者事情最终走向的公开形态。火具有“发散、向上、照亮、依附”的特性，意味着鼎卦所处的大环境需要高度的公开透明、文明规范和洞察力。',
+        logic: '六爻由两个八卦叠成：上三爻（四、五、上爻）为外。离为日、为电、为中女，卦德为“明”。内里柔顺，而外部如烈火日丽中天，洞彻四方。',
+        cite: '《易·说卦传》：“离也者，明也，万物皆相见，南方之卦也。”'
+      },
+      lower: {
+        layer: 'L0 结构层 · 八卦象意',
+        title: '下卦（内卦）：巽 ☴ 风',
+        plain: '内卦代表事物的内在基础、核心团队、发起人的心态或立足点。巽代表“顺入、木质、风行”，说明要成就一件大器，内在必须谦逊温和，像微风一样无孔不入地渗透，像木料一样沉稳扎实。',
+        logic: '下三爻（初、二、三爻）为内。巽一阴爻在下，二阳爻在上，柔在内而承刚。木质易燃，又主风能助火，是火能量源源不断的基石。',
+        cite: '《易·说卦传》：“巽，入也；巽为木，为风。”'
+      },
+      wuxing: {
+        layer: 'L1 体系层 · 生克气化',
+        title: '五行气化：木生火（下生上）',
+        plain: '五行中木能生火。这里的“下生上”是指内卦生外卦：好比地基扎实滋养了上面的高楼，也像树根源源不断为枝叶输送养分。象征内在具备充足的资源和储备，能够完全支撑外在雄心勃勃的事业，属于“母慈子安、顺理成章”之象。',
+        logic: '下卦巽为木，上卦离为火。从下至上的生发关系称为“下生上”或“内生外”，主体付出心力化为外界硕果。反之，若“外生内”则是外界给予资源。若木火比和相生，无冲克之险。',
+        cite: '《易·彖传》：“鼎，象也。以木巽火，亨饪也。圣人亨以享上帝，而大亨以养圣贤。”'
+      },
+      palace: {
+        layer: 'L1 体系层 · 京房八宫',
+        title: '八宫宿位：离宫二世卦（第3阶 · 世2应5）',
+        plain: '汉代京房把 64 卦分归八宫，每宫经历从“本宫纯卦 → 一世 → 二世 → 三世 → 四世 → 五世 → 游魂 → 归魂”的演化历程。鼎卦为离宫演化到第二阶的“二世卦”，世爻居第二爻，应爻在第五爻，代表内部革新进入初具规模的稳定期。',
+        logic: '离宫八卦依阴阳爻自下而上逐爻变来推导：离为火（纯卦，世六）➔ 初爻变得火山旅（一世卦，世初）➔ 二爻再变即得火风鼎（二世卦，世二应五）。其五行定盘星以“离火”为我，决定了纳甲与六亲推导。',
+        cite: '《京氏易传》（八宫世系与世应定例为京房易学体系基础法则）'
+      },
+      nature: {
+        layer: 'L3 研习层 · 卦德性情',
+        title: '卦德主轴：文明以顺',
+        plain: '卦德是卦的“性格基因”。文明以顺，意思是“内心温和顺从大势，对外明察秋毫、秉持文明正义”。既不盲目刚愎自用，也不懦弱无主，是处理大事最稳健的精神状态。',
+        logic: '离之德为“明”（洞见、文明），巽之德为“顺”（顺承、渐入）。外离内巽，即以顺和深入之态行文明照耀之事。柔爻居尊位（六五）而中正，上下应合。',
+        cite: '《易·彖传》：“巽而耳目聪明，柔进而上行，得中而应乎刚，是以元亨。”'
+      }
+    };
+
+    function openTeachingDrawer(key) {
+      const data = teachingDict[key];
+      if (!data) return;
+      document.getElementById('drawer-layer-badge').innerText = data.layer;
+      document.getElementById('drawer-title').innerText = data.title;
+      document.getElementById('drawer-plain').innerText = data.plain;
+      document.getElementById('drawer-logic').innerText = data.logic;
+      document.getElementById('drawer-cite').innerText = data.cite;
+
+      const drawer = document.getElementById('teaching-drawer');
+      if (drawer) {
+        drawer.showModal();
+      }
+    }
+
+    function closeTeachingDrawer() {
+      const drawer = document.getElementById('teaching-drawer');
+      if (drawer) {
+        drawer.close();
+      }
+    }
+
+    // 点击 backdrop 区域自动关闭
+    document.getElementById('teaching-drawer')?.addEventListener('click', function(e) {
+      const rect = this.getBoundingClientRect();
+      const isInDialog = (rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
+        rect.left <= e.clientX && e.clientX <= rect.left + rect.width);
+      if (!isInDialog) {
+        this.close();
+      }
+    });
+  </script>
 
   <script>
     function switchTheme(theme) {

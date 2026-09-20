@@ -5,12 +5,19 @@ import { getCuoGua, getZongGua, getHuGua, getHexagramUnicode, getHexagramBitsFro
 import { listHexagramDetails } from "@hlw/data/detail";
 import type { HexagramDetail } from "@hlw/core";
 import {
+  getTrigramMeta,
+  hexagramFullName,
+  palaceRankOf,
+  wuxingDynamic,
+  xiaoXiOf
+} from "@hlw/core";
+import {
   parseXiang,
   parseYaoList,
-  getPalaceInfo,
-  getXiaoXiGuaInfo,
   buildHexagramLookupMap
 } from "../../lib/gua-detail-helper";
+import { getHexagramPinyin } from "../../lib/gua-pinyin";
+import { buildTeachingPayload } from "../../lib/gua-teaching";
 
 export function getStaticPaths() {
   const allHexagrams = listHexagramDetails();
@@ -39,10 +46,6 @@ const bits = getHexagramBitsFromDetail(hexagram); // [初, 二, 三, 四, 五, �
 const parsedXiang = parseXiang(hexagram.xiang);
 const yaoList = parseYaoList(hexagram.yaoci, bits, parsedXiang.xiaoxiang);
 
-// 4. 八宫与辟卦推导
-const palaceInfo = getPalaceInfo(hexagram.id);
-const xiaoXiInfo = getXiaoXiGuaInfo(hexagram.id);
-
 // 5. 查找上一卦与下一卦（序卦因果链）
 const prevId = hexagram.id > 1 ? hexagram.id - 1 : 64;
 const nextId = hexagram.id < 64 ? hexagram.id + 1 : 1;
@@ -55,33 +58,42 @@ const lookupMap = buildHexagramLookupMap();
 const lookupMapJson = JSON.stringify(lookupMap);
 const initialBitsJson = JSON.stringify(bits.map((b) => (b ? 1 : 0)));
 
-// 7. 八卦基础属性映射
-const trigramElementMap: Record<string, { element: string; nature: string; badgeVariant: "primary" | "secondary" | "accent" | "moving"; virtue: string }> = {
-  乾: { element: "金", nature: "天", badgeVariant: "accent", virtue: "刚健开创" },
-  坤: { element: "土", nature: "地", badgeVariant: "secondary", virtue: "柔顺厚载" },
-  震: { element: "木", nature: "雷", badgeVariant: "moving", virtue: "震动策动" },
-  巽: { element: "木", nature: "风", badgeVariant: "primary", virtue: "谦下渗透" },
-  坎: { element: "水", nature: "水", badgeVariant: "secondary", virtue: "险难守中" },
-  离: { element: "火", nature: "火", badgeVariant: "moving", virtue: "光明丽附" },
-  艮: { element: "土", nature: "山", badgeVariant: "secondary", virtue: "安止静定" },
-  兑: { element: "金", nature: "泽", badgeVariant: "accent", virtue: "愉悦和悦" }
-};
+// 7. 象数教学维度（纯算法推导 → 属性胶囊 + 三段式教学抽屉）
+//    契约：docs/topics/knowledge-model/hexagram-dimensions.md
+const pinyin = getHexagramPinyin(hexagram.id, hexagram.slug);
+const fullName = hexagramFullName(hexagram.name, hexagram.upperTrigram, hexagram.lowerTrigram);
+const xiaoXi = xiaoXiOf(hexagram.id);
+const palaceRank = palaceRankOf(hexagram.id);
+const wuxing = wuxingDynamic(hexagram.upperTrigram, hexagram.lowerTrigram);
+const upperMeta = getTrigramMeta(hexagram.upperTrigram);
+const lowerMeta = getTrigramMeta(hexagram.lowerTrigram);
 
-const upperInfo = trigramElementMap[hexagram.upperTrigram] || { element: "未知", nature: "", badgeVariant: "secondary", virtue: "" };
-const lowerInfo = trigramElementMap[hexagram.lowerTrigram] || { element: "未知", nature: "", badgeVariant: "secondary", virtue: "" };
+const teaching = buildTeachingPayload(
+  {
+    id: hexagram.id,
+    name: hexagram.name,
+    upperTrigram: hexagram.upperTrigram,
+    lowerTrigram: hexagram.lowerTrigram,
+    tuan: hexagram.tuan,
+    keywords: hexagram.keywords
+  },
+  {
+    cuo: cuoGua ? { name: cuoGua.name, slug: cuoGua.slug } : null,
+    zong: zongGua ? { name: zongGua.name, slug: zongGua.slug } : null,
+    hu: huGua ? { name: huGua.name, slug: huGua.slug } : null,
+    prevName: prevGua?.name ?? "—",
+    nextName: nextGua?.name ?? "—"
+  }
+);
+const teachingJson = JSON.stringify(teaching);
 
-// 五行生克简评
-function getWuxingRelation(upEle: string, lowEle: string): string {
-  if (upEle === lowEle) return "比和 · 同气相求";
-  const sheng: Record<string, string> = { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" };
-  const ke: Record<string, string> = { 木: "土", 土: "水", 水: "火", 火: "金", 金: "木" };
-  if (sheng[lowEle] === upEle) return `下生上 · ${lowEle}生${upEle} (母滋子之象)`;
-  if (sheng[upEle] === lowEle) return `上生下 · ${upEle}生${lowEle} (天降福泽之象)`;
-  if (ke[lowEle] === upEle) return `下克上 · ${lowEle}克${upEle} (下犯上·需自律)`;
-  if (ke[upEle] === lowEle) return `上克下 · ${upEle}克${lowEle} (权威制约之象)`;
-  return `${upEle}与${lowEle}感应`;
-}
-const wuxingDesc = getWuxingRelation(upperInfo.element, lowerInfo.element);
+// Mini-Ladder 无障碍替代文本（自上爻至初爻）
+const LADDER_POS_NAMES = ["上爻", "五爻", "四爻", "三爻", "二爻", "初爻"];
+const ladderAriaLabel = `${hexagram.name}卦六爻卦象（自上爻至初爻）：${bits
+  .slice()
+  .reverse()
+  .map((b, idx) => `${LADDER_POS_NAMES[idx]}${b ? "阳" : "阴"}`)
+  .join("，")}`;
 
 // 8. 类象分类清洗
 const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
@@ -121,103 +133,138 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
       </div>
     </nav>
 
-    <!-- 1. 全息全景 HERO 卡片 -->
+    <!-- 1. 全息全景 HERO 卡片（Mini-Ladder + 象数属性胶囊 + 三段式教学抽屉） -->
     <header class="hero-panoramic-card">
       <div class="hero-header-top">
-        <div class="hero-titles">
-          <div class="hero-tag-row">
-            <span class="gua-num-badge">NO.{String(hexagram.id).padStart(2, "0")}</span>
-            <span class="gua-pinyin-tag">{hexagram.slug.toUpperCase()}</span>
-            {xiaoXiInfo && <span class="xiaoxi-badge">十二辟卦 · {xiaoXiInfo}</span>}
-          </div>
-          <h1 class="hero-main-title">
-            <span class="gua-char">{hexagram.name}</span>
-            <span class="gua-fullname">{hexagram.upperTrigram}{hexagram.lowerTrigram}{hexagram.name}卦</span>
-          </h1>
-          <p class="hero-subtext">
-            上卦为{hexagram.upperTrigram}（{upperInfo.nature}）、下卦为{hexagram.lowerTrigram}（{lowerInfo.nature}）· {wuxingDesc}
-          </p>
-        </div>
-
-        <div class="hero-symbols-aside">
-          <div class="unicode-symbol" title="卦象符号">{unicodeChar}</div>
-          <div class="mini-ladder" aria-hidden="true">
+        <!-- 左侧：序号胶囊 + 纯爻画 Mini-Ladder（自上爻至初爻） -->
+        <div class="hex-hero-left">
+          <span class="gua-num-badge">第 {hexagram.id} 卦</span>
+          <div class="mini-ladder" role="img" aria-label={ladderAriaLabel}>
             {bits.slice().reverse().map((b) => (
               <div class={`mini-yao ${b ? "yang" : "yin"}`}>
-                {b ? <span class="bar full" /> : <><span class="bar split" /><span class="bar split" /></>}
+                {b ? <span class="bar" /> : <><span class="bar" /><span class="bar" /></>}
               </div>
             ))}
           </div>
         </div>
-      </div>
 
-      <!-- 6 大元数据属性矩阵标签 -->
-      <div class="hero-meta-grid">
-        <div class="meta-card">
-          <div class="meta-label">上卦 · 外卦</div>
-          <div class="meta-val">{hexagram.upperTrigram} ({upperInfo.nature} · {upperInfo.element})</div>
-          <div class="meta-desc">{upperInfo.virtue}</div>
-        </div>
-        <div class="meta-card">
-          <div class="meta-label">下卦 · 内卦</div>
-          <div class="meta-val">{hexagram.lowerTrigram} ({lowerInfo.nature} · {lowerInfo.element})</div>
-          <div class="meta-desc">{lowerInfo.virtue}</div>
-        </div>
-        <div class="meta-card">
-          <div class="meta-label">五行相生</div>
-          <div class="meta-val">{hexagram.wuxing || `${upperInfo.element} / ${lowerInfo.element}`}</div>
-          <div class="meta-desc">{wuxingDesc}</div>
-        </div>
-        <div class="meta-card">
-          <div class="meta-label">八宫归属</div>
-          <div class="meta-val">{palaceInfo ? `${palaceInfo.palace}宫 · ${palaceInfo.rankName}` : "八宫序列"}</div>
-          <div class="meta-desc">{palaceInfo?.nature || "京房八宫体系"}</div>
-        </div>
-        <div class="meta-card">
-          <div class="meta-label">卦象核心</div>
-          <div class="meta-val">{(hexagram.keywords || []).slice(0, 2).join(" · ") || "易理决策"}</div>
-          <div class="meta-desc">{hexagram.keywords?.[2] || "时位中正"}</div>
-        </div>
-        <div class="meta-card">
-          <div class="meta-label">文王序位</div>
-          <div class="meta-val">第 {hexagram.id} / 64 卦</div>
-          <div class="meta-desc">{prevGua?.name} ➔ {hexagram.name} ➔ {nextGua?.name}</div>
-        </div>
-      </div>
-
-      <!-- 卦辞与大象传核心文辞 -->
-      <div class="hero-core-texts">
-        <div class="guaci-box">
-          <div class="guaci-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            <span>【文王卦辞】</span>
+        <!-- 右侧：拼音/徽章 + 标题 + 象数属性胶囊 -->
+        <div class="hero-titles">
+          <div class="hero-tag-row">
+            <span class="gua-pinyin-tag">{pinyin}</span>
+            {xiaoXi && <span class="xiaoxi-badge">十二辟卦 · {xiaoXi.label}</span>}
+            {palaceRank && <span class="palace-badge">{palaceRank.palaceName}{palaceRank.rank}</span>}
           </div>
-          <blockquote class="guaci-quote">{hexagram.guaci}</blockquote>
+
+          <h1 class="hero-main-title">{hexagram.name}卦（{fullName}）</h1>
+
+          <p class="hero-subtext">
+            上卦为{hexagram.upperTrigram}（{upperMeta?.nature}）、下卦为{hexagram.lowerTrigram}（{lowerMeta?.nature}）· {wuxing?.label}
+          </p>
+
+          <!-- 属性胶囊：点击胶囊或问号打开教学抽屉（双出口原则） -->
+          <div class="hex-meta-strip">
+            {teaching.modules.map((mod) => (
+              <button
+                type="button"
+                class="meta-pill js-meta-pill"
+                data-dim={mod.key}
+                aria-label={`查看${mod.label}教学解释`}
+              >
+                <span class="meta-pill-header">
+                  <span class="meta-pill-label">{mod.label}</span>
+                  <span class="meta-help-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                  </span>
+                </span>
+                <span class="meta-pill-val">{mod.value}</span>
+                <span class="meta-pill-sub">{mod.sub}</span>
+              </button>
+            ))}
+
+            <button
+              type="button"
+              class="meta-pill meta-pill--more js-meta-pill"
+              data-dim="more"
+              aria-label="查看更多象数维度：错卦、综卦、互卦、十二辟卦与文王序位"
+            >
+              <span class="meta-pill-header">
+                <span class="meta-pill-label">更多维度</span>
+                <span class="meta-help-icon meta-help-icon--more" aria-hidden="true">＋</span>
+              </span>
+              <span class="meta-pill-val">错 · 综 · 互 · 辟卦</span>
+              <span class="meta-pill-sub">关系网络与序位</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 经文区：卦辞大字 / 大象传引言 / 彖传折叠（默认收拢） -->
+      <div class="hero-core-texts">
+        <div class="hex-ci-quote">
+          <div class="hex-ci-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+            <span>【卦辞】</span>
+          </div>
+          <blockquote class="hex-ci-text">{hexagram.guaci}</blockquote>
         </div>
 
         {parsedXiang.daxiang && (
-          <div class="daxiang-box">
-            <div class="daxiang-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-              <span>【大象传 · 君子之道】</span>
-            </div>
-            <p class="daxiang-text">{parsedXiang.daxiang}</p>
+          <div class="hex-xiang-box">
+            <strong class="hex-xiang-label">【大象传】</strong>
+            <span class="hex-xiang-text">{parsedXiang.daxiang}</span>
           </div>
         )}
 
         {hexagram.tuan && (
-          <details class="tuan-details">
-            <summary class="tuan-summary">
-              <span>研读【彖传大旨】（孔子赞易·推论因果）</span>
-              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          <details class="hex-tuan-details">
+            <summary class="hex-tuan-summary">
+              <span>研读【彖传大旨】（孔子赞易 · 推论因果）</span>
+              <span class="hex-tuan-toggle">
+                <span>展开释文</span>
+                <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
+              </span>
             </summary>
-            <div class="tuan-content">
-              {hexagram.tuan}
+            <div class="hex-tuan-body">
+              <strong>《彖》曰：</strong>{hexagram.tuan}
             </div>
           </details>
         )}
       </div>
     </header>
+
+    <!-- 研习教学抽屉（原生 <dialog>：Esc 退出 / 焦点陷阱 / 遮罩点击关闭） -->
+    <dialog id="teaching-drawer" class="teaching-drawer" aria-labelledby="drawer-title">
+      <div class="drawer-content">
+        <div class="drawer-header">
+          <div>
+            <span id="drawer-layer-badge" class="drawer-badge" hidden></span>
+            <h2 id="drawer-title" class="drawer-title"></h2>
+          </div>
+          <button type="button" class="drawer-close-btn" id="drawer-close-btn" aria-label="关闭教学抽屉">×</button>
+        </div>
+
+        <section class="drawer-block">
+          <h3 class="drawer-sec-title"><span aria-hidden="true">💡</span> 通俗白话解析</h3>
+          <p id="drawer-plain" class="drawer-box"></p>
+        </section>
+
+        <section class="drawer-block">
+          <h3 class="drawer-sec-title"><span aria-hidden="true">📐</span> 象数推导原理</h3>
+          <p id="drawer-logic" class="drawer-box"></p>
+        </section>
+
+        <section class="drawer-block">
+          <h3 class="drawer-sec-title"><span aria-hidden="true">📖</span> 经典文献出处</h3>
+          <p id="drawer-cite" class="drawer-box drawer-cite"></p>
+        </section>
+
+        <section class="drawer-block" id="drawer-links-block" hidden>
+          <h3 class="drawer-sec-title"><span aria-hidden="true">🧭</span> 相关维度入口</h3>
+          <ul id="drawer-links" class="drawer-links"></ul>
+        </section>
+      </div>
+    </dialog>
 
     <!-- 2. 三维透镜吸顶导航 TAB -->
     <div class="sticky-tab-wrapper" id="detail-tabs-anchor">
@@ -641,7 +688,7 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
   </div>
 
   <!-- 客户端交互脚本：沙盒推演 + 吸顶 Tab 切换 -->
-  <script is:inline define:vars={{ lookupMapJson, initialBitsJson, currentId: hexagram.id, currentSlug: hexagram.slug, currentName: hexagram.name, currentSymbol: unicodeChar }}>
+  <script is:inline define:vars={{ lookupMapJson, initialBitsJson, teachingJson, currentId: hexagram.id, currentSlug: hexagram.slug, currentName: hexagram.name, currentSymbol: unicodeChar }}>
     (function() {
       const lookupMap = JSON.parse(lookupMapJson);
       const originalBits = JSON.parse(initialBitsJson); // 0 or 1, length 6
@@ -782,6 +829,87 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
         });
       });
 
+      // ========== 3. 属性胶囊教学抽屉（双出口：胶囊本体与问号同属一个按钮） ==========
+      const teaching = JSON.parse(teachingJson);
+      const teachingDrawer = document.getElementById("teaching-drawer");
+      const drawerLayerBadge = document.getElementById("drawer-layer-badge");
+      const drawerTitle = document.getElementById("drawer-title");
+      const drawerPlain = document.getElementById("drawer-plain");
+      const drawerLogic = document.getElementById("drawer-logic");
+      const drawerCite = document.getElementById("drawer-cite");
+      const drawerLinksBlock = document.getElementById("drawer-links-block");
+      const drawerLinks = document.getElementById("drawer-links");
+      let drawerTrigger = null;
+
+      function findTeachingModule(key) {
+        const modules = Array.isArray(teaching.modules) ? teaching.modules : [];
+        return modules.find((mod) => mod.key === key) || null;
+      }
+
+      function openTeachingDrawer(key, trigger) {
+        if (!teachingDrawer) return;
+        const module = key === "more" ? teaching.more : findTeachingModule(key);
+        if (!module) return;
+        drawerTrigger = trigger || null;
+
+        if (drawerLayerBadge) {
+          drawerLayerBadge.textContent = module.layer || "";
+          drawerLayerBadge.hidden = !module.layer;
+        }
+        if (drawerTitle) drawerTitle.textContent = module.title || "";
+        if (drawerPlain) drawerPlain.textContent = module.plain || "";
+        if (drawerLogic) drawerLogic.textContent = module.logic || "";
+        if (drawerCite) drawerCite.textContent = module.cite || "";
+
+        const links = Array.isArray(module.links) ? module.links : [];
+        if (drawerLinks) {
+          drawerLinks.textContent = "";
+          links.forEach((link) => {
+            const li = document.createElement("li");
+            if (link.href) {
+              const a = document.createElement("a");
+              a.href = link.href;
+              a.textContent = `${link.label}：${link.value}`;
+              li.appendChild(a);
+            } else {
+              li.textContent = `${link.label}：${link.value}`;
+            }
+            drawerLinks.appendChild(li);
+          });
+        }
+        if (drawerLinksBlock) drawerLinksBlock.hidden = links.length === 0;
+
+        teachingDrawer.showModal();
+      }
+
+      document.querySelectorAll(".js-meta-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openTeachingDrawer(btn.getAttribute("data-dim"), btn);
+        });
+      });
+
+      document.getElementById("drawer-close-btn")?.addEventListener("click", () => {
+        teachingDrawer?.close();
+      });
+
+      // 点击遮罩区域关闭（<dialog> 原生支持 Esc，无需额外处理）
+      teachingDrawer?.addEventListener("click", (event) => {
+        const rect = teachingDrawer.getBoundingClientRect();
+        const isInDialog =
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width;
+        if (!isInDialog) teachingDrawer.close();
+      });
+
+      // 关闭后把焦点还给触发按钮（键盘用户不至于丢失位置）
+      teachingDrawer?.addEventListener("close", () => {
+        if (drawerTrigger && typeof drawerTrigger.focus === "function") {
+          drawerTrigger.focus();
+        }
+      });
+
       // 绑定重置按钮
       if (resetBtn) {
         resetBtn.addEventListener("click", () => {
@@ -911,8 +1039,8 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     flex-wrap: wrap;
   }
   .hero-titles {
-    flex: 1;
-    min-width: 300px;
+    flex: 1 1 260px;
+    min-width: 0;
   }
 
   .hero-tag-row {
@@ -934,7 +1062,8 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     letter-spacing: 0.04em;
   }
   .gua-pinyin-tag {
-    font-size: 0.8rem;
+    font-family: var(--sa-font-mono);
+    font-size: 0.85rem;
     color: var(--theme-text-muted);
     letter-spacing: 0.15em;
   }
@@ -947,27 +1076,24 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     border-radius: 4px;
     padding: 3px 10px;
   }
+  /* 八宫宿位徽章（归魂/游魂/世系阶位） */
+  .palace-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    border: 1px solid var(--theme-line);
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
 
   .hero-main-title {
     margin: 4px 0 10px;
-    display: flex;
-    align-items: baseline;
-    gap: var(--sa-space-3);
-    flex-wrap: wrap;
-  }
-  .gua-char {
     font-family: var(--sa-font-serif);
-    font-size: 2.4rem;
+    font-size: 2.1rem;
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.25;
     color: var(--theme-text);
-  }
-  .gua-fullname {
-    font-family: var(--sa-font-serif);
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--theme-text-muted);
-    line-height: 1.3;
   }
   .hero-subtext {
     margin: 0;
@@ -976,92 +1102,130 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     line-height: var(--sa-leading-copy);
   }
 
-  .hero-symbols-aside {
+  /* 左侧象数柱：序号胶囊 + 纯爻画 Mini-Ladder（自上爻至初爻，阳连阴断） */
+  .hex-hero-left {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--sa-space-5);
-    min-width: 140px;
     justify-content: center;
-  }
-  .unicode-symbol {
-    font-size: 4.5rem;
-    line-height: 1;
-    color: var(--theme-accent);
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-4) var(--sa-space-3);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    flex: 0 0 auto;
   }
   .mini-ladder {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    width: 40px;
+    gap: 6px;
+    width: 56px;
   }
   .mini-yao {
     display: flex;
-    gap: 5px;
-    height: 6px;
+    gap: 6px;
+    height: 7px;
   }
   .mini-yao .bar {
     height: 100%;
     border-radius: 2px;
     background: var(--theme-accent);
   }
-  .mini-yao .bar.full {
+  .mini-yao.yang .bar {
     width: 100%;
   }
-  .mini-yao .bar.split {
-    width: calc(50% - 2.5px);
+  .mini-yao.yin .bar {
+    width: calc(50% - 3px);
   }
 
-  /* 元数据属性矩阵：原型的 .hex-tag 语义，改为 6 格细卡 */
-  .hero-meta-grid {
+  /* 象数与义理属性胶囊条（点击胶囊或问号打开教学抽屉） */
+  .hex-meta-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: var(--sa-space-3);
-    margin: var(--sa-space-5) 0 0;
-    padding-top: var(--sa-space-5);
-    border-top: 1px solid var(--theme-line);
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--sa-space-2);
+    margin-top: var(--sa-space-3);
   }
-  .meta-card {
+  .meta-pill {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px; /* DESIGN.md §6/§9.2 触控目标 */
+    padding: 8px 10px;
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-md);
-    padding: 10px 12px;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease);
   }
-  .meta-label {
+  .meta-pill:hover,
+  .meta-pill:focus-visible {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+  .meta-pill:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+  .meta-pill-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .meta-pill-label {
     font-size: 0.72rem;
     font-weight: 600;
     color: var(--theme-text-muted);
-    margin-bottom: 4px;
   }
-  .meta-val {
-    font-size: 0.92rem;
+  .meta-help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--theme-text-faint);
+  }
+  .meta-help-icon--more {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .meta-pill:hover .meta-help-icon,
+  .meta-pill:focus-visible .meta-help-icon {
+    color: var(--theme-accent);
+  }
+  .meta-pill-val {
+    font-size: 0.9rem;
     font-weight: 700;
     color: var(--theme-text);
-    line-height: 1.4;
+    line-height: 1.35;
     overflow-wrap: anywhere;
   }
-  .meta-desc {
-    font-size: 0.72rem;
-    color: var(--theme-text-faint);
-    margin-top: 3px;
+  .meta-pill-sub {
+    font-size: 0.74rem;
+    color: var(--theme-text-muted);
     line-height: 1.4;
   }
+  .meta-pill--more {
+    border-style: dashed;
+  }
 
-  /* 卦辞 / 大象传 / 彖传（原型 .hex-ci-quote 的引文版式） */
+  /* 经文区：卦辞大字 / 大象传引言 / 彖传折叠 */
   .hero-core-texts {
     display: flex;
     flex-direction: column;
     gap: var(--sa-space-3);
     margin-top: var(--sa-space-5);
   }
-  .guaci-box,
-  .daxiang-box {
+  .hex-ci-quote {
     background: var(--theme-surface-subtle);
     border-left: 3px solid var(--theme-accent);
     border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
-    padding: 12px 16px;
+    padding: var(--sa-space-4) var(--sa-space-5);
   }
-  .guaci-title,
-  .daxiang-title {
+  .hex-ci-label {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1070,32 +1234,38 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     color: var(--theme-accent);
     margin-bottom: 6px;
   }
-  .guaci-quote {
+  .hex-ci-text {
     margin: 0;
     font-family: var(--sa-font-serif);
-    font-size: 1.15rem;
-    font-weight: 500;
-    line-height: 1.65;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.75;
     color: var(--theme-text);
   }
-  .daxiang-text {
-    margin: 0;
+  .hex-xiang-box {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: 12px 16px;
     font-size: 0.95rem;
-    line-height: 1.7;
+    line-height: 1.75;
     color: var(--theme-text);
   }
-
-  .tuan-details {
+  .hex-xiang-label {
+    color: var(--theme-accent);
+  }
+  .hex-tuan-details {
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-md);
     overflow: hidden;
   }
-  .tuan-summary {
+  .hex-tuan-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--sa-space-3);
+    min-height: 44px;
     padding: 10px 16px;
     font-size: 0.85rem;
     font-weight: 600;
@@ -1104,25 +1274,141 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     user-select: none;
     list-style: none;
   }
-  .tuan-summary::-webkit-details-marker {
+  .hex-tuan-summary::-webkit-details-marker {
     display: none;
   }
-  .tuan-summary:hover {
+  .hex-tuan-summary:hover {
     color: var(--theme-text);
   }
-  .tuan-summary .chevron {
+  .hex-tuan-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--theme-accent);
+  }
+  .hex-tuan-summary .chevron {
     flex-shrink: 0;
     transition: transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
   }
-  .tuan-details[open] .tuan-summary .chevron {
+  .hex-tuan-details[open] .hex-tuan-summary .chevron {
     transform: rotate(180deg);
   }
-  .tuan-content {
+  .hex-tuan-body {
     padding: 12px 16px;
     border-top: 1px dashed var(--theme-line);
     font-size: 0.9rem;
-    line-height: 1.75;
+    line-height: 1.8;
     color: var(--theme-text);
+  }
+
+  /* ---------- 研习教学抽屉（原生 <dialog>） ---------- */
+  .teaching-drawer {
+    border: none;
+    border-radius: var(--sa-radius-lg) 0 0 var(--sa-radius-lg);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.35);
+    width: min(440px, 92vw);
+    height: 100vh;
+    max-height: 100vh;
+    position: fixed;
+    top: 0;
+    right: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+    overflow-y: auto;
+    z-index: 1000;
+  }
+  .teaching-drawer::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .drawer-content {
+    padding: var(--sa-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-4);
+  }
+  .drawer-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sa-space-3);
+    padding-bottom: var(--sa-space-3);
+    border-bottom: 1px solid var(--theme-line);
+  }
+  .drawer-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--theme-surface-raised);
+    color: var(--theme-accent);
+    border: 1px solid var(--theme-line);
+  }
+  .drawer-badge[hidden] {
+    display: none;
+  }
+  .drawer-title {
+    margin: 6px 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .drawer-close-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+    border-radius: var(--sa-radius-full);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .drawer-close-btn:hover {
+    color: var(--theme-text);
+    border-color: var(--theme-accent);
+  }
+  .drawer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .drawer-block[hidden] {
+    display: none;
+  }
+  .drawer-sec-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+  .drawer-box {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.85;
+    color: var(--theme-text);
+  }
+  .drawer-cite {
+    color: var(--theme-text-muted);
+    font-style: italic;
+  }
+  .drawer-links {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .drawer-links a {
+    color: var(--theme-accent);
   }
 
   /* ---------- 2. 吸顶 TAB（原型 .view-tab-deck / .view-tab-item） ---------- */
@@ -1950,11 +2236,15 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     .detail-section {
       padding: var(--sa-space-5) var(--sa-space-4);
     }
-    .gua-char {
-      font-size: 1.9rem;
+    .hero-main-title {
+      font-size: 1.55rem;
     }
-    .unicode-symbol {
-      font-size: 3.2rem;
+    .hex-hero-left {
+      width: 100%;
+    }
+    .mini-ladder {
+      width: 100%;
+      max-width: 180px;
     }
     .section-head {
       flex-direction: column;

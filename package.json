@@ -12,6 +12,7 @@
     "check": "bun test && bun run build",
     "test": "bun test",
     "check:design-tokens": "bun test scripts/check-design-tokens.test.ts",
+    "check:prototypes": "bun test scripts/check-design-tokens.test.ts scripts/check-proto-hexdata.test.ts",
     "cast": "bun run --cwd apps/cli start"
   }
 }
