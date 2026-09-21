@@ -17,7 +17,7 @@ nav:
 
 ```text
 apps/web        Astro 静态站（唯一发布目标：Cloudflare Pages）
-  ├─ pages/     / /start /result /gua /gua/[slug] /learn 等
+  ├─ pages/     / /start /result /gua /gua/[slug] /wiki /wiki/[slug] 等
   ├─ components/ 卦象 SVG、动爻徽章、结果操作区、对比面板
   └─ lib/       storage(本地记录，IndexedDB + 导出/导入备份) · history-db(IDB 封装) · url(分享编码) · copy · hexagram html/style
 
@@ -63,6 +63,6 @@ apps/cli        命令行起卦工具（读 core，经 @hlw/data/detail 读详�
 | 目标 | 机制 / 目录 | 细节见 |
 |------|-------------|--------|
 | 产品定位与边界（出发点/北极星/路线图） | —（产品口径总览） | [topics/overview/](./topics/overview/) |
-| 读者路径与站点打通 | `gua/` frontmatter + 聚合工具 | [topics/learning-path/](./topics/learning-path/) |
+| 知识库与路线引导（两层划分、路由、左树与封面布局） | `gua/` frontmatter + 聚合工具 | [topics/learning-path/](./topics/learning-path/) |
 | 知识关系数据模型 / 数据管线（簇/依赖/速查/内容规范；MD真源→JSON） | `gua/` frontmatter + `packages/data` + from-gua | [topics/knowledge-model/](./topics/knowledge-model/) |
 | | | |

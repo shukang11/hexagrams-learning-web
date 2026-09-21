@@ -26,7 +26,7 @@
 | Topic | 职责 | 入口 |
 |------|------|------|
 | [产品总览](./overview/) | 出发点、北极星目标、路线图、用户故事、边界 | `overview/` |
-| [学习路径（实现）](./learning-path/) | 读者路径与站点打通 | `learning-path/` |
+| [学习路径与知识库](./learning-path/) | 知识库与路线引导两层、路由、左树与封面布局、站点打通 | `learning-path/` |
 | [知识关系数据模型](./knowledge-model/) | 簇、依赖、速查、内容规范、数据管线 | `knowledge-model/` |
 
 > `_example/` 是隐藏骨架，不是正式规格。

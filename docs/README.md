@@ -19,5 +19,5 @@
 | [architecture.md](./architecture.md) | 组成、主链路、新行为挂哪 |
 | [topics/README.md](./topics/README.md) | topic 清单与边界 |
 | [topics/overview/](./topics/overview/) | 产品总览 |
-| [topics/learning-path/](./topics/learning-path/) | 学习路径与知识结构 |
+| [topics/learning-path/](./topics/learning-path/) | 知识库与路线引导（两层、路由、左树布局） |
 | [topics/knowledge-model/](./topics/knowledge-model/) | 知识关系数据模型 |
