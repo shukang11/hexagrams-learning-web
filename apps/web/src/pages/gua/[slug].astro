@@ -397,14 +397,14 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
                     <span class="change-indicator" id={`change-ind-${y.pos}`}>静</span>
                   </div>
                   
-                  <div class="line-visual-wrap" id={`line-vis-${y.pos}`}>
-                    {y.isYang ? (
-                      <div class="yao-bar-yang" />
-                    ) : (
-                      <div class="yao-bar-yin">
-                        <span /><span />
-                      </div>
-                    )}
+                  {/* 阴阳两条爻线都在模板中渲染：由 Astro 打上 scoped 样式属性。
+                      沙盒脚本只切换 .is-yin 类，不再用 innerHTML 注入——
+                      运行时注入的节点没有 data-astro-cid-*，scoped 样式会全部失效。 */}
+                  <div class:list={["line-visual-wrap", { "is-yin": !y.isYang }]} id={`line-vis-${y.pos}`}>
+                    <div class="yao-bar-yang" />
+                    <div class="yao-bar-yin">
+                      <span /><span />
+                    </div>
                   </div>
                 </div>
               ))}
@@ -773,11 +773,8 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
           }
 
           if (visWrap) {
-            if (bitVal === 1) {
-              visWrap.innerHTML = '<div class="yao-bar-yang"></div>';
-            } else {
-              visWrap.innerHTML = '<div class="yao-bar-yin"><span></span><span></span></div>';
-            }
+            // 只切类，不注入 DOM：注入节点拿不到 Astro scoped 样式属性
+            visWrap.classList.toggle("is-yin", bitVal === 0);
           }
         }
 
@@ -1738,10 +1735,16 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     background: var(--theme-accent);
   }
   .yao-bar-yin {
-    display: flex;
+    display: none;
     gap: 8px;
     width: 100%;
     height: 100%;
+  }
+  .line-visual-wrap.is-yin .yao-bar-yang {
+    display: none;
+  }
+  .line-visual-wrap.is-yin .yao-bar-yin {
+    display: flex;
   }
   .yao-bar-yin span {
     flex: 1;
