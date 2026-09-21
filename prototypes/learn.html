@@ -139,11 +139,10 @@
       cursor: pointer;
       color: var(--theme-text);
       font-family: inherit;
-      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease), background var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .path-tab:hover {
       border-color: var(--theme-accent);
-      transform: translateY(-2px);
     }
     .path-tab[aria-selected="true"] {
       border-color: var(--theme-accent);
@@ -182,10 +181,11 @@
 
     /* 路径说明条 */
     .path-intro-card {
-      background: var(--theme-surface-subtle);
-      border: 1px dashed var(--theme-line);
-      border-radius: var(--theme-card-radius);
-      padding: 14px 18px;
+      background: transparent;
+      border: none;
+      border-left: 3px solid var(--theme-line-focus);
+      border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+      padding: 4px 0 4px 16px;
       margin-bottom: var(--sa-space-lg);
       font-size: 0.85rem;
       color: var(--theme-text-muted);
@@ -323,19 +323,20 @@
     }
     .node-item {
       display: block;
-      background: var(--theme-surface-subtle);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--sa-radius-md);
-      padding: 13px 14px;
+      background: transparent;
+      border: none;
+      border-left: 2px solid var(--theme-line);
+      border-radius: 0;
+      padding: 8px 12px;
       text-decoration: none;
       color: var(--theme-text);
-      transition: border-color 0.2s, transform 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease), background var(--sa-motion-duration-fast) var(--sa-motion-ease);
       cursor: pointer;
     }
     a.node-item:hover,
     .node-item:hover {
-      border-color: var(--theme-accent);
-      transform: translateY(-2px);
+      border-left-color: var(--theme-accent);
+      background: var(--theme-surface-subtle);
     }
     .node-item-title {
       font-weight: 700;
@@ -399,6 +400,14 @@
       border-top: 1px dashed var(--theme-line);
       padding-top: 10px;
     }
+    .stage-expand > summary,
+    .faq-item > summary {
+      list-style: none;
+    }
+    .stage-expand > summary::-webkit-details-marker,
+    .faq-item > summary::-webkit-details-marker {
+      display: none;
+    }
     .stage-expand-toggle {
       display: flex;
       align-items: center;
@@ -414,29 +423,26 @@
       cursor: pointer;
       text-align: left;
       border-radius: var(--sa-radius-sm);
-      transition: color 0.2s;
+      transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .stage-expand-toggle:hover {
       color: var(--theme-accent);
     }
     .stage-expand-toggle .caret {
-      transition: transform 0.25s ease;
+      transition: transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
       font-size: 0.7rem;
     }
-    .stage-expand-toggle[aria-expanded="true"] {
+    .stage-expand[open] .stage-expand-toggle {
       color: var(--theme-accent);
     }
-    .stage-expand-toggle[aria-expanded="true"] .caret {
+    .stage-expand[open] .stage-expand-toggle .caret {
       transform: rotate(180deg);
     }
     .stage-expand-panel {
-      display: none;
+      display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: var(--sa-space-sm);
       padding-top: 10px;
-    }
-    .stage-expand-panel.is-open {
-      display: grid;
     }
 
     /* 64 卦索引分区 */
@@ -469,7 +475,7 @@
       color: var(--theme-text);
       text-decoration: none;
       font-size: 0.8rem;
-      transition: border-color 0.2s, color 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease), color var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .ba-gong-chip:hover {
       border-color: var(--theme-accent);
@@ -541,24 +547,21 @@
     .faq-question .caret {
       color: var(--theme-text-muted);
       font-size: 0.68rem;
-      transition: transform 0.25s ease;
+      transition: transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
       flex-shrink: 0;
     }
-    .faq-question[aria-expanded="true"] {
+    .faq-item[open] .faq-question {
       color: var(--theme-accent);
     }
-    .faq-question[aria-expanded="true"] .caret {
+    .faq-item[open] .faq-question .caret {
       transform: rotate(180deg);
     }
     .faq-answer {
-      display: none;
+      display: block;
       font-size: 0.79rem;
       color: var(--theme-text-muted);
       line-height: 1.65;
       padding: 0 0 12px;
-    }
-    .faq-answer.is-open {
-      display: block;
     }
     .faq-answer strong {
       color: var(--theme-accent);
@@ -593,33 +596,12 @@
       margin: var(--sa-space-lg) 0;
       overflow: hidden;
     }
-    .quiz-card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 68px;
-      background: linear-gradient(180deg, var(--theme-accent-soft), transparent);
-      pointer-events: none;
-    }
 
     /* 关卡挑战变体：置于两个阶段之间的“小考”，强调度略高 */
     .quiz-card--milestone {
       border-left-width: 3px;
       box-shadow: 0 0 0 1px var(--theme-accent-soft), 0 8px 24px rgba(0, 0, 0, 0.28);
       margin: var(--sa-space-lg) 0 var(--sa-space-xl)
-    }
-    .quiz-card--milestone::after {
-      content: "阶段的自我检验";
-      position: absolute;
-      top: 10px;
-      right: -1px;
-      font-size: 0.62rem;
-      font-family: var(--sa-font-mono);
-      letter-spacing: 0.14em;
-      color: var(--theme-accent);
-      opacity: 0.55;
-      writing-mode: vertical-rl;
-      pointer-events: none;
     }
 
     /* 阶段内嵌变体：随文出现，不再重复外围间距 */
@@ -716,7 +698,7 @@
       font-size: 0.84rem;
       line-height: 1.55;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s, transform 0.15s, color 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease), background var(--sa-motion-duration-fast) var(--sa-motion-ease), color var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .quiz-option::before {
       content: attr(data-choice);
@@ -731,11 +713,12 @@
       font-family: var(--sa-font-mono);
       font-size: 0.7rem;
       color: var(--theme-text-muted);
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        background var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .quiz-option:hover {
       border-color: var(--theme-accent);
-      transform: translateX(2px);
     }
     .quiz-option:hover::before {
       border-color: var(--theme-accent);
@@ -782,7 +765,7 @@
     }
     .quiz-analysis.is-open {
       display: block;
-      animation: quiz-reveal 0.28s ease both;
+      animation: quiz-reveal 200ms ease both;
     }
     @keyframes quiz-reveal {
       from { opacity: 0; transform: translateY(-4px); }
@@ -857,11 +840,11 @@
       color: var(--theme-text);
       text-decoration: none;
       font-size: 0.82rem;
-      transition: border-color 0.2s, transform 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        background var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .toolbox-link:hover {
       border-color: var(--theme-accent);
-      transform: translateX(2px);
     }
     .toolbox-link span:last-child {
       color: var(--theme-accent);
@@ -938,28 +921,6 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-    }
-    .btn-primary-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: var(--sa-tap-target);
-      padding: 12px 28px;
-      border-radius: var(--sa-radius-md);
-      background: var(--theme-btn-gradient);
-      color: var(--theme-btn-text);
-      text-decoration: none;
-      font-size: 0.95rem;
-      font-weight: 700;
-      white-space: nowrap;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .btn-primary-link:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--theme-accent-glow);
-    }
-    .btn-primary-link:active {
-      transform: translateY(0);
     }
 
     /* 分层说明 */
@@ -1056,7 +1017,7 @@
         <li><a href="result.html">解卦看板</a></li>
         <li><a href="gua-index.html">64卦速查</a></li>
         <li><a href="gua-detail.html">单卦详解</a></li>
-        <li><a href="learn.html" class="active">研习路径</a></li>
+        <li><a href="wiki.html">知识文档</a></li>
         <li><a href="history.html">策问档案</a></li>
       </ul>
 
@@ -1068,7 +1029,7 @@
   </header>
 
   <div class="proto-status-banner">
-    <span>📚 <strong>易道研习路径原型</strong> · 对应规格：<a href="/docs/topics/learning-path/reader-paths">docs/topics/learning-path/reader-paths.md</a>（路径 A 遇卦 / 路径 B 学 / 路径 C 查）</span>
+    <span><strong>路线引导原型（阶段二）</strong> · 对应规格：<a href="/docs/topics/learning-path/reader-paths">docs/topics/learning-path/reader-paths.md</a>（精选子集：有顺序、有通关目标；知识全集见 <a href="wiki.html" style="color:var(--theme-accent);">wiki.html</a>）</span>
     <span>覆盖「哲学本源 → 符号建模 → 时空坐标 → 文本经典」四层知识簇</span>
   </div>
 
@@ -1087,17 +1048,17 @@
       <div class="path-tabs" role="tablist" aria-label="学习路径">
         <button class="path-tab" role="tab" id="tab-crash" aria-selected="true" aria-controls="panel-crash"
                 data-path="crash" onclick="selectPath('crash')">
-          <div class="path-tab-title"><span>🚀</span><span>极速破冰路</span></div>
+          <div class="path-tab-title"><span></span><span>极速破冰路</span></div>
           <div class="path-tab-desc">30 分钟掌握起卦解卦心法。只想先算一卦、看个结果的小白走这条。</div>
         </button>
         <button class="path-tab" role="tab" id="tab-canon" aria-selected="false" aria-controls="panel-canon"
                 data-path="canon" onclick="selectPath('canon')">
-          <div class="path-tab-title"><span>🏛️</span><span>经典通识路</span></div>
+          <div class="path-tab-title"><span></span><span>经典通识路</span></div>
           <div class="path-tab-desc">四阶格物穷理图谱，从阴阳世界观一直读到六十四卦原文。</div>
         </button>
         <button class="path-tab" role="tab" id="tab-lookup" aria-selected="false" aria-controls="panel-lookup"
                 data-path="lookup" onclick="selectPath('lookup')">
-          <div class="path-tab-title"><span>⚡</span><span>疑难速查与术语矩阵</span></div>
+          <div class="path-tab-title"><span></span><span>疑难速查与术语矩阵</span></div>
           <div class="path-tab-desc">见到陌生名词直接查：错综复杂、爻位当位、五行生克、八宫归属。</div>
         </button>
       </div>
@@ -1180,7 +1141,7 @@
                   </div>
                   <a class="node-item" href="gua-index.html">
                     <div class="node-item-title">
-                      <span>⚡ 八卦类象表</span>
+                      <span>八卦类象表</span>
                       <span class="badge badge--lookup">速查</span>
                     </div>
                     <div class="node-item-desc">不用背，需要时随时翻。对齐 docs/topics/knowledge-model/cheat-sheets.md。</div>
@@ -1239,14 +1200,14 @@
                 <div class="node-cards-grid">
                   <a class="node-item" href="start.html">
                     <div class="node-item-title">
-                      <span>🪙 进入起卦台</span>
+                      <span>进入起卦台</span>
                       <span class="node-item-cta">实操 ➔</span>
                     </div>
                     <div class="node-item-desc">输入心中之问，按引导完成六次摇卦，全程有提示，不怕摇错。</div>
                   </a>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>⏳ 四个数值速记</span>
+                      <span>四个数值速记</span>
                       <span class="badge badge--lookup">速查</span>
                     </div>
                     <div class="node-item-desc">6 老阴 / 7 少阳 / 8 少阴 / 9 老阳；6 与 9 为动爻，会引出变卦。</div>
@@ -1273,40 +1234,40 @@
                 <div class="node-cards-grid">
                   <a class="node-item" href="result.html">
                     <div class="node-item-title">
-                      <span>📊 解卦看板</span>
+                      <span>解卦看板</span>
                       <span class="node-item-cta">进入 ➔</span>
                     </div>
                     <div class="node-item-desc">势能 / 转机 / 行动三断看板，起卦后的成品页面。</div>
                   </a>
                   <a class="node-item" href="gua-detail.html">
                     <div class="node-item-title">
-                      <span>📖 单卦详解（鼎卦示范）</span>
+                      <span>单卦详解（鼎卦示范）</span>
                       <span class="badge badge--must">必修</span>
                     </div>
                     <div class="node-item-desc">去旧立新、正位凝命。逐爻解析与君子修齐行动指南。</div>
                   </a>
                 </div>
 
-                <div class="stage-expand">
-                  <button class="stage-expand-toggle" aria-expanded="false" onclick="toggleExpand(this)">
+                <details class="stage-expand">
+                  <summary class="stage-expand-toggle">
                     <span>展开本阶配读资料（共 3 篇）</span>
                     <span class="caret">▾</span>
-                  </button>
+                  </summary>
                   <div class="stage-expand-panel">
                     <a class="node-item" href="gua-index.html">
-                      <div class="node-item-title"><span>📚 六十四卦总索引</span></div>
+                      <div class="node-item-title"><span>六十四卦总索引</span></div>
                       <div class="node-item-desc">按上下经 / 八宫浏览全部卦名，找到你抽到的那一卦。</div>
                     </a>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🪞 卦辞与爻辞怎么读</span></div>
+                      <div class="node-item-title"><span>卦辞与爻辞怎么读</span></div>
                       <div class="node-item-desc">先把「元亨利贞」四个字的基本语义弄懂，读原文就不再是天书。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🔁 动爻与变卦入门</span></div>
+                      <div class="node-item-title"><span>动爻与变卦入门</span></div>
                       <div class="node-item-desc">为什么摇出 6 或 9 会多出一个卦？变卦看的是趋势走向。</div>
                     </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -1351,44 +1312,44 @@
                   </div>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>🌲 五行生克制化</span>
+                      <span>五行生克制化</span>
                       <span class="badge badge--must">必修</span>
                     </div>
                     <div class="node-item-desc">金木水火土的相生相克网络，事物平衡与失衡的动态模型。</div>
                   </div>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>🌌 河图与洛书</span>
+                      <span>河图与洛书</span>
                       <span class="badge badge--read">精读</span>
                     </div>
                     <div class="node-item-desc">华夏数理本源，生成数与九宫运行规律。</div>
                   </div>
                 </div>
 
-                <div class="stage-expand">
-                  <button class="stage-expand-toggle" aria-expanded="false" onclick="toggleExpand(this)">
+                <details class="stage-expand">
+                  <summary class="stage-expand-toggle">
                     <span>展开本阶全部拓展资料（共 4 篇）</span>
                     <span class="caret">▾</span>
-                  </button>
+                  </summary>
                   <div class="stage-expand-panel">
                     <div class="node-item">
-                      <div class="node-item-title"><span>🧱 太极与无极</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>太极与无极</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">"无极而太极"的宇宙生成论述，理解易学的最上层假设。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🔢 生成数与成数</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>生成数与成数</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">一二三四五为生数、六七八九十为成数，河洛数学的地基。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🕸️ 五行的旺衰休囚</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>五行的旺衰休囚</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">同一个五行在不同季节力量不同，牵动后续所有断卦判断。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>📜 易有三义：简易·变易·不易</span><span class="badge badge--read">精读</span></div>
+                      <div class="node-item-title"><span>易有三义：简易·变易·不易</span><span class="badge badge--read">精读</span></div>
                       <div class="node-item-desc">治易的三条元原则，郑玄《易赞》所述，读原文前先读它。</div>
                     </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -1453,44 +1414,44 @@
                   </div>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>⚡ 速查表：干支 / 类象 / 五行</span>
+                      <span>速查表：干支 / 类象 / 五行</span>
                       <span class="badge badge--lookup">速查</span>
                     </div>
                     <div class="node-item-desc">十天干、十二地支、八卦万物类象与五行生克矩阵。对齐 cheat-sheets.md。</div>
                   </div>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>🕸️ 错·综·互·变网络</span>
+                      <span>错·综·互·变网络</span>
                       <span class="badge badge--read">精读</span>
                     </div>
                     <div class="node-item-desc">单卦不再孤立：反转看综卦、阴阳看错卦、内核看互卦。</div>
                   </div>
                 </div>
 
-                <div class="stage-expand">
-                  <button class="stage-expand-toggle" aria-expanded="false" onclick="toggleExpand(this)">
+                <details class="stage-expand">
+                  <summary class="stage-expand-toggle">
                     <span>展开本阶全部拓展资料（共 4 篇）</span>
                     <span class="caret">▾</span>
-                  </button>
+                  </summary>
                   <div class="stage-expand-panel">
                     <div class="node-item">
                       <div class="node-item-title"><span>☰ 八卦逐卦详解（8 篇）</span><span class="badge badge--read">精读</span></div>
                       <div class="node-item-desc">乾坤震巽坎离艮兑，每卦一篇画象与卦德拆解。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🔺 互卦的取法</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>互卦的取法</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">二三四爻为下互、三四五爻为上互，看事情的内里成因。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>♻️ 爻变与卦变规则</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>爻变与卦变规则</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">一爻翻转整个卦就变，这套规则是变卦判断的前提。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🧭 卦象的记忆窍门</span><span class="badge badge--lookup">速查</span></div>
+                      <div class="node-item-title"><span>卦象的记忆窍门</span><span class="badge badge--lookup">速查</span></div>
                       <div class="node-item-desc">「乾三连、坤六断」八句口诀，比死记图形省事得多。</div>
                     </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -1512,51 +1473,51 @@
                 <div class="node-cards-grid">
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>🧭 先天八卦 vs 后天八卦</span>
+                      <span>先天八卦 vs 后天八卦</span>
                       <span class="badge badge--must">必修</span>
                     </div>
                     <div class="node-item-desc">体用区别：先天明自然之体，后天论人事故用。</div>
                   </div>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>⏳ 十天干与十二地支</span>
+                      <span>十天干与十二地支</span>
                       <span class="badge badge--must">必修</span>
                     </div>
                     <div class="node-item-desc">时令节气、旺衰休囚、地支刑冲破害的系统。</div>
                   </div>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>👑 京房八宫纳甲</span>
+                      <span>京房八宫纳甲</span>
                       <span class="badge badge--advanced">进阶</span>
                     </div>
                     <div class="node-item-desc">世应关系、游魂归魂，六爻预测法的结构底座。</div>
                   </div>
                 </div>
 
-                <div class="stage-expand">
-                  <button class="stage-expand-toggle" aria-expanded="false" onclick="toggleExpand(this)">
+                <details class="stage-expand">
+                  <summary class="stage-expand-toggle">
                     <span>展开本阶全部拓展资料（共 4 篇）</span>
                     <span class="caret">▾</span>
-                  </button>
+                  </summary>
                   <div class="stage-expand-panel">
                     <div class="node-item">
-                      <div class="node-item-title"><span>🀄 干支纪时换算</span><span class="badge badge--lookup">速查</span></div>
+                      <div class="node-item-title"><span>干支纪时换算</span><span class="badge badge--lookup">速查</span></div>
                       <div class="node-item-desc">年上起月、日上起时，六爻断卦必须先把时间转成干支。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🧮 九宫飞星与洛书方位</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>九宫飞星与洛书方位</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">洛书九宫的空间运行模型，风水与奇门的共同底座。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>⚔️ 地支刑冲破害合</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>地支刑冲破害合</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">子午冲、寅巳申三刑等关系的完整速查与白话解释。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🗺️ 二十四山方位</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>二十四山方位</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">把八卦与地支细分为二十四个方位，进阶空间定位。</div>
                     </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -1578,21 +1539,21 @@
                 <div class="node-cards-grid">
                   <a class="node-item" href="gua-detail.html">
                     <div class="node-item-title">
-                      <span>📖 鼎卦精读（示范）</span>
+                      <span>鼎卦精读（示范）</span>
                       <span class="badge badge--must">必修</span>
                     </div>
                     <div class="node-item-desc">去旧立新、正位凝命。逐爻解析与君子修齐行动指南。</div>
                   </a>
                   <a class="node-item" href="gua-index.html">
                     <div class="node-item-title">
-                      <span>📜 序卦传义理脉络</span>
+                      <span>序卦传义理脉络</span>
                       <span class="node-item-cta">浏览 ➔</span>
                     </div>
                     <div class="node-item-desc">乾坤开基、屯蒙草创、既济未济的闭环演化哲学。</div>
                   </a>
                   <div class="node-item">
                     <div class="node-item-title">
-                      <span>🪞 系辞传核心思辨</span>
+                      <span>系辞传核心思辨</span>
                       <span class="badge badge--read">精读</span>
                     </div>
                     <div class="node-item-desc">「极深研几，知周万物」、「乐天知命，故不忧」。</div>
@@ -1601,7 +1562,7 @@
 
                 <!-- 64 卦索引分区 -->
                 <div class="text-index-block">
-                  <h4>📇 六十四卦索引分区 · 从哪一卦开始都能进</h4>
+                  <h4>六十四卦索引分区 · 从哪一卦开始都能进</h4>
                   <div class="ba-gong-grid">
                     <a class="ba-gong-chip" href="gua-index.html">
                       <span>上经三十卦</span><small>卦 1-30 · 天道人事</small>
@@ -1618,34 +1579,34 @@
                   </div>
                 </div>
 
-                <div class="stage-expand">
-                  <button class="stage-expand-toggle" aria-expanded="false" onclick="toggleExpand(this)">
+                <details class="stage-expand">
+                  <summary class="stage-expand-toggle">
                     <span>展开本阶全部拓展资料（共 5 篇）</span>
                     <span class="caret">▾</span>
-                  </button>
+                  </summary>
                   <div class="stage-expand-panel">
                     <div class="node-item">
-                      <div class="node-item-title"><span>📕 彖传与象传的分工</span><span class="badge badge--read">精读</span></div>
+                      <div class="node-item-title"><span>彖传与象传的分工</span><span class="badge badge--read">精读</span></div>
                       <div class="node-item-desc">彖传断一卦之义、大象传讲君子取法，读原文的两把钥匙。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🧠 文言传·乾坤两卦专论</span><span class="badge badge--read">精读</span></div>
+                      <div class="node-item-title"><span>文言传·乾坤两卦专论</span><span class="badge badge--read">精读</span></div>
                       <div class="node-item-desc">孔子对乾坤两卦的延伸发挥，义理最密的一篇。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🔮 说卦传的万物类象</span><span class="badge badge--lookup">速查</span></div>
+                      <div class="node-item-title"><span>说卦传的万物类象</span><span class="badge badge--lookup">速查</span></div>
                       <div class="node-item-desc">八卦分别对应什么物、什么方位、什么亲属，取象查找的源头。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>🏮 杂卦传的对举逻辑</span><span class="badge badge--advanced">进阶</span></div>
+                      <div class="node-item-title"><span>杂卦传的对举逻辑</span><span class="badge badge--advanced">进阶</span></div>
                       <div class="node-item-desc">两两对举、精炼概括六十四卦的独特排序视角。</div>
                     </div>
                     <div class="node-item">
-                      <div class="node-item-title"><span>📖 逐卦精读（64 篇）</span><span class="badge badge--read">精读</span></div>
+                      <div class="node-item-title"><span>逐卦精读（64 篇）</span><span class="badge badge--read">精读</span></div>
                       <div class="node-item-desc">每卦一页，卦辞 / 爻辞 / 彖象 / 白话与行动指南齐备。</div>
                     </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
@@ -1653,7 +1614,7 @@
 
           <!-- 分层说明 -->
           <div class="layer-note">
-            <div class="layer-note-title">🌱 学习系统分层说明（知识模型分界）</div>
+            <div class="layer-note-title">学习系统分层说明（知识模型分界）</div>
             <div>
               本站核心聚焦于 <strong>0-2 层（易理哲学、符号拓扑、周易原文六十四卦本义）</strong>。至于 <strong>3-5 层的应用系统（六爻纳甲装卦、梅花易数体用、奇门太乙等）</strong> 属于后续路线图规划（里程碑二），当前产品引导学习者先扎实筑牢易理与经文本义，不急于死记世应六亲。
             </div>
@@ -1672,7 +1633,7 @@
           </div>
 
           <div class="matrix-section">
-            <h3>🔁 错综复杂：四种卦际关系</h3>
+            <h3>错综复杂：四种卦际关系</h3>
             <p>看到「这是某某卦的综卦」时，用这张表判断对方在说什么视角。</p>
             <table class="matrix-table">
               <thead>
@@ -1708,7 +1669,7 @@
           </div>
 
           <div class="matrix-section">
-            <h3>📍 爻位体系：当位、中正、应与比</h3>
+            <h3>爻位体系：当位、中正、应与比</h3>
             <p>爻辞为什么有的吉有的凶？大多和爻所处的「位置」是否得当有关。</p>
             <table class="matrix-table">
               <thead>
@@ -1749,7 +1710,7 @@
           </div>
 
           <div class="matrix-section">
-            <h3>🌲 五行生克速查矩阵</h3>
+            <h3>五行生克速查矩阵</h3>
             <p>凡涉及吉凶力量对比，最终都要落到这张表上判断谁强谁弱。</p>
             <table class="matrix-table">
               <thead>
@@ -1803,7 +1764,7 @@
           </div>
 
           <div class="matrix-section">
-            <h3>👑 京房八宫速引</h3>
+            <h3>京房八宫速引</h3>
             <p>六爻纳甲按八宫给六十四卦编号，看到「某宫某世」时到这里对齐。</p>
             <table class="matrix-table">
               <thead>
@@ -1872,7 +1833,7 @@
           </div>
 
           <div class="layer-note">
-            <div class="layer-note-title">🧭 查不到怎么办</div>
+            <div class="layer-note-title">查不到怎么办</div>
             <div>
               速查表只覆盖 0-2 层的基础名词。若你在别处遇到「神煞」「旬空」「六亲」等属于 3-5 层应用系统的术语，
               说明你已经走到了进阶领域——先回 <a href="gua-index.html" style="color:var(--theme-accent);">64 卦速查</a> 或经典通识路打稳主干，别急着死记。
@@ -1888,7 +1849,7 @@
               任何理论学习，都需要结合实际问题推演验证。立刻起一卦，边占边学。
             </p>
           </div>
-          <a href="start.html" class="btn-primary-link">进入实操起卦 ➔</a>
+          <a href="start.html" class="sa-btn sa-btn--primary">进入实操起卦 ➔</a>
         </div>
 
       </div>
@@ -1898,69 +1859,69 @@
 
         <!-- 新手避坑锦囊 -->
         <section class="side-card">
-          <h3>🌱 新手避坑锦囊</h3>
+          <h3>新手避坑锦囊</h3>
           <p class="side-card-sub">FAQ · 消除入门焦虑</p>
 
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false" onclick="toggleExpand(this)">
+          <details class="faq-item">
+            <summary class="faq-question">
               <span>我需要死记硬背 64 卦吗？</span>
               <span class="caret">▾</span>
-            </button>
+            </summary>
             <div class="faq-answer">
               完全不需要。机械查表交给工具，<strong>你只需要理解八卦的取象和几个基本关系</strong>（错综互变）。真正需要记住的卦不超过十来个，其余都是"见到再查"。
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false" onclick="toggleExpand(this)">
+          <details class="faq-item">
+            <summary class="faq-question">
               <span>摇卦不准 / 结果看不懂怎么办？</span>
               <span class="caret">▾</span>
-            </button>
+            </summary>
             <div class="faq-answer">
               摇卦没有"准不准"，只有"是否诚心提问"。<strong>结果页会给出白话断语</strong>，看不懂原文可以先只读白话三断；等基础补齐了再回头看卦辞，会有新的体会。
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false" onclick="toggleExpand(this)">
+          <details class="faq-item">
+            <summary class="faq-question">
               <span>直接从四阶主干开始可以吗？</span>
               <span class="caret">▾</span>
-            </button>
+            </summary>
             <div class="faq-answer">
               可以，但第一阶的阴阳与五行<strong>不要跳</strong>。它们不占多少时间，却是后面所有判断的语言。跳过它们，后面每一篇都会卡壳。
             </div>
-          </div>
+          </details>
 
-          <div class="faq-item">
-            <button class="faq-question" aria-expanded="false" onclick="toggleExpand(this)">
+          <details class="faq-item">
+            <summary class="faq-question">
               <span>为什么站点不做六爻、梅花、奇门？</span>
               <span class="caret">▾</span>
-            </button>
+            </summary>
             <div class="faq-answer">
               那些属于第 3-5 层应用系统，<strong>建立在本站 0-2 层主干之上</strong>。地基没打牢就学装卦，只会变成背公式的迷信。它们是后续路线图的里程碑二。
             </div>
-          </div>
+          </details>
         </section>
 
         <!-- 常用工具箱直达 -->
         <section class="side-card">
-          <h3>🧰 常用工具箱直达</h3>
+          <h3>常用工具箱直达</h3>
           <p class="side-card-sub">TOOLBOX · 高频入口</p>
           <div class="toolbox-list">
             <a class="toolbox-link" href="start.html">
-              <span>🪙 起卦策问台</span><span>去起卦 ➔</span>
+              <span>起卦策问台</span><span>去起卦 ➔</span>
             </a>
             <a class="toolbox-link" href="gua-index.html">
-              <span>📚 64 卦速查罗盘</span><span>去查卦 ➔</span>
+              <span>64 卦速查罗盘</span><span>去查卦 ➔</span>
             </a>
             <a class="toolbox-link" href="gua-detail.html">
-              <span>📖 单卦详解</span><span>看范例 ➔</span>
+              <span>单卦详解</span><span>看范例 ➔</span>
             </a>
             <a class="toolbox-link" href="result.html">
-              <span>📊 解卦看板</span><span>看结果 ➔</span>
+              <span>解卦看板</span><span>看结果 ➔</span>
             </a>
             <a class="toolbox-link" href="article.html">
-              <span>📜 研读长文</span><span>读原文 ➔</span>
+              <span>研读长文</span><span>读原文 ➔</span>
             </a>
           </div>
         </section>
@@ -1987,38 +1948,30 @@
       try { localStorage.setItem('hlw_prototype_theme', theme); } catch (e) {}
     }
 
-    /* ---------------- 学习路径切换 ---------------- */
+    /* ---------------- 学习路径切换（URL 可分享） ----------------
+       路径写进 location.hash：#crash / #canon / #lookup。
+       链接因此可被收藏、可发给别人，URL 本身就是状态。
+       ------------------------------------------------ */
     function selectPath(path) {
       const tabs = document.querySelectorAll('.path-tab');
       const panels = document.querySelectorAll('.path-panel');
+      if (!document.getElementById('panel-' + path)) return;
 
       tabs.forEach(function (tab) {
-        const isTarget = tab.dataset.path === path;
-        tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+        tab.setAttribute('aria-selected', tab.dataset.path === path ? 'true' : 'false');
       });
       panels.forEach(function (panel) {
         panel.classList.toggle('is-active', panel.id === 'panel-' + path);
       });
+      if (location.hash.slice(1) !== path) {
+        history.replaceState(null, '', '#' + path);
+      }
       try { localStorage.setItem('hlw_learn_path', path); } catch (e) {}
     }
 
-    /* ---------------- 抽屉 / 手风琴展开（复合用法） ---------------- */
-    function toggleExpand(btn) {
-      const expanded = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-
-      // 阶段抽屉：兄弟面板
-      const sibling = btn.nextElementSibling;
-      if (sibling) {
-        sibling.classList.toggle('is-open', !expanded);
-      }
-      // FAQ 手风琴：面板与问题按钮同为 .faq-item 的子元素
-      const parent = btn.parentElement;
-      if (parent && parent.classList.contains('faq-item')) {
-        const answer = parent.querySelector('.faq-answer');
-        if (answer) answer.classList.toggle('is-open', !expanded);
-      }
-    }
+    window.addEventListener('hashchange', function () {
+      selectPath(location.hash.slice(1));
+    });
 
     /* ---------------- 穿插式题库作答 ----------------
        选项契约：
@@ -2088,11 +2041,13 @@
       try {
         const savedTheme = localStorage.getItem('hlw_prototype_theme');
         if (savedTheme) switchTheme(savedTheme);
-        const savedPath = localStorage.getItem('hlw_learn_path');
-        if (savedPath && document.getElementById('panel-' + savedPath)) {
-          selectPath(savedPath);
-        }
       } catch (e) {}
+      // URL hash 优先于 localStorage：分享链接进来就落到同一条路径
+      let savedPath = location.hash.slice(1);
+      if (!savedPath) {
+        try { savedPath = localStorage.getItem('hlw_learn_path'); } catch (e) {}
+      }
+      if (savedPath) selectPath(savedPath);
     })();
   </script>
 </body>

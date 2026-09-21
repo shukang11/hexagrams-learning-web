@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="zen-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>易道知识库 · 左树 + 封面 / 正文</title>
+
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/docs/topics/learning-path/00-index" />
+
+  <style>
+    html[data-theme="zen-dark"] {
+      --theme-bg: #0b0c10;
+      --theme-surface: #181b26;
+      --theme-surface-raised: #1b1e2b;
+      --theme-surface-subtle: #10121a;
+      --theme-line: #262c3e;
+      --theme-line-focus: #d4af37;
+      --theme-text: #f0f2f7;
+      --theme-text-muted: #8a92a6;
+      --theme-text-faint: #4b5266;
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-card-radius: var(--sa-radius-lg);
+      --theme-btn-text: #0b0c10;
+    }
+
+    html[data-theme="cyber-zen"] {
+      --theme-bg: #06080d;
+      --theme-surface: #0e151e;
+      --theme-surface-raised: #141e2c;
+      --theme-surface-subtle: #0a1018;
+      --theme-line: rgba(0, 255, 163, 0.22);
+      --theme-line-focus: #00ffa3;
+      --theme-text: #e6fdf6;
+      --theme-text-muted: #7aa599;
+      --theme-text-faint: #2a473e;
+      --theme-accent: #00ffa3;
+      --theme-accent-soft: rgba(0, 255, 163, 0.12);
+      --theme-card-radius: var(--sa-radius-md);
+      --theme-btn-text: #04140e;
+    }
+
+    body {
+      background-color: var(--theme-bg);
+      color: var(--theme-text);
+      font-family: var(--sa-font-serif);
+      margin: 0;
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    .theme-toggle-btn.active {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+      font-weight: 600;
+    }
+
+    .proto-status-banner {
+      background: var(--theme-surface-subtle);
+      border-bottom: 1px dashed var(--theme-line);
+      padding: 6px var(--sa-space-5);
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-4);
+      flex-wrap: wrap;
+    }
+    .proto-status-banner a {
+      color: var(--theme-accent);
+    }
+
+    /* ============================================================
+       左树 + 正文 两栏骨架
+       ============================================================ */
+    .wiki-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--sa-space-5) var(--sa-space-4) var(--sa-space-6);
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: var(--sa-space-6);
+      align-items: start;
+      box-sizing: border-box;
+    }
+
+    /* ---------------- 左树 ----------------
+       分组 = cluster，组内顺序 = order，全部由 frontmatter 派生。
+       原型里「待补」= 该篇尚未声明 slug + kind，按契约不该出现在树上。 */
+    .wiki-tree {
+      position: sticky;
+      top: 68px;
+      font-family: var(--sa-font-sans);
+      font-size: 0.86rem;
+    }
+
+    .tree-shell {
+      border: none;
+      margin: 0 0 var(--sa-space-4);
+    }
+    .tree-shell-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-2);
+      font-family: var(--sa-font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      padding: 0 0 var(--sa-space-2);
+      border-bottom: 1px solid var(--theme-line);
+    }
+
+    .tree-group {
+      border: none;
+      margin: 0;
+    }
+    .tree-group + .tree-group {
+      border-top: 1px dashed var(--theme-line);
+    }
+    .tree-group > summary,
+    .tree-shell > summary,
+    .tree-branch > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sa-space-2);
+      min-height: var(--sa-tap-target);
+      padding: 6px 8px;
+      color: var(--theme-text-muted);
+    }
+    .tree-group > summary::-webkit-details-marker,
+    .tree-shell > summary::-webkit-details-marker,
+    .tree-branch > summary::-webkit-details-marker {
+      display: none;
+    }
+    .tree-group > summary:hover,
+    .tree-branch > summary:hover {
+      color: var(--theme-text);
+    }
+    .tree-cluster {
+      font-family: var(--sa-font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .tree-group[open] > summary .tree-cluster {
+      color: var(--theme-accent);
+    }
+    .tree-caret {
+      font-size: 0.66rem;
+      color: var(--theme-text-faint);
+      transition: transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    details[open] > summary .tree-caret {
+      transform: rotate(180deg);
+    }
+
+    .tree-items {
+      display: flex;
+      flex-direction: column;
+      padding: 0 0 var(--sa-space-2);
+    }
+    .tree-link {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sa-space-2);
+      /* 左侧竖线即"当前项"与"可点"的唯一表达，不套卡片 */
+      border-left: 2px solid transparent;
+      padding: 7px 10px;
+      color: var(--theme-text-muted);
+      text-decoration: none;
+      line-height: 1.45;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .tree-link:hover {
+      border-left-color: var(--theme-accent);
+      color: var(--theme-text);
+      background: var(--theme-surface-subtle);
+    }
+    .tree-link.is-current {
+      border-left-color: var(--theme-accent);
+      color: var(--theme-accent);
+      font-weight: 600;
+      background: var(--theme-accent-soft);
+    }
+    .tree-link.is-pending {
+      color: var(--theme-text-faint);
+      cursor: not-allowed;
+    }
+    .tree-link.is-pending:hover {
+      border-left-color: var(--theme-line);
+      color: var(--theme-text-faint);
+      background: transparent;
+    }
+    .tree-note {
+      font-size: 0.68rem;
+      font-family: var(--sa-font-mono);
+      color: var(--theme-text-faint);
+      white-space: nowrap;
+    }
+    .tree-sub {
+      padding-left: var(--sa-space-3);
+    }
+
+    /* ---------------- 中栏 ----------------
+       原型辅助：同一条左树配「封面」和「知识页」两种中栏状态。 */
+    .view-switch {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--sa-space-5);
+      padding-bottom: var(--sa-space-3);
+      border-bottom: 1px dashed var(--theme-line);
+      font-size: 0.76rem;
+      color: var(--theme-text-faint);
+    }
+    .view-switch span {
+      font-family: var(--sa-font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .view-btn {
+      min-height: var(--sa-tap-target);
+      padding: 6px 14px;
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-full);
+      background: transparent;
+      color: var(--theme-text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .view-btn:hover {
+      border-color: var(--theme-accent);
+      color: var(--theme-text);
+    }
+    .view-btn[aria-selected="true"] {
+      border-color: var(--theme-accent);
+      color: var(--theme-accent);
+      font-weight: 600;
+    }
+
+    .wiki-view {
+      display: none;
+    }
+    .wiki-view.is-active {
+      display: block;
+    }
+
+    /* ============================================================
+       封面（导读）
+       ============================================================ */
+    .cover-hero {
+      margin-bottom: var(--sa-space-6);
+    }
+    .cover-hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 0 var(--sa-space-2);
+      letter-spacing: -0.01em;
+    }
+    .cover-hero p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--theme-text-muted);
+      max-width: 620px;
+    }
+
+    .cover-label {
+      font-family: var(--sa-font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--theme-text-faint);
+      margin: 0 0 var(--sa-space-3);
+    }
+
+    /* 入口：左边一条竖线，不套卡片（DESIGN.md 拒绝清单第 6 条） */
+    .entry-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--sa-space-2) var(--sa-space-5);
+      margin-bottom: var(--sa-space-6);
+    }
+    .entry {
+      display: block;
+      border-left: 3px solid var(--theme-line-focus);
+      padding: 8px 0 8px 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .entry:hover {
+      border-left-color: var(--theme-accent);
+      background: var(--theme-surface-subtle);
+    }
+    .entry-who {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin-bottom: 3px;
+    }
+    .entry-where {
+      font-size: 0.79rem;
+      color: var(--theme-text-muted);
+      line-height: 1.5;
+    }
+    .entry-where b {
+      color: var(--theme-accent);
+      font-weight: 600;
+    }
+
+    /* 四阶主线：表格化呈现，避免每块都包卡片 */
+    .ladder {
+      margin-bottom: var(--sa-space-6);
+    }
+    .ladder-row {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: var(--sa-space-4);
+      padding: var(--sa-space-3) 0;
+      border-top: 1px solid var(--theme-line);
+      align-items: baseline;
+    }
+    .ladder-row:last-child {
+      border-bottom: 1px solid var(--theme-line);
+    }
+    .ladder-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--theme-text);
+    }
+    .ladder-meta {
+      font-family: var(--sa-font-mono);
+      font-size: 0.68rem;
+      color: var(--theme-text-faint);
+      display: block;
+      margin-top: 2px;
+    }
+    .ladder-goal {
+      font-size: 0.85rem;
+      color: var(--theme-text-muted);
+      line-height: 1.6;
+    }
+    .ladder-goal b {
+      color: var(--theme-accent);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       知识页（正文）
+       ============================================================ */
+    .doc-crumb {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      font-size: 0.78rem;
+      color: var(--theme-text-faint);
+      margin-bottom: var(--sa-space-3);
+    }
+    .doc-crumb a {
+      color: var(--theme-text-muted);
+      text-decoration: none;
+    }
+    .doc-crumb a:hover {
+      color: var(--theme-accent);
+    }
+
+    /* 分组通关目标：写在分组首篇顶部 */
+    .doc-goal {
+      display: flex;
+      gap: var(--sa-space-2);
+      border-left: 3px solid var(--theme-line-focus);
+      background: var(--theme-accent-soft);
+      border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+      padding: 10px 14px;
+      margin-bottom: var(--sa-space-5);
+      font-size: 0.83rem;
+      color: var(--theme-text-muted);
+      line-height: 1.6;
+    }
+    .doc-goal b {
+      color: var(--theme-accent);
+      white-space: nowrap;
+    }
+
+    .doc-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin: 0 0 var(--sa-space-2);
+      letter-spacing: -0.01em;
+    }
+    .doc-lead {
+      font-size: 0.95rem;
+      color: var(--theme-text-muted);
+      margin: 0 0 var(--sa-space-4);
+    }
+
+    /* 本文目录：位于正文区内部，不占左栏 */
+    .section-bar {
+      display: flex;
+      gap: var(--sa-space-2);
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-top: 1px solid var(--theme-line);
+      border-bottom: 1px solid var(--theme-line);
+      padding: var(--sa-space-2) 0;
+      margin-bottom: var(--sa-space-5);
+    }
+    .section-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .section-bar a {
+      white-space: nowrap;
+      font-size: 0.78rem;
+      color: var(--theme-text-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--sa-radius-full);
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .section-bar a:hover {
+      color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+
+    .doc-body {
+      max-width: 68ch;
+    }
+    .doc-body h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: var(--sa-space-6) 0 var(--sa-space-3);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--theme-line);
+      scroll-margin-top: 80px;
+    }
+    .doc-body h2:first-child {
+      margin-top: 0;
+    }
+    .doc-body p {
+      font-size: 0.93rem;
+      color: var(--theme-text-muted);
+      line-height: 1.85;
+      margin: 0 0 var(--sa-space-3);
+    }
+    .doc-body strong {
+      color: var(--theme-text);
+    }
+    .doc-body blockquote {
+      margin: 0 0 var(--sa-space-3);
+      border-left: 3px solid var(--theme-accent);
+      background: var(--theme-accent-soft);
+      padding: var(--sa-space-2) var(--sa-space-4);
+      border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+      font-size: 0.85rem;
+      color: var(--theme-text-muted);
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin: 0 0 var(--sa-space-4);
+    }
+    .doc-table th,
+    .doc-table td {
+      border: 1px solid var(--theme-line);
+      padding: 7px 10px;
+      text-align: left;
+    }
+    .doc-table th {
+      background: var(--theme-surface-subtle);
+      color: var(--theme-text-muted);
+      font-weight: 600;
+    }
+    .doc-table td:first-child {
+      color: var(--theme-accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       随堂自测：正文流里的一个插槽，位置固定、不破坏阅读
+       ============================================================ */
+    .quiz {
+      max-width: 68ch;
+      margin: var(--sa-space-5) 0;
+      border: 1px solid var(--theme-line);
+      border-left: 3px solid var(--theme-accent);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-4) var(--sa-space-5);
+      background: var(--theme-surface-subtle);
+    }
+    .quiz-head {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+      flex-wrap: wrap;
+      margin-bottom: var(--sa-space-2);
+    }
+    .quiz-badge {
+      font-family: var(--sa-font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: var(--sa-radius-full);
+      border: 1px solid var(--theme-accent);
+      background: var(--theme-accent-soft);
+      color: var(--theme-accent);
+      white-space: nowrap;
+    }
+    .quiz-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .quiz-q {
+      font-size: 0.87rem;
+      line-height: 1.7;
+      margin: 0 0 var(--sa-space-3);
+    }
+    .quiz-q em {
+      font-style: normal;
+      color: var(--theme-accent);
+      font-weight: 600;
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--sa-space-2);
+    }
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      width: 100%;
+      text-align: left;
+      min-height: var(--sa-tap-target);
+      padding: 8px 14px;
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      color: var(--theme-text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .quiz-option::before {
+      content: attr(data-choice);
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--theme-line);
+      border-radius: 50%;
+      font-family: var(--sa-font-mono);
+      font-size: 0.7rem;
+      color: var(--theme-text-muted);
+    }
+    .quiz-option:hover {
+      border-color: var(--theme-accent);
+    }
+    .quiz-option.is-correct {
+      border-color: var(--theme-line-focus);
+      background: var(--theme-accent-soft);
+      color: var(--theme-accent);
+      font-weight: 600;
+    }
+    .quiz-option.is-wrong {
+      border-color: var(--sa-danger);
+      color: var(--sa-danger);
+    }
+    .quiz-option:disabled {
+      cursor: default;
+    }
+    .quiz-analysis {
+      display: none;
+      margin-top: var(--sa-space-3);
+      border-top: 1px dashed var(--theme-line);
+      padding-top: var(--sa-space-3);
+      font-size: 0.83rem;
+      color: var(--theme-text-muted);
+      line-height: 1.7;
+    }
+    .quiz-analysis.is-open {
+      display: block;
+      animation: quiz-reveal 200ms ease both;
+    }
+    @keyframes quiz-reveal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .quiz-analysis strong {
+      color: var(--theme-accent);
+    }
+
+    /* 尾部：前置知识 / 相关阅读，由 dependsOn / relatedTo 派生 */
+    .doc-foot {
+      max-width: 68ch;
+      margin-top: var(--sa-space-6);
+      border-top: 1px solid var(--theme-line);
+      padding-top: var(--sa-space-4);
+    }
+    .doc-foot-label {
+      font-family: var(--sa-font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--theme-text-faint);
+      margin-bottom: var(--sa-space-2);
+    }
+    .doc-foot-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sa-space-2);
+      margin-bottom: var(--sa-space-4);
+    }
+    .doc-foot-list a {
+      font-size: 0.82rem;
+      color: var(--theme-text-muted);
+      text-decoration: none;
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-full);
+      padding: 6px 14px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+        color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .doc-foot-list a:hover {
+      border-color: var(--theme-accent);
+      color: var(--theme-accent);
+    }
+
+    /* ============================================================
+       响应式：窄屏左树收到正文上方，正文占满
+       ============================================================ */
+    @media (max-width: 900px) {
+      .wiki-shell {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--sa-space-5);
+      }
+      .wiki-tree {
+        position: static;
+        max-height: 60vh;
+        overflow-y: auto;
+        border-bottom: 1px dashed var(--theme-line);
+        padding-bottom: var(--sa-space-3);
+      }
+      .doc-body,
+      .quiz,
+      .doc-foot {
+        max-width: none;
+      }
+      .entry-list {
+        grid-template-columns: 1fr;
+      }
+      .ladder-row {
+        grid-template-columns: 1fr;
+        gap: var(--sa-space-1);
+      }
+      .cover-hero h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="proto-navbar">
+    <div class="proto-navbar-inner">
+      <a href="index.html" class="proto-brand">
+        <div class="logo-seal">易</div>
+        <div class="brand-title">周易策问</div>
+      </a>
+
+      <ul class="proto-nav-links">
+        <li><a href="index.html">总览首页</a></li>
+        <li><a href="start.html">起卦策问</a></li>
+        <li><a href="result.html">解卦看板</a></li>
+        <li><a href="gua-index.html">64卦速查</a></li>
+        <li><a href="gua-detail.html">单卦详解</a></li>
+        <li><a href="wiki.html" class="active">知识库</a></li>
+        <li><a href="history.html">策问档案</a></li>
+      </ul>
+
+      <div class="theme-toggle-group">
+        <button class="theme-toggle-btn active" id="btn-theme-zen" onclick="switchTheme('zen-dark')">☯ 玄黑</button>
+        <button class="theme-toggle-btn" id="btn-theme-cyber" onclick="switchTheme('cyber-zen')">✦ 玉律</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="proto-status-banner">
+    <span><strong>易道知识库原型</strong> · 对应规格：<a href="/docs/topics/learning-path/00-index">docs/topics/learning-path/00-index.md</a>（知识库 = 全集，左树 + 正文）</span>
+    <span>树中「待补」= 该篇未声明 frontmatter，按契约暂不出现；上线后自动进入左树</span>
+  </div>
+
+  <main class="wiki-shell">
+
+    <!-- ==================== 左树（封面页与知识页共用） ==================== -->
+    <aside class="wiki-tree" aria-label="知识库目录">
+
+      <a href="#cover" class="tree-link is-current" id="tree-cover" style="border-left-width:3px;">
+        <span>开始 · 导读</span>
+        <span class="tree-note">封面</span>
+      </a>
+
+      <details class="tree-group" open>
+        <summary>
+          <span><span class="tree-cluster">Cluster: Philosophy</span>　第一阶 · 哲学本源</span>
+          <span class="tree-caret">▾</span>
+        </summary>
+        <div class="tree-items">
+          <a href="#doc" class="tree-link" id="tree-yinyang">
+            <span>阴阳</span><span class="tree-note">1</span>
+          </a>
+          <span class="tree-link is-pending"><span>五行</span><span class="tree-note">待补</span></span>
+          <span class="tree-link is-pending"><span>河图与洛书</span><span class="tree-note">待补</span></span>
+        </div>
+      </details>
+
+      <details class="tree-group" open>
+        <summary>
+          <span><span class="tree-cluster">Cluster: Symbol</span>　第二阶 · 符号建模</span>
+          <span class="tree-caret">▾</span>
+        </summary>
+        <div class="tree-items">
+          <span class="tree-link is-pending"><span>先天与后天八卦</span><span class="tree-note">待补</span></span>
+          <span class="tree-link is-pending"><span>八卦爻与爻变</span><span class="tree-note">待补</span></span>
+        </div>
+      </details>
+
+      <details class="tree-group">
+        <summary>
+          <span><span class="tree-cluster">Cluster: Space-Time</span>　第三阶 · 时空坐标</span>
+          <span class="tree-caret">▾</span>
+        </summary>
+        <div class="tree-items">
+          <span class="tree-link is-pending"><span>天干地支</span><span class="tree-note">待补</span></span>
+          <span class="tree-link is-pending"><span>八卦方位与九宫</span><span class="tree-note">待补</span></span>
+        </div>
+      </details>
+
+      <details class="tree-group">
+        <summary>
+          <span><span class="tree-cluster">Cluster: Text</span>　第四阶 · 文本经典</span>
+          <span class="tree-caret">▾</span>
+        </summary>
+        <div class="tree-items">
+          <span class="tree-link is-pending"><span>六十四卦与卦序</span><span class="tree-note">待补</span></span>
+        </div>
+      </details>
+
+      <details class="tree-group">
+        <summary>
+          <span><span class="tree-cluster">Reference</span>　可查</span>
+          <span class="tree-caret">▾</span>
+        </summary>
+        <div class="tree-items">
+          <span class="tree-link is-pending"><span>错综复杂：四种卦际关系</span><span class="tree-note">待补</span></span>
+          <span class="tree-link is-pending"><span>爻位：当位 / 中正 / 应与比</span><span class="tree-note">待补</span></span>
+          <span class="tree-link is-pending"><span>五行生克速查</span><span class="tree-note">待补</span></span>
+          <span class="tree-link is-pending"><span>京房八宫速引</span><span class="tree-note">待补</span></span>
+        </div>
+      </details>
+
+      <!-- 导航壳：六十四卦本体独立成站，树中只占一个节点 -->
+      <a href="gua-index.html" class="tree-link" style="border-left-width:3px;">
+        <span>六十四卦本体</span><span class="tree-note">独立子站 ➔</span>
+      </a>
+
+    </aside>
+
+    <!-- ==================== 中栏 ==================== -->
+    <div>
+      <!-- 原型辅助：同一条左树，演示中栏两种状态。真实站点两页各自固定一种。 -->
+      <div class="view-switch">
+        <span>原型辅助 · 中栏状态</span>
+        <button class="view-btn" id="btn-cover" aria-selected="true" onclick="showView('cover')">封面 /wiki</button>
+        <button class="view-btn" id="btn-doc" aria-selected="false" onclick="showView('doc')">知识页 /wiki/yin-yang</button>
+      </div>
+
+      <!-- ---------------- 封面 ---------------- -->
+      <section class="wiki-view is-active" id="cover">
+        <div class="cover-hero">
+          <h1>易道知识库</h1>
+          <p>
+            这里是易经知识的全集。左树是完整结构，随时可展开；不知道从哪下手，就从下面按自己的水平挑一个入口。
+          </p>
+        </div>
+
+        <p class="cover-label">从哪开始</p>
+        <div class="entry-list">
+          <a href="#doc" class="entry">
+            <div class="entry-who">零基础，只想搞懂阴阳五行</div>
+            <div class="entry-where">先读 <b>阴阳</b>——它是后面所有推演的地基，无需前置。</div>
+          </a>
+          <a href="start.html" class="entry">
+            <div class="entry-who">想立刻算一卦</div>
+            <div class="entry-where">去 <b>起卦台</b>走通一次完整流程，再回头补原理。</div>
+          </a>
+          <a href="#tree-yinyang" class="entry">
+            <div class="entry-who">读古文卡在术语上</div>
+            <div class="entry-where">直接翻左树最下方的 <b>可查</b> 分组，命中即走。</div>
+          </a>
+          <a href="#doc" class="entry">
+            <div class="entry-who">想系统走一遍四阶主干</div>
+            <div class="entry-where">从 <b>第一阶 · 哲学本源</b> 开始，按依赖序自上而下。</div>
+          </a>
+        </div>
+
+        <p class="cover-label">四阶主线</p>
+        <div class="ladder">
+          <div class="ladder-row">
+            <div>
+              <div class="ladder-name">第一阶 · 哲学本源</div>
+              <span class="ladder-meta">Cluster: Philosophy</span>
+            </div>
+            <div class="ladder-goal">
+              阴阳的动静互根、五行的生克制化。学完能<b>用自己的话说清阴阳如何相互作用、五行之间谁生谁克</b>。
+            </div>
+          </div>
+          <div class="ladder-row">
+            <div>
+              <div class="ladder-name">第二阶 · 符号建模</div>
+              <span class="ladder-meta">Cluster: Symbol</span>
+            </div>
+            <div class="ladder-goal">
+              太极生两仪、两仪生四象、四象生八卦。学完能<b>独立画出一个三画卦并说出它的自然取象</b>。
+            </div>
+          </div>
+          <div class="ladder-row">
+            <div>
+              <div class="ladder-name">第三阶 · 时空坐标</div>
+              <span class="ladder-meta">Cluster: Space-Time</span>
+            </div>
+            <div class="ladder-goal">
+              天干地支与先后天方位。学完能<b>说出先后天八卦的差别，并认出任意地支所对应的方位</b>。
+            </div>
+          </div>
+          <div class="ladder-row">
+            <div>
+              <div class="ladder-name">第四阶 · 文本经典</div>
+              <span class="ladder-meta">Cluster: Text</span>
+            </div>
+            <div class="ladder-goal">
+              回归六十四卦与十翼。学完能<b>读懂任一卦的卦辞与大象传，并说清它在《序卦》里承接的处境</b>。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------------- 知识页 ---------------- -->
+      <section class="wiki-view" id="doc">
+        <nav class="doc-crumb">
+          <a href="#cover">知识库</a>
+          <span>/</span>
+          <span>第一阶 · 哲学本源</span>
+        </nav>
+
+        <!-- 分组通关目标：写在分组首篇顶部 -->
+        <div class="doc-goal">
+          <b>第一阶通关目标：</b>
+          <span>学完这一阶，能用自己的话说清「阴阳如何相互作用」「五行之间谁生谁克」，不必查表也能判断一组力量的强弱走向。</span>
+        </div>
+
+        <h1 class="doc-title">阴阳</h1>
+        <p class="doc-lead">一切对立统一的根本模型</p>
+
+        <!-- 本文目录：在正文区内部，不占左栏 -->
+        <nav class="section-bar" aria-label="本文目录">
+          <a href="#s1">核心定义</a>
+          <a href="#s2">四条基本律</a>
+          <a href="#s3">常见对照</a>
+          <a href="#s4">阴阳在卦里长什么样</a>
+        </nav>
+
+        <div class="doc-body">
+          <h2 id="s1">核心定义</h2>
+          <p>
+            阴阳是描述事物<strong>性质与变化</strong>的两极。它不是一个固定的分类标签，而是一套<strong>描述动态关系</strong>的语言：
+            任何一件事，都可以从阴阳两个侧面去看它处在什么状态、正往哪个方向走。
+          </p>
+          <p>
+            关键在「关系」而不在「标签」：单独说「水属阴」没有意义，有意义的是「水相对于火是阴」「水相对于冰是阳」——
+            <strong>阴阳永远成对出现，且随参照系变化</strong>。
+          </p>
+
+          <h2 id="s2">四条基本律</h2>
+          <p>这四条是阴阳的全部内容，后面所有推演都是它们的组合。</p>
+          <table class="doc-table">
+            <thead>
+              <tr><th>规律</th><th>含义</th><th>例子</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>对立</td><td>同一层面上的两极，互相定义</td><td>明与暗、动与静、寒与热</td></tr>
+              <tr><td>互根</td><td>无阴不成阳，无阳不成阴，彼此是对方存在的条件</td><td>没有「下」就无所谓「上」</td></tr>
+              <tr><td>消长</td><td>此消彼长，是动态的量的变化</td><td>昼夜交替，非突变而是渐变</td></tr>
+              <tr><td>转化</td><td>量变到极点则质变，物极必反</td><td>夏至一阴生，冬至一阳生</td></tr>
+            </tbody>
+          </table>
+          <blockquote>
+            最容易忽略的是「消长」与「转化」。初学者容易把阴阳当成两组固定阵营（好 / 坏、吉 / 凶），
+            而实际上它描述的是<strong>正在变化的趋势</strong>——这一点直接决定了后面怎么看动爻。
+          </blockquote>
+
+          <!-- 随堂自测：正文流里的插槽 -->
+          <div class="quiz">
+            <div class="quiz-head">
+              <span class="quiz-badge">概念辨析</span>
+              <h4 class="quiz-title">「阴阳」最容易被误读成什么？</h4>
+            </div>
+            <p class="quiz-q">下面哪一句把阴阳<em>理解错了</em>？</p>
+            <div class="quiz-options">
+              <button class="quiz-option" data-choice="A" onclick="checkQuiz(this)"
+                data-correct="true"
+                data-explain="它把阴阳当成了<strong>固定的好坏排行榜</strong>。阴阳只描述状态与趋势，没有优劣，只有时位是否得当。">
+                阳比阴好，所以卦里阳爻多就是吉
+              </button>
+              <button class="quiz-option" data-choice="B" onclick="checkQuiz(this)"
+                data-explain="这句是对的。阴阳描述的是关系的两面，脱离参照系谈阴阳没有意义。">
+                阴阳是关系，同一件事换个参照系，阴阳就换了
+              </button>
+              <button class="quiz-option" data-choice="C" onclick="checkQuiz(this)"
+                data-explain="这句是对的。阴阳讲的是正在变化的趋势，不是静态分类。">
+                阴阳讲的是趋势，「消长」和「转化」比「对立」更常用
+              </button>
+            </div>
+            <div class="quiz-analysis">
+              <div class="quiz-analysis-body"></div>
+            </div>
+          </div>
+
+          <h2 id="s3">常见对照</h2>
+          <table class="doc-table">
+            <thead>
+              <tr><th>阴</th><th>阳</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>静</td><td>动</td></tr>
+              <tr><td>内</td><td>外</td></tr>
+              <tr><td>寒</td><td>热</td></tr>
+              <tr><td>柔</td><td>刚</td></tr>
+              <tr><td>藏</td><td>显</td></tr>
+            </tbody>
+          </table>
+          <blockquote>注意：这张表是<strong>取象</strong>，不是「好坏的排行榜」。阴阳没有优劣，只有时位是否得当。</blockquote>
+
+          <h2 id="s4">阴阳在卦里长什么样</h2>
+          <p>
+            这是知识库里实际用到阴阳的地方——<strong>你不需要先学完所有理论，就能看懂这几个符号</strong>。
+            爻的两种画法：实线 ⚊ 为阳，断线 ⚋ 为阴；三条爻叠起来就是一个基本卦。
+          </p>
+        </div>
+
+        <!-- 尾部：首批只有上下篇导航；dependsOn / relatedTo 就位后自动出现派生链接 -->
+        <div class="doc-foot">
+          <div class="doc-foot-label">尾部导航</div>
+          <div class="doc-foot-list">
+            <span class="tree-note" style="padding:8px 0;">上一站：无（本篇是主干起点）　·　下一站：待补（五行）</span>
+          </div>
+
+          <div class="doc-foot-label">相关阅读</div>
+          <div class="doc-foot-list">
+            <span class="tree-note" style="padding:8px 0;">待内容声明 dependsOn / relatedTo 后自动派生，不手写</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    /* ---------------- 主题切换 ---------------- */
+    function switchTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const zen = document.getElementById('btn-theme-zen');
+      const cyber = document.getElementById('btn-theme-cyber');
+      const isZen = theme === 'zen-dark';
+      zen.classList.toggle('active', isZen);
+      cyber.classList.toggle('active', !isZen);
+      try { localStorage.setItem('hlw_prototype_theme', theme); } catch (e) {}
+    }
+
+    /* ---------------- 原型辅助：中栏两种状态 ----------------
+       真实站点是两页：/wiki 固定封面，/wiki/[slug] 固定正文。
+       这里只是把两种状态放在同一页演示。
+       ------------------------------------------------ */
+    function showView(view) {
+      document.querySelectorAll('.wiki-view').forEach(function (v) {
+        v.classList.toggle('is-active', v.id === view);
+      });
+      document.getElementById('btn-cover').setAttribute('aria-selected', view === 'cover' ? 'true' : 'false');
+      document.getElementById('btn-doc').setAttribute('aria-selected', view === 'doc' ? 'true' : 'false');
+      document.getElementById('tree-cover').classList.toggle('is-current', view === 'cover');
+      document.getElementById('tree-yinyang').classList.toggle('is-current', view === 'doc');
+      window.scrollTo({ top: 0 });
+    }
+
+    /* ---------------- 随堂自测 ---------------- */
+    function checkQuiz(btn) {
+      const options = btn.parentElement;
+      if (options.dataset.resolved === 'true') return;
+      options.dataset.resolved = 'true';
+
+      const isCorrect = btn.dataset.correct === 'true';
+      btn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+      if (!isCorrect) {
+        options.querySelectorAll('.quiz-option[data-correct="true"]').forEach(function (o) {
+          o.classList.add('is-correct');
+        });
+      }
+      options.querySelectorAll('.quiz-option').forEach(function (o) { o.disabled = true; });
+
+      const analysis = btn.closest('.quiz').querySelector('.quiz-analysis');
+      const body = analysis.querySelector('.quiz-analysis-body');
+      if (body) body.innerHTML = btn.dataset.explain || '';
+      analysis.classList.add('is-open');
+    }
+
+    /* ---------------- 初始化 ---------------- */
+    (function init() {
+      try {
+        const saved = localStorage.getItem('hlw_prototype_theme');
+        if (saved) switchTheme(saved);
+      } catch (e) {}
+
+      document.getElementById('tree-cover').addEventListener('click', function () { showView('cover'); });
+      document.getElementById('tree-yinyang').addEventListener('click', function () { showView('doc'); });
+    })();
+  </script>
+</body>
+</html>
