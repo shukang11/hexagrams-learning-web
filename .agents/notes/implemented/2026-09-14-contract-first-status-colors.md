@@ -1,14 +1,12 @@
 # Agent Note: 六爻组件工坊回炉 —— 契约缺 token 判定 + 样板校验
 
-## Status
-
-implemented — 先修契约（DESIGN.md §1.1），再造样板；css 与 html 同步消 “硬编码六进制” 漂移；已交外部模型二次校验。
+Status: implemented — 先修契约（DESIGN.md §1.1），再造样板；css 与 html 同步消 “硬编码六进制” 漂移；已交外部模型二次校验。
 
 ## Problem
 
 `prototypes/components.html` 四分区样板在重做时暴露出与根 `DESIGN.md` 的三种漂移，此前实现层（`global.css` 工作区改动 / `_tokens.css` / 旧 prototype）已经“自造”了 `--warn`/`--danger`（#b87333 金铜 / #a03030 朱砂），但契约里没有它们，形成影子设计系统。
 
-## Options considered
+## Alternatives considered
 
 1. 严格只留 DESIGN.md §1.1 的 9 个 token —— 破坏性/错误态（清空、校验失败）没有属主字段，无法表达“danger”，实现被迫硬编码 → 否决。
 2. 把 warn/danger 当“越轨引入”直接删，全部收拢到 accent —— 则破坏操作与成功（ok）语义冲突、AA 与“危险感”俱失 → 否决。
