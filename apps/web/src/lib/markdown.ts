@@ -7,7 +7,7 @@
  * 不引入 markdown 依赖（保持静态优先与边缘兼容，见 docs/topics/knowledge-model/content-standards.md）。
  * 未支持的语法按纯文本转义输出，不静默丢弃。
  */
-import { slugify } from "./learn-content";
+import { slugify } from "./wiki-content";
 
 /** 白名单外的专用语法登记表：`（note：…）` → 旁注样式（见 content-standards.md）。 */
 const INLINE_MARKERS: { pattern: RegExp; render: (inner: string) => string }[] = [

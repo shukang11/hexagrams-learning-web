@@ -1,0 +1,391 @@
+---
+// apps/web/src/pages/wiki/[slug].astro
+// 知识页：左树 + 正文。内容真源为 gua/01_基础概念/*.md（见 docs/topics/knowledge-model/content-map.md）。
+// 本页只负责渲染，不持有内容副本；本文目录在正文区内部，左栏归知识库左树。
+// 见 docs/topics/learning-path/00-index.md（知识页契约）。
+import Layout from "../../components/Layout.astro";
+import WikiShell from "../../components/wiki/WikiShell.astro";
+import { listWikiArticles } from "../../lib/wiki-content";
+import { buildGroupView, groupsOf, placedIn } from "../../lib/wiki-catalog";
+import { renderMarkdown } from "../../lib/markdown";
+
+export function getStaticPaths() {
+  const articles = listWikiArticles();
+  return articles.map((article, idx, all) => {
+    const groups = groupsOf(article);
+    // 该篇是哪些分组的首篇（支持多分组，可能不止一个）：这些分组把「通关目标」挂在它顶部。
+    // all 已按 order 升序；显式再排一次，避免依赖上游顺序而静默取错首篇。
+    const sorted = [...all].sort((x, y) => x.order - y.order);
+    const goalGroups = groups.filter((group) => placedIn(group, sorted)[0]?.slug === article.slug);
+
+    return {
+      params: { slug: article.slug },
+      props: {
+        article,
+        groups,
+        goalGroups,
+        prev: idx > 0 ? all[idx - 1] : null,
+        next: idx < all.length - 1 ? all[idx + 1] : null
+      }
+    };
+  });
+}
+
+const { article, groups, goalGroups, prev, next } = Astro.props;
+const treeGroups = buildGroupView(listWikiArticles());
+const html = renderMarkdown(article.body);
+---
+
+<Layout
+  title={`${article.title} | 易道知识库`}
+  description={article.summary}
+  currentPath={`/wiki/${article.slug}`}
+>
+  <!-- 顶部阅读进度指示条 -->
+  <div id="read-progress-bar" class="read-progress-bar" style="width: 0%;"></div>
+
+  <WikiShell groups={treeGroups} currentSlug={article.slug}>
+    <nav class="doc-crumb" aria-label="面包屑">
+      <a href="/wiki">知识库</a>
+      {groups.length > 0 && (
+        <>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>{groups.map((group) => group.title).join(" · ")}</span>
+        </>
+      )}
+    </nav>
+
+    {goalGroups.map((group) => (
+      group.goal && (
+        <div class="doc-goal">
+          <strong>{group.title}通关目标：</strong>
+          <span>{group.goal}</span>
+        </div>
+      )
+    ))}
+
+    <header class="doc-header">
+      <h1 class="doc-title">{article.title}</h1>
+      {article.summary && <p class="doc-lead">{article.summary}</p>}
+    </header>
+
+    {article.sections.length > 1 && (
+      <nav class="section-bar" aria-label="本文目录">
+        {article.sections.map((section) => (
+          <a href={`#${section.id}`}>{section.title}</a>
+        ))}
+      </nav>
+    )}
+
+    <article class="doc-body" set:html={html} />
+
+    <footer class="doc-footer">
+      <div class="nav-prev-next">
+        {prev ? (
+          <a href={`/wiki/${prev.slug}`} class="nav-button">
+            <span class="nav-label">← 上一站</span>
+            <span class="nav-text">{prev.title}</span>
+          </a>
+        ) : (
+          <a href="/wiki" class="nav-button">
+            <span class="nav-label">← 返回</span>
+            <span class="nav-text">知识库封面</span>
+          </a>
+        )}
+        {next ? (
+          <a href={`/wiki/${next.slug}`} class="nav-button nav-button--next">
+            <span class="nav-label">下一站 →</span>
+            <span class="nav-text">{next.title}</span>
+          </a>
+        ) : (
+          <a href="/start" class="nav-button nav-button--next">
+            <span class="nav-label">实操演练 →</span>
+            <span class="nav-text">进入起卦实战</span>
+          </a>
+        )}
+      </div>
+    </footer>
+  </WikiShell>
+</Layout>
+
+<script>
+  // 滚动监听阅读进度
+  window.addEventListener("scroll", () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrollPos = window.scrollY;
+    const percent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollPos / docHeight) * 100)) : 0;
+    const bar = document.getElementById("read-progress-bar");
+    if (bar) {
+      bar.style.width = percent + "%";
+    }
+  });
+</script>
+
+<style>
+  .read-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--theme-accent);
+    box-shadow: 0 0 8px var(--theme-accent);
+    z-index: 999;
+    transition: width 0.1s ease-out;
+  }
+
+  .doc-crumb {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-sm);
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-faint);
+    margin-bottom: var(--sa-space-md);
+  }
+  .doc-crumb a {
+    color: var(--theme-text-muted);
+    text-decoration: none;
+  }
+  .doc-crumb a:hover {
+    color: var(--theme-accent);
+  }
+  .doc-crumb .sep {
+    color: var(--theme-text-faint);
+  }
+
+  /* 分组通关目标：写在分组首篇顶部（文案来自目录声明的 goal） */
+  .doc-goal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sa-space-sm);
+    border-left: 3px solid var(--theme-line-focus);
+    background: var(--theme-accent-soft);
+    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+    padding: var(--sa-space-sm) var(--sa-space-md);
+    margin-bottom: var(--sa-space-lg);
+    font-size: 0.83rem;
+    color: var(--theme-text-muted);
+    line-height: 1.65;
+  }
+  .doc-goal strong {
+    color: var(--theme-accent);
+    white-space: nowrap;
+  }
+
+  .doc-header {
+    margin-bottom: var(--sa-space-md);
+  }
+
+  .doc-title {
+    font-size: clamp(1.6rem, 3.5vw, 2rem);
+    font-weight: 800;
+    margin: 0 0 var(--sa-space-sm);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--theme-text);
+  }
+
+  .doc-lead {
+    font-size: var(--sa-font-md);
+    color: var(--theme-text-muted);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* 本文目录：位于正文区内部，不占左栏（左栏归知识库左树） */
+  .section-bar {
+    display: flex;
+    gap: var(--sa-space-xs);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 1px solid var(--theme-line);
+    border-bottom: 1px solid var(--theme-line);
+    padding: var(--sa-space-sm) 0;
+    margin-bottom: var(--sa-space-xl);
+  }
+  .section-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .section-bar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: var(--sa-radius-full);
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .section-bar a:hover {
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+
+  .doc-body {
+    max-width: 72ch;
+  }
+
+  /* Markdown 渲染产物样式（作用于 set:html 注入内容，需 :global） */
+  .doc-body :global(h2) {
+    font-size: var(--sa-font-xl);
+    font-weight: 700;
+    margin: var(--sa-space-2xl) 0 var(--sa-space-md);
+    padding-bottom: var(--sa-space-xs);
+    border-bottom: 1px solid var(--theme-line);
+    color: var(--theme-text);
+    scroll-margin-top: 80px;
+  }
+  .doc-body :global(h3) {
+    font-size: var(--sa-font-lg);
+    font-weight: 700;
+    margin: var(--sa-space-xl) 0 var(--sa-space-sm);
+    color: var(--theme-text);
+    scroll-margin-top: 80px;
+  }
+  .doc-body :global(p) {
+    color: var(--theme-text-muted);
+    line-height: 1.85;
+    margin: 0 0 var(--sa-space-md);
+    font-size: var(--sa-font-md);
+  }
+  .doc-body :global(ul),
+  .doc-body :global(ol) {
+    color: var(--theme-text-muted);
+    line-height: 1.85;
+    padding-left: 20px;
+    margin: 0 0 var(--sa-space-md);
+  }
+  .doc-body :global(li) {
+    margin-bottom: 6px;
+  }
+  .doc-body :global(strong) {
+    color: var(--theme-text);
+  }
+  .doc-body :global(a) {
+    color: var(--theme-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--theme-accent-soft);
+  }
+  .doc-body :global(a:hover) {
+    border-bottom-color: var(--theme-accent);
+  }
+  .doc-body :global(code) {
+    font-family: var(--sa-font-mono);
+    font-size: 0.86em;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    padding: 1px 5px;
+    color: var(--theme-accent);
+  }
+  .doc-body :global(pre) {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-md);
+    overflow-x: auto;
+    margin: 0 0 var(--sa-space-md);
+  }
+  .doc-body :global(pre code) {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--theme-text-muted);
+    line-height: 1.6;
+    white-space: pre;
+  }
+  .doc-body :global(blockquote) {
+    border-left: 3px solid var(--theme-accent);
+    background: var(--theme-accent-soft);
+    margin: 0 0 var(--sa-space-md);
+    padding: var(--sa-space-sm) var(--sa-space-md);
+    color: var(--theme-text-muted);
+    font-size: var(--sa-font-sm);
+    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+  }
+  .doc-body :global(hr) {
+    border: none;
+    border-top: 1px dashed var(--theme-line);
+    margin: var(--sa-space-2xl) 0;
+  }
+  .doc-body :global(.md-table-wrap) {
+    overflow-x: auto;
+    margin: 0 0 var(--sa-space-lg);
+  }
+  .doc-body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sa-font-sm);
+    text-align: left;
+  }
+  .doc-body :global(th),
+  .doc-body :global(td) {
+    padding: 10px 14px;
+    border: 1px solid var(--theme-line);
+  }
+  .doc-body :global(th) {
+    background: var(--theme-surface-raised);
+    color: var(--theme-text);
+    font-weight: 600;
+  }
+  .doc-body :global(td) {
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text-muted);
+  }
+  /* 行内旁注（登记于 content-standards.md） */
+  .doc-body :global(.md-note) {
+    font-size: 0.85em;
+    color: var(--theme-accent);
+    border-bottom: 1px dotted var(--theme-accent);
+    cursor: help;
+  }
+
+  .doc-footer {
+    max-width: 72ch;
+    margin-top: var(--sa-space-3xl);
+    border-top: 1px solid var(--theme-line);
+    padding-top: var(--sa-space-xl);
+  }
+
+  .nav-prev-next {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sa-space-md);
+  }
+
+  .nav-button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    text-decoration: none;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+
+  .nav-button:hover {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+
+  .nav-button--next {
+    text-align: right;
+  }
+
+  .nav-label {
+    font-size: 0.72rem;
+    color: var(--theme-text-faint);
+  }
+
+  .nav-text {
+    font-size: var(--sa-font-sm);
+    font-weight: 600;
+    color: var(--theme-accent);
+    margin-top: 4px;
+  }
+</style>

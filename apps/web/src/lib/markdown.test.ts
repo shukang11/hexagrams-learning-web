@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { renderMarkdown } from "./markdown";
-import { slugify } from "./learn-content";
+import { slugify } from "./wiki-content";
 
 describe("renderMarkdown", () => {
   it("段落与续行合并", () => {

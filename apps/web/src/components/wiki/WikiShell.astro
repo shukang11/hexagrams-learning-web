@@ -1,0 +1,65 @@
+---
+// apps/web/src/components/wiki/WikiShell.astro
+// 知识库两栏骨架：左树 + 中栏内容。
+// 封面页与知识页共用同一条左树，只有中栏不同（见 docs/topics/learning-path/00-index.md）。
+import WikiTree from "./WikiTree.astro";
+import type { GroupView } from "../../lib/wiki-catalog";
+
+interface Props {
+  groups: GroupView[];
+  currentSlug?: string;
+  isCover?: boolean;
+}
+
+const { groups, currentSlug, isCover = false } = Astro.props;
+---
+
+<div class="wiki-shell">
+  <WikiTree groups={groups} currentSlug={currentSlug} isCover={isCover} />
+  <div class="wiki-main">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .wiki-shell {
+    max-width: var(--sa-container-max-width, 1280px);
+    margin: 0 auto;
+    padding: var(--sa-space-lg) var(--sa-space-md) var(--sa-space-3xl);
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: var(--sa-space-2xl);
+    align-items: start;
+    box-sizing: border-box;
+  }
+
+  .wiki-main {
+    min-width: 0;
+  }
+
+  /* 窄屏：左树收到正文上方，正文占满；不引入额外 JavaScript 运行时 */
+  @media (max-width: 900px) {
+    .wiki-shell {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sa-space-lg);
+    }
+  }
+</style>
+
+<style is:global>
+  /* 左树在窄屏下的收缩由页面级样式控制（sticky 位置在两页共用） */
+  @media (min-width: 901px) {
+    .wiki-tree {
+      position: sticky;
+      top: 80px;
+    }
+  }
+  @media (max-width: 900px) {
+    .wiki-tree {
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-bottom: var(--sa-space-md);
+      border-bottom: 1px dashed var(--theme-line);
+    }
+  }
+</style>
