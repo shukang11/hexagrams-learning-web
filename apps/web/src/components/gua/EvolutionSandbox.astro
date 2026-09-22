@@ -1,0 +1,90 @@
+---
+interface Props {
+  hexagram: any;
+  unicodeChar: string;
+  bits: boolean[];
+  yaoList: any[];
+}
+const { hexagram, unicodeChar, bits, yaoList } = Astro.props;
+---
+
+      <!-- 1.2 交互式爻变沙盒（演化试验场） -->
+      <div class="detail-section sandbox-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">爻变推演沙盒 · 演化试验场</h2>
+            <p class="section-subtitle">点击下方任意一爻翻转阴阳（动爻变爻），实时推导产生的“之卦/变卦”演变轨迹</p>
+          </div>
+          <button id="sandbox-reset-btn" class="btn-reset">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>一键复位</span>
+          </button>
+        </div>
+
+        <div class="sandbox-container">
+          <!-- 左侧：可点击的六爻 -->
+          <div class="sandbox-interactive-ladder">
+            <div class="sandbox-ladder-header">
+              <span>点击爻线模拟动变 (初爻在下，上爻在上)</span>
+              <span class="active-changes-count" id="active-changes-text">当前无动爻（本卦）</span>
+            </div>
+
+            <div class="sandbox-lines-list" id="sandbox-lines-group">
+              {yaoList.slice().reverse().map((y) => (
+                <div 
+                  class="sandbox-line-item" 
+                  data-pos={y.pos} 
+                  role="button" 
+                  tabindex="0"
+                  title={`点击使【${y.posName} ${y.name}】动变`}
+                >
+                  <div class="line-meta">
+                    <span class="pos-tag">{y.posName}</span>
+                    <span class="name-tag">{y.name}</span>
+                    <span class="change-indicator" id={`change-ind-${y.pos}`}>静</span>
+                  </div>
+                  
+                  {/* 阴阳两条爻线都在模板中渲染：由 Astro 打上 scoped 样式属性。
+                      沙盒脚本只切换 .is-yin 类，不再用 innerHTML 注入——
+                      运行时注入的节点没有 data-astro-cid-*，scoped 样式会全部失效。 */}
+                  <div class:list={["line-visual-wrap", { "is-yin": !y.isYang }]} id={`line-vis-${y.pos}`}>
+                    <div class="yao-bar-yang" />
+                    <div class="yao-bar-yin">
+                      <span /><span />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="sandbox-tips">
+              💡 提示：在实际断卦中，一爻动通常看本卦动爻爻辞；二爻动看两动爻辞（以上爻为主）；三爻动看本卦与变卦卦辞；六爻全动看乾用九/坤用六或变卦。
+            </div>
+          </div>
+
+          <!-- 右侧：实时变卦结果看板 -->
+          <div class="sandbox-result-card" id="sandbox-target-card">
+            <div class="sb-result-badge" id="sb-status-badge">当前处于本卦状态</div>
+            <div class="sb-gua-display">
+              <div class="sb-unicode" id="sb-result-unicode">{unicodeChar}</div>
+              <div class="sb-gua-info">
+                <div class="sb-title-row">
+                  <span class="sb-id" id="sb-result-id">第 {hexagram.id} 卦</span>
+                  <h3 class="sb-name" id="sb-result-name">{hexagram.name}卦</h3>
+                </div>
+                <div class="sb-trigrams" id="sb-result-trigrams">{hexagram.upperTrigram}{hexagram.lowerTrigram} · 本卦</div>
+              </div>
+            </div>
+
+            <p class="sb-summary" id="sb-result-desc">
+              点击左侧任一爻线，此处将立即推演出对应的变卦（之卦），并给出走向与直达研读入口。
+            </p>
+
+            <div class="sb-actions">
+              <a href="#" id="sb-goto-link" class="sb-link-btn disabled">
+                <span>进入该变卦研读 ➔</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+

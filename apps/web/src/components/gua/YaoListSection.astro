@@ -1,0 +1,64 @@
+---
+import Badge from "../Badge.astro";
+
+interface Props {
+  yaoList: any[];
+}
+const { yaoList } = Astro.props;
+---
+
+      <div class="detail-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">六爻精解 · 辞传逐爻详释</h2>
+            <p class="section-subtitle">“爻者，言乎变者也”——自初至上，体会事物在不同时空维度的细微吉凶</p>
+          </div>
+          <span class="section-tag">爻位时中</span>
+        </div>
+
+        <div class="yao-cards-stack">
+          {yaoList.slice().reverse().map((y) => (
+            <article class={`yao-article-card ${y.isYang ? "yang-card" : "yin-card"}`}>
+              <header class="yao-header">
+                <div class="yao-title-box">
+                  <div class={`yao-glyph-chip ${y.isYang ? "yang" : "yin"}`}>
+                    {y.isYang ? <div class="bar full" /> : <><div class="bar split" /><div class="bar split" /></>}
+                  </div>
+                  <div class="yao-titles">
+                    <h3 class="yao-name-text">{y.name}</h3>
+                    <span class="yao-pos-name">{y.posName} · {y.natureLabel}</span>
+                  </div>
+                </div>
+
+                <div class="yao-meta-pills">
+                  <span class="pill-yao-type">{y.isYang ? "阳爻 (九)" : "阴爻 (六)"}</span>
+                  <span class="pill-pos-stat">
+                    {y.pos === 1 && "初位 · 根基慎始"}
+                    {y.pos === 2 && "二位 · 中正得誉"}
+                    {y.pos === 3 && "三位 · 多凶慎行"}
+                    {y.pos === 4 && "四位 · 多惧知进"}
+                    {y.pos === 5 && "五位 · 君位尊贵"}
+                    {y.pos === 6 && "上位 · 穷极收官"}
+                    {y.pos === 7 && "用位 · 极至通达"}
+                  </span>
+                </div>
+              </header>
+
+              <!-- 爻辞原文与白话解读 -->
+              <div class="yao-body">
+                <div class="yao-ci-container">
+                  <span class="yao-ci-label">【爻辞】</span>
+                  <p class="yao-ci-text">{y.ci}</p>
+                </div>
+
+                {y.xiaoxiang && (
+                  <div class="yao-xiaoxiang-container">
+                    <span class="xiaoxiang-label">【小象传】</span>
+                    <blockquote class="xiaoxiang-text">{y.xiaoxiang}</blockquote>
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>

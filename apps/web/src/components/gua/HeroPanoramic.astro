@@ -1,0 +1,136 @@
+---
+import type { TeachingPayload } from "../../lib/gua-teaching";
+
+interface Props {
+  hexagram: any;
+  pinyin: string;
+  fullName: string;
+  unicodeChar: string;
+  bits: boolean[];
+  ladderAriaLabel: string;
+  xiaoXi: any;
+  palaceRank: any;
+  wuxing: any;
+  upperMeta: any;
+  lowerMeta: any;
+  teaching: TeachingPayload;
+  parsedXiang: any;
+}
+
+const {
+  hexagram,
+  pinyin,
+  fullName,
+  unicodeChar,
+  bits,
+  ladderAriaLabel,
+  xiaoXi,
+  palaceRank,
+  wuxing,
+  upperMeta,
+  lowerMeta,
+  teaching,
+  parsedXiang
+} = Astro.props;
+---
+
+    <!-- 1. 全息全景 HERO 卡片（Mini-Ladder + 象数属性胶囊 + 三段式教学抽屉） -->
+    <header class="hero-panoramic-card">
+      <div class="hero-header-top">
+        <!-- 左侧：序号胶囊 + 纯爻画 Mini-Ladder（自上爻至初爻） -->
+        <div class="hex-hero-left">
+          <span class="gua-num-badge">第 {hexagram.id} 卦</span>
+          <div class="mini-ladder" role="img" aria-label={ladderAriaLabel}>
+            {bits.slice().reverse().map((b) => (
+              <div class={`mini-yao ${b ? "yang" : "yin"}`}>
+                {b ? <span class="bar" /> : <><span class="bar" /><span class="bar" /></>}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 右侧：拼音/徽章 + 标题 + 象数属性胶囊 -->
+        <div class="hero-titles">
+          <div class="hero-tag-row">
+            <span class="gua-pinyin-tag">{pinyin}</span>
+            {xiaoXi && <span class="xiaoxi-badge">十二辟卦 · {xiaoXi.label}</span>}
+            {palaceRank && <span class="palace-badge">{palaceRank.palaceName}{palaceRank.rank}</span>}
+          </div>
+
+          <h1 class="hero-main-title">{hexagram.name}卦（{fullName}）</h1>
+
+          <p class="hero-subtext">
+            上卦为{hexagram.upperTrigram}（{upperMeta?.nature}）、下卦为{hexagram.lowerTrigram}（{lowerMeta?.nature}）· {wuxing?.label}
+          </p>
+
+          <!-- 属性胶囊：点击胶囊或问号打开教学抽屉（双出口原则） -->
+          <div class="hex-meta-strip">
+            {teaching.modules.map((mod) => (
+              <button
+                type="button"
+                class="meta-pill js-meta-pill"
+                data-dim={mod.key}
+                aria-label={`查看${mod.label}教学解释`}
+              >
+                <span class="meta-pill-header">
+                  <span class="meta-pill-label">{mod.label}</span>
+                  <span class="meta-help-icon" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                  </span>
+                </span>
+                <span class="meta-pill-val">{mod.value}</span>
+                <span class="meta-pill-sub">{mod.sub}</span>
+              </button>
+            ))}
+
+            <button
+              type="button"
+              class="meta-pill meta-pill--more js-meta-pill"
+              data-dim="more"
+              aria-label="查看更多象数维度：错卦、综卦、互卦、十二辟卦与文王序位"
+            >
+              <span class="meta-pill-header">
+                <span class="meta-pill-label">更多维度</span>
+                <span class="meta-help-icon meta-help-icon--more" aria-hidden="true">＋</span>
+              </span>
+              <span class="meta-pill-val">错 · 综 · 互 · 辟卦</span>
+              <span class="meta-pill-sub">关系网络与序位</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 经文区：卦辞大字 / 大象传引言 / 彖传折叠（默认收拢） -->
+      <div class="hero-core-texts">
+        <div class="hex-ci-quote">
+          <div class="hex-ci-label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+            <span>【卦辞】</span>
+          </div>
+          <blockquote class="hex-ci-text">{hexagram.guaci}</blockquote>
+        </div>
+
+        {parsedXiang.daxiang && (
+          <div class="hex-xiang-box">
+            <strong class="hex-xiang-label">【大象传】</strong>
+            <span class="hex-xiang-text">{parsedXiang.daxiang}</span>
+          </div>
+        )}
+
+        {hexagram.tuan && (
+          <details class="hex-tuan-details">
+            <summary class="hex-tuan-summary">
+              <span>研读【彖传大旨】（孔子赞易 · 推论因果）</span>
+              <span class="hex-tuan-toggle">
+                <span>展开释文</span>
+                <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6" /></svg>
+              </span>
+            </summary>
+            <div class="hex-tuan-body">
+              <strong>《彖》曰：</strong>{hexagram.tuan}
+            </div>
+          </details>
+        )}
+      </div>
+    </header>
+
