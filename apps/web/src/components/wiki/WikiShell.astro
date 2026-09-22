@@ -12,34 +12,43 @@ interface Props {
 }
 
 const { groups, currentSlug, isCover = false } = Astro.props;
+const hasAside = Astro.slots.has("aside");
 ---
 
-<div class="wiki-shell">
+<div class:list={["wiki-shell", { "has-aside": hasAside }]}>
   <WikiTree groups={groups} currentSlug={currentSlug} isCover={isCover} />
   <div class="wiki-main">
     <slot />
   </div>
+  <slot name="aside" />
 </div>
 
 <style>
   .wiki-shell {
     max-width: var(--sa-container-max-width, 1280px);
+    width: 100%;
     margin: 0 auto;
     padding: var(--sa-space-lg) var(--sa-space-md) var(--sa-space-3xl);
     display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(560px, 1fr);
     gap: var(--sa-space-2xl);
     align-items: start;
     box-sizing: border-box;
+  }
+
+  .wiki-shell.has-aside {
+    grid-template-columns: 240px minmax(0, 1fr) 200px;
+    gap: var(--sa-space-xl);
   }
 
   .wiki-main {
     min-width: 0;
   }
 
-  /* 窄屏：左树收到正文上方，正文占满；不引入额外 JavaScript 运行时 */
+  /* 窄屏：左树收到正文上方，隐藏 TOC，正文占满 */
   @media (max-width: 900px) {
-    .wiki-shell {
+    .wiki-shell,
+    .wiki-shell.has-aside {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--sa-space-lg);
     }
@@ -47,14 +56,29 @@ const { groups, currentSlug, isCover = false } = Astro.props;
 </style>
 
 <style is:global>
-  /* 左树在窄屏下的收缩由页面级样式控制（sticky 位置在两页共用） */
+  /* 左右悬空导航栏：桌面端 sticky 悬浮，带独立内部滚动 */
   @media (min-width: 901px) {
     .wiki-tree {
       position: sticky;
       top: 80px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+    .wiki-toc {
+      position: sticky;
+      top: 80px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
     }
   }
   @media (max-width: 900px) {
+    .wiki-toc {
+      display: none;
+    }
     .wiki-tree {
       max-height: 60vh;
       overflow-y: auto;

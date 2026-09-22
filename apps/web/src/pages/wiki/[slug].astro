@@ -1,10 +1,11 @@
 ---
 // apps/web/src/pages/wiki/[slug].astro
-// 知识页：左树 + 正文。内容真源为 gua/01_基础概念/*.md（见 docs/topics/knowledge-model/content-map.md）。
+// 知识页：左树 + 正文。内容真源为 gua/（见 docs/topics/knowledge-model/content-map.md）。
 // 本页只负责渲染，不持有内容副本；本文目录在正文区内部，左栏归知识库左树。
 // 见 docs/topics/learning-path/00-index.md（知识页契约）。
 import Layout from "../../components/Layout.astro";
 import WikiShell from "../../components/wiki/WikiShell.astro";
+import WikiToc from "../../components/wiki/WikiToc.astro";
 import { listWikiArticles } from "../../lib/wiki-content";
 import { buildGroupView, groupsOf, placedIn } from "../../lib/wiki-catalog";
 import { renderMarkdown } from "../../lib/markdown";
@@ -69,14 +70,6 @@ const html = renderMarkdown(article.body);
       {article.summary && <p class="doc-lead">{article.summary}</p>}
     </header>
 
-    {article.sections.length > 1 && (
-      <nav class="section-bar" aria-label="本文目录">
-        {article.sections.map((section) => (
-          <a href={`#${section.id}`}>{section.title}</a>
-        ))}
-      </nav>
-    )}
-
     <article class="doc-body" set:html={html} />
 
     <footer class="doc-footer">
@@ -105,6 +98,8 @@ const html = renderMarkdown(article.body);
         )}
       </div>
     </footer>
+
+    <WikiToc slot="aside" sections={article.sections} />
   </WikiShell>
 </Layout>
 

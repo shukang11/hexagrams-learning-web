@@ -41,9 +41,9 @@ id: 1              # 必填，唯一（64 卦）
 name: 乾           # 必填
 cluster: text      # 必填，枚举见 clusters.md
 dependsOn:         # 可选，理解本篇所需前置（相对路径列表）
-  - 01_基础概念/阴阳
+  - 01_周易本体/理论与经传/阴阳
 relatedTo:         # 可选，可引申/继续学习
-  - 03_64卦/02_坤
+  - 01_周易本体/六十四卦/02_坤
 order: 1           # 可选，同簇内阅读顺序
 upperTrigram: 乾   # 上下卦/五行（机器聚合用；正文不再重复表格）
 lowerTrigram: 乾
@@ -100,7 +100,7 @@ BOM 与 CRLF/CR 行尾由解析器归一化，不构成失败。
 - **summary.generated.json**：`id/slug/name/上下卦/keywords`——很薄（约 64×~200B ≈ 十几 KB）。可安全进入客户端 bundle，支撑 `/gua` 前端关键词过滤。
 - **detail/{id}.generated.json（id=1..64）**：单卦全字段（含长文本），**全量 detail 禁止 `import` 进浏览器运行时 chunk**；允许作为**公开静态资产按需获取**——Astro 静态 endpoint `apps/web/src/pages/data/hexagrams/[id].json.ts` 在构建期产出 `/data/hexagrams/{id}.json`，浏览器 `fetch` 单卦文件（加载器 `apps/web/src/lib/hexagram-detail.ts`）。`id` 是分享协议规范键（`h`），返回体含 `slug`；`slug` 仅用于 `/gua/{slug}` 页面。缓存策略：无 hash URL，用 `public, max-age=3600`，**不用 immutable**。
 - **入口隔离**：`@hlw/data`（root，兼容旧 API）+ `@hlw/data/detail`（仅服务端/CLI/测试）+ `@hlw/data/summary`（薄索引）。浏览器 bundle 只允许消费 summary 与 `/data/hexagrams/{id}.json`；detail 入口禁止进客户端。守护测试 `apps/web/src/bundle-guard.test.ts` 断言产物 JS chunk 不含 detail 独有字段。
-- **trigrams.generated.json**：八卦象意 8 条（~4KB，源 `gua/02_八卦/*.md` 的「卦象信息/核心象义/类象扩展」小节）——薄数据，客户端 bundle 可进（`@hlw/data/trigrams`），供 `buildJsonTemplate` 输出本卦上下卦象意（`trigramSymbols`）。
+- **trigrams.generated.json**：八卦象意 8 条（~4KB，源 `gua/01_周易本体/八卦/*.md` 的「卦象信息/核心象义/类象扩展」小节）——薄数据，客户端 bundle 可进（`@hlw/data/trigrams`），供 `buildJsonTemplate` 输出本卦上下卦象意（`trigramSymbols`）。
 
 多版本解读（白话/进阶）不在 detail json 内：作为 `gua/64卦/01_乾/` 下的独立 md，前端按需请求对应 slug，防止单卦 HTML / bundle 随解读数量线性膨胀。
 
@@ -117,7 +117,7 @@ BOM 与 CRLF/CR 行尾由解析器归一化，不构成失败。
 
 以下用**坤卦**演示真实节点：frontmatter + 固定小节正文，以及 `from-gua.ts` 解析后对应的 detail JSON 片段。
 
-### 1) 真源 `gua/03_64卦/02_坤.md`
+### 1) 真源 `gua/01_周易本体/六十四卦/02_坤.md`
 
 ```markdown
 ---
@@ -126,9 +126,9 @@ id: 2
 name: 坤
 cluster: text
 dependsOn:
-  - 01_基础概念/阴阳
+  - 01_周易本体/理论与经传/阴阳
 relatedTo:
-  - 03_64卦/01_乾
+  - 01_周易本体/六十四卦/01_乾
 order: 2
 upperTrigram: 坤
 lowerTrigram: 坤
@@ -227,8 +227,8 @@ keywords: [柔顺, 承载, 包容]
   "divinationNote": ["得势则利于守成、合作与滋养", "失衡则易被动、从众、缺乏主见"],
   "misconceptions": ["把坤卦等同全程被动", "忽略「厚德」背后的主动承载"],
   "examples": ["团队项目里做支持与协调，多见坤象"],
-  "dependsOn": ["01_基础概念/阴阳"],
-  "relatedTo": ["03_64卦/01_乾"]
+  "dependsOn": ["01_周易本体/理论与经传/阴阳"],
+  "relatedTo": ["01_周易本体/六十四卦/01_乾"]
 }
 ```
 

@@ -27,7 +27,7 @@
 ### 基础数据（实现）
 
 - 模式：`generated-from-gua`
-- 真源：`gua/` Markdown（64 卦在 `gua/03_64卦/`，八卦在 `gua/02_八卦/`，基础概念在 `gua/01_基础概念/`）
+- 真源：`gua/` Markdown（64 卦在 `gua/01_周易本体/六十四卦/`，八卦在 `gua/01_周易本体/八卦/`，基础理论在 `gua/01_周易本体/理论与经传/` 及 `gua/02_象数底座/`）
 - 产物：`packages/data/generated/hexagrams.generated.json`（64 卦详情）与 `hexagrams.summary.generated.json`（薄索引）
 - 解析器：`packages/data/scripts/from-gua.ts`
 - 完整契约见 [`docs/topics/knowledge-model/data-pipeline.md`](../../docs/topics/knowledge-model/data-pipeline.md)

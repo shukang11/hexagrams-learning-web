@@ -6,8 +6,9 @@
  * 决策见 .agents/notes/implemented/2026-08-31-md-data-architecture.md
  *
  * 职责：
- *   1. 遍历 gua/03_64卦/*.md，解析 frontmatter（若有）或回退解析正文表格/经文。
- *   2. 校验（cluster 枚举、slug 冲突、id 缺失、依赖指向等）。
+ *   1. 遍历 64 卦与 8 卦卡片（优先支持 gua/01_周易本体/六十四卦/*.md 与 gua/01_周易本体/八卦/*.md）。
+ *   2. 解析 frontmatter（若有）或回退解析正文表格/经文。
+ *   3. 校验（cluster 枚举、slug 冲突、id 缺失、依赖指向等）。
  *   3. 生成：
  *        packages/data/generated/hexagrams.generated.json   全量 64 卦详情
  *        packages/data/generated/hexagrams.summary.generated.json     薄索引（可进 bundle）
@@ -18,7 +19,7 @@
  * 运行：bun run scripts/from-gua.ts
  */
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseFrontmatter } from "./frontmatter";
@@ -28,8 +29,24 @@ const SIZE_LIMIT_MB = Number(process.env.FROM_GUA_SIZE_LIMIT_MB ?? 1); // size g
 const SINGLE_LIMIT_KB = Number(process.env.FROM_GUA_SINGLE_LIMIT_KB ?? 256); // 单卦文件默认 256KB
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".."); // 包内向上到仓库根
 
-const GUA_64_DIR = join(ROOT, "gua", "03_64卦");
-const GUA_BI_DIR = join(ROOT, "gua", "02_八卦");
+function findHexagramsDir(root: string): string {
+  const dir = join(root, "gua", "01_周易本体", "六十四卦");
+  if (!existsSync(dir)) {
+    throw new Error(`64卦真源目录不存在: ${dir}`);
+  }
+  return dir;
+}
+
+function findTrigramsDir(root: string): string {
+  const dir = join(root, "gua", "01_周易本体", "八卦");
+  if (!existsSync(dir)) {
+    throw new Error(`八卦真源目录不存在: ${dir}`);
+  }
+  return dir;
+}
+
+const GUA_64_DIR = findHexagramsDir(ROOT);
+const GUA_BI_DIR = findTrigramsDir(ROOT);
 const OUT_DIR = join(ROOT, "packages", "data", "generated");
 
 /** 64 卦（文王卦序）基准：id / 卦名 / 拼音 slug。源自 hexagrams.json（待 frontmatter 阶段收敛唯一性）。 */
@@ -364,7 +381,7 @@ function main() {
   writeFileSync(detailPath, JSON.stringify(detail, null, 2) + "\n", "utf8");
   writeFileSync(summaryPath, JSON.stringify(summary, null, 2) + "\n", "utf8");
 
-  // 八卦象意：gua/02_八卦/*.md → trigrams.generated.json（薄数据，客户端可进 bundle）
+  // 八卦象意：gua/01_周易本体/八卦/*.md → trigrams.generated.json（薄数据，客户端可进 bundle）
   const trigramFiles = readdirSync(GUA_BI_DIR).filter((f) => f.endsWith(".md") && f !== "README.md");
   const trigrams = trigramFiles.map((f) => parseTrigramFile(join(GUA_BI_DIR, f)));
   const EXPECTED_TRIGRAMS = ["乾", "坤", "震", "巽", "坎", "离", "艮", "兑"];
