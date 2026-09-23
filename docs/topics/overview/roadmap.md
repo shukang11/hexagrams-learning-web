@@ -36,6 +36,7 @@ nav:
 
 - [ ] 内容全量上线：`03_推演系统/` 等 MD 渲染成页面（目前未被 web 消费）
 - [ ] 全文搜索（候选 Pagefind）——前置是内容全量上线，属独立里程碑，不作为 MVP
+- [ ] MDX 交互式推演支持：引入 `@astrojs/mdx` 实现双轨内容体系，支持免 import 嵌入卦象/对比/推演互动组件（提案见 [MDX 交互式推演内容支持](../../../.agents/notes/proposed/2026-09-22-mdx-interactive-content.md)）
 
 ## 后续批次（明确延后）
 

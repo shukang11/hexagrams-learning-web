@@ -52,6 +52,12 @@ export const TREE_GROUPS: WikiGroup[] = [
     goal: "学完这一阶，能读懂任一卦的卦辞与大象传，并说清它在《序卦》链条里承接上一卦的什么处境。",
   },
   {
+    key: "deduction",
+    title: "第五阶 · 推演实战",
+    en: "Deduction",
+    goal: "学完这一阶，掌握动爻变卦、本变对比与六爻装卦推演核心法则。",
+  },
+  {
     // 跨簇分组：成员来自 philosophy / symbol / space-time / application，靠内容侧 `tree: reference` 声明。
     // 当前无成员（速查页尚未落地），空分组不渲染，所以对左树与封面无任何可见影响。
     key: "reference",

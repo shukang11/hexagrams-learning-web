@@ -9,6 +9,10 @@ import WikiToc from "../../components/wiki/WikiToc.astro";
 import { listWikiArticles } from "../../lib/wiki-content";
 import { buildGroupView, groupsOf, placedIn } from "../../lib/wiki-catalog";
 import { renderMarkdown } from "../../lib/markdown";
+import { interactiveComponents } from "../../components/wiki/interactive/mdx-components";
+
+// 预加载所有 MDX 组件工厂（Vite glob 模式）
+const mdxModules = import.meta.glob<{ default: any }>("../../../../../gua/**/*.mdx");
 
 export function getStaticPaths() {
   const articles = listWikiArticles();
@@ -34,7 +38,18 @@ export function getStaticPaths() {
 
 const { article, groups, goalGroups, prev, next } = Astro.props;
 const treeGroups = buildGroupView(listWikiArticles());
-const html = renderMarkdown(article.body);
+const html = article.ext === "md" ? renderMarkdown(article.body) : "";
+
+// 若为 MDX，从 glob 模块中解析出 Component
+let MdxContent: any = null;
+if (article.ext === "mdx") {
+  const normArticlePath = article.path.replace(/\\/g, "/");
+  const matchingKey = Object.keys(mdxModules).find((k) => k.replace(/\\/g, "/").endsWith(normArticlePath));
+  if (matchingKey) {
+    const mod = await mdxModules[matchingKey]();
+    MdxContent = mod.default;
+  }
+}
 ---
 
 <Layout
@@ -70,7 +85,13 @@ const html = renderMarkdown(article.body);
       {article.summary && <p class="doc-lead">{article.summary}</p>}
     </header>
 
-    <article class="doc-body" set:html={html} />
+    {article.ext === "mdx" && MdxContent ? (
+      <article class="doc-body">
+        <MdxContent components={interactiveComponents} />
+      </article>
+    ) : (
+      <article class="doc-body" set:html={html} />
+    )}
 
     <footer class="doc-footer">
       <div class="nav-prev-next">
@@ -171,18 +192,19 @@ const html = renderMarkdown(article.body);
   }
 
   .doc-title {
-    font-size: clamp(1.6rem, 3.5vw, 2rem);
-    font-weight: 800;
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-display);
+    font-weight: 700;
     margin: 0 0 var(--sa-space-sm);
-    line-height: 1.3;
-    letter-spacing: -0.02em;
+    line-height: var(--sa-leading-display);
+    letter-spacing: 0.02em;
     color: var(--theme-text);
   }
 
   .doc-lead {
-    font-size: var(--sa-font-md);
+    font-size: var(--sa-text-copy);
     color: var(--theme-text-muted);
-    line-height: 1.7;
+    line-height: var(--sa-leading-copy);
     margin: 0;
   }
 
@@ -219,13 +241,15 @@ const html = renderMarkdown(article.body);
   }
 
   .doc-body {
-    max-width: 72ch;
+    max-width: 100%;
   }
 
   /* Markdown 渲染产物样式（作用于 set:html 注入内容，需 :global） */
   .doc-body :global(h2) {
-    font-size: var(--sa-font-xl);
+    font-family: var(--sa-font-serif);
+    font-size: 1.35rem;
     font-weight: 700;
+    letter-spacing: 0.03em;
     margin: var(--sa-space-2xl) 0 var(--sa-space-md);
     padding-bottom: var(--sa-space-xs);
     border-bottom: 1px solid var(--theme-line);
@@ -233,30 +257,40 @@ const html = renderMarkdown(article.body);
     scroll-margin-top: 80px;
   }
   .doc-body :global(h3) {
-    font-size: var(--sa-font-lg);
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
     font-weight: 700;
     margin: var(--sa-space-xl) 0 var(--sa-space-sm);
     color: var(--theme-text);
     scroll-margin-top: 80px;
   }
+  /* 基础文本段落样式：统一采用语义化 --sa-text-copy 与主文字色 --theme-text */
   .doc-body :global(p) {
-    color: var(--theme-text-muted);
-    line-height: 1.85;
+    color: var(--theme-text);
+    line-height: var(--sa-leading-copy);
     margin: 0 0 var(--sa-space-md);
-    font-size: var(--sa-font-md);
+    font-size: var(--sa-text-copy);
+    max-width: 78ch;
+  }
+  .doc-body :global(ul),
+  .doc-body :global(ol),
+  .doc-body :global(blockquote) {
+    max-width: 78ch;
   }
   .doc-body :global(ul),
   .doc-body :global(ol) {
-    color: var(--theme-text-muted);
-    line-height: 1.85;
-    padding-left: 20px;
+    color: var(--theme-text);
+    line-height: var(--sa-leading-copy);
+    padding-left: 24px;
     margin: 0 0 var(--sa-space-md);
+    font-size: var(--sa-text-copy);
   }
   .doc-body :global(li) {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .doc-body :global(strong) {
     color: var(--theme-text);
+    font-weight: 600;
   }
   .doc-body :global(a) {
     color: var(--theme-accent);
@@ -268,11 +302,11 @@ const html = renderMarkdown(article.body);
   }
   .doc-body :global(code) {
     font-family: var(--sa-font-mono);
-    font-size: 0.86em;
+    font-size: 0.88em;
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-sm);
-    padding: 1px 5px;
+    padding: 2px 6px;
     color: var(--theme-accent);
   }
   .doc-body :global(pre) {
@@ -287,17 +321,19 @@ const html = renderMarkdown(article.body);
     background: none;
     border: none;
     padding: 0;
-    color: var(--theme-text-muted);
+    color: var(--theme-text);
     line-height: 1.6;
     white-space: pre;
   }
   .doc-body :global(blockquote) {
+    font-family: var(--sa-font-serif);
     border-left: 3px solid var(--theme-accent);
     background: var(--theme-accent-soft);
-    margin: 0 0 var(--sa-space-md);
+    margin: var(--sa-space-md) 0 var(--sa-space-lg);
     padding: var(--sa-space-sm) var(--sa-space-md);
-    color: var(--theme-text-muted);
-    font-size: var(--sa-font-sm);
+    color: var(--theme-text);
+    font-size: var(--sa-text-copy);
+    line-height: var(--sa-leading-copy);
     border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
   }
   .doc-body :global(hr) {
@@ -307,27 +343,29 @@ const html = renderMarkdown(article.body);
   }
   .doc-body :global(.md-table-wrap) {
     overflow-x: auto;
-    margin: 0 0 var(--sa-space-lg);
+    margin: var(--sa-space-md) 0 var(--sa-space-lg);
   }
   .doc-body :global(table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: var(--sa-font-sm);
+    font-size: var(--sa-text-label);
     text-align: left;
   }
   .doc-body :global(th),
   .doc-body :global(td) {
-    padding: 10px 14px;
+    padding: 11px 16px;
     border: 1px solid var(--theme-line);
   }
   .doc-body :global(th) {
     background: var(--theme-surface-raised);
     color: var(--theme-text);
+    font-family: var(--sa-font-serif);
     font-weight: 600;
   }
   .doc-body :global(td) {
     background: var(--theme-surface-subtle);
-    color: var(--theme-text-muted);
+    color: var(--theme-text);
+    line-height: var(--sa-leading-label);
   }
   /* 行内旁注（登记于 content-standards.md） */
   .doc-body :global(.md-note) {
@@ -338,7 +376,7 @@ const html = renderMarkdown(article.body);
   }
 
   .doc-footer {
-    max-width: 72ch;
+    max-width: 100%;
     margin-top: var(--sa-space-3xl);
     border-top: 1px solid var(--theme-line);
     padding-top: var(--sa-space-xl);
@@ -352,6 +390,7 @@ const html = renderMarkdown(article.body);
 
   .nav-button {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     padding: var(--sa-space-md) var(--sa-space-lg);
@@ -382,5 +421,8 @@ const html = renderMarkdown(article.body);
     font-weight: 600;
     color: var(--theme-accent);
     margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

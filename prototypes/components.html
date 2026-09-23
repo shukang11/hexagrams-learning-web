@@ -902,38 +902,42 @@
         </article>
 
         <article class="sw-block">
-          <h2 class="sw-block-title">宋韵排版 <small>DESIGN.md §3 · 标题（宋）与正文（黑）分工，不互换</small></h2>
+          <h2 class="sw-block-title">宋韵排版 · 语义化字号与字体系统 <small>DESIGN.md §3 · 标题（宋）与正文（黑）分工，不互换</small></h2>
           <div class="sa-card" style="padding-top: var(--sa-space-2); padding-bottom: var(--sa-space-2);">
             <div class="sw-type-row">
-              <em>Display · 卦序 / hero</em>
-              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: clamp(1.5rem,3.4vw,2.3rem); letter-spacing:.05em; line-height:1.25;">时 · 元亨利贞</div>
+              <em>Display · 卦序 / hero<br><small>var(--sa-font-serif)<br>var(--sa-text-display)<br>clamp(1.5rem, 3.4vw, 2.7rem)</small></em>
+              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: var(--sa-text-display); letter-spacing:.05em; line-height:var(--sa-leading-display);">时 · 元亨利贞</div>
             </div>
             <div class="sw-type-row">
-              <em>Heading · 区块标题</em>
-              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: var(--sa-text-heading); line-height:1.4;">彖曰，大哉乾元，万物资始乃统天</div>
+              <em>Heading (h2) · 章节主标题<br><small>var(--sa-font-serif)<br>1.35rem · 700</small></em>
+              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: 1.35rem; line-height:1.35; color:var(--sa-text);">彖曰，大哉乾元，万物资始乃统天</div>
             </div>
             <div class="sw-type-row">
-              <em>Copy · 正文</em>
-              <p style="font-family: var(--sa-font-sans); font-size: var(--sa-text-copy); line-height:1.8; margin:0; color:var(--sa-text);">潜龙勿用，见龙在田，夕惕若厉无咎——释文与叙述皆黑体克制，行高 ≥ 1.6。</p>
+              <em>Heading (h3) · 小节分级标题<br><small>var(--sa-font-serif)<br>var(--sa-text-heading) · 1.18rem</small></em>
+              <div style="font-family: var(--sa-font-serif); font-weight:700; font-size: var(--sa-text-heading); line-height:1.4; color:var(--sa-accent);">一、爻的两种画法与阴阳互根</div>
             </div>
             <div class="sw-type-row">
-              <em>Quote · 卦辞爻辞 / 经论引文</em>
-              <blockquote style="margin:0; text-align:right; font-family: var(--sa-font-serif); font-size: 1rem; line-height:1.7;">“天行健，君子以自强不息。”<span style="display:block; font-size:var(--sa-text-meta); color:var(--sa-muted); font-family:var(--sa-font-sans);" >——《乾》象曰</span></blockquote>
+              <em>Copy (Body) · 正文主体<br><small>var(--sa-font-sans)<br>var(--sa-text-copy) · 1.02rem<br>高对比度主文字色</small></em>
+              <p style="font-family: var(--sa-font-sans); font-size: var(--sa-text-copy); line-height:var(--sa-leading-copy); margin:0; color:var(--sa-text);">潜龙勿用，见龙在田，夕惕若厉无咎——长文段落统一采用主文字色保证 WCAG 级可读性，行高 ≥ 1.8，字号稳定在 1.02rem (16.3px)，杜绝使用暗淡灰字承载正文。</p>
             </div>
             <div class="sw-type-row">
-              <em>Label · 表单标签</em>
-              <div style="font-family: var(--sa-font-sans); font-weight:500; font-size: var(--sa-text-label);">占问之事（必填）</div>
+              <em>Quote · 卦辞爻辞 / 经传典故<br><small>var(--sa-font-serif)<br>1.0rem · 宋体金边引用</small></em>
+              <blockquote style="margin:0; text-align:left; font-family: var(--sa-font-serif); font-size: 1rem; line-height:1.75; padding-left: var(--sa-space-3); border-left: 3px solid var(--sa-accent); background: var(--theme-surface-subtle, rgba(212,175,55,0.06)); padding: 8px 14px; border-radius: 0 6px 6px 0;">“天行健，君子以自强不息。”<span style="display:block; font-size:var(--sa-text-meta); color:var(--sa-muted); font-family:var(--sa-font-sans); margin-top: 4px;" >——《易经 · 乾》象曰</span></blockquote>
             </div>
             <div class="sw-type-row">
-              <em>Meta · 辅助考证小字</em>
-              <div style="font-family: var(--sa-font-sans); font-size: var(--sa-text-meta); color: var(--sa-muted);">2026 · 火风鼎 #50 · 二爻动 · 手动录入</div>
+              <em>Label / Table · 表单与表格正文<br><small>var(--sa-font-sans)<br>var(--sa-text-label) · 0.92rem</small></em>
+              <div style="font-family: var(--sa-font-sans); font-weight:500; font-size: var(--sa-text-label); color:var(--sa-text);">表单标签 / 表格单元格数据：清晰规整，字重 500</div>
             </div>
             <div class="sw-type-row">
-              <em>Button · 按钮文字</em>
+              <em>Meta · 辅助考证小字<br><small>var(--sa-font-sans)<br>var(--sa-text-meta) · 0.84rem<br>次要灰字色</small></em>
+              <div style="font-family: var(--sa-font-sans); font-size: var(--sa-text-meta); color: var(--sa-muted);">2026 · 火风鼎 #50 · 二爻动 · 更新于 3 天前</div>
+            </div>
+            <div class="sw-type-row">
+              <em>Button · 按钮文字<br><small>var(--sa-font-sans)<br>var(--sa-text-button) · 0.95rem</small></em>
               <div><button class="sa-btn sa-btn--primary">主要操作</button></div>
             </div>
           </div>
-          <p class="sw-kicker" style="margin-top: var(--sa-space-3); margin-bottom:0">宋体系标题加 <code>letter-spacing</code> 强调书写感；正文中文字重常归 400，行高 ≥ 1.6。</p>
+          <p class="sw-kicker" style="margin-top: var(--sa-space-3); margin-bottom:0">契约要求：宋体系标题（Serif）加 <code>letter-spacing</code> 强调古朴手卷书写感；正文（Sans）统一使用高对比度主色 <code>--sa-text</code>，字号锁定 ≥ 1rem，行高 ≥ 1.75，保障长文连续阅读不累眼。</p>
         </article>
 
         <article class="sw-block">

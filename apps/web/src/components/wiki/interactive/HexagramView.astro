@@ -1,0 +1,131 @@
+---
+// apps/web/src/components/wiki/interactive/HexagramView.astro
+// MDX 专用免 import 基础卦象组件：支持按卦名、卦序或爻画二进制绘制
+import HexagramFigure from "../../HexagramFigure.astro";
+import { idToBits } from "@hlw/core";
+import { buildHexagramLookupMap } from "../../../lib/gua-detail-helper";
+
+interface Props {
+  /** 卦名（如 "乾"、"坤"）、卦序号（1~64）、或爻画二进制串（如 "111111"） */
+  name?: string;
+  id?: number | string;
+  lines?: string | number[];
+  /** 高亮动爻位置（1~6，初爻为 1，上爻为 6） */
+  moving?: number[];
+  size?: "sm" | "md" | "lg";
+  caption?: string;
+}
+
+const { name, id, lines: rawLines, moving = [], size = "md", caption } = Astro.props;
+
+let lineNumbers: number[] = [1, 1, 1, 1, 1, 1];
+
+if (rawLines) {
+  if (typeof rawLines === "string") {
+    lineNumbers = rawLines.split("").map((c) => (c === "1" ? 1 : 0));
+  } else if (Array.isArray(rawLines)) {
+    lineNumbers = rawLines;
+  }
+} else if (id) {
+  const numId = Number(id);
+  const bits = idToBits(numId);
+  if (bits) {
+    lineNumbers = bits;
+  }
+}
+
+const lookupMap = buildHexagramLookupMap();
+const currentKey = lineNumbers.map((b) => (b ? "1" : "0")).join("");
+const gua = lookupMap[currentKey];
+
+const displayName = caption || (name ? name : (gua ? `${gua.name}（第 ${String(gua.id).padStart(2, "0")} 卦）` : (id ? `第 ${id} 卦` : "")));
+const movingSet = new Set(moving);
+---
+
+<figure class={`interactive-hexagram not-prose interactive-hexagram--${size}`}>
+  <div class="figure-wrapper">
+    <HexagramFigure lines={lineNumbers} size={size} />
+    {movingSet.size > 0 && (
+      <div class="moving-markers" aria-label="动爻标注">
+        {[6, 5, 4, 3, 2, 1].map((pos) => (
+          <span class:list={["marker-dot", { "is-active": movingSet.has(pos) }]} title={movingSet.has(pos) ? `第 ${pos} 爻动` : ""}>
+            {movingSet.has(pos) ? "动" : ""}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+  {displayName && (
+    <figcaption class="hexagram-caption">
+      <span>{displayName}</span>
+      {gua && <span class="caption-trigram">{gua.upperTrigram}上{gua.lowerTrigram}下</span>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .interactive-hexagram {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin: var(--sa-space-4) 0;
+    padding: var(--sa-space-3) var(--sa-space-4);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .figure-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+  }
+
+  .moving-markers {
+    position: absolute;
+    right: -24px;
+    top: 4px;
+    bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20px;
+  }
+
+  .marker-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    height: 12px;
+    color: transparent;
+  }
+
+  .marker-dot.is-active {
+    color: var(--theme-active);
+    background: var(--theme-active-soft);
+    border: 1px solid var(--theme-active);
+    border-radius: 2px;
+    font-weight: 700;
+  }
+
+  .hexagram-caption {
+    margin-top: var(--sa-space-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--theme-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .caption-trigram {
+    font-size: 0.7rem;
+    color: var(--theme-accent);
+    font-weight: normal;
+  }
+</style>

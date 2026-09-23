@@ -26,8 +26,8 @@
   /* 字号角色 */
   --sa-text-display: clamp(1.5rem, 3.4vw, 2.7rem);
   --sa-text-heading: 1.18rem;
-  --sa-text-copy: 1rem;
-  --sa-text-label: 0.9rem;
+  --sa-text-copy: 1.02rem;
+  --sa-text-label: 0.92rem;
   --sa-text-meta: 0.84rem;
   --sa-text-button: 0.95rem;
 
@@ -50,9 +50,9 @@
 
   /* 行高（字号角色的可读性基线） */
   --sa-leading-display: 1.25;
-  --sa-leading-heading: 1.3;
-  --sa-leading-copy: 1.65;
-  --sa-leading-label: 1.4;
+  --sa-leading-heading: 1.35;
+  --sa-leading-copy: 1.8;
+  --sa-leading-label: 1.45;
   --sa-leading-meta: 1.4;
 
   /* 触控热区（移动端） */

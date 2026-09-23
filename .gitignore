@@ -3,5 +3,6 @@ node_modules/
 dist/
 .astro/
 coverage/
+.temp_edge_profile/
 
 spec-anchor.local/

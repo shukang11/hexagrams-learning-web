@@ -9,6 +9,7 @@
     "astro-check": "astro check"
   },
   "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
     "@astrojs/sitemap": "^3.6.0",
     "@hlw/core": "workspace:*",
     "@hlw/data": "workspace:*",

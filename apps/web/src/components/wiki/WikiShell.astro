@@ -30,7 +30,7 @@ const hasAside = Astro.slots.has("aside");
     margin: 0 auto;
     padding: var(--sa-space-lg) var(--sa-space-md) var(--sa-space-3xl);
     display: grid;
-    grid-template-columns: 240px minmax(560px, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     gap: var(--sa-space-2xl);
     align-items: start;
     box-sizing: border-box;
@@ -43,6 +43,7 @@ const hasAside = Astro.slots.has("aside");
 
   .wiki-main {
     min-width: 0;
+    width: 100%;
   }
 
   /* 窄屏：左树收到正文上方，隐藏 TOC，正文占满 */

@@ -55,6 +55,8 @@ export interface WikiArticle {
   tree?: string[];
   /** 相对 `gua/` 的路径；**仅供报错定位，不参与任何判定** */
   path: string;
+  /** 文件扩展名：'md'（走轻量自研渲染器）或 'mdx'（走 Astro MDX 组件集成） */
+  ext: "md" | "mdx";
   order: number;
   kind?: string;
   /** 是否已按规范就绪（有 frontmatter + slug + kind）；未就绪不生成页面 */
@@ -102,7 +104,8 @@ function normalizeTree(value: unknown): string[] | undefined {
 function parseArticle(filePath: string, path: string): WikiArticle {
   const raw = readFileSync(filePath, "utf8");
   const { data, body } = parseFrontmatter(raw);
-  const fallbackSlug = basename(filePath, ".md");
+  const ext = (filePath.endsWith(".mdx") ? "mdx" : "md") as "md" | "mdx";
+  const fallbackSlug = basename(filePath, ext === "mdx" ? ".mdx" : ".md");
   const meta = extractMeta(body, fallbackSlug);
   const str = (k: string, fb = "") => (typeof data[k] === "string" ? (data[k] as string) : fb);
 
@@ -121,6 +124,7 @@ function parseArticle(filePath: string, path: string): WikiArticle {
     cluster: data.cluster ? (data.cluster as string) : undefined,
     tree: normalizeTree(data.tree),
     path,
+    ext,
     order: Number(str("order", "999")),
     kind: data.kind ? (data.kind as string) : undefined,
     published: Boolean(data.slug) && Boolean(data.kind),
@@ -129,12 +133,12 @@ function parseArticle(filePath: string, path: string): WikiArticle {
   };
 }
 
-/** 递归列出 `gua/` 下所有 .md 的相对路径（POSIX 分隔符）。 */
+/** 递归列出 `gua/` 下所有 .md 与 .mdx 的相对路径（POSIX 分隔符）。 */
 function listMarkdown(dir: string, prefix = ""): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) return listMarkdown(join(dir, entry.name), rel);
-    return entry.name.endsWith(".md") ? [rel] : [];
+    return entry.name.endsWith(".md") || entry.name.endsWith(".mdx") ? [rel] : [];
   });
 }
 

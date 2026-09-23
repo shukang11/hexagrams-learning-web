@@ -1,0 +1,329 @@
+---
+// apps/web/src/components/wiki/interactive/HexagramCompareView.astro
+// MDX 专用免 import 本变卦推演对比组件
+import HexagramFigure from "../../HexagramFigure.astro";
+import { idToBits } from "@hlw/core";
+import { buildHexagramLookupMap } from "../../../lib/gua-detail-helper";
+
+interface Props {
+  primaryId?: number | string;
+  primaryLines?: string | number[];
+  primaryTitle?: string;
+
+  changedId?: number | string;
+  changedLines?: string | number[];
+  changedTitle?: string;
+
+  /** 动爻位置（1~6） */
+  moving?: number[];
+  note?: string;
+  desc?: string;
+}
+
+const {
+  primaryId,
+  primaryLines: rawPrimaryLines,
+  primaryTitle,
+  changedId,
+  changedLines: rawChangedLines,
+  changedTitle,
+  moving = [],
+  note,
+  desc = note
+} = Astro.props;
+
+function toLines(id?: number | string, lines?: string | number[]): number[] {
+  if (lines) {
+    if (typeof lines === "string") return lines.split("").map((c) => (c === "1" ? 1 : 0));
+    return lines;
+  }
+  if (id) {
+    const bits = idToBits(Number(id));
+    if (bits) return bits;
+  }
+  return [1, 1, 1, 1, 1, 1];
+}
+
+const pLines = toLines(primaryId, rawPrimaryLines);
+const cLines = toLines(changedId, rawChangedLines);
+const movingSet = new Set(moving);
+
+const lookupMap = buildHexagramLookupMap();
+const pKey = pLines.map((b) => (b ? "1" : "0")).join("");
+const cKey = cLines.map((b) => (b ? "1" : "0")).join("");
+const pGua = lookupMap[pKey];
+const cGua = lookupMap[cKey];
+
+const finalPrimaryTitle = primaryTitle || (pGua ? pGua.name : "本卦");
+const finalChangedTitle = changedTitle || (cGua ? cGua.name : "变卦");
+---
+
+<div class="interactive-compare-card my-6 not-prose">
+  <div class="compare-header">
+    <span class="compare-badge">卦象演变对比</span>
+    {moving.length > 0 ? (
+      <span class="moving-summary">{moving.map((m) => `第 ${m} 爻`).join("、")}发动</span>
+    ) : (
+      <span class="moving-summary">两卦对列观察</span>
+    )}
+  </div>
+
+  <div class="compare-columns">
+    <!-- 本卦 -->
+    <div class="gua-side">
+      <div class="gua-visual-wrap">
+        <HexagramFigure lines={pLines} size="md" />
+        {movingSet.size > 0 && (
+          <div class="moving-markers" aria-hidden="true">
+            {[6, 5, 4, 3, 2, 1].map((pos) => (
+              <span class:list={["marker", { "is-active": movingSet.has(pos) }]}>
+                {movingSet.has(pos) ? "动" : ""}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+      <div class="gua-info">
+        <span class="gua-tag">初态 / 本卦</span>
+        <h4 class="gua-name">{finalPrimaryTitle}</h4>
+        {pGua && <span class="gua-trigrams">{pGua.upperTrigram}上{pGua.lowerTrigram}下</span>}
+      </div>
+    </div>
+
+    <!-- 中间演变流转指示器 -->
+    <div class="evolution-flow" aria-hidden="true">
+      <div class="arrow-container">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </div>
+      {moving.length > 0 ? (
+        <span class="flow-pill">{moving.map((m) => `${m}爻`).join("、")}变</span>
+      ) : (
+        <span class="flow-pill text-neutral">对待互见</span>
+      )}
+    </div>
+
+    <!-- 变卦 -->
+    <div class="gua-side">
+      <div class="gua-visual-wrap">
+        <HexagramFigure lines={cLines} size="md" />
+      </div>
+      <div class="gua-info">
+        <span class="gua-tag">终态 / 之卦</span>
+        <h4 class="gua-name">{finalChangedTitle}</h4>
+        {cGua && <span class="gua-trigrams">{cGua.upperTrigram}上{cGua.lowerTrigram}下</span>}
+      </div>
+    </div>
+  </div>
+
+  {desc && (
+    <div class="compare-footer-desc">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="desc-icon">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 16v-4M12 8h.01"/>
+      </svg>
+      <span>{desc}</span>
+    </div>
+  )}
+</div>
+
+<style>
+  .interactive-compare-card {
+    margin: var(--sa-space-6) 0;
+    padding: var(--sa-space-4) var(--sa-space-5);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .compare-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--sa-space-3);
+    margin-bottom: var(--sa-space-4);
+    border-bottom: 1px solid var(--theme-line-subtle);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .compare-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--sa-radius-sm);
+    background: var(--theme-accent-soft);
+    color: var(--theme-accent);
+    letter-spacing: 0.05em;
+  }
+
+  .moving-summary {
+    font-size: 0.78rem;
+    color: var(--theme-text-muted);
+    font-weight: 500;
+  }
+
+  .compare-columns {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-2) 0;
+  }
+  @media (max-width: 600px) {
+    .compare-columns {
+      flex-direction: column;
+      gap: var(--sa-space-4);
+    }
+  }
+
+  .gua-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-3) var(--sa-space-4);
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    min-width: 140px;
+    transition: border-color 0.15s ease;
+  }
+  .gua-side:hover {
+    border-color: var(--theme-accent);
+  }
+
+  .gua-visual-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+  }
+
+  .moving-markers {
+    position: absolute;
+    right: -24px;
+    top: 6px;
+    bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20px;
+  }
+
+  .marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.68rem;
+    height: 12px;
+    color: transparent;
+  }
+
+  .marker.is-active {
+    color: var(--theme-active);
+    background: var(--theme-active-soft);
+    border: 1px solid var(--theme-active);
+    border-radius: 2px;
+    font-weight: 700;
+    animation: pulse-marker 1.8s infinite ease-in-out;
+  }
+
+  @keyframes pulse-marker {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  .gua-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    text-align: center;
+  }
+
+  .gua-tag {
+    font-size: 0.68rem;
+    color: var(--theme-text-muted);
+  }
+
+  .gua-name {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--theme-text);
+  }
+
+  .gua-trigrams {
+    font-size: 0.72rem;
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  /* 演变连接流 */
+  .evolution-flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--theme-accent);
+  }
+  @media (max-width: 600px) {
+    .evolution-flow svg {
+      transform: rotate(90deg);
+    }
+  }
+
+  .arrow-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--sa-radius-full);
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-accent);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .flow-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--sa-radius-full);
+    background: var(--theme-active-soft);
+    color: var(--theme-active);
+    border: 1px solid var(--theme-active);
+    white-space: nowrap;
+  }
+  .flow-pill.text-neutral {
+    background: var(--theme-surface-raised);
+    color: var(--theme-text-muted);
+    border-color: var(--theme-line);
+  }
+
+  .compare-footer-desc {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: var(--sa-space-4);
+    padding: var(--sa-space-2) var(--sa-space-3);
+    background: var(--theme-surface-raised);
+    border: 1px dashed var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    font-size: 0.82rem;
+    color: var(--theme-text-muted);
+    line-height: 1.6;
+  }
+
+  .desc-icon {
+    flex-shrink: 0;
+    color: var(--theme-accent);
+    margin-top: 2px;
+  }
+</style>
