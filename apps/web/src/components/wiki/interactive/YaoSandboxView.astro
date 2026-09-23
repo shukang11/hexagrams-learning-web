@@ -35,14 +35,17 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
   <div class="sandbox-body">
     <!-- 左侧：六爻互动阶梯（自上而下：上爻至初爻） -->
     <div class="sandbox-ladder">
-      <div class="ladder-hint">点击爻线切换（上爻在顶，初爻在底）</div>
+      <div class="ladder-header">
+        <span class="ladder-hint">点击爻线翻转阴阳</span>
+        <span class="ladder-polarity">上爻（天道）至 初爻（地道）</span>
+      </div>
       <div class="ladder-items">
         {[5, 4, 3, 2, 1, 0].map((idx) => (
           <button
             type="button"
             class="yao-row-btn"
             data-index={idx}
-            aria-label={`切换第 ${idx + 1} 爻`}
+            aria-label={`切换第 ${idx + 1} 爻：当前为 ${POS_NAMES[idx]} 阳爻`}
             title={`点击使【${POS_NAMES[idx]}】阴阳互换`}
           >
             <div class="yao-meta">
@@ -58,14 +61,14 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
               </div>
             </div>
 
-            <span class="action-tip">点击切换</span>
+            <span class="action-tip" aria-hidden="true">点击翻转</span>
           </button>
         ))}
       </div>
     </div>
 
     <!-- 右侧：演化结果看板 -->
-    <div class="sandbox-result">
+    <div class="sandbox-result" aria-live="polite" aria-atomic="true">
       <div class="result-top">
         <span class="status-indicator" id="sandbox-status">本卦状态</span>
         <span class="active-count" id="sandbox-changes-text">无动爻</span>
@@ -131,6 +134,7 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
           if (stateTag) {
             stateTag.textContent = isYang ? "阳" : "阴";
           }
+          row.setAttribute("aria-label", `切换第 ${idx + 1} 爻：当前为 ${POS_NAMES[idx]} ${isYang ? "阳" : "阴"}爻`);
         });
 
         // 状态文字
@@ -271,7 +275,20 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
     gap: var(--sa-space-2);
   }
 
+  .ladder-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sa-space-2);
+  }
+
   .ladder-hint {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--theme-text);
+  }
+
+  .ladder-polarity {
     font-size: 0.72rem;
     color: var(--theme-text-muted);
   }
@@ -279,7 +296,7 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
   .ladder-items {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
 
   .yao-row-btn {
@@ -287,19 +304,25 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
     align-items: center;
     justify-content: space-between;
     gap: var(--sa-space-3);
-    padding: 8px 10px;
+    min-height: 46px; /* 符合 Apple HIG / Android 44-48px 触控标准 */
+    padding: 6px 12px;
     background: var(--theme-surface-raised);
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-sm);
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
     user-select: none;
     font-family: inherit;
     text-align: left;
   }
   .yao-row-btn:hover {
     border-color: var(--theme-accent);
-    transform: translateX(2px);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+  .yao-row-btn:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
   }
   .yao-row-btn.is-changed {
     border-color: var(--theme-active);

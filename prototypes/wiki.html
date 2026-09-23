@@ -441,11 +441,13 @@
     }
 
     .doc-body {
-      max-width: 68ch;
+      max-width: 100%;
     }
     .doc-body h2 {
-      font-size: 1.15rem;
+      font-family: var(--sa-font-serif, "Noto Serif SC", serif);
+      font-size: 1.35rem;
       font-weight: 700;
+      color: var(--theme-text);
       margin: var(--sa-space-6) 0 var(--sa-space-3);
       padding-bottom: 6px;
       border-bottom: 1px solid var(--theme-line);
@@ -455,27 +457,50 @@
       margin-top: 0;
     }
     .doc-body p {
-      font-size: 0.93rem;
-      color: var(--theme-text-muted);
-      line-height: 1.85;
+      font-family: var(--sa-font-sans, "Noto Sans SC", sans-serif);
+      font-size: var(--sa-text-copy, 1.02rem);
+      color: var(--theme-text);
+      line-height: var(--sa-leading-copy, 1.8);
       margin: 0 0 var(--sa-space-3);
+      max-width: 78ch;
     }
     .doc-body strong {
       color: var(--theme-text);
+      font-weight: 600;
+    }
+    .doc-epigraph {
+      margin: var(--sa-space-4) 0 var(--sa-space-5);
+      padding: var(--sa-space-2) var(--sa-space-4);
+      border-left: 2px solid var(--theme-accent);
+      font-family: var(--sa-font-serif, "Noto Serif SC", serif);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--theme-accent);
+      line-height: 1.7;
+    }
+    .doc-epigraph p {
+      color: var(--theme-accent);
+      margin: 0;
     }
     .doc-body blockquote {
-      margin: 0 0 var(--sa-space-3);
+      margin: var(--sa-space-4) 0;
       border-left: 3px solid var(--theme-accent);
       background: var(--theme-accent-soft);
-      padding: var(--sa-space-2) var(--sa-space-4);
+      padding: var(--sa-space-3) var(--sa-space-4);
       border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
-      font-size: 0.85rem;
-      color: var(--theme-text-muted);
+      font-size: 0.95rem;
+      color: var(--theme-text);
+      line-height: 1.7;
+      max-width: 78ch;
+    }
+    .doc-table-wrap {
+      max-width: 480px;
+      margin: var(--sa-space-4) 0;
     }
     .doc-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: var(--sa-text-label, 0.92rem);
       margin: 0 0 var(--sa-space-4);
     }
     .doc-table th,
@@ -896,6 +921,9 @@
         </nav>
 
         <div class="doc-body">
+          <div class="doc-epigraph">
+            <p>一切对立统一与生生不息的根本模型。</p>
+          </div>
           <h2 id="s1">核心定义</h2>
           <p>
             阴阳是描述事物<strong>性质与变化</strong>的两极。它不是一个固定的分类标签，而是一套<strong>描述动态关系</strong>的语言：

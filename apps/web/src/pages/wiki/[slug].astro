@@ -86,7 +86,7 @@ if (article.ext === "mdx") {
     </header>
 
     {article.ext === "mdx" && MdxContent ? (
-      <article class="doc-body">
+      <article class="doc-body doc-body--mdx">
         <MdxContent components={interactiveComponents} />
       </article>
     ) : (
@@ -245,6 +245,43 @@ if (article.ext === "mdx") {
   }
 
   /* Markdown 渲染产物样式（作用于 set:html 注入内容，需 :global） */
+  /* 隐藏正文首个重复的 H1（如果内容创作者在正文顶部手写了 # 标题） */
+  .doc-body :global(h1:first-child) {
+    display: none;
+  }
+
+  /* 篇首首个 blockquote 样式化为典雅卷首题记（Epigraph），去粗重背景与粗边 */
+  .doc-body :global(blockquote:first-child),
+  .doc-body :global(h1:first-child + blockquote) {
+    background: transparent;
+    border-left: 2px solid var(--theme-accent);
+    padding: var(--sa-space-xs) 0 var(--sa-space-xs) var(--sa-space-md);
+    margin: 0 0 var(--sa-space-xl);
+    border-radius: 0;
+  }
+  .doc-body :global(blockquote:first-child p),
+  .doc-body :global(h1:first-child + blockquote p) {
+    font-family: var(--sa-font-serif);
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.02em;
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  /* 消除紧贴在标题前的冗余分割线 */
+  .doc-body :global(hr + h2),
+  .doc-body :global(hr + h3) {
+    margin-top: var(--sa-space-xl);
+  }
+  .doc-body :global(hr) {
+    border: none;
+    border-top: 1px dashed var(--theme-line);
+    margin: var(--sa-space-2xl) 0;
+    opacity: 0.6;
+  }
+
   .doc-body :global(h2) {
     font-family: var(--sa-font-serif);
     font-size: 1.35rem;
@@ -325,31 +362,70 @@ if (article.ext === "mdx") {
     line-height: 1.6;
     white-space: pre;
   }
+  /* 篇首第一段题记引用（去卡片感，呈现典雅卷首语） */
+  .doc-body > :global(blockquote:first-child),
+  .doc-body > :global(p:first-child > blockquote),
+  .doc-body > :global(*:first-child blockquote) {
+    border-left: none;
+    background: transparent;
+    padding: var(--sa-space-xs) 0 var(--sa-space-sm) var(--sa-space-md);
+    margin: 0 0 var(--sa-space-xl);
+    font-size: 1.15rem;
+    font-style: normal;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.04em;
+    border-left: 2px solid var(--theme-accent);
+    border-radius: 0;
+  }
+  .doc-body > :global(blockquote:first-child p),
+  .doc-body > :global(*:first-child blockquote p) {
+    color: var(--theme-text-muted);
+    font-size: inherit;
+    margin: 0;
+  }
+
+  /* 正文通用提示块 / 警示块 */
   .doc-body :global(blockquote) {
-    font-family: var(--sa-font-serif);
+    font-family: var(--sa-font-sans);
     border-left: 3px solid var(--theme-accent);
     background: var(--theme-accent-soft);
-    margin: var(--sa-space-md) 0 var(--sa-space-lg);
-    padding: var(--sa-space-sm) var(--sa-space-md);
+    margin: var(--sa-space-lg) 0;
+    padding: var(--sa-space-md) var(--sa-space-lg);
     color: var(--theme-text);
     font-size: var(--sa-text-copy);
     line-height: var(--sa-leading-copy);
     border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+  }
+  .doc-body :global(blockquote p) {
+    margin: 0 0 var(--sa-space-xs);
+  }
+  .doc-body :global(blockquote p:last-child) {
+    margin-bottom: 0;
   }
   .doc-body :global(hr) {
     border: none;
     border-top: 1px dashed var(--theme-line);
     margin: var(--sa-space-2xl) 0;
   }
+  /* 紧邻标题前的 hr 自动折叠，避免分割线堆叠 */
+  .doc-body :global(hr + h2),
+  .doc-body :global(hr + h3) {
+    margin-top: var(--sa-space-xl);
+  }
+
   .doc-body :global(.md-table-wrap) {
     overflow-x: auto;
-    margin: var(--sa-space-md) 0 var(--sa-space-lg);
+    margin: var(--sa-space-md) 0 var(--sa-space-xl);
   }
   .doc-body :global(table) {
-    width: 100%;
+    width: auto;
+    min-width: min(100%, 460px);
+    max-width: 100%;
     border-collapse: collapse;
     font-size: var(--sa-text-label);
     text-align: left;
+    margin: var(--sa-space-md) 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
   .doc-body :global(th),
   .doc-body :global(td) {
