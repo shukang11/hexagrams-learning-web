@@ -692,6 +692,26 @@ footer {
   }
 }
 
+/* View Transitions 计时（契约见 DESIGN.md §8.3）。
+   顶栏与页脚声明了 view-transition-name，保持跨页稳定不重播；
+   其余内容走默认 root 淡入。 */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--sa-motion-duration-normal);
+  animation-timing-function: var(--sa-ease-spring-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;

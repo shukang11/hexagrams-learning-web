@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title: string;
@@ -25,8 +26,11 @@ const navItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 主题自举：必须内联在 head 首屏同步执行，避免 View Transitions
+         导航后出现浅色闪白（FOUC）。 -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <ClientRouter />
     <script is:inline>
       (function() {
         try {
@@ -43,7 +47,7 @@ const navItems = [
   </head>
   <body>
     <header class="app-navbar">
-      <div class="navbar-container">
+      <div class="navbar-container" data-transition-ignore>
         <a href="/" class="app-brand">
           <div class="logo-seal">易</div>
           <div class="brand-title">周易策问</div>
@@ -70,7 +74,6 @@ const navItems = [
     <main class="app-main-viewport">
       <slot />
     </main>
-
     <footer class="app-footer">
       <div class="footer-container">
         <div class="footer-meta">
@@ -133,6 +136,9 @@ const navItems = [
     /* Apple HIG 透光材料：blur + saturate 让底下的宣纸纹理透出而不脏 */
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
+    /* View Transitions：顶栏与页脚跨页保持稳定，只让主内容淡入。
+       契约见 DESIGN.md §8.3 生产落地映射。 */
+    view-transition-name: sa-navbar;
   }
   .navbar-container {
     max-width: var(--sa-container-max-width, 1280px);
@@ -221,12 +227,29 @@ const navItems = [
     flex: 1;
     display: flex;
     flex-direction: column;
+    animation: sa-page-enter var(--sa-motion-duration-normal) var(--sa-ease-spring-soft);
+  }
+  @keyframes sa-page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .app-main-viewport {
+      animation: none;
+    }
   }
   .app-footer {
     border-top: 1px solid var(--theme-line);
     background: var(--theme-surface);
     padding: var(--sa-space-6) var(--sa-space-4);
     margin-top: auto;
+    view-transition-name: sa-footer;
   }
   .footer-container {
     max-width: var(--sa-container-max-width, 1280px);
