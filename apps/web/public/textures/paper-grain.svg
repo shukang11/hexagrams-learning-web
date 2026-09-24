@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!--
+    宣纸纤维 / 星墨噪点微纹理 (Paper Grain Texture)
+    契约见 DESIGN.md §8.4。
+
+    构建期静态资源，零 JS 运行时、零阻塞渲染。作为 CSS 背景图以
+    background-repeat 平铺使用，配合极低不透明度（浅色 2.5% / 暗色 3.5%）
+    呈现生宣纸的手工纤维沉淀与端砚石料的星墨微磨砂质感，
+    避免大面积纯色平铺造成的「塑料感」。
+
+    stitchTiles="stitch" 保证四边可无缝平铺，不产生接缝网格。
+  -->
+  <filter id="sa-paper-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence
+      type="fractalNoise"
+      baseFrequency="0.8"
+      numOctaves="3"
+      stitchTiles="stitch"
+      result="noise"
+    />
+    <!-- 收敛为单色 alpha 噪声，颜色交由 CSS 背景色与 mix-blend-mode 决定 -->
+    <feColorMatrix type="saturate" values="0" in="noise" />
+  </filter>
+  <rect width="100%" height="100%" filter="url(#sa-paper-grain)" />
+</svg>

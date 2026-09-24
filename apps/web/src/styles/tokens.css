@@ -96,6 +96,13 @@
   --sa-yao-split: 24%;
   --sa-yao-radius: 1.5px;
 
+  /* 宣纸微噪点纹理（生产端静态资源，契约见 DESIGN.md §8.4）。
+     原型层用内联 SVG 零依赖仿真，生产端引用构建期优化的静态 SVG，
+     零 JS 运行时、零阻塞渲染。 */
+  --sa-paper-grain: url("/textures/paper-grain.svg");
+  /* 纹理不透明度分档：浅色素宣更淡，暗色星墨略重 */
+  --sa-paper-grain-opacity: 0.025;
+
   /* 字号角色（DESIGN.md §3） */
   --sa-text-display: clamp(1.5rem, 3.4vw, 2.7rem);
   --sa-text-heading: 1.18rem;
@@ -188,6 +195,7 @@ html[data-theme="zen-dark"] {
   --sa-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --sa-shadow-glow: 0 0 20px rgba(212, 175, 55, 0.28);
   --sa-border-subtle: rgba(255, 255, 255, 0.08);
+  --sa-paper-grain-opacity: 0.035;
 
   /* 语义色彩角色配对 (Dark Mode) */
   --sa-on-accent: #121316;
