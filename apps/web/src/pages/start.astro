@@ -996,10 +996,10 @@ import YaoLine from "../components/YaoLine.astro";
   .question-input {
     width: 100%;
     padding: var(--sa-space-3) var(--sa-space-8) var(--sa-space-3) var(--sa-space-4);
-    background: var(--theme-input-bg, rgba(0,0,0,0.2));
-    border: 1px solid var(--theme-border);
+    background: var(--sa-surface, rgba(0,0,0,0.2));
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-md);
-    color: var(--theme-text-primary);
+    color: var(--sa-text);
     font-size: var(--sa-text-base);
     transition: all var(--sa-motion-fast);
   }
@@ -1007,7 +1007,7 @@ import YaoLine from "../components/YaoLine.astro";
   .question-input:focus {
     outline: none;
     border-color: var(--theme-accent);
-    box-shadow: 0 0 0 3px var(--theme-accent-dim, rgba(212, 163, 89, 0.15));
+    box-shadow: 0 0 0 3px var(--sa-accent-soft));
   }
 
   .clear-btn {
@@ -1022,7 +1022,7 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .clear-btn:hover {
-    color: var(--theme-text-primary);
+    color: var(--sa-text);
   }
 
   /* Tabs Nav */
@@ -1038,8 +1038,8 @@ import YaoLine from "../components/YaoLine.astro";
     align-items: center;
     gap: var(--sa-space-3);
     padding: var(--sa-space-4);
-    background: var(--theme-card-bg);
-    border: 1px solid var(--theme-border);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-lg);
     cursor: pointer;
     text-align: left;
@@ -1048,7 +1048,7 @@ import YaoLine from "../components/YaoLine.astro";
 
   .tab-btn.active {
     border-color: var(--theme-accent);
-    background: var(--theme-accent-dim, rgba(212, 163, 89, 0.08));
+    background: var(--sa-accent-soft));
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   }
 
@@ -1064,7 +1064,7 @@ import YaoLine from "../components/YaoLine.astro";
 
   .tab-text strong {
     font-size: var(--sa-text-base);
-    color: var(--theme-text-primary);
+    color: var(--sa-text);
   }
 
   .tab-text small {
@@ -1114,17 +1114,17 @@ import YaoLine from "../components/YaoLine.astro";
     width: 100%;
     box-sizing: border-box;
     padding: var(--sa-space-3);
-    background: var(--theme-input-bg, rgba(0, 0, 0, 0.2));
-    border: 1px solid var(--theme-border);
+    background: var(--sa-surface, rgba(0, 0, 0, 0.2));
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-md);
-    color: var(--theme-text-primary);
+    color: var(--sa-text);
     font-size: 1.25rem;
     text-align: center;
   }
   .number-input:focus {
     outline: none;
     border-color: var(--theme-accent);
-    box-shadow: 0 0 0 3px var(--theme-accent-dim, rgba(212, 163, 89, 0.15));
+    box-shadow: 0 0 0 3px var(--sa-accent-soft));
   }
   @media (max-width: 560px) {
     .number-inputs {
@@ -1136,7 +1136,7 @@ import YaoLine from "../components/YaoLine.astro";
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid var(--theme-border);
+    border-bottom: 1px solid var(--sa-line);
     padding-bottom: var(--sa-space-3);
     margin-bottom: var(--sa-space-6);
   }
@@ -1277,7 +1277,7 @@ import YaoLine from "../components/YaoLine.astro";
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    border-bottom: 1px solid var(--theme-border);
+    border-bottom: 1px solid var(--sa-line);
     padding-bottom: var(--sa-space-3);
     margin-bottom: var(--sa-space-4);
   }
@@ -1312,11 +1312,11 @@ import YaoLine from "../components/YaoLine.astro";
 
   .ladder-row.current {
     border-color: var(--theme-accent);
-    background: var(--theme-accent-dim, rgba(212, 163, 89, 0.1));
+    background: var(--sa-accent-soft));
   }
 
   .ladder-row.filled {
-    border-color: var(--theme-border);
+    border-color: var(--sa-line);
   }
 
   .pos-label {
@@ -1369,7 +1369,7 @@ import YaoLine from "../components/YaoLine.astro";
   :global(.mini-yao-line .seg) {
     flex: 1;
     height: 100%;
-    background: var(--theme-text-primary);
+    background: var(--sa-text);
     border-radius: 2px;
   }
 
@@ -1395,7 +1395,7 @@ import YaoLine from "../components/YaoLine.astro";
     padding: var(--sa-space-3);
     background: var(--theme-bg);
     border-radius: var(--sa-radius-md);
-    border: 1px solid var(--theme-border);
+    border: 1px solid var(--sa-line);
   }
 
   .manual-pos-title {
@@ -1441,15 +1441,15 @@ import YaoLine from "../components/YaoLine.astro";
     align-items: center;
     padding: var(--sa-space-2);
     border-radius: var(--sa-radius-sm);
-    border: 1px solid var(--theme-border);
-    background: var(--theme-card-bg);
+    border: 1px solid var(--sa-line);
+    background: var(--sa-surface);
     text-align: center;
     transition: all var(--sa-motion-fast);
   }
 
   .opt-box strong {
     font-size: var(--sa-text-xs);
-    color: var(--theme-text-primary);
+    color: var(--sa-text);
   }
 
   .opt-box small {
@@ -1459,7 +1459,7 @@ import YaoLine from "../components/YaoLine.astro";
 
   .manual-opt input:checked + .opt-box {
     border-color: var(--theme-accent);
-    background: var(--theme-accent-dim, rgba(212, 163, 89, 0.15));
+    background: var(--sa-accent-soft));
   }
 
   .manual-opt input:checked + .opt-box.moving-yang,
@@ -1497,8 +1497,8 @@ import YaoLine from "../components/YaoLine.astro";
     flex-direction: column;
     gap: 5px;
     padding: var(--sa-space-3);
-    background: var(--theme-card-bg);
-    border: 1px solid var(--theme-border);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-sm);
   }
 

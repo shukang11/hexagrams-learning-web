@@ -181,7 +181,7 @@ const { pairs, dataMap, bitsMap } = Astro.props;
   .rel-fu {
     background: var(--theme-accent-soft);
     color: var(--theme-accent);
-    border: 1px solid var(--theme-accent-border);
+    border: 1px solid var(--sa-accent-border, color-mix(in srgb, var(--sa-accent) 45%, transparent));
   }
 
   .rel-bian {

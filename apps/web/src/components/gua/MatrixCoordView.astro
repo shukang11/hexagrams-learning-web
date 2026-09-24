@@ -178,7 +178,7 @@ const { matrix, bitsMap } = Astro.props;
 
   .matrix-cell.focused-axis {
     background: var(--theme-accent-soft);
-    border-color: var(--theme-accent-border);
+    border-color: var(--sa-accent-border, color-mix(in srgb, var(--sa-accent) 45%, transparent));
   }
 
   .cell-link-card {

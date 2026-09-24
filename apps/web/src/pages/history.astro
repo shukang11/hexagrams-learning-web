@@ -305,7 +305,7 @@ import Card from "../components/Card.astro";
   /* 状态条 */
   .history-banner {
     background: var(--sa-bg-subtle);
-    border: 1px dashed var(--theme-border);
+    border: 1px dashed var(--sa-line);
     border-radius: var(--sa-radius-md);
     padding: var(--sa-space-2) var(--sa-space-4);
     display: flex;
@@ -332,8 +332,8 @@ import Card from "../components/Card.astro";
 
   /* 顶部统揽卡片 */
   .history-header {
-    background: var(--theme-bg-card);
-    border: 1px solid var(--theme-border);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-lg);
     padding: var(--sa-space-6);
     display: flex;
@@ -375,7 +375,7 @@ import Card from "../components/Card.astro";
 
   .action-btn {
     background: var(--sa-bg-subtle);
-    border: 1px solid var(--theme-border);
+    border: 1px solid var(--sa-line);
     color: var(--sa-text-primary);
     padding: var(--sa-space-2) var(--sa-space-3);
     border-radius: var(--sa-radius-md);
@@ -390,8 +390,8 @@ import Card from "../components/Card.astro";
   }
 
   .action-btn.danger:hover {
-    border-color: var(--theme-danger, #d94b41);
-    color: var(--theme-danger, #d94b41);
+    border-color: var(--sa-danger, #d94b41);
+    color: var(--sa-danger, #d94b41);
   }
 
   /* 检索与筛选 */
@@ -421,7 +421,7 @@ import Card from "../components/Card.astro";
     width: 100%;
     padding: var(--sa-space-2) var(--sa-space-3) var(--sa-space-2) 36px;
     background: var(--sa-bg-subtle);
-    border: 1px solid var(--theme-border);
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-md);
     color: var(--sa-text-primary);
     font-size: 0.875rem;
@@ -437,7 +437,7 @@ import Card from "../components/Card.astro";
   .filter-buttons {
     display: flex;
     background: var(--sa-bg-subtle);
-    border: 1px solid var(--theme-border);
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-md);
     padding: 2px;
   }
@@ -466,8 +466,8 @@ import Card from "../components/Card.astro";
   }
 
   .record-card {
-    background: var(--theme-bg-card);
-    border: 1px solid var(--theme-border);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-lg);
     padding: var(--sa-space-5);
     display: flex;
@@ -478,7 +478,7 @@ import Card from "../components/Card.astro";
 
   .record-card:hover {
     border-color: var(--theme-accent);
-    box-shadow: var(--theme-glow);
+    box-shadow: var(--sa-shadow-glow);
   }
 
   .record-card__header {
@@ -515,7 +515,7 @@ import Card from "../components/Card.astro";
     padding: 2px 8px;
     border-radius: var(--sa-radius-sm);
     background: var(--sa-bg-subtle);
-    border: 1px solid var(--theme-border);
+    border: 1px solid var(--sa-line);
     color: var(--sa-text-muted);
   }
 
@@ -573,8 +573,8 @@ import Card from "../components/Card.astro";
   .empty-state {
     text-align: center;
     padding: var(--sa-space-12) var(--sa-space-4);
-    background: var(--theme-bg-card);
-    border: 1px dashed var(--theme-border);
+    background: var(--sa-surface);
+    border: 1px dashed var(--sa-line);
     border-radius: var(--sa-radius-lg);
   }
 

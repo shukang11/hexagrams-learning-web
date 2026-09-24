@@ -213,7 +213,7 @@ import Button from "../components/Button.astro";
         </div>
       </div>
 
-      <div class="prompt-box" id="promptText" style="white-space:pre-wrap; font-family:var(--theme-font-mono); font-size:0.85rem; line-height:1.6;">你是一位深谙中国传统易经哲学（兼通象数与义理）与现代商业、职场认知决策模型的战略顾问。
+      <div class="prompt-box" id="promptText" style="white-space:pre-wrap; font-family:var(--sa-font-mono); font-size:0.85rem; line-height:1.6;">你是一位深谙中国传统易经哲学（兼通象数与义理）与现代商业、职场认知决策模型的战略顾问。
 用户当前策问事项：「换工作去新团队的势能与风险如何？」
 推演排盘数据如下：
 - 本卦：第50卦【火风鼎】（上离下巽，燃木化食，正位凝命）
@@ -248,46 +248,8 @@ import Button from "../components/Button.astro";
 </Layout>
 
 <style>
-/* 全局主题变量继承 */
-    html[data-theme="zen-dark"] {
-      --theme-bg: #0b0c10;
-      --theme-surface: #13151f;
-      --theme-surface-raised: #1b1e2b;
-      --theme-surface-subtle: #10121a;
-      --theme-line: #262c3e;
-      --theme-line-focus: #d4af37;
-      --theme-text: #f0f2f7;
-      --theme-text-muted: #8a92a6;
-      --theme-text-faint: #4b5266;
-      --theme-accent: #d4af37;
-      --theme-accent-soft: rgba(212, 175, 55, 0.12);
-      --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
-      --theme-active: #d94b41;
-      --theme-active-soft: rgba(217, 75, 65, 0.15);
-      --theme-card-radius: var(--sa-radius-lg);
-      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
-      --theme-btn-text: #0b0c10;
-    }
-
-    html[data-theme="cyber-zen"] {
-      --theme-bg: #06080d;
-      --theme-surface: rgba(14, 21, 30, 0.88);
-      --theme-surface-raised: rgba(20, 30, 44, 0.92);
-      --theme-surface-subtle: rgba(10, 16, 24, 0.85);
-      --theme-line: rgba(0, 255, 163, 0.22);
-      --theme-line-focus: #00ffa3;
-      --theme-text: #e6fdf6;
-      --theme-text-muted: #7aa599;
-      --theme-text-faint: #2a473e;
-      --theme-accent: #00ffa3;
-      --theme-accent-soft: rgba(0, 255, 163, 0.12);
-      --theme-accent-glow: 0 0 18px rgba(0, 255, 163, 0.55);
-      --theme-active: #ff9e00;
-      --theme-active-soft: rgba(255, 158, 0, 0.18);
-      --theme-card-radius: var(--sa-radius-md);
-      --theme-btn-gradient: linear-gradient(135deg, #00ffa3 0%, #00b377 100%);
-      --theme-btn-text: #04140e;
-    }
+/* 主题变量真源已收敛至 apps/web/src/styles/tokens.css（对齐 DESIGN.md §1.3 双主题唯一性）。
+   页内不再重复定义 --theme-* 变量块，避免与 tokens.css 双源漂移。 */
 
     body {
       background-color: var(--theme-bg);

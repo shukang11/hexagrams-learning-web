@@ -1,6 +1,8 @@
 @import "./tokens.css";
 
 :root {
+  /* 兼容别名：历史页面消费的短名 --bg/--text/--accent 等。
+     统一映射回 --sa-* 真源，不产生新的设计自由度。 */
   --bg: var(--sa-bg);
   --bg-soft: var(--sa-bg-soft);
   --surface: var(--sa-surface);
@@ -12,10 +14,11 @@
   --ok: var(--sa-ok);
   --warn: var(--sa-warn);
   --danger: var(--sa-danger);
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  --shadow: var(--sa-shadow-card);
   --radius-xl: var(--sa-radius-xl);
   --radius-lg: var(--sa-radius-lg);
   --radius-md: var(--sa-radius-md);
+  --font-body: var(--sa-font-sans);
 }
 
 *,
@@ -96,9 +99,9 @@ svg {
 }
 
 .nav a:hover {
-  background: rgba(255, 255, 255, 0.75);
-  color: var(--accent);
-  border-color: rgba(216, 200, 173, 0.9);
+  background: var(--theme-surface-subtle);
+  color: var(--theme-accent);
+  border-color: var(--theme-line);
 }
 
 main {
@@ -576,7 +579,7 @@ textarea {
   display: block;
   height: var(--hf-segment-height);
   border-radius: 3px;
-  background: var(--theme-line-strong, var(--hf-line-color));
+  background: var(--sa-text-faint, var(--hf-line-color));
   transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
 }
 

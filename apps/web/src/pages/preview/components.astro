@@ -11,10 +11,10 @@ const testLines = [7, 8, 9, 8, 7, 6]; // 离为火 / 动爻初九、上九等
 <Layout title="组件体系预览 (Design System Components)">
   <div style="max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sa-space-8);">
     
-    <header style="border-bottom: 1px solid var(--theme-border-subtle); padding-bottom: var(--sa-space-4);">
+    <header style="border-bottom: 1px solid var(--sa-border-subtle); padding-bottom: var(--sa-space-4);">
       <h2 style="font-size: 1.75rem; margin-bottom: var(--sa-space-2);">设计系统与组件库 (Tokens & Components)</h2>
-      <p style="color: var(--theme-text-muted);">
-        对齐 <code>prototypes/_tokens.css</code>，支持 <code>Zen-Dark (观象玄黑)</code> 与 <code>Cyber-Zen (玉律)</code> 主题即时切换。
+      <p style="color: var(--sa-muted);">
+        对齐 <code>prototypes/styles/tokens-vars.css</code>，支持 <code>Light (素宣纸墨)</code> 与 <code>Zen-Dark (观象玄黑)</code> 双主题即时切换。
       </p>
     </header>
 
@@ -49,19 +49,19 @@ const testLines = [7, 8, 9, 8, 7, 6]; // 离为火 / 动爻初九、上九等
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sa-space-4);">
         <Card variant="default">
           <h4 style="margin-bottom: var(--sa-space-2);">默认卡片 (Default Card)</h4>
-          <p style="color: var(--theme-text-secondary); font-size: 0.9rem;">
+          <p style="color: var(--sa-muted); font-size: 0.9rem;">
             采用标准半透明磨砂背景与主题自适应边框。
           </p>
         </Card>
         <Card variant="subtle">
           <h4 style="margin-bottom: var(--sa-space-2);">微弱背景 (Subtle Card)</h4>
-          <p style="color: var(--theme-text-secondary); font-size: 0.9rem;">
+          <p style="color: var(--sa-muted); font-size: 0.9rem;">
             用于信息层级较低或嵌套在主卡片内的辅助面板。
           </p>
         </Card>
         <Card variant="glow">
           <h4 style="margin-bottom: var(--sa-space-2);">高光焦点 (Glow Card)</h4>
-          <p style="color: var(--theme-text-secondary); font-size: 0.9rem;">
+          <p style="color: var(--sa-muted); font-size: 0.9rem;">
             带有动爻朱砂/玉律青色边框外发光，用于核心结果展示。
           </p>
         </Card>
