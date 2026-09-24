@@ -1,0 +1,115 @@
+/*
+ * 原型视觉变量真源 —— 纯设计令牌定义 (Design Tokens)
+ * 对齐根目录 DESIGN.md 与 apps/web/src/styles/tokens.css
+ * 仅包含 :root 下的基础语义化变量声明，无具体类名规则。
+ */
+
+:root {
+  /* 颜色（DESIGN.md §1.1 语义 token） */
+  --sa-bg: #f5f1e7;            /* --bg 纸质底色 */
+  --sa-bg-soft: #ece5d7;       /* --bg-soft 次级底色 */
+  --sa-surface: #fffaf0;       /* --surface 表面/卡片底色 */
+  --sa-text: #1d1a16;          /* --text 正文文字色 */
+  --sa-muted: #5b5349;         /* --muted 次级文字色 */
+  --sa-accent: #8c3f21;        /* --accent 主强调色/动爻/按钮 */
+  --sa-accent-soft: #b85933;   /* --accent-soft 强调色浅调/悬停色 */
+  --sa-line: #d8c8ad;          /* --line 分割线/边框 */
+  --sa-ok: #2f6f4f;            /* --ok 成功/竹青 */
+  --sa-warn: #b87333;          /* --warn 次要强调 / 警示 · 禁作正文文字色（AA 不足，仅边框/图标/填充/焦点环） */
+  --sa-danger: #a03030;        /* --danger 破坏性操作 / 校验失败 · AA 达标 */
+
+  /* 字体族（DESIGN.md §3.1） */
+  --sa-font-serif: "Noto Serif SC", "Songti SC", serif;
+  --sa-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --sa-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* 字号角色 */
+  --sa-text-display: clamp(1.5rem, 3.4vw, 2.7rem);
+  --sa-text-heading: 1.18rem;
+  --sa-text-copy: 1.02rem;
+  --sa-text-label: 0.92rem;
+  --sa-text-meta: 0.84rem;
+  --sa-text-button: 0.95rem;
+
+  /* 间距（DESIGN.md §2.1 · 4px 基数） */
+  --sa-space-1: 4px;
+  --sa-space-2: 8px;
+  --sa-space-3: 12px;
+  --sa-space-4: 16px;
+  --sa-space-5: 24px;
+  --sa-space-6: 32px;
+  --sa-space-7: 40px;
+  --sa-space-8: 64px;
+  --sa-space-9: 96px;
+
+  /* 圆角与动效：原型和正式站点共用同一语义档位 */
+  --sa-radius-md: 10px;
+  --sa-radius-lg: 14px;
+  --sa-motion-duration-fast: 150ms;
+  --sa-motion-duration-normal: 240ms;
+  --sa-motion-duration-slow: 380ms;
+  --sa-motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 物理动力学缓动 (Open Props Physics Spring & Settle Easing) */
+  --sa-ease-spring-soft: cubic-bezier(0.25, 1, 0.5, 1);       /* 宣纸落定：平滑温润收敛 */
+  --sa-ease-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);  /* 金石落印：物理微回弹 */
+  --sa-ease-squish: cubic-bezier(0.5, -0.5, 0.1, 1.5);        /* 蓍草按压：微挤压形变 */
+  --sa-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);          /* 疾驰缓出：干脆利落 */
+
+  /* 行高（字号角色的可读性基线） */
+  --sa-leading-display: 1.25;
+  --sa-leading-heading: 1.35;
+  --sa-leading-copy: 1.8;
+  --sa-leading-label: 1.45;
+  --sa-leading-meta: 1.4;
+
+  /* 触控热区（移动端） */
+  --sa-tap-target: 44px;
+
+  /* 容器基准宽度（对齐 apps/web/src/styles/tokens.css 与 DESIGN.md） */
+  --sa-container-max-width: 1280px;
+
+  /* 材质与阴影（宣纸微浮雕与柔和漫反射） */
+  --sa-shadow-sm: 0 1px 2px rgba(29, 26, 22, 0.04);
+  --sa-shadow-card: 0 1px 3px rgba(29, 26, 22, 0.04), 0 8px 24px -4px rgba(78, 59, 42, 0.06);
+  --sa-shadow-hover: 0 4px 6px rgba(29, 26, 22, 0.05), 0 12px 28px -4px rgba(78, 59, 42, 0.1);
+  --sa-shadow-glow: 0 0 16px rgba(140, 63, 33, 0.25);
+  --sa-border-subtle: rgba(140, 115, 85, 0.16);
+
+  /* 宣纸微噪点纹理（模拟 Open Props Noise / CSS Grain：纯原生轻量 SVG 内联） */
+  --sa-paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+
+  /* 六爻数理黄金常数 (Sacred Proportion Tokens) */
+  --sa-yao-height: 8px;
+  --sa-yao-gap: 6px;
+  --sa-yao-split: 24%;
+  --sa-yao-radius: 1.5px;
+
+  /* 排版字距 Tracking 常数 (Apple / X 排版工程学) */
+  --sa-tracking-tight: -0.015em;
+  --sa-tracking-normal: 0.01em;
+  --sa-tracking-loose: 0.08em;
+  --sa-tracking-wide: 0.14em;
+
+  /* 语义色彩角色配对 (Google M3 Color Pairs - WCAG AAA) */
+  --sa-on-accent: #ffffff;
+  --sa-surface-elevated: #fffdf9;
+  --sa-surface-overlay: rgba(245, 241, 231, 0.85);
+
+  /* 语义别名映射（兼容原型业务页面快捷引用） */
+  --sa-space-xs: var(--sa-space-1);
+  --sa-space-sm: var(--sa-space-2);
+  --sa-space-md: var(--sa-space-4);
+  --sa-space-lg: var(--sa-space-5);
+  --sa-space-xl: var(--sa-space-6);
+  --sa-space-2xl: var(--sa-space-7);
+
+  --sa-radius-sm: 6px;
+  --sa-radius-full: 9999px;
+
+  --sa-font-xs: var(--sa-text-meta);
+  --sa-font-sm: 0.88rem;
+  --sa-font-md: var(--sa-text-copy);
+  --sa-font-lg: var(--sa-text-heading);
+  --sa-font-xl: var(--sa-text-display);
+}

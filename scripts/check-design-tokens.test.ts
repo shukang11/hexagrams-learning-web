@@ -32,9 +32,34 @@ function customPropertiesUsed(source: string): Set<string> {
   );
 }
 
+async function resolveCssWithImports(filePath: string, visited = new Set<string>()): Promise<string> {
+  if (visited.has(filePath)) return "";
+  visited.add(filePath);
+
+  const file = Bun.file(filePath);
+  if (!await file.exists()) return "";
+
+  const content = await file.text();
+  const dir = join(filePath, "..");
+
+  const importRegex = /@import\s+["']([^"']+)["']\s*;/g;
+  let resolved = content;
+  let match: RegExpExecArray | null;
+
+  while ((match = importRegex.exec(content)) !== null) {
+    const importRelPath = match[1];
+    const targetPath = join(dir, importRelPath);
+    const importedCss = await resolveCssWithImports(targetPath, visited);
+    resolved = resolved.replace(match[0], importedCss);
+  }
+
+  return resolved;
+}
+
 describe("prototype design-token contract", () => {
   test("every --sa-* token consumed by a prototype is defined by _tokens.css", async () => {
-    const sharedDefinitions = customPropertiesDefined(await Bun.file(tokenFile).text());
+    const fullTokensCss = await resolveCssWithImports(tokenFile);
+    const sharedDefinitions = customPropertiesDefined(fullTokensCss);
     const missing: string[] = [];
 
     for (const file of await filesUnder(prototypesDir)) {

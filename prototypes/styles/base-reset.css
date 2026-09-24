@@ -1,0 +1,114 @@
+/*
+ * 基础样式重置与排版体系 (Base & Typography)
+ * 对齐 DESIGN.md §3 (Typography) 与 §5 (Motion)
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sa-font-sans);
+  line-height: 1.65;
+  color: var(--sa-text);
+  background-color: var(--sa-bg);
+  /* 宣纸纤维/星墨微噪点质感（模拟 Open Props Noise / CSS Grain） */
+  background-image: var(--sa-paper-grain);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--sa-font-serif);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sa-text);
+}
+
+/* 文本角色辅助类（DESIGN.md §3.2 & Apple/X Tracking 定律） */
+.sa-type-display {
+  font-family: var(--sa-font-serif);
+  font-size: var(--sa-text-display);
+  line-height: var(--sa-leading-display);
+  letter-spacing: var(--sa-tracking-tight, -0.015em);
+  font-weight: 700;
+}
+
+.sa-type-heading {
+  font-family: var(--sa-font-serif);
+  font-size: var(--sa-text-heading);
+  line-height: var(--sa-leading-heading);
+  letter-spacing: var(--sa-tracking-tight, -0.01em);
+  font-weight: 600;
+}
+
+.sa-type-copy {
+  font-family: var(--sa-font-sans);
+  font-size: var(--sa-text-copy);
+  line-height: var(--sa-leading-copy);
+  letter-spacing: var(--sa-tracking-normal, 0.01em);
+}
+
+.sa-type-label {
+  font-family: var(--sa-font-sans);
+  font-size: var(--sa-text-label);
+  line-height: var(--sa-leading-label);
+  letter-spacing: var(--sa-tracking-loose, 0.08em);
+  font-weight: 600;
+}
+
+.sa-type-meta {
+  font-family: var(--sa-font-sans);
+  font-size: var(--sa-text-meta);
+  line-height: var(--sa-leading-meta);
+  letter-spacing: var(--sa-tracking-wide, 0.12em);
+  color: var(--sa-muted);
+}
+
+.sa-type-mono {
+  font-family: var(--sa-font-mono);
+}
+
+.sa-muted {
+  color: var(--sa-muted);
+}
+
+/* 内联链接（卡片引导文案） */
+.sa-link {
+  color: var(--sa-accent);
+  text-decoration: underline;
+}
+
+/* 屏幕骨架：纵向填满，主内容居中限宽 */
+.sa-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-main {
+  flex: 1;
+  width: min(1080px, 92vw);
+  margin: 0 auto;
+  padding: var(--sa-space-6) 0;
+}
+
+/* 焦点环（DESIGN.md §6） */
+:focus-visible {
+  outline: 3px solid rgba(182, 107, 59, 0.45);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* 动效节流（DESIGN.md §5.4） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

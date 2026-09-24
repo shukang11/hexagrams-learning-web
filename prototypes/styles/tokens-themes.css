@@ -1,0 +1,232 @@
+/*
+ * 主题变量覆写与暗色适配
+ * 双轨纯粹东方美学：
+ * ☀️ 浅色【素宣纸墨】(light) - 宣纸底色、古墨正文、沉香朱砂
+ * 🌙 暗色【观象玄黑】(dark / zen-dark) - 深潭玄墨、月光宣纸白、内敛赤金
+ */
+
+/* 🌙 观象玄黑（Dark Mode，包含历史主题别名统一收敛） */
+html[data-theme="dark"],
+html[data-theme="zen-dark"],
+html[data-theme="cyber-zen"] {
+  --sa-bg: #121316;            /* 深潭玄墨底色，极微弱暖墨灰，绝不死黑 */
+  --sa-bg-soft: #191b21;       /* 次级暗墨背景 */
+  --sa-surface: #1e212b;       /* 卡片浮台面，与背景拉开清晰明度阶差 */
+  --sa-text: #eceae5;          /* 月光宣纸白，通透温润 */
+  --sa-muted: #9aa2b5;         /* 银灰次墨，保证暗色下 WCAG AAA 级可读性 */
+  --sa-line: #2b3142;          /* 雅致古籍切削线 */
+  --sa-accent: #d4af37;        /* 沉香赤金/鎏金主强调色 */
+  --sa-accent-soft: #e5c358;   /* 鎏金悬停微光 */
+  --sa-ok: #4ade80;            /* 翠竹青（高辨识） */
+  --sa-warn: #fbbf24;          /* 琥珀金铜（醒目警示） */
+  --sa-danger: #f87171;        /* 朱砂红（清晰告警） */
+
+  /* 材质与阴影（暗色黑曜石浮雕与微发光） */
+  --sa-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sa-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --sa-shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --sa-shadow-glow: 0 0 20px rgba(212, 175, 55, 0.28);
+  --sa-border-subtle: rgba(255, 255, 255, 0.08);
+
+  /* 观象玄黑星墨微磨砂噪点（模拟 Open Props Noise / CSS Grain） */
+  --sa-paper-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+
+  /* 语义色彩角色配对 (Dark Mode) */
+  --sa-on-accent: #121316;
+  --sa-surface-elevated: #252936;
+  --sa-surface-overlay: rgba(18, 19, 22, 0.82);
+
+  /* 兼容原型旧主题变量 */
+  --theme-bg: #121316;
+  --theme-surface: #1e212b;
+  --theme-surface-raised: #252936;
+  --theme-surface-subtle: #191b21;
+  --theme-line: #2b3142;
+  --theme-line-focus: #d4af37;
+  --theme-text: #eceae5;
+  --theme-text-muted: #9aa2b5;
+  --theme-text-faint: #636b80;
+  --theme-accent: #d4af37;
+  --theme-accent-soft: rgba(212, 175, 55, 0.15);
+  --theme-accent-glow: 0 0 18px rgba(212, 175, 55, 0.35);
+  --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+  --theme-btn-text: #121316;
+}
+
+/* ☀️ 素宣纸墨（Light Mode，默认或显式声明） */
+html[data-theme="light"] {
+  --sa-bg: #f5f1e7;
+  --sa-bg-soft: #ece5d7;
+  --sa-surface: #fffaf0;
+  --sa-text: #1d1a16;
+  --sa-muted: #5b5349;
+  --sa-line: #d8c8ad;
+  --sa-accent: #8c3f21;
+  --sa-accent-soft: #b85933;
+  --sa-ok: #2f6f4f;
+  --sa-warn: #b87333;
+  --sa-danger: #a03030;
+
+  --sa-shadow-sm: 0 1px 2px rgba(29, 26, 22, 0.04);
+  --sa-shadow-card: 0 1px 3px rgba(29, 26, 22, 0.04), 0 8px 24px -4px rgba(78, 59, 42, 0.06);
+  --sa-shadow-hover: 0 4px 6px rgba(29, 26, 22, 0.05), 0 12px 28px -4px rgba(78, 59, 42, 0.1);
+  --sa-shadow-glow: 0 0 16px rgba(140, 63, 33, 0.25);
+  --sa-border-subtle: rgba(140, 115, 85, 0.16);
+
+  --theme-bg: #f5f1e7;
+  --theme-surface: #fffaf0;
+  --theme-surface-raised: #ffffff;
+  --theme-surface-subtle: #ece5d7;
+  --theme-line: #d8c8ad;
+  --theme-line-focus: #8c3f21;
+  --theme-text: #1d1a16;
+  --theme-text-muted: #5b5349;
+  --theme-text-faint: #8a7e70;
+  --theme-accent: #8c3f21;
+  --theme-accent-soft: rgba(140, 63, 33, 0.12);
+  --theme-accent-glow: 0 0 16px rgba(140, 63, 33, 0.25);
+  --theme-btn-gradient: linear-gradient(135deg, #8c3f21 0%, #a84e2a 100%);
+  --theme-btn-text: #fffaf0;
+}
+
+/* 暗色组件视觉适配重载 */
+html[data-theme="dark"] .sa-card,
+html[data-theme="zen-dark"] .sa-card,
+html[data-theme="cyber-zen"] .sa-card {
+  box-shadow: var(--sa-shadow-card);
+  border-color: var(--sa-border-subtle);
+}
+
+html[data-theme="dark"] .sa-btn--secondary,
+html[data-theme="zen-dark"] .sa-btn--secondary,
+html[data-theme="cyber-zen"] .sa-btn--secondary {
+  background: var(--sa-surface);
+  border-color: var(--sa-line);
+  color: var(--sa-text);
+}
+
+html[data-theme="dark"] .sa-btn--secondary:hover:not(:disabled),
+html[data-theme="zen-dark"] .sa-btn--secondary:hover:not(:disabled),
+html[data-theme="cyber-zen"] .sa-btn--secondary:hover:not(:disabled) {
+  background: var(--sa-bg-soft);
+  border-color: var(--sa-accent);
+  color: var(--sa-accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .sa-field input,
+html[data-theme="dark"] .sa-field select,
+html[data-theme="dark"] .sa-field textarea,
+html[data-theme="zen-dark"] .sa-field input,
+html[data-theme="zen-dark"] .sa-field select,
+html[data-theme="zen-dark"] .sa-field textarea,
+html[data-theme="cyber-zen"] .sa-field input,
+html[data-theme="cyber-zen"] .sa-field select,
+html[data-theme="cyber-zen"] .sa-field textarea {
+  background: var(--sa-surface);
+  border-color: var(--sa-line);
+  color: var(--sa-text);
+}
+
+html[data-theme="dark"] .sa-badge,
+html[data-theme="zen-dark"] .sa-badge,
+html[data-theme="cyber-zen"] .sa-badge {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.12);
+  color: #f7d668;
+}
+
+html[data-theme="dark"] .sa-badge--empty,
+html[data-theme="zen-dark"] .sa-badge--empty,
+html[data-theme="cyber-zen"] .sa-badge--empty {
+  border-color: var(--sa-line);
+  background: var(--sa-bg-soft);
+  color: var(--sa-text);
+  opacity: 0.85;
+}
+
+html[data-theme="dark"] .sa-nav,
+html[data-theme="zen-dark"] .sa-nav,
+html[data-theme="cyber-zen"] .sa-nav {
+  color: var(--sa-muted);
+}
+
+html[data-theme="dark"] .sa-nav:hover,
+html[data-theme="zen-dark"] .sa-nav:hover,
+html[data-theme="cyber-zen"] .sa-nav:hover {
+  background: var(--sa-surface);
+  color: #f7d668;
+  border-color: var(--sa-line);
+}
+
+html[data-theme="dark"] .sa-nav.is-active,
+html[data-theme="zen-dark"] .sa-nav.is-active,
+html[data-theme="cyber-zen"] .sa-nav.is-active {
+  background: rgba(212, 175, 55, 0.15);
+  color: #f7d668;
+  border-color: rgba(212, 175, 55, 0.6);
+}
+
+html[data-theme="dark"] .sa-history,
+html[data-theme="zen-dark"] .sa-history,
+html[data-theme="cyber-zen"] .sa-history {
+  background: var(--sa-surface);
+  border-color: var(--sa-line);
+}
+
+html[data-theme="dark"] .sa-tab-item,
+html[data-theme="zen-dark"] .sa-tab-item,
+html[data-theme="cyber-zen"] .sa-tab-item {
+  color: var(--sa-muted);
+}
+
+html[data-theme="dark"] .sa-tab-item:hover,
+html[data-theme="zen-dark"] .sa-tab-item:hover,
+html[data-theme="cyber-zen"] .sa-tab-item:hover {
+  color: var(--sa-text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] .sa-tab-item[aria-selected="true"],
+html[data-theme="dark"] .sa-tab-item.is-active,
+html[data-theme="zen-dark"] .sa-tab-item[aria-selected="true"],
+html[data-theme="zen-dark"] .sa-tab-item.is-active,
+html[data-theme="cyber-zen"] .sa-tab-item[aria-selected="true"],
+html[data-theme="cyber-zen"] .sa-tab-item.is-active {
+  color: #f7d668;
+  font-weight: 700;
+  border-bottom-color: #f7d668;
+  background: var(--sa-surface);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="dark"] .sa-alert--ok,
+html[data-theme="zen-dark"] .sa-alert--ok,
+html[data-theme="cyber-zen"] .sa-alert--ok {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(74, 222, 128, 0.12);
+  color: #86efac;
+}
+
+html[data-theme="dark"] .sa-alert--warn,
+html[data-theme="zen-dark"] .sa-alert--warn,
+html[data-theme="cyber-zen"] .sa-alert--warn {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde047;
+}
+
+html[data-theme="dark"] .sa-alert--danger,
+html[data-theme="zen-dark"] .sa-alert--danger,
+html[data-theme="cyber-zen"] .sa-alert--danger {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+}
+
+html[data-theme="dark"] .sa-stepper__step,
+html[data-theme="zen-dark"] .sa-stepper__step,
+html[data-theme="cyber-zen"] .sa-stepper__step {
+  background: var(--sa-surface);
+  border-color: var(--sa-line);
+}

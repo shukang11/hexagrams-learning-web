@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="zen-dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -207,12 +207,28 @@
     }
     .sa-hf__shape { flex: 1 1 auto; display: flex; align-items: center; min-height: var(--sa-hf-h); }
     .sa-hf--yang .sa-hf__shape { }
-    .sa-hf__seg { height: var(--sa-hf-h); border-radius: 3px; background: var(--sa-text); flex: 1 1 40%; }
+    .sa-hf__seg {
+      height: var(--sa-hf-h);
+      border-radius: 2px;
+      background: var(--sa-text);
+      flex: 1 1 38%;
+      box-shadow: 0 1px 2px rgba(29, 26, 22, 0.08);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
     .sa-hf.is-yan .sa-hf__gap,
     .sa-hf__gap { width: var(--sa-hf-yin-gap); flex: 0 0 auto; }
     /* .sa-hf__seg--yang 整线 */
     .sa-hf__seg--full { flex: 1 1 auto; }
-    .sa-hf .sa-hf__line.is-moving .sa-hf__seg { background: linear-gradient(180deg, var(--sa-accent-soft), var(--sa-accent)); }
+    .sa-hf .sa-hf__line.is-moving .sa-hf__seg {
+      background: linear-gradient(180deg, var(--sa-accent-soft), var(--sa-accent));
+      box-shadow: 0 0 10px rgba(140, 63, 33, 0.35);
+    }
+
+    html[data-theme="dark"] .sa-hf .sa-hf__line.is-moving .sa-hf__seg,
+    html[data-theme="zen-dark"] .sa-hf .sa-hf__line.is-moving .sa-hf__seg {
+      background: var(--sa-accent);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
+    }
 
     /* 卦象标题与元信息 */
     .sa-hfname { font-family: var(--sa-font-serif); font-weight: 700; font-size: var(--sa-text-heading); color: var(--sa-text); }
@@ -232,11 +248,20 @@
     .sw-figcap .sa-hfname { display: block; margin-bottom: 2px; }
     .sw-seal-wrap { display: flex; align-items: center; min-width: 40px; justify-content: center; }
     .sw-seal {
-      width: 46px; height: 46px; border-radius: 50%;
+      width: 48px; height: 48px; border-radius: 50%;
       display: inline-grid; place-items: center;
-      background: radial-gradient(circle at 30% 28%, var(--sa-accent-soft), var(--sa-accent));
-      color: var(--sa-surface); font-family: var(--sa-font-serif); font-weight: 700; font-size: 1.3rem;
-      box-shadow: 0 6px 14px rgba(184, 89, 51, 0.3);
+      background: radial-gradient(circle at 35% 30%, var(--sa-accent-soft), var(--sa-accent));
+      color: #fff; font-family: var(--sa-font-serif); font-weight: 700; font-size: 1.35rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 16px rgba(140, 63, 33, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      position: relative;
+    }
+    html[data-theme="dark"] .sw-seal,
+    html[data-theme="zen-dark"] .sw-seal {
+      background: radial-gradient(circle at 35% 30%, #f7d668, #d4af37);
+      color: #121316;
+      border-color: rgba(247, 214, 104, 0.6);
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
     /* —— 尺寸三档对比 —— */
@@ -346,27 +371,29 @@
       gap: var(--sa-space-3);
       min-height: var(--sa-tap-target);
       padding: var(--sa-space-3) var(--sa-space-4);
-      border: 1px solid var(--sa-line);
-      border-radius: var(--sa-radius-sm);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
+      border-radius: var(--sa-radius-md);
       background: var(--sa-surface);
       color: var(--sa-text);
       cursor: pointer;
       text-align: left;
       font-family: var(--sa-font-sans);
       font-size: var(--sa-text-copy);
-      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(29, 26, 22, 0.04);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
       user-select: none;
       width: 100%;
     }
     .sa-quiz-option:hover:not(:disabled) {
       border-color: var(--sa-accent);
-      background: var(--sa-bg-soft);
+      background: var(--sa-surface);
+      box-shadow: 0 3px 10px -2px rgba(140, 63, 33, 0.12), 0 2px 4px rgba(29, 26, 22, 0.04);
       transform: translateY(-1px);
     }
     .sa-quiz-option.is-selected {
       border-color: var(--sa-accent);
-      background: var(--sa-bg-soft);
-      box-shadow: 0 0 0 1px var(--sa-accent);
+      background: var(--sa-surface);
+      box-shadow: 0 0 0 1.5px var(--sa-accent), 0 4px 12px -2px rgba(140, 63, 33, 0.18);
       font-weight: 600;
       color: var(--sa-accent);
     }
@@ -426,12 +453,13 @@
       display: flex;
       flex-direction: column;
       gap: var(--sa-space-2);
-      max-width: 420px;
+      max-width: 440px;
       margin: 0 auto var(--sa-space-4);
       background: var(--sa-bg-soft);
       padding: var(--sa-space-4);
-      border-radius: var(--sa-radius-md);
-      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-lg);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
+      box-shadow: inset 0 1px 3px rgba(29, 26, 22, 0.05), var(--sa-shadow-sm);
     }
     .sa-yaopin-row {
       display: flex;
@@ -439,30 +467,34 @@
       gap: var(--sa-space-3);
       min-height: var(--sa-tap-target);
       padding: var(--sa-space-2) var(--sa-space-3);
-      border-radius: var(--sa-radius-sm);
-      border: 1px solid var(--sa-line);
+      border-radius: var(--sa-radius-md);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
       background: var(--sa-surface);
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(29, 26, 22, 0.04);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      position: relative;
     }
     .sa-yaopin-row:hover:not(:disabled) {
       border-color: var(--sa-accent);
-      background: var(--sa-bg);
+      background: var(--sa-surface);
+      box-shadow: 0 3px 10px -2px rgba(140, 63, 33, 0.12), 0 2px 4px rgba(29, 26, 22, 0.04);
+      transform: translateY(-1px);
     }
     .sa-yaopin-row.is-selected {
       border-color: var(--sa-accent);
-      background: var(--sa-bg);
-      box-shadow: 0 0 0 1px var(--sa-accent);
+      background: var(--sa-surface);
+      box-shadow: 0 0 0 1.5px var(--sa-accent), 0 4px 12px -2px rgba(140, 63, 33, 0.18);
     }
     .sa-yaopin-row.is-correct {
       background: rgba(47, 111, 79, 0.08);
       border-color: var(--sa-ok);
-      box-shadow: 0 0 0 1px var(--sa-ok);
+      box-shadow: 0 0 0 1.5px var(--sa-ok), 0 2px 8px rgba(47, 111, 79, 0.15);
     }
     .sa-yaopin-row.is-wrong {
       background: rgba(160, 48, 48, 0.08);
       border-color: var(--sa-danger);
-      box-shadow: 0 0 0 1px var(--sa-danger);
+      box-shadow: 0 0 0 1.5px var(--sa-danger), 0 2px 8px rgba(160, 48, 48, 0.15);
     }
     .sa-yaopin-pos {
       width: 44px;
@@ -471,6 +503,7 @@
       font-family: var(--sa-font-sans);
       color: var(--sa-muted);
       font-weight: 600;
+      letter-spacing: 0.04em;
     }
     .sa-yaopin-line {
       flex: 1 1 auto;
@@ -497,10 +530,11 @@
       gap: var(--sa-space-2);
       padding: var(--sa-space-4);
       background: var(--sa-bg-soft);
-      border: 1px solid var(--sa-line);
-      border-radius: var(--sa-radius-md);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
+      border-radius: var(--sa-radius-lg);
+      box-shadow: inset 0 1px 3px rgba(29, 26, 22, 0.05), var(--sa-shadow-sm);
       margin-bottom: var(--sa-space-4);
-      max-width: 420px;
+      max-width: 440px;
       margin-left: auto;
       margin-right: auto;
     }
@@ -512,10 +546,11 @@
       align-items: center;
       gap: var(--sa-space-3);
       background: var(--sa-surface);
-      border: 1px solid var(--sa-line);
-      border-radius: var(--sa-radius-sm);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
+      border-radius: var(--sa-radius-md);
+      box-shadow: 0 1px 2px rgba(29, 26, 22, 0.04);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
       padding: var(--sa-space-2) var(--sa-space-3);
       font-family: var(--sa-font-sans);
       text-align: left;
@@ -523,9 +558,12 @@
     }
     .sa-assembler-slot:hover {
       border-color: var(--sa-accent);
-      background: var(--sa-bg);
+      background: var(--sa-surface);
+      box-shadow: 0 3px 10px -2px rgba(140, 63, 33, 0.12), 0 2px 4px rgba(29, 26, 22, 0.04);
+      transform: translateY(-1px);
     }
     .sa-assembler-slot:active {
+      transform: translateY(0);
       background: var(--sa-bg-soft);
     }
     /* 阴阳分量对比：整体左右两块，色块 + 位名 + 状态字三重表达 */
@@ -712,9 +750,10 @@
       align-items: stretch;
       margin: var(--sa-space-3) 0;
       padding: var(--sa-space-3);
-      border: 1px solid var(--sa-line);
-      border-radius: var(--sa-radius-md);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
+      border-radius: var(--sa-radius-lg);
       background: var(--sa-bg-soft);
+      box-shadow: inset 0 1px 3px rgba(29, 26, 22, 0.05);
     }
     .sa-transform-side {
       display: flex;
@@ -724,22 +763,26 @@
       text-align: center;
       gap: var(--sa-space-2);
       padding: var(--sa-space-4) var(--sa-space-3);
-      border: 1px solid var(--sa-line);
-      border-radius: var(--sa-radius-sm);
+      border: 1px solid var(--sa-border-subtle, var(--sa-line));
+      border-radius: var(--sa-radius-md);
       background: var(--sa-surface);
+      box-shadow: var(--sa-shadow-card);
       min-width: 0;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .sa-transform-side.is-flipped {
       border-color: var(--sa-ok);
       background: rgba(47, 111, 79, 0.06);
+      box-shadow: 0 0 12px rgba(47, 111, 79, 0.2);
     }
-    /* 卦符与问号统一居中、统一定高与字号档位，确保翻转前后卡片与素材视觉居中且高度稳定 */
+    /* 卦符与素材卡片：内嵌六爻象数微图腾，告别单调文本问号 */
     .sa-transform-glyph {
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 3.2rem;
+      min-height: 4.8rem;
+      padding: var(--sa-space-2) 0;
       font-family: var(--sa-font-serif);
       font-size: 2.8rem;
       line-height: 1;
@@ -750,6 +793,63 @@
     }
     .sa-transform-glyph.is-flipping { transform: rotate(180deg); }
     .sa-transform-side.is-flipped .sa-transform-glyph { color: var(--sa-ok); }
+    /* 精致的微缩六爻线描构件 */
+    .sa-mini-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+      width: 64px;
+      margin: 0 auto;
+    }
+    .sa-mini-lines__item {
+      display: flex;
+      align-items: center;
+      height: 4.5px;
+    }
+    .sa-mini-lines__seg {
+      height: 4.5px;
+      border-radius: 1px;
+      background: var(--sa-text);
+      flex: 1 1 38%;
+      box-shadow: 0 1px 2px rgba(29, 26, 22, 0.08);
+      transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .sa-mini-lines__gap {
+      width: 8px;
+      flex: 0 0 auto;
+    }
+    .sa-mini-lines__seg--full {
+      flex: 1 1 auto;
+    }
+    .sa-transform-side.is-flipped .sa-mini-lines__seg {
+      background: var(--sa-ok);
+      box-shadow: 0 0 6px rgba(47, 111, 79, 0.35);
+    }
+    /* 待解推演神秘卡片素材（古典罗盘水墨待定意象） */
+    .sa-transform-mystery {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 72px;
+      height: 52px;
+      border: 1px dashed rgba(140, 115, 85, 0.35);
+      border-radius: var(--sa-radius-sm);
+      background: rgba(140, 115, 85, 0.05);
+      color: var(--sa-muted);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .sa-transform-mystery-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      opacity: 0.7;
+    }
+    .sa-transform-mystery-text {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      font-family: var(--sa-font-sans);
+    }
     .sa-transform-meta {
       font-size: var(--sa-text-meta);
       color: var(--sa-muted);
@@ -845,13 +945,13 @@
           </p>
         </header>
 
-        <!-- 右上角 Dark / Light 切换 -->
-        <div class="sw-theme-toggle" role="radiogroup" aria-label="明暗模式切换">
-          <button type="button" class="sw-mode-btn" data-theme-val="light" aria-label="浅色模式">
-            <span>☀️</span> 浅色 Light
+        <!-- 右上角 Dark / Light 切换（Apple 药丸胶囊微毛玻璃） -->
+        <div class="sw-theme-toggle" role="radiogroup" aria-label="明暗模式切换" style="backdrop-filter: blur(12px); box-shadow: var(--sa-shadow-card);">
+          <button type="button" class="sw-mode-btn is-active" data-theme-val="light" aria-label="素宣浅色">
+            <span>☀️</span> 素宣 · 浅色
           </button>
-          <button type="button" class="sw-mode-btn is-active" data-theme-val="dark" aria-label="暗色模式">
-            <span>🌙</span> 暗色 Dark
+          <button type="button" class="sw-mode-btn" data-theme-val="dark" aria-label="玄墨暗色">
+            <span>🌙</span> 玄墨 · 暗色
           </button>
         </div>
       </div>
@@ -1419,7 +1519,17 @@
             <div class="sa-transform-box">
               <div class="sa-transform-side">
                 <span class="sa-badge">原卦 · 水雷屯 ䷂</span>
-                <div class="sa-transform-glyph" id="transform-source-glyph">䷂</div>
+                <div class="sa-transform-glyph" id="transform-source-glyph">
+                  <!-- 水雷屯微缩爻象：上坎(初阴二阳三阴)下震(初阳二阴三阴) -->
+                  <div class="sa-mini-lines" title="水雷屯六爻图腾（自上而下：上六、九五、六四、六三、六二、初九）">
+                    <div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>
+                    <div class="sa-mini-lines__item"><span class="sa-mini-lines__seg sa-mini-lines__seg--full"></span></div>
+                    <div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>
+                    <div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>
+                    <div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>
+                    <div class="sa-mini-lines__item"><span class="sa-mini-lines__seg sa-mini-lines__seg--full"></span></div>
+                  </div>
+                </div>
                 <div class="sa-transform-meta">上坎 ☵ · 下震 ☳</div>
               </div>
               <div class="sa-transform-ctrl">
@@ -1428,8 +1538,13 @@
                 </button>
               </div>
               <div class="sa-transform-side" id="transform-target-side">
-                <span class="sa-badge sa-badge--accent" id="transform-target-title">翻转结果</span>
-                <div class="sa-transform-glyph" id="transform-shape-display">？</div>
+                <span class="sa-badge sa-badge--accent" id="transform-target-title">翻转待定</span>
+                <div class="sa-transform-glyph" id="transform-shape-display">
+                  <div class="sa-transform-mystery">
+                    <span class="sa-transform-mystery-icon">☯</span>
+                    <span class="sa-transform-mystery-text">待推演</span>
+                  </div>
+                </div>
                 <div class="sa-transform-meta" id="transform-tip-display">点击按钮查看</div>
               </div>
             </div>
@@ -2111,17 +2226,26 @@
         var CORRECT_OPT = 'meng';
         var flipped = false;
 
-        /* 翻转：两侧同步表现出“倒过来”，不只改结果卡文案。
-           动效只用 DESIGN.md §5.2 的 150ms 档。 */
+        /* 翻转：两侧同步表现出“倒过来”，呈现真实微缩六爻图腾素材 */
+        var MYSTERY_HTML = '<div class="sa-transform-mystery"><span class="sa-transform-mystery-icon">☯</span><span class="sa-transform-mystery-text">待推演</span></div>';
+        var MENG_LINES_HTML = '<div class="sa-mini-lines" title="山水蒙六爻图腾（上艮下坎）">' +
+          '<div class="sa-mini-lines__item"><span class="sa-mini-lines__seg sa-mini-lines__seg--full"></span></div>' +
+          '<div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>' +
+          '<div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>' +
+          '<div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>' +
+          '<div class="sa-mini-lines__item"><span class="sa-mini-lines__seg sa-mini-lines__seg--full"></span></div>' +
+          '<div class="sa-mini-lines__item"><span class="sa-mini-lines__seg"></span><span class="sa-mini-lines__gap"></span><span class="sa-mini-lines__seg"></span></div>' +
+          '</div>';
+
         function renderFlip() {
           if (flipped) {
-            shapeDisplay.textContent = '䷃';
-            tipDisplay.textContent = '翻转后卦象：山水蒙';
+            shapeDisplay.innerHTML = MENG_LINES_HTML;
+            tipDisplay.textContent = '翻转后卦象：山水蒙 ䷃';
             targetSide.classList.add('is-flipped');
             shapeDisplay.classList.add('is-flipping');
             if (sourceGlyph) sourceGlyph.classList.add('is-flipping');
           } else {
-            shapeDisplay.textContent = '？';
+            shapeDisplay.innerHTML = MYSTERY_HTML;
             tipDisplay.textContent = '点击按钮查看';
             targetSide.classList.remove('is-flipped');
             shapeDisplay.classList.remove('is-flipping');
@@ -2212,8 +2336,8 @@
         });
       });
 
-      // 初始化：读取本地存储，默认优先为 dark
-      var initialMode = 'dark';
+      // 初始化：读取本地存储，默认素宣浅色
+      var initialMode = 'light';
       try {
         var cached = localStorage.getItem(STORAGE_KEY);
         if (cached === 'dark' || cached === 'light') {

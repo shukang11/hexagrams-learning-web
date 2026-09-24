@@ -1,0 +1,157 @@
+/*
+ * 原型导航条规范 (Navbar Standard)
+ * 对齐 DESIGN.md §2.2、§3.1 与 apps/web/src/components/Layout.astro
+ */
+
+/* 顶栏：Apple HIG 宣纸透墨半透材料 (Paper Glass Chrome) */
+.proto-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--sa-surface-overlay, rgba(245, 241, 231, 0.85));
+  border-bottom: 1px solid var(--sa-border-subtle, var(--theme-line));
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 1px 3px rgba(29, 26, 22, 0.03);
+  transition: background-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+              border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+
+.proto-navbar-inner {
+  max-width: var(--sa-container-max-width, 1280px);
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sa-space-4, 16px);
+}
+
+.proto-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-2, 8px);
+  text-decoration: none;
+  color: var(--theme-text);
+  flex-shrink: 0;
+}
+
+.logo-seal {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--theme-accent);
+  border-radius: var(--sa-radius-sm, 6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--theme-accent);
+  font-weight: 700;
+  font-family: var(--sa-font-serif, "Noto Serif SC", serif);
+  background: var(--theme-surface-subtle);
+}
+
+.brand-title,
+.proto-brand .brand-title {
+  font-size: var(--sa-font-lg, 1.125rem);
+  font-weight: 700;
+  color: var(--theme-text);
+  font-family: var(--sa-font-serif, "Noto Serif SC", serif);
+  letter-spacing: 0.04em;
+}
+
+.proto-nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-2, 8px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.proto-nav-links a {
+  text-decoration: none;
+  color: var(--theme-text-muted);
+  font-size: var(--sa-font-sm, 0.875rem);
+  padding: 6px 12px;
+  border-radius: var(--sa-radius-md, 8px);
+  transition: all 0.2s ease;
+}
+
+.proto-nav-links a:hover,
+.proto-nav-links a.active {
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  font-weight: 600;
+}
+
+.theme-toggle-group {
+  display: inline-flex;
+  background: var(--theme-surface-subtle);
+  padding: 3px;
+  border-radius: 9999px;
+  border: 1px solid var(--theme-line);
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.theme-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--theme-text-muted);
+  font-size: 0.82rem;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all var(--sa-motion-duration-fast, 150ms) var(--sa-motion-ease, ease);
+  font-family: var(--sa-font-sans, system-ui, sans-serif);
+}
+
+.theme-toggle-btn:hover:not(.active) {
+  color: var(--theme-text);
+  background: rgba(140, 63, 33, 0.06);
+}
+
+.theme-toggle-btn.active {
+  background: var(--sa-surface, #fffdf9);
+  color: var(--sa-accent, #8c3f21);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(29, 26, 22, 0.08);
+}
+
+html[data-theme="dark"] .theme-toggle-btn.active,
+html[data-theme="zen-dark"] .theme-toggle-btn.active {
+  background: var(--sa-surface, #1a1c22);
+  color: var(--sa-accent, #d4af37);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 导航胶囊（DESIGN.md §8 44px触控标准） */
+.sa-nav {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sa-tap-target);
+  padding: 0.52rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--sa-muted);
+  text-decoration: none;
+  font-family: var(--sa-font-sans);
+  font-weight: 500;
+  transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+
+.sa-nav:hover {
+  background: var(--sa-surface);
+  color: var(--sa-accent);
+  border-color: var(--sa-line);
+}
+
+.sa-nav.is-active {
+  background: var(--sa-surface);
+  color: var(--sa-accent);
+  border-color: var(--sa-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -570,9 +570,8 @@
       <div class="qz-header-actions">
         <a href="components.html#quiz" class="sa-btn sa-btn--ghost" style="font-size:0.8rem; padding: 4px 10px;">查看组件规范</a>
         <div class="qz-theme-toggle" role="group" aria-label="主题切换">
-          <button type="button" class="qz-theme-btn is-active" data-theme-val="zen-dark">玄黑 (Dark)</button>
-          <button type="button" class="qz-theme-btn" data-theme-val="cyber-zen">玉律 (Cyber)</button>
-          <button type="button" class="qz-theme-btn" data-theme-val="light">素雅 (Light)</button>
+          <button type="button" class="qz-theme-btn is-active" data-theme-val="light">☀️ 素宣 (Light)</button>
+          <button type="button" class="qz-theme-btn" data-theme-val="zen-dark">🌙 玄墨 (Dark)</button>
         </div>
       </div>
     </div>
@@ -1320,17 +1319,19 @@
     })();
 
     /* ============================================================
-       全站统一主题切换 (zen-dark / cyber-zen / light)
+       全站统一主题切换 (light / zen-dark)
        ============================================================ */
     (function () {
       var STORAGE_KEY = 'hlw_prototype_theme';
       var modeBtns = Array.from(document.querySelectorAll('[data-theme-val]'));
 
       function setMode(mode) {
-        document.documentElement.setAttribute('data-theme', mode);
-        try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+        // 历史别名收敛：cyber-zen / dark → zen-dark
+        var normalized = (mode === 'cyber-zen' || mode === 'dark') ? 'zen-dark' : mode;
+        document.documentElement.setAttribute('data-theme', normalized);
+        try { localStorage.setItem(STORAGE_KEY, normalized); } catch (e) {}
         modeBtns.forEach(function (btn) {
-          if (btn.getAttribute('data-theme-val') === mode) {
+          if (btn.getAttribute('data-theme-val') === normalized) {
             btn.classList.add('is-active');
           } else {
             btn.classList.remove('is-active');
@@ -1344,11 +1345,11 @@
         });
       });
 
-      var initialMode = 'zen-dark';
+      var initialMode = 'light';
       try {
         var cached = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('hlw_theme');
-        if (cached === 'cyber-zen' || cached === 'light' || cached === 'zen-dark' || cached === 'dark') {
-          initialMode = cached === 'dark' ? 'zen-dark' : cached;
+        if (cached === 'light' || cached === 'zen-dark' || cached === 'dark' || cached === 'cyber-zen') {
+          initialMode = cached;
         }
       } catch (e) {}
       setMode(initialMode);

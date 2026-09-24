@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,12 +12,46 @@
   <link rel="spec-anchor-spec" href="/DESIGN.md" />
 </head>
 <body>
-  <!-- 新建页面：复制本文件，改 <title>、上方 spec 链接与下方内容。设计契约与 token 见根 DESIGN.md。 -->
+  <!-- 新建页面：复制本文件，改 <title>、上方 spec 链接与下方内容。设计契约与 token 见根 DESIGN.md。
+       主题：只允许 ☀️ light（素宣，默认）与 🌙 zen-dark（玄墨）两种，切换函数必须做历史别名收敛。 -->
+  <header class="proto-navbar">
+    <div class="proto-navbar-inner">
+      <a href="index.html" class="proto-brand">
+        <div class="logo-seal">易</div>
+        <div class="brand-title">周易策问</div>
+      </a>
+      <div class="theme-toggle-group" role="radiogroup" aria-label="主题切换">
+        <button class="theme-toggle-btn active" id="btn-theme-light" onclick="switchTheme('light')">☀️ 素宣</button>
+        <button class="theme-toggle-btn" id="btn-theme-dark" onclick="switchTheme('zen-dark')">🌙 玄墨</button>
+      </div>
+    </div>
+  </header>
+
   <div class="sa-screen">
     <main class="sa-main">
       <h1>页面标题</h1>
       <p>在此编写原型界面；样式请复用 prototypes/_tokens.css 的 <code>sa-*</code> 类与变量（对齐 DESIGN.md token）。</p>
     </main>
   </div>
+
+  <script>
+    function switchTheme(theme) {
+      // 历史别名收敛：cyber-zen / dark → zen-dark
+      theme = (theme === 'cyber-zen' || theme === 'dark') ? 'zen-dark' : theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const btnLight = document.getElementById('btn-theme-light');
+      const btnDark = document.getElementById('btn-theme-dark');
+      const isDark = theme === 'zen-dark';
+      if (btnLight) btnLight.classList.toggle('active', !isDark);
+      if (btnDark) btnDark.classList.toggle('active', isDark);
+      try { localStorage.setItem('hlw_prototype_theme', theme); } catch (e) {}
+    }
+    (function init() {
+      try {
+        const saved = localStorage.getItem('hlw_prototype_theme');
+        if (saved) switchTheme(saved);
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

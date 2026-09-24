@@ -43,6 +43,8 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 - **实现不必逐像素对齐原型**。原型表达的结构**意图**应被本文件或对应 topic 吸收；吸收后，基准是契约而非原型。
 - **原型可退化，不阻塞交付**。原型样式缺失或被重写时，以契约与本文件恢复意图，而不必“还原原样”。
 - **原型消费 token**：只用 `_tokens.css` 的 `--sa-*` 与 `sa-*` 类，不新造魔法数值（由 `scripts/check-design-tokens.test.ts` 守护）。
+- **样式模块入口**：`prototypes/_tokens.css` 只是 `@import` 聚合入口，真实定义在 `prototypes/styles/`（`tokens-vars` / `tokens-themes` / `base-reset` / `components-atoms` / `components-nav`）；新增变量请加到对应子文件，不要回写聚合入口。
+- **双主题唯一性**：所有页面只允许 `light` 与 `dark`/`zen-dark`（见 §1.3 / §1.4）。
 
 界面新增或重构的基准顺序：**本文件 → 对应 topic 规格 → 原型（仅作参考）**。
 
@@ -83,20 +85,51 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 - 强调色只用于最重要的一处操作；其余操作用中性色（次级按钮）。
 - 状态变化不能只靠颜色表达，需同时有形状、文字或图标变化（动爻徽章即范例：颜色 + 边框 + 文字三者并重）。
 
-### 1.3 双主题
+### 1.3 双主题（只有两种，已实现）
 
-当前提供**亮色主题**。暗色主题尚未实现；如需扩展，token 名不变、仅值翻转，语义完全一致：
+全站只提供两种主题，均已在 `prototypes/styles/tokens-themes.css` 实现；token 名不变、仅值翻转，语义完全一致：
 
-| Token | 亮色 | 暗色（目标值，未实现） |
-|-------|------|----------------------|
-| `--bg` | `#f5f1e7` | ~`#171412` |
-| `--surface` | `#fffaf0` | ~`#24201b` |
-| `--text` | `#1d1a16` | ~`#f0ece4` |
-| `--muted` | `#5b5349` | ~`#b6ab9c` |
-| `--accent` | `#8c3f21` | ~`#d08a63` |
-| `--line` | `#d8c8ad` | ~`#463f34` |
+- ☀️ **素宣纸墨（`light`，默认）**：生宣底 + 古墨正文 + 朱砂点睛
+- 🌙 **观象玄黑（`dark` / `zen-dark`）**：深潭玄墨底 + 砚台卡面 + 内敛赤金（`#d4af37`）
 
-扩展时，组件代码不变，只切换主题变量面；不允许为暗色单独造组件样式。
+| Token | 素宣 light | 玄黑 dark |
+|-------|-----------|----------|
+| `--sa-bg` | `#f5f1e7` | `#121316` |
+| `--sa-surface` | `#fffdf9` | `#1a1c22` |
+| `--sa-text` | `#1d1a16` | `#eceae5` |
+| `--sa-muted` | `#5b5349` | `#9aa2b5` |
+| `--sa-accent` | `#8c3f21` | `#d4af37` |
+| `--sa-line` | `#d8c8ad` | `#2b3142` |
+
+规则：
+- **禁止新增第三种主题**。旧的 `cyber-zen`（赛博玉律）已彻底废弃；为兼容历史 localStorage 值，`cyber-zen` / `dark` 一律收敛为 `zen-dark`。
+- 组件代码不写任何主题分支；只切换变量面，不为某一主题单独造组件样式。
+- 主题偏好存于 `localStorage` 键 `hlw_prototype_theme`（组件工坊为 `hlw_zen_mode`）。
+
+## 1.4 原型页面清单与收敛要求
+
+`prototypes/` 下所有页面共享同一套「`_tokens.css` + 页内 `--theme-*` 映射」：
+
+| 页面 | 角色 | 对应规格 |
+|------|------|----------|
+| `index.html` | 总览首页 | `docs/topics/overview/00-index.md` |
+| `start.html` | 起卦仪式与录入 | `docs/architecture.md`（/start 链路） |
+| `result.html` | 解卦五维看板 | `docs/architecture.md`（/result 终端） |
+| `gua-index.html` | 64 卦多维透镜 | `docs/topics/knowledge-model/content-map.md` |
+| `gua-detail.html` | 单卦详解 | `docs/topics/knowledge-model/hexagram-dimensions.md` |
+| `wiki.html` | 知识库左树 + 正文 | `docs/topics/learning-path/00-index.md` |
+| `learn.html` | 学习路径 | `docs/topics/learning-path/reader-paths.md` |
+| `quiz.html` | 研习题库与测验 | `docs/topics/learning-path/00-index.md` |
+| `history.html` | 策问档案（本地） | `docs/topics/overview/00-index.md` |
+| `article.html` | 长文阅读版式 | `docs/topics/learning-path/reader-paths.md` |
+| `components.html` | 设计系统与组件工坊 | 本文件 |
+| `example.html` | 主题/质感验证样板 | 本文件 |
+
+每个页面必须：
+1. 在 `<html>` 上用 `data-theme="light"` 作默认值（不再是 `zen-dark`）；
+2. 右上角主题切换只有两个按钮（☀️ 素宣 / 🌙 玄墨）；
+3. 卡片用 `--sa-shadow-card`、悬停用 `--sa-shadow-hover`，不在页内自造阴影值；
+4. `switchTheme()` 必须做历史别名收敛（`cyber-zen` / `dark` → `zen-dark`）。
 
 ## 2. 间距系统
 
@@ -271,6 +304,30 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
    - `.sa-btn-group--sm`：用于工具栏微操作、卡片右上角微操作（`gap: 8px`）。
    - `.sa-btn-group--end` / `--center`：用于弹窗底部确认区、居中引导区。
    - `.sa-btn-group--responsive`：移动端（≤640px）按钮自动 100% 撑满上下排布。
+
+### 8.3 物理动力学微动效与生态映射 (Physics Spring & Ecosystem Bridge)
+
+为实现极致的“东方书卷落定感”，避免传统 CSS 线性动画的廉价感，系统确立物理动力学仿真与正式 Web 生态映射双轨机制：
+
+1. **原型层纯 CSS 贝塞尔物理仿真（Zero-Dependency Simulation）**：
+   - `--sa-ease-spring-soft: cubic-bezier(0.25, 1, 0.5, 1)`：**宣纸落定**。用于卡片微浮动、标签页展开，平滑温润无多余震荡。
+   - `--sa-ease-spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1)`：**金石落印 / 动爻微弹**。用于爻位点按、按钮按压后的物理微弹回（Micro-bounce）。
+   - `--sa-ease-squish: cubic-bezier(0.5, -0.5, 0.1, 1.5)`：**蓍草压感**。用于按压状态（`active`）的轻度挤压形变。
+2. **正式 Web 生产落地映射（Production Ecosystem Mapping）**：
+   - **页面状态与爻线变卦形变**：采用 **Astro View Transitions**（原生 CSS `@view-transition`），通过 `view-transition-name: yao-*` 驱动本卦到变卦的丝滑流动变形，杜绝页面闪白刷新。
+   - **复杂手势与推演动画**：映射至 **Open Props / Motion One** 原生 Web Animations API，保障 60/120fps 满帧率运行且零巨型 JS 运行时包袱。
+
+### 8.4 现代样式库生态与纯 CSS 原型仿真映射 (Style Library & Texture Simulation)
+
+为彻底解决数码网页“塑料平铺感”，实现文人典籍的真切触感，系统确立高阶样式库仿真体系：
+
+1. **原型层纯 CSS 精准近似（Zero-Dependency Pure CSS Simulation）**：
+   - **宣纸纤维与星墨噪点（Paper Grain Texture）**：通过内联超轻量 SVG `<feTurbulence>` 滤镜（`--sa-paper-grain`），在浅色下呈现生宣纸张的有机手工纤维沉淀（不透明度 2.5%），在暗色下呈现端砚石料的星墨微磨砂质感（不透明度 3.5%），彻底消灭死板的单一平铺纯色。
+   - **多层漫反射物理环境光（Ambient Diffusion Shadow）**：通过 `--sa-shadow-card` 模拟自然天光下多重羽化投影，使卡片轻浮于纸面。
+   - **Radix 色彩角色成对锁死（Contrast Invariance）**：容器表面与文字前景色始终成对使用，锁死 WCAG AAA 级可辨识度。
+2. **正式 Web 生产落地映射（Production Ecosystem Mapping）**：
+   - **纸质微纹理**：映射至 **Open Props Noise (`open-props/noise`)** 或 **Astro 静态 SVG Grain 资源**，由构建期直接优化，零阻塞渲染；
+   - **P3 广色域与 12 阶灰度**：正式引入 **Radix Colors (`@radix-ui/colors`)** 映射体系，在支持苹果 Display P3 广色域屏幕上呈现更加纯正内敛的朱砂与古墨。
 
 ## 9. 响应式与移动端
 
