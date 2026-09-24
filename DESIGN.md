@@ -123,7 +123,6 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 | `history.html` | 策问档案（本地） | `docs/topics/overview/00-index.md` |
 | `article.html` | 长文阅读版式 | `docs/topics/learning-path/reader-paths.md` |
 | `components.html` | 设计系统与组件工坊 | 本文件 |
-| `example.html` | 主题/质感验证样板 | 本文件 |
 
 每个页面必须：
 1. 在 `<html>` 上用 `data-theme="light"` 作默认值（不再是 `zen-dark`）；
