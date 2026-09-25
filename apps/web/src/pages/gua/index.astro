@@ -1,5 +1,6 @@
 ---
 // apps/web/src/pages/gua/index.astro
+import { hexagramFullName } from "@hlw/core";
 import Layout from "../../components/Layout.astro";
 import { listHexagrams } from "@hlw/data";
 import {
@@ -16,6 +17,7 @@ import GuaxugeBanner from "../../components/gua/GuaxugeBanner.astro";
 import WenwangPairsView from "../../components/gua/WenwangPairsView.astro";
 import PalaceLadderView from "../../components/gua/PalaceLadderView.astro";
 import MatrixCoordView from "../../components/gua/MatrixCoordView.astro";
+import HexagramFigure from "../../components/HexagramFigure.astro";
 import { getHexagramBitsFromSummary } from "../../lib/hexagram-relations";
 
 const summaries = listHexagrams();
@@ -65,7 +67,8 @@ for (const s of summaries) {
     id: s.id,
     slug: s.slug,
     name: s.name,
-    fullName: `${TRIGRAM_NATURE[s.upperTrigram] || s.upperTrigram}${TRIGRAM_NATURE[s.lowerTrigram] || s.lowerTrigram}${s.name}`,
+    // 全名必须走 core：纯卦为「乾为天」而非「天天乾」，此前的内联拼接漏了纯卦分支。
+    fullName: hexagramFullName(s.name, s.upperTrigram, s.lowerTrigram),
     upper: s.upperTrigram,
     lower: s.lowerTrigram,
     upperNature: TRIGRAM_NATURE[s.upperTrigram] || s.upperTrigram,
@@ -99,28 +102,29 @@ summaries.forEach((s) => {
   }
 });
 
-// 前端搜索数据：全部卦的完整字段 + 六爻位（注入 define:vars）
-const searchSeed = Array.from(dataMap.values()).map((g) => ({
-  id: g.id,
-  slug: g.slug,
-  name: g.name,
-  fullName: g.fullName,
-  upper: g.upper,
-  lower: g.lower,
-  upperNature: g.upperNature,
-  lowerNature: g.lowerNature,
-  keywords: g.keywords || [],
-  palace: g.palace,
-  wuxing: g.wuxing,
-  shi: g.shi,
-  ying: g.ying,
-  xiaoXi: g.xiaoXi,
-  isChun: g.isChun,
-  isYouHun: g.isYouHun,
-  isGuiHun: g.isGuiHun,
-  bits: bitsMap.get(g.id) || []
-}));
-const searchSeedJson = JSON.stringify(searchSeed);
+// 搜索卡片在服务端全量预渲染，客户端只按 data-search-text 显隐；
+// 检索命中面与旧版内联过滤等价（卦名 / 全称 / slug / 卦序 / 关键词 / 宫位 / 五行 / 上下卦及其自然象）。
+function flatSearchText(g: HexagramEnriched): string {
+  return [
+    g.name,
+    g.fullName,
+    g.slug,
+    g.palace,
+    g.wuxing,
+    g.upper,
+    g.lower,
+    g.upperNature,
+    g.lowerNature,
+    String(g.id),
+    `#${g.id}`,
+    `第${g.id}卦`,
+    `上${g.upper}`,
+    `下${g.lower}`,
+    ...(g.keywords || [])
+  ]
+    .join(" ")
+    .toLowerCase();
+}
 ---
 
 <Layout title="六十四卦多维速查 | 周易六十四卦多重视角检索">
@@ -223,8 +227,56 @@ const searchSeedJson = JSON.stringify(searchSeed);
 
     {/* 视图内容容器 */}
     <main class="lens-main-views-wrapper">
-      {/* 搜索结果平铺直达视图 */}
-      <section class="flat-search-grid" id="view-search-results"></section>
+      {/* 搜索结果平铺直达视图：64 张卡片服务端预渲染，客户端只显隐 */}
+      <section class="flat-search-grid" id="view-search-results">
+        {
+          [...dataMap.values()].map((g) => (
+            <a
+              href={`/gua/${g.slug}`}
+              class="flat-search-card"
+              data-search-text={flatSearchText(g)}
+            >
+              <div class="flat-card-figure">
+                <HexagramFigure
+                  lines={(bitsMap.get(g.id) || []).map((v) => (v === 1 ? 7 : 8))}
+                  size="sm"
+                  shi={g.shi}
+                />
+              </div>
+              <div class="flat-card-info">
+                <div class="flat-card-meta">
+                  <span class="flat-card-no">#{String(g.id).padStart(2, "0")}</span>
+                  <span class="flat-card-palace">
+                    {g.palace} · {g.wuxing}
+                  </span>
+                  {g.xiaoXi && <span class="flat-card-badge xiaoxi">{g.xiaoXi}</span>}
+                  {g.isChun && <span class="flat-card-badge chun">八纯</span>}
+                  {g.isYouHun && <span class="flat-card-badge youhun">游魂</span>}
+                  {g.isGuiHun && <span class="flat-card-badge guihun">归魂</span>}
+                </div>
+                <div class="flat-card-title">
+                  {g.fullName} <span class="flat-card-name">({g.name})</span>
+                </div>
+                <div class="flat-card-nature">
+                  上{g.upper}（{g.upperNature}）下{g.lower}（{g.lowerNature}） · 世{g.shi}应{g.ying}
+                </div>
+                {g.keywords.length > 0 && (
+                  <div class="flat-card-keys">{g.keywords.join(" · ")}</div>
+                )}
+              </div>
+            </a>
+          ))
+        }
+        <div class="search-empty-state" id="search-empty-state" hidden>
+          <div class="search-empty-icon">🔍</div>
+          <div class="search-empty-title">
+            未找到与 “<strong id="search-empty-query" />” 相关的卦象
+          </div>
+          <div class="search-empty-hint">
+            支持输入卦名（如 泰）、全称（地天泰）、拼音 slug（tai）、卦序（#11 或 11）、五行、宫位或关键词检索
+          </div>
+        </div>
+      </section>
 
       {/* 视图一：文王卦序 32 对偶流 */}
       <section class="lens-view-section active" id="view-wenwang">
@@ -245,11 +297,10 @@ const searchSeedJson = JSON.stringify(searchSeed);
   </div>
 </Layout>
 
-<script is:inline define:vars={{ searchSeedJson }}>
+<script is:inline>
   document.addEventListener("DOMContentLoaded", () => {
     let currentLens = "wenwang";
     let activeSongPairs = null;
-    const hexagramsData = JSON.parse(searchSeedJson);
 
     const tabBtns = document.querySelectorAll(".lens-tab-btn");
     const subPanes = document.querySelectorAll(".sub-controls-pane");
@@ -403,110 +454,46 @@ const searchSeedJson = JSON.stringify(searchSeed);
       }
     }
 
-    // 7. 全局即时搜索
+    // 7. 全局即时搜索：卡片已预渲染，此处只负责显隐与空状态
     function applySearch() {
-      const q = (searchInput?.value || "").trim().toLowerCase();
+      const raw = (searchInput?.value || "").trim();
+      const q = raw.toLowerCase();
+      const cards = searchResultsView
+        ? Array.from(searchResultsView.querySelectorAll(".flat-search-card"))
+        : [];
+      const emptyState = document.getElementById("search-empty-state");
+      const emptyQuery = document.getElementById("search-empty-query");
 
-      // 当搜索框有输入时，切换到平铺直达搜索结果网格；无输入时恢复当前透镜视图
-      if (q) {
-        // 隐藏子控制条和常规三视图
-        if (subControlsBar) subControlsBar.style.display = "none";
-        viewSections.forEach((s) => s.classList.remove("active"));
-        if (searchResultsView) {
-          searchResultsView.style.display = "grid";
-          searchResultsView.innerHTML = "";
-
-          const matched = hexagramsData.filter((g) => {
-            const idStr = String(g.id);
-            return (
-              g.name.toLowerCase().includes(q) ||
-              g.fullName.toLowerCase().includes(q) ||
-              g.slug.toLowerCase().includes(q) ||
-              idStr === q ||
-              `#${idStr}` === q ||
-              `第${idStr}卦`.includes(q) ||
-              (g.keywords && g.keywords.some((k) => k.toLowerCase().includes(q))) ||
-              g.palace.toLowerCase().includes(q) ||
-              g.wuxing.toLowerCase().includes(q) ||
-              g.upperNature.toLowerCase().includes(q) ||
-              g.lowerNature.toLowerCase().includes(q) ||
-              g.upper.toLowerCase().includes(q) ||
-              g.lower.toLowerCase().includes(q)
-            );
-          });
-
-          if (matched.length === 0) {
-            searchResultsView.innerHTML = `
-              <div class="search-empty-state">
-                <div class="search-empty-icon">🔍</div>
-                <div class="search-empty-title">未找到与 “<strong>${q}</strong>” 相关的卦象</div>
-                <div class="search-empty-hint">支持输入卦名（如 泰）、全称（地天泰）、拼音 slug（tai）、卦序（#11 或 11）、五行、宫位或关键词检索</div>
-              </div>
-            `;
-            return;
-          }
-
-          matched.forEach((g) => {
-            const card = document.createElement("a");
-            card.href = `/gua/${g.slug}`;
-            card.className = "flat-search-card";
-            card.innerHTML = `
-              <div class="flat-card-figure">
-                ${renderHexagramVisual(g.bits, g.shi)}
-              </div>
-              <div class="flat-card-info">
-                <div class="flat-card-meta">
-                  <span class="flat-card-no">#${String(g.id).padStart(2, "0")}</span>
-                  <span class="flat-card-palace">${g.palace} · ${g.wuxing}</span>
-                  ${g.xiaoXi ? `<span class="flat-card-badge xiaoxi">${g.xiaoXi}</span>` : ""}
-                  ${g.isChun ? `<span class="flat-card-badge chun">八纯</span>` : ""}
-                  ${g.isYouHun ? `<span class="flat-card-badge youhun">游魂</span>` : ""}
-                  ${g.isGuiHun ? `<span class="flat-card-badge guihun">归魂</span>` : ""}
-                </div>
-                <div class="flat-card-title">${g.fullName} <span class="flat-card-name">(${g.name})</span></div>
-                <div class="flat-card-nature">${g.upperNature}${g.lowerNature} (${g.upper}${g.lower}) · 世${g.shi} 应${g.ying}</div>
-                ${g.keywords && g.keywords.length ? `<div class="flat-card-keys">${g.keywords.join(" · ")}</div>` : ""}
-              </div>
-            `;
-            searchResultsView.appendChild(card);
-          });
-        }
-      } else {
-        // 无搜索关键词：恢复当前大类视图及子控制栏
+      // 无输入：恢复当前大类视图及子控制栏
+      if (!q) {
         if (subControlsBar) subControlsBar.style.display = "";
-        if (searchResultsView) {
-          searchResultsView.style.display = "none";
-          searchResultsView.innerHTML = "";
-        }
+        if (searchResultsView) searchResultsView.style.display = "none";
         viewSections.forEach((s) => {
           s.classList.toggle("active", s.id === `view-${currentLens}`);
         });
+        if (emptyState) emptyState.hidden = true;
 
         // 还原文王视图的卡片筛选状态
-        const boxes = document.querySelectorAll(".pair-card-box");
-        boxes.forEach((b) => {
+        document.querySelectorAll(".pair-card-box").forEach((b) => {
           b.style.display = "";
         });
+        return;
       }
-    }
 
-    // 辅助渲染卦象六爻线条（阳爻单段、阴爻双段、世爻强调）
-    function renderHexagramVisual(bits, shiYao = null) {
-      // bits: [初爻, 2爻, 3爻, 4爻, 5爻, 上爻] (从初爻到上爻)
-      // 展示上自上而下：上爻在最上面，初爻在最下面
-      const reversed = [...bits].map((bit, idx) => ({ bit, pos: idx + 1 })).reverse();
-      let html = '<div class="hex-visual-mini">';
-      reversed.forEach((item) => {
-        const isShi = shiYao === item.pos;
-        const shiClass = isShi ? "h-line-shi" : "";
-        if (item.bit === 1) {
-          html += `<div class="h-line ${shiClass}"><span class="solid"></span></div>`;
-        } else {
-          html += `<div class="h-line broken ${shiClass}"><span></span><span></span></div>`;
-        }
+      // 有输入：隐藏子控制条与常规三视图，切换到平铺直达网格
+      if (subControlsBar) subControlsBar.style.display = "none";
+      viewSections.forEach((s) => s.classList.remove("active"));
+      if (searchResultsView) searchResultsView.style.display = "grid";
+
+      let hits = 0;
+      cards.forEach((card) => {
+        const matched = (card.dataset.searchText || "").includes(q);
+        card.style.display = matched ? "" : "none";
+        if (matched) hits += 1;
       });
-      html += "</div>";
-      return html;
+
+      if (emptyState) emptyState.hidden = hits > 0;
+      if (emptyQuery) emptyQuery.textContent = raw;
     }
 
     searchInput?.addEventListener("input", applySearch);
@@ -792,42 +779,6 @@ const searchSeedJson = JSON.stringify(searchSeed);
     border-color: var(--theme-accent);
     transform: translateY(-2px);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  }
-
-  /* 迷你卦形图样式 */
-  :global(.hex-visual-mini) {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    width: 32px;
-    flex-shrink: 0;
-  }
-
-  :global(.hex-visual-mini .h-line) {
-    height: 4px;
-    display: flex;
-    gap: 4px;
-  }
-
-  :global(.hex-visual-mini .h-line span) {
-    background: var(--theme-text);
-    border-radius: 2px;
-    height: 100%;
-    flex: 1;
-    opacity: 0.85;
-  }
-
-  :global(.hex-visual-mini .h-line.broken span) {
-    flex: 1;
-  }
-
-  :global(.hex-visual-mini .h-line.solid span) {
-    width: 100%;
-  }
-
-  :global(.hex-visual-mini .h-line.h-line-shi span) {
-    background: var(--theme-accent);
-    opacity: 1;
   }
 
   .flat-card-info {
