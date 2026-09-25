@@ -125,29 +125,29 @@ const { dataMap, bitsMap } = Astro.props;
   }
 
   .wx-金 {
-    background: rgba(234, 179, 8, 0.15);
-    color: #eab308;
-    border: 1px solid rgba(234, 179, 8, 0.3);
+    background: var(--sa-wuxing-jin-bg);
+    color: var(--sa-wuxing-jin);
+    border: 1px solid var(--sa-wuxing-jin-line);
   }
   .wx-木 {
-    background: rgba(34, 197, 94, 0.15);
-    color: #22c55e;
-    border: 1px solid rgba(34, 197, 94, 0.3);
+    background: var(--sa-wuxing-mu-bg);
+    color: var(--sa-wuxing-mu);
+    border: 1px solid var(--sa-wuxing-mu-line);
   }
   .wx-水 {
-    background: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    background: var(--sa-wuxing-shui-bg);
+    color: var(--sa-wuxing-shui);
+    border: 1px solid var(--sa-wuxing-shui-line);
   }
   .wx-火 {
-    background: rgba(239, 68, 68, 0.15);
-    color: #f87171;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    background: var(--sa-wuxing-huo-bg);
+    color: var(--sa-wuxing-huo);
+    border: 1px solid var(--sa-wuxing-huo-line);
   }
   .wx-土 {
-    background: rgba(217, 119, 6, 0.15);
-    color: #d97706;
-    border: 1px solid rgba(217, 119, 6, 0.3);
+    background: var(--sa-wuxing-tu-bg);
+    color: var(--sa-wuxing-tu);
+    border: 1px solid var(--sa-wuxing-tu-line);
   }
 
   .palace-heading {
@@ -219,6 +219,13 @@ const { dataMap, bitsMap } = Astro.props;
     color: var(--theme-text-faint);
   }
 
+  /* 卦形列：与下方文字列同一中心轴 */
+  .step-figure-center {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
   .step-text-center {
     text-align: center;
   }
@@ -279,11 +286,11 @@ const { dataMap, bitsMap } = Astro.props;
     font-size: 0.62rem;
     padding: 1px 4px;
     border-radius: 2px;
-    background: rgba(234, 179, 8, 0.15);
-    color: #eab308;
+    background: var(--sa-wuxing-jin-bg);
+    color: var(--sa-wuxing-jin);
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 900px) {
     .palace-ladder-track {
       grid-template-columns: repeat(4, 1fr);
     }

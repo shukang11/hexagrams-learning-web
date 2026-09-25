@@ -17,7 +17,7 @@ const lookupJson = JSON.stringify(lookupMap);
 const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
 ---
 
-<div class="yao-sandbox-wrapper my-6 not-prose" data-initial-lines={initialLines} data-lookup={lookupJson}>
+<div class="yao-sandbox-wrapper" data-initial-lines={initialLines} data-lookup={lookupJson}>
   <div class="sandbox-header">
     <div class="header-main">
       <span class="sandbox-badge">六爻推演沙盒</span>
@@ -262,7 +262,7 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
     gap: var(--sa-space-4);
     align-items: stretch;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 900px) {
     .sandbox-body {
       grid-template-columns: 1fr;
     }

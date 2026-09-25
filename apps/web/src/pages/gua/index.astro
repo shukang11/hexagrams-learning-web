@@ -131,7 +131,7 @@ function flatSearchText(g: HexagramEnriched): string {
   <div class="gua-index-container">
     {/* 页面顶栏标头 */}
     <header class="page-header-block">
-      <div class="header-main-title">
+      <div>
         <h1 class="main-heading">六十四卦象数透镜</h1>
         <p class="sub-description">
           从文王对偶、京房八宫与象数经纬三大专属视角，全景解构六十四卦象数演变
@@ -153,7 +153,7 @@ function flatSearchText(g: HexagramEnriched): string {
 
         <label class="advanced-toggle-label" id="advSwitchLabel">
           <input type="checkbox" id="advanced-toggle-checkbox" />
-          <span class="toggle-label-text">显示进阶象数 (世应·八纯·游归·辟卦)</span>
+          <span>显示进阶象数 (世应·八纯·游归·辟卦)</span>
         </label>
       </div>
     </header>
@@ -226,7 +226,7 @@ function flatSearchText(g: HexagramEnriched): string {
     </div>
 
     {/* 视图内容容器 */}
-    <main class="lens-main-views-wrapper">
+    <main>
       {/* 搜索结果平铺直达视图：64 张卡片服务端预渲染，客户端只显隐 */}
       <section class="flat-search-grid" id="view-search-results">
         {
@@ -686,6 +686,12 @@ function flatSearchText(g: HexagramEnriched): string {
     color: var(--theme-text-faint);
   }
 
+  /* 一级大类 Tab 文案：不折行，保证横向滚动而非换行挤压 */
+  .tab-title {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
   .lens-tab-btn.active .tab-badge {
     background: var(--theme-accent);
     color: var(--theme-btn-text);
@@ -781,6 +787,13 @@ function flatSearchText(g: HexagramEnriched): string {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   }
 
+  /* 卡片左侧卦形列：固定不缩，避免小屏下六爻被压扁 */
+  .flat-card-figure {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+  }
+
   .flat-card-info {
     flex: 1;
     min-width: 0;
@@ -821,18 +834,18 @@ function flatSearchText(g: HexagramEnriched): string {
   }
 
   .flat-card-badge.chun {
-    background: rgba(43, 114, 186, 0.15);
-    color: #2b72ba;
+    background: var(--sa-relation-chun-bg);
+    color: var(--sa-relation-chun);
   }
 
   .flat-card-badge.youhun {
-    background: rgba(142, 68, 173, 0.15);
-    color: #8e44ad;
+    background: var(--sa-relation-youhun-bg);
+    color: var(--sa-relation-youhun);
   }
 
   .flat-card-badge.guihun {
-    background: rgba(39, 174, 96, 0.15);
-    color: #27ae60;
+    background: var(--sa-relation-guihun-bg);
+    color: var(--sa-relation-guihun);
   }
 
   .flat-card-title {
@@ -892,7 +905,7 @@ function flatSearchText(g: HexagramEnriched): string {
     line-height: 1.5;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .gua-index-container {
       padding: 0 12px;
     }

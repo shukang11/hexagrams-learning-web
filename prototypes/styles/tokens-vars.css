@@ -105,6 +105,7 @@
   --sa-space-2xl: var(--sa-space-7);
 
   --sa-radius-sm: 6px;
+  --sa-radius-xl: 20px; /* 与 apps/web/src/styles/tokens.css 同源，避免档位分叉 */
   --sa-radius-full: 9999px;
 
   --sa-font-xs: var(--sa-text-meta);

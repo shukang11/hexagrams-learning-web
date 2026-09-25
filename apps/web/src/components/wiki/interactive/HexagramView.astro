@@ -42,7 +42,7 @@ const displayName = caption || (name ? name : (gua ? `${gua.name}（第 ${String
 const movingSet = new Set(moving);
 ---
 
-<figure class={`interactive-hexagram not-prose interactive-hexagram--${size}`}>
+<figure class={`interactive-hexagram interactive-hexagram--${size}`}>
   <div class="figure-wrapper">
     <HexagramFigure lines={lineNumbers} size={size} />
     {movingSet.size > 0 && (

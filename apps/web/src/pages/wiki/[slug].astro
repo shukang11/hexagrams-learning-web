@@ -244,6 +244,11 @@ if (article.ext === "mdx") {
     max-width: 100%;
   }
 
+  /* MDX 分支：正文由交互组件拼装，用 flow-root 隔离外边距折叠 */
+  .doc-body--mdx {
+    display: flow-root;
+  }
+
   /* Markdown 渲染产物样式（作用于 set:html 注入内容，需 :global） */
   /* 隐藏正文首个重复的 H1（如果内容创作者在正文顶部手写了 # 标题） */
   .doc-body :global(h1:first-child) {
@@ -451,9 +456,24 @@ if (article.ext === "mdx") {
     cursor: help;
   }
 
+  /* Mermaid 图表块（由 lib/markdown.ts 产出）：渲染前的代码占位形态，
+     客户端渲染完成后由 mermaid 接管内部 SVG。 */
+  .doc-body :global(.md-mermaid) {
+    margin: var(--sa-space-md) 0 var(--sa-space-xl);
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    border: 1px dashed var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-meta);
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
   .doc-footer {
     max-width: 100%;
-    margin-top: var(--sa-space-3xl);
+    margin-top: var(--sa-space-7);
     border-top: 1px solid var(--theme-line);
     padding-top: var(--sa-space-xl);
   }

@@ -58,7 +58,7 @@ const finalPrimaryTitle = primaryTitle || (pGua ? pGua.name : "本卦");
 const finalChangedTitle = changedTitle || (cGua ? cGua.name : "变卦");
 ---
 
-<div class="interactive-compare-card my-6 not-prose">
+<div class="interactive-compare-card">
   <div class="compare-header">
     <span class="compare-badge">卦象演变对比</span>
     {moving.length > 0 ? (
@@ -172,7 +172,7 @@ const finalChangedTitle = changedTitle || (cGua ? cGua.name : "变卦");
     gap: var(--sa-space-3);
     padding: var(--sa-space-2) 0;
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .compare-columns {
       flex-direction: column;
       gap: var(--sa-space-4);
@@ -272,7 +272,7 @@ const finalChangedTitle = changedTitle || (cGua ? cGua.name : "变卦");
     gap: 6px;
     color: var(--theme-accent);
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .evolution-flow svg {
       transform: rotate(90deg);
     }

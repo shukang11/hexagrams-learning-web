@@ -219,6 +219,22 @@ const { matrix, bitsMap } = Astro.props;
     white-space: nowrap;
   }
 
+  /* 世爻位次与宫位：两条短信息，用强调色/弱色区分主次 */
+  .cell-adv-shi {
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  .cell-adv-palace {
+    color: var(--theme-text-muted);
+  }
+
+  /* 空坐标格：占位而非数据，视觉降级但不塌陷 */
+  .empty-cell {
+    color: var(--theme-text-faint);
+    font-size: 0.75rem;
+  }
+
   .cell-adv-info {
     display: none;
     width: 100%;

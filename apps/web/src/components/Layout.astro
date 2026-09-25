@@ -186,6 +186,9 @@ const navItems = [
     flex-wrap: wrap;
   }
   .app-nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 触控热区 */
     text-decoration: none;
     color: var(--theme-text-muted);
     font-size: var(--sa-font-sm);
@@ -209,11 +212,14 @@ const navItems = [
     flex-shrink: 0;
   }
   .theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px; /* 与组内 3px 内距相加后整体 ≥ 44px */
     border: none;
     background: transparent;
     color: var(--theme-text-muted);
-    font-size: 0.75rem;
-    padding: 4px 10px;
+    font-size: var(--sa-text-meta);
+    padding: 4px 12px;
     border-radius: var(--sa-radius-full);
     cursor: pointer;
     transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
@@ -285,7 +291,7 @@ const navItems = [
   .footer-links a:hover {
     color: var(--theme-accent);
   }
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .navbar-container {
       flex-wrap: wrap;
     }

@@ -27,6 +27,33 @@
   --sa-warn: #b87333;          /* --warn 次要强调 / 警示 */
   --sa-danger: #a03030;        /* --danger 破坏性操作 / 校验失败 */
 
+  /* 五行语义色（金木水火土）—— 领域固有语义，非装饰色。
+     契约见 DESIGN.md §1.1；每个元素给「前景 + 底色 + 边框」三件套，
+     保证浅/暗两主题下均为 surface 上的可辨识标记，且不只靠颜色区分（同时有文字）。 */
+  --sa-wuxing-jin: #8a6d00;         /* 金 · 土黄 */
+  --sa-wuxing-jin-bg: rgba(138, 109, 0, 0.12);
+  --sa-wuxing-jin-line: rgba(138, 109, 0, 0.32);
+  --sa-wuxing-mu: #2f6f4f;          /* 木 · 翠竹青 */
+  --sa-wuxing-mu-bg: rgba(47, 111, 79, 0.12);
+  --sa-wuxing-mu-line: rgba(47, 111, 79, 0.32);
+  --sa-wuxing-shui: #2b6cb0;        /* 水 · 靛蓝 */
+  --sa-wuxing-shui-bg: rgba(43, 108, 176, 0.12);
+  --sa-wuxing-shui-line: rgba(43, 108, 176, 0.32);
+  --sa-wuxing-huo: #a03030;         /* 火 · 朱砂 */
+  --sa-wuxing-huo-bg: rgba(160, 48, 48, 0.12);
+  --sa-wuxing-huo-line: rgba(160, 48, 48, 0.32);
+  --sa-wuxing-tu: #92600a;          /* 土 · 赭石 */
+  --sa-wuxing-tu-bg: rgba(146, 96, 10, 0.12);
+  --sa-wuxing-tu-line: rgba(146, 96, 10, 0.32);
+
+  /* 卦关系语义色（纯卦/游魂/归魂 等宫位关系标记） */
+  --sa-relation-chun: #2b6cb0;      /* 纯卦 */
+  --sa-relation-chun-bg: rgba(43, 108, 176, 0.12);
+  --sa-relation-youhun: #7c4a9e;    /* 游魂 */
+  --sa-relation-youhun-bg: rgba(124, 74, 158, 0.12);
+  --sa-relation-guihun: #2f6f4f;    /* 归魂 */
+  --sa-relation-guihun-bg: rgba(47, 111, 79, 0.12);
+
   /* 统一主题映射变量 --theme-*，无缝衔接原型与组件 */
   --theme-bg: var(--sa-bg);
   --theme-surface: var(--sa-surface);
@@ -188,6 +215,31 @@ html[data-theme="zen-dark"] {
   --sa-ok: #4ade80;            /* 翠竹青 */
   --sa-warn: #fbbf24;          /* 琥珀金铜 */
   --sa-danger: #f87171;        /* 朱砂红 */
+
+  /* 五行语义色（暗色档位：提亮以保证 surface 上的对比度，与浅色非同值） */
+  --sa-wuxing-jin: #e0b93c;
+  --sa-wuxing-jin-bg: rgba(224, 185, 60, 0.14);
+  --sa-wuxing-jin-line: rgba(224, 185, 60, 0.36);
+  --sa-wuxing-mu: #6cbf8a;
+  --sa-wuxing-mu-bg: rgba(108, 191, 138, 0.14);
+  --sa-wuxing-mu-line: rgba(108, 191, 138, 0.36);
+  --sa-wuxing-shui: #7cb3e8;
+  --sa-wuxing-shui-bg: rgba(124, 179, 232, 0.14);
+  --sa-wuxing-shui-line: rgba(124, 179, 232, 0.36);
+  --sa-wuxing-huo: #f08b8b;
+  --sa-wuxing-huo-bg: rgba(240, 139, 139, 0.14);
+  --sa-wuxing-huo-line: rgba(240, 139, 139, 0.36);
+  --sa-wuxing-tu: #d9a552;
+  --sa-wuxing-tu-bg: rgba(217, 165, 82, 0.14);
+  --sa-wuxing-tu-line: rgba(217, 165, 82, 0.36);
+
+  /* 卦关系语义色（暗色档位） */
+  --sa-relation-chun: #7cb3e8;
+  --sa-relation-chun-bg: rgba(124, 179, 232, 0.14);
+  --sa-relation-youhun: #b18ad6;
+  --sa-relation-youhun-bg: rgba(177, 138, 214, 0.14);
+  --sa-relation-guihun: #6cbf8a;
+  --sa-relation-guihun-bg: rgba(108, 191, 138, 0.14);
 
   /* 材质与阴影（暗色黑曜石浮雕与微发光 · Linear 砚石内光） */
   --sa-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);

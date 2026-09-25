@@ -34,11 +34,11 @@ import Card from "../components/Card.astro";
       <!-- 快捷情境标签 -->
       <div class="intent-chips-row">
         <span class="intent-label">快捷情境：</span>
-        <button type="button" class="intent-chip sample-tag" data-question="求职发展与团队转型前景？">💼 事业发展</button>
-        <button type="button" class="intent-chip sample-tag" data-question="业务重组与商业投资决策？">📈 商业投资</button>
-        <button type="button" class="intent-chip sample-tag" data-question="两性关系走向与相处指导？">🕊 情感关系</button>
-        <button type="button" class="intent-chip sample-tag" data-question="当前困顿局面的突破抓手何在？">⚡ 困局破局</button>
-        <button type="button" class="intent-chip sample-tag" data-question="日常修己与当下心性能量观照？">🪞 每日省思</button>
+        <button type="button" class="intent-chip js-sample-tag" data-question="求职发展与团队转型前景？">💼 事业发展</button>
+        <button type="button" class="intent-chip js-sample-tag" data-question="业务重组与商业投资决策？">📈 商业投资</button>
+        <button type="button" class="intent-chip js-sample-tag" data-question="两性关系走向与相处指导？">🕊 情感关系</button>
+        <button type="button" class="intent-chip js-sample-tag" data-question="当前困顿局面的突破抓手何在？">⚡ 困局破局</button>
+        <button type="button" class="intent-chip js-sample-tag" data-question="日常修己与当下心性能量观照？">🪞 每日省思</button>
       </div>
 
       <!-- 主行动按钮 -->
@@ -507,7 +507,7 @@ import Card from "../components/Card.astro";
       });
     }
 
-    const tags = document.querySelectorAll('.sample-tag');
+    const tags = document.querySelectorAll('.js-sample-tag');
     tags.forEach((tag) => {
       tag.addEventListener('click', () => {
         const text = tag.getAttribute('data-question');

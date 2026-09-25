@@ -86,6 +86,18 @@ import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
     color: var(--theme-accent);
   }
 
+  /* 卷轴图标：与标题同基线，不撑高行盒 */
+  .guaxuge-icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  /* 歌谣标题：宋体标题角色（DESIGN.md §3.1 heading） */
+  .guaxuge-title {
+    font-family: var(--sa-font-serif);
+    letter-spacing: var(--sa-tracking-normal);
+  }
+
   .guaxuge-sub {
     font-size: 0.76rem;
     font-weight: normal;
@@ -154,7 +166,7 @@ import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
     box-shadow: 0 0 10px var(--theme-accent-soft);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 900px) {
     .guaxuge-banner {
       top: 60px;
       padding: 10px 12px;
