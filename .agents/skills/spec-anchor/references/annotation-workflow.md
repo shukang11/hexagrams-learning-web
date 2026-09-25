@@ -104,8 +104,8 @@
 
 改 `prototypes/*.html` 时，收窄自由度、只动标注命中处：
 
-1. **先读基线**：`prototypes/_design.md`（设计原则、Screen 思考模板）与 `_tokens.css`（可用变量 / `sa-*` 类）。二者若不存在则跳过（消费者可能已删）。
-2. **只改命中元素**：不重排、不重样式无关部分；样式复用 `_tokens.css` 变量与类，不新造内联魔法数值。
+1. **先读基线**：根目录 `DESIGN.md`（设计原则 + Screen 思考模板）与 `prototypes/_tokens.css`（可用变量 / `sa-*` 类）。文件不存在则跳过（无 UI / 已删）。
+2. **只改命中元素**：不重排、不重样式无关部分；样式复用 `prototypes/_tokens.css` 变量与 `sa-*` 类，不新造内联魔法数值。
 3. **贴合规格**：原型 `<head>` 的 `<link rel="spec-anchor-spec" href="/docs/…">` 指明它实现的规格；改动前对照该文档，别只按感觉发挥。
 4. 旧原型可能仍用可见页脚 `spec-anchor-proto-footer`；兼容读取，但新页面用隐藏 `<link>` 元数据，不再加可见页脚。
 

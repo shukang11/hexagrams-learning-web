@@ -19,7 +19,7 @@ Status: proposed — 明确方案 B 渐进架构的四阶段落地实施步骤�
 - **方案 B（双分支加载器，本实施方案）**：
   保持 `apps/web/src/lib/wiki-content.ts` 为元数据唯一扫描源（扩展扫描 `*.{md,mdx}`）；在 `/wiki/[slug].astro` 路由中，对 `.md` 走自研 `renderMarkdown()` 生成静态 HTML，对 `.mdx` 走 Vite `import.meta.glob` 动态载入 MDX 组件，并显式注入免 import 组件映射表 `components={mdxComponents}`。零破坏、低耦合。
 
-## Proposal: 实施阶段规划 (Implementation Phases)
+## Proposal
 
 ### 阶段一：依赖与基础设施就绪 (Infrastructure & Loader)
 

@@ -1,11 +1,8 @@
-# 2026-09-22 gua/ 目录正交知识图谱重构
+# Agent Note: gua/ 目录正交知识图谱重构
 
-- **Status**: implemented
-- **Date**: 2026-09-22
-- **Author**: pi-agent
-- **Reviewer**: subagent-chat-01a0c9a5-1fa8-71ce (intercom)
+Status: implemented — 完成 5 域正交知识结构重构与 64 卦实体卡片位置迁移
 
-## 背景与动因
+## Problem
 
 原 `gua/` 目录组织为 `01_基础概念` / `02_八卦` / `03_64卦` / `04_应用系统` / `05_实践记录` / `06_工具箱`。
 此结构本质为初学者线性学习大纲，存在严重的概念正交性混乱：
@@ -13,7 +10,12 @@
 2. 汉代以后纳甲、五行、干支等时空动力学被混入先秦本经基础；
 3. 应用系统（六爻、梅花、奇门）与本体知识产生循环依赖。
 
-## 重构目标与决策
+## Alternatives considered
+
+- **维持原先序号目录**：认知负担高，初学者和维护者无法清晰界定某一概念该放入哪个目录，且层级容易深层嵌套。
+- **平铺结构**：缺乏概念正交性，难以支持后续 MDX 交互推演和模块化抽取。
+
+## Decision
 
 1. **五大正交域（严格 ≤ 3 层）**：
    - `01_周易本体/`：[体] 经卦符号网络、64 卦实体卡片、先秦经传理论；
@@ -30,3 +32,9 @@
 4. **规格与代码同步**：
    - `docs/topics/knowledge-model/content-map.md` 更新为新的 5 域规格与 3 级决策树；
    - `packages/data/scripts/from-gua.ts`、`gua-content.test.ts` 及 `legacy-obsidian-baseline.json` 全面完成路径与健壮性改造。
+
+## Consequences
+
+- 知识库五大域职责边界清晰正交。
+- 根目录 `gua/` 结构与规范、测试完全一致。
+
