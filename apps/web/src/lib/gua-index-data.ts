@@ -75,48 +75,33 @@ export const XIAO_XI_GUA: Record<number, string> = {
 };
 
 // 32 对偶定义 (文王卦序 两两相耦)
+//
+// 此处只保留结构真源。关系（覆/变）由 @hlw/core 的 pairRelationOf 从爻画推导，
+// 描述文案由视图层结合卦名装配——历史上手写 relation + desc 两份字段曾产生
+// 「pair14 描述误写中孚」一类错字，且与原型各维护一份真源。
 export interface PairItem {
   pairIdx: number;
   firstId: number;
   secondId: number;
-  relation: "覆" | "变";
-  desc: string;
 }
 
-export const WENWANG_PAIRS: PairItem[] = [
-  { pairIdx: 1, firstId: 1, secondId: 2, relation: "变", desc: "乾纯阳，坤纯阴（六爻全反）" },
-  { pairIdx: 2, firstId: 3, secondId: 4, relation: "覆", desc: "屯倒转为蒙（水雷屯/山水蒙）" },
-  { pairIdx: 3, firstId: 5, secondId: 6, relation: "覆", desc: "需倒转为讼（水天需/天水讼）" },
-  { pairIdx: 4, firstId: 7, secondId: 8, relation: "覆", desc: "师倒转为比（地水师/水地比）" },
-  { pairIdx: 5, firstId: 9, secondId: 10, relation: "覆", desc: "小畜倒转为履（风天小畜/天泽履）" },
-  { pairIdx: 6, firstId: 11, secondId: 12, relation: "覆", desc: "泰倒转为否（地天泰/天地否）" },
-  { pairIdx: 7, firstId: 13, secondId: 14, relation: "覆", desc: "同人倒转为大有（天火同人/火天大有）" },
-  { pairIdx: 8, firstId: 15, secondId: 16, relation: "覆", desc: "谦倒转为豫（地山谦/雷地豫）" },
-  { pairIdx: 9, firstId: 17, secondId: 18, relation: "覆", desc: "随倒转为蛊（泽雷随/山风蛊）" },
-  { pairIdx: 10, firstId: 19, secondId: 20, relation: "覆", desc: "临倒转为观（地泽临/风地观）" },
-  { pairIdx: 11, firstId: 21, secondId: 22, relation: "覆", desc: "噬嗑倒转为贲（火雷噬嗑/山火贲）" },
-  { pairIdx: 12, firstId: 23, secondId: 24, relation: "覆", desc: "剥倒转为复（山地剥/地雷复）" },
-  { pairIdx: 13, firstId: 25, secondId: 26, relation: "覆", desc: "无妄倒转为大畜（天雷无妄/山天大畜）" },
-  { pairIdx: 14, firstId: 27, secondId: 28, relation: "变", desc: "颐中孚对变（颐变大过，六爻皆变）" },
-  { pairIdx: 15, firstId: 29, secondId: 30, relation: "变", desc: "坎离对变（水火互对，上下经界）" },
-  { pairIdx: 16, firstId: 31, secondId: 32, relation: "覆", desc: "咸倒转为恒（泽山咸/雷风恒，下经开端）" },
-  { pairIdx: 17, firstId: 33, secondId: 34, relation: "覆", desc: "遁倒转为大壮（天山遁/雷天大壮）" },
-  { pairIdx: 18, firstId: 35, secondId: 36, relation: "覆", desc: "晋倒转为明夷（火地晋/地火明夷）" },
-  { pairIdx: 19, firstId: 37, secondId: 38, relation: "覆", desc: "家人倒转为睽（风火家人/火泽睽）" },
-  { pairIdx: 20, firstId: 39, secondId: 40, relation: "覆", desc: "蹇倒转为解（水山蹇/雷水解）" },
-  { pairIdx: 21, firstId: 41, secondId: 42, relation: "覆", desc: "损倒转为益（山泽损/风雷益）" },
-  { pairIdx: 22, firstId: 43, secondId: 44, relation: "覆", desc: "夬倒转为姤（泽天夬/天风姤）" },
-  { pairIdx: 23, firstId: 45, secondId: 46, relation: "覆", desc: "萃倒转为升（泽地萃/地风升）" },
-  { pairIdx: 24, firstId: 47, secondId: 48, relation: "覆", desc: "困倒转为井（泽水困/水风井）" },
-  { pairIdx: 25, firstId: 49, secondId: 50, relation: "覆", desc: "革倒转为鼎（泽火革/火风鼎）" },
-  { pairIdx: 26, firstId: 51, secondId: 52, relation: "覆", desc: "震倒转为艮（震雷/艮山，体覆相错）" },
-  { pairIdx: 27, firstId: 53, secondId: 54, relation: "覆", desc: "渐倒转为归妹（风山渐/雷泽归妹）" },
-  { pairIdx: 28, firstId: 55, secondId: 56, relation: "覆", desc: "丰倒转为旅（雷火丰/火山旅）" },
-  { pairIdx: 29, firstId: 57, secondId: 58, relation: "覆", desc: "巽倒转为兑（巽风/兑泽，体覆相错）" },
-  { pairIdx: 30, firstId: 59, secondId: 60, relation: "覆", desc: "涣倒转为节（风水涣/水泽节）" },
-  { pairIdx: 31, firstId: 61, secondId: 62, relation: "变", desc: "中孚小过对变（内实外虚与内虚外实）" },
-  { pairIdx: 32, firstId: 63, secondId: 64, relation: "覆", desc: "既济倒转为未济（水火既济/火水未济）" }
-];
+/** 文王卦序两两相耦：第 k 对即 (2k-1, 2k)。 */
+export const WENWANG_PAIRS: PairItem[] = Array.from({ length: 32 }, (_, idx) => ({
+  pairIdx: idx + 1,
+  firstId: idx * 2 + 1,
+  secondId: idx * 2 + 2
+}));
+
+/**
+ * 少数卦对的人文旁注，仅用于卡片 tooltip。
+ * 不是算法真源——关系判定一律走 pairRelationOf，改动此表不影响任何判定。
+ */
+export const PAIR_NOTES: Record<number, string> = {
+  1: "六爻纯阳对纯阴，错卦之极致",
+  15: "坎离为上下经分界，水火互对",
+  31: "内实外虚与内虚外实，自综之错卦",
+  32: "同时互为综卦与错卦，全易终于未济"
+};
 
 // 朱熹《上下经卦序歌》句段与对偶序号映射
 export interface SongChunk {

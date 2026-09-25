@@ -3,23 +3,30 @@ interface Props {
   lines: number[]; // 6 条二进制或爻值 (从初爻[0]到上爻[5])
   size?: "sm" | "md" | "lg";
   class?: string;
+  /** 世爻爻位 (1..6，初爻为 1)。传入后该爻以强调色渲染。 */
+  shi?: number;
 }
 
-const { lines, size = "md", class: className = "" } = Astro.props;
+const { lines, size = "md", class: className = "", shi } = Astro.props;
 
 // 解析成布尔值数组 (true: 阳, false: 阴)
 // 爻值：6=老阴, 7=少阳, 8=少阴, 9=老阳；二进制：1=阳, 0=阴
 const YANG_VALUES = new Set([1, 7, 9]);
 const boolLines = lines.map((val) => YANG_VALUES.has(val));
 
-// 自上而下展示，所以上爻在前 [5, 4, 3, 2, 1, 0]
-const displayLines = [...boolLines].reverse();
+// 自上而下展示，所以上爻在前 [5, 4, 3, 2, 1, 0]。
+// 保留爻位以标记世爻，不直接把布尔数组反转。
+const displayLines = boolLines
+  .map((isYang, idx) => ({ isYang, position: idx + 1 }))
+  .reverse();
 ---
 
 <div class={`hexagram-figure hexagram-figure--${size} ${className}`} aria-hidden="true">
   {
-    displayLines.map((isYang) => (
-      <div class={`figure-line ${isYang ? "is-yang" : "is-yin"}`}>
+    displayLines.map(({ isYang, position }) => (
+      <div
+        class={`figure-line ${isYang ? "is-yang" : "is-yin"} ${shi === position ? "is-shi" : ""}`}
+      >
         {isYang ? (
           <span class="seg" />
         ) : (
@@ -78,5 +85,13 @@ const displayLines = [...boolLines].reverse();
   .figure-line.is-yin .gap {
     width: 20%;
     height: 100%;
+  }
+
+  /* 世爻：仅以强调色 + 满不透明度区分，不叠加任何光晕 / 描边。
+     爻线仅高 12%、行距很窄，任何投影都会溢出到邻爻并把阴爻中缝框成矩形，
+     产生「奇怪的阴影」。与原型 prototypes/gua-index.html 的 .h-line-shi 策略一致。 */
+  .figure-line.is-shi .seg {
+    background: var(--theme-accent, var(--sa-accent));
+    box-shadow: none;
   }
 </style>

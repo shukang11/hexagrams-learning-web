@@ -1,8 +1,10 @@
 import { describe, it, expect } from "bun:test";
+import { pairRelationOf } from "@hlw/core";
 import {
   TRIGRAM_PALACES,
   PALACE_INFOS,
   WENWANG_PAIRS,
+  PAIR_NOTES,
   XIAO_XI_GUA,
   GUAXUGE_CHUNKS
 } from "./gua-index-data";
@@ -35,6 +37,21 @@ describe("六十四卦多维索引数据", () => {
       seen.add(pair.secondId);
     });
     expect(seen.size).toBe(64);
+  });
+
+  it("文王卦序 32 对偶的关系均可由 core 判定，且旁注只落在有效对号上", () => {
+    const relations = WENWANG_PAIRS.map((pair) => {
+      const relation = pairRelationOf(pair.firstId, pair.secondId);
+      expect(relation).not.toBeNull();
+      return relation;
+    });
+    // 覆/变两种关系都必须真实出现，避免判定退化为单一分支
+    expect(new Set(relations)).toEqual(new Set(["覆", "变"]));
+
+    for (const pairIdx of Object.keys(PAIR_NOTES).map(Number)) {
+      expect(pairIdx).toBeGreaterThanOrEqual(1);
+      expect(pairIdx).toBeLessThanOrEqual(32);
+    }
   });
 
   it("十二辟卦包含 12 候卦，且覆盖乾坤坎离震艮巽兑", () => {

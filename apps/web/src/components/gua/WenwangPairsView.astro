@@ -1,12 +1,32 @@
 ---
 // apps/web/src/components/gua/WenwangPairsView.astro
+import { PAIR_RELATION_META, pairRelationOf } from "@hlw/core";
 import type { HexagramEnriched, PairItem } from "../../lib/gua-index-data";
+import { PAIR_NOTES } from "../../lib/gua-index-data";
 import HexagramFigure from "../HexagramFigure.astro";
 
 interface Props {
   pairs: PairItem[];
   dataMap: Map<number, HexagramEnriched>;
   bitsMap: Map<number, number[]>;
+}
+
+const DEFAULT_BITS = [1, 1, 1, 1, 1, 1];
+
+/** 组装卡片 tooltip：覆/变释义 + 本对机械描述 + 可选人文旁注。 */
+function pairTooltip(
+  g1: HexagramEnriched,
+  g2: HexagramEnriched,
+  relation: "覆" | "变" | null,
+  pairIdx: number
+): string {
+  const parts: string[] = [];
+  if (relation) parts.push(PAIR_RELATION_META[relation].hint);
+  const verb = relation === "变" ? "六爻全反为" : "上下倒转为";
+  parts.push(`本对：${g1.name}${verb}${g2.name}（${g1.fullName}／${g2.fullName}）`);
+  const note = PAIR_NOTES[pairIdx];
+  if (note) parts.push(note);
+  return parts.join(" ");
 }
 
 const { pairs, dataMap, bitsMap } = Astro.props;
@@ -17,8 +37,11 @@ const { pairs, dataMap, bitsMap } = Astro.props;
     pairs.map((pair) => {
       const g1 = dataMap.get(pair.firstId)!;
       const g2 = dataMap.get(pair.secondId)!;
-      const b1 = bitsMap.get(pair.firstId) || [1, 1, 1, 1, 1, 1];
-      const b2 = bitsMap.get(pair.secondId) || [1, 1, 1, 1, 1, 1];
+      const b1 = bitsMap.get(pair.firstId) || DEFAULT_BITS;
+      const b2 = bitsMap.get(pair.secondId) || DEFAULT_BITS;
+      const relation = pairRelationOf(pair.firstId, pair.secondId);
+      const relationMeta = relation ? PAIR_RELATION_META[relation] : null;
+      const tooltip = pairTooltip(g1, g2, relation, pair.pairIdx);
 
       return (
         <div
@@ -32,10 +55,10 @@ const { pairs, dataMap, bitsMap } = Astro.props;
           <div class="pair-header">
             <span class="pair-idx-badge">第 {pair.pairIdx} 对偶</span>
             <span
-              class={`pair-relation-tag ${pair.relation === "覆" ? "rel-fu" : "rel-bian"}`}
-              title={pair.desc}
+              class={`pair-relation-tag ${relation === "覆" ? "rel-fu" : "rel-bian"}`}
+              title={tooltip}
             >
-              {pair.relation === "覆" ? "↺ 覆 (综卦)" : "⇋ 变 (错卦)"}
+              {relation === "覆" ? "↺" : "⇋"} 两卦关系：{relationMeta ? relationMeta.label : "未知"}
             </span>
           </div>
 
@@ -51,14 +74,10 @@ const { pairs, dataMap, bitsMap } = Astro.props;
               </div>
 
               <div class="gua-figure-row">
-                <HexagramFigure
-                  lines={b1.map((v) => (v === 1 ? 7 : 8))}
-                  size="sm"
-                  showLabels={false}
-                />
+                <HexagramFigure lines={b1.map((v) => (v === 1 ? 7 : 8))} size="sm" shi={g1.shi} />
                 <div class="gua-nature-badges">
-                  <span class="nature-pill">上{g1.upperNature}</span>
-                  <span class="nature-pill">下{g1.lowerNature}</span>
+                  <span class="nature-pill">上{g1.upper}（{g1.upperNature}）</span>
+                  <span class="nature-pill">下{g1.lower}（{g1.lowerNature}）</span>
                 </div>
               </div>
 
@@ -94,14 +113,10 @@ const { pairs, dataMap, bitsMap } = Astro.props;
               </div>
 
               <div class="gua-figure-row">
-                <HexagramFigure
-                  lines={b2.map((v) => (v === 1 ? 7 : 8))}
-                  size="sm"
-                  showLabels={false}
-                />
+                <HexagramFigure lines={b2.map((v) => (v === 1 ? 7 : 8))} size="sm" shi={g2.shi} />
                 <div class="gua-nature-badges">
-                  <span class="nature-pill">上{g2.upperNature}</span>
-                  <span class="nature-pill">下{g2.lowerNature}</span>
+                  <span class="nature-pill">上{g2.upper}（{g2.upperNature}）</span>
+                  <span class="nature-pill">下{g2.lower}（{g2.lowerNature}）</span>
                 </div>
               </div>
 
@@ -176,18 +191,19 @@ const { pairs, dataMap, bitsMap } = Astro.props;
     border-radius: 9999px;
     font-size: 0.7rem;
     font-weight: 500;
-  }
-
-  .rel-fu {
     background: var(--theme-accent-soft);
     color: var(--theme-accent);
-    border: 1px solid var(--sa-accent-border, color-mix(in srgb, var(--sa-accent) 45%, transparent));
+    white-space: nowrap; /* 关系标签连成一句，避免括号被折行拆散 */
+    cursor: help; /* 悬停可读 title 中的覆/变释义与本对描述 */
+  }
+
+  /* 覆 / 变 共用强调色，仅以 ↺ / ⇋ 字形与边框样式区分，不引入第二套强调色。 */
+  .rel-fu {
+    border: 1px solid var(--theme-accent-border);
   }
 
   .rel-bian {
-    background: rgba(168, 85, 247, 0.12);
-    color: #c084fc;
-    border: 1px solid rgba(168, 85, 247, 0.3);
+    border: 1px dashed var(--theme-accent-border);
   }
 
   .pair-body-columns {

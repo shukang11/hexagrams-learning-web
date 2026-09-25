@@ -173,6 +173,12 @@ const searchSeedJson = JSON.stringify(searchSeed);
       </button>
     </nav>
 
+    {/* 世爻图例：世爻高亮默认常驻，不随「进阶象数」开关显隐 */}
+    <p class="figure-legend">
+      <span class="legend-swatch" aria-hidden="true"></span>
+      卦画像中<span class="legend-em">强调色爻</span>为<b>世爻</b>（本卦主体，爻位由京房八宫宫次唯一确定）
+    </p>
+
     {/* 第二行专属二级控制条 */}
     <div class="lens-sub-controls-bar">
       {/* 文王序二级控制 */}
@@ -533,6 +539,29 @@ const searchSeedJson = JSON.stringify(searchSeed);
     font-size: 0.9rem;
     color: var(--theme-text-muted);
     margin: 0;
+  }
+
+  /* 世爻图例：色块与 HexagramFigure 的 .figure-line.is-shi 同源，均取 --theme-accent */
+  .figure-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 0.78rem;
+    color: var(--theme-text-faint);
+  }
+
+  .legend-swatch {
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--theme-accent);
+    flex-shrink: 0;
+  }
+
+  .figure-legend .legend-em {
+    color: var(--theme-accent);
+    font-weight: 600;
   }
 
   .control-console-box {
