@@ -14,7 +14,7 @@
     html[data-theme="light"] {
       --theme-bg: var(--sa-bg, #f5f1e7);
       --theme-surface: var(--sa-surface, #fffdf9);
-      --theme-surface-raised: #ffffff;
+      --theme-surface-raised: var(--sa-surface-elevated);
       --theme-surface-subtle: var(--sa-bg-soft, #ece5d7);
       --theme-line: var(--sa-line, #ded7c8);
       --theme-line-focus: var(--sa-accent, #8c3f21);
@@ -269,15 +269,20 @@
       cursor: not-allowed;
     }
     .bagua-stage-notice {
-      margin-top: 14px;
-      padding: 8px 16px;
+      margin: var(--sa-space-3) 0 var(--sa-space-4);
+      padding: var(--sa-space-2) var(--sa-space-4);
       background: var(--theme-surface-raised);
       border: 1px dashed var(--theme-accent);
-      border-radius: 6px;
+      border-radius: var(--sa-radius-sm);
       font-size: 0.82rem;
       color: var(--theme-accent);
-      display: none;
-      animation: fadeIn 0.3s ease;
+      /* 槽位常驻（一行 + 上下内距）：出现/消隐都不挤压下方主按钮（DESIGN §8.1 状态增量高度守恒） */
+      min-height: calc(1.6em + var(--sa-space-4));
+      visibility: hidden;
+    }
+    .bagua-stage-notice.is-visible {
+      visibility: visible;
+      animation: fadeIn var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .coin-theory-tip {
       font-size: 0.75rem;
@@ -350,29 +355,48 @@
     .yao-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      opacity: 0.25;
-      transition: opacity 0.3s, transform 0.3s;
-    }
-    .yao-item.revealed {
-      opacity: 1;
-      transform: translateX(0);
+      gap: var(--sa-space-3);
+      padding: 0 var(--sa-space-1);
+      border-radius: var(--sa-radius-sm);
+      /* 未掷出的爻位不整行降透明：以虚线槽 + 次要文字色区分，确保位名与「待掷/未至」可读（DESIGN §1.2 / §6） */
+      transition: background-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .yao-item.current-focus {
-      opacity: 0.75;
-      border-left: 2px solid var(--theme-accent);
-      padding-left: 4px;
+      background: var(--theme-accent-soft);
     }
+    /* 左侧位名统一为定宽标签：所有行同一几何，当前爻以实心强调片标出（形状 + 颜色双通道，几何不变以免栈高跳动） */
     .yao-pos-name {
+      flex: 0 0 auto;
+      width: 44px;
+      padding: var(--sa-space-1) 0;
+      border-radius: var(--sa-radius-sm);
       font-size: 0.8rem;
-      width: 36px;
+      line-height: 1;
+      text-align: center;
       color: var(--theme-text-muted);
+      transition: background-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .yao-item.revealed .yao-pos-name {
+      color: var(--theme-text);
+      font-weight: 600;
+    }
+    .yao-item.current-focus .yao-pos-name {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+      font-weight: 700;
     }
     .yao-draw-line {
       flex-grow: 1;
       height: 10px;
       display: flex;
       align-items: center;
+    }
+    .yao-draw-line.slot-empty {
+      border-bottom: 1px dashed var(--theme-line);
+    }
+    .yao-item.current-focus .yao-draw-line.slot-empty {
+      border-bottom-color: var(--theme-accent);
     }
     .line-yang {
       width: 100%;
@@ -400,10 +424,19 @@
       box-shadow: 0 0 10px var(--theme-active-soft);
     }
     .change-badge {
-      font-size: 0.7rem;
+      flex: 0 0 auto;
+      width: 44px;
+      font-size: 0.72rem;
       color: var(--theme-active);
       font-weight: bold;
-      width: 36px;
+    }
+    .change-badge.is-pending {
+      color: var(--theme-text-muted);
+      font-weight: 400;
+    }
+    .yao-item.current-focus .change-badge.is-pending {
+      color: var(--theme-accent);
+      font-weight: 600;
     }
 
     /* 手工排爻模式 */
@@ -526,7 +559,7 @@
 
     .manual-yao-btn.yin.active {
       border-color: var(--theme-text-muted);
-      background: rgba(138, 146, 166, 0.15);
+      background: var(--theme-accent-soft);
     }
     .manual-yao-btn.yin.active .yao-icon { color: var(--theme-text); }
     .manual-yao-btn.yin.active .yao-name { color: var(--theme-text); }
@@ -1397,7 +1430,7 @@
             : (isMoving ? 'line-yin line-changing-yin' : 'line-yin');
           const lineInner = isYang ? '' : '<span></span><span></span>';
           const movingBadge = isMoving 
-            ? `<span class="change-badge" style="color:var(--theme-active); font-weight:bold;">● 变</span>` 
+            ? '<span class="change-badge">● 变</span>' 
             : '<span class="change-badge"></span>';
 
           html += `
@@ -1411,8 +1444,8 @@
           html += `
             <div class="yao-item ${isCurrent ? 'current-focus' : ''}">
               <span class="yao-pos-name">${POS_SHORT_NAMES[idx]}</span>
-              <div class="yao-draw-line" style="border-bottom: 1px dashed var(--theme-line);"></div>
-              <span class="change-badge" style="color:var(--theme-text-muted);">${isCurrent ? '待掷' : '未至'}</span>
+              <div class="yao-draw-line slot-empty"></div>
+              <span class="change-badge is-pending">${isCurrent ? '待掷' : '未至'}</span>
             </div>
           `;
         }
@@ -1433,16 +1466,17 @@
       const btnUndo = document.getElementById('btnUndoYao');
       if (btnUndo) btnUndo.disabled = (coinLines.length === 0 || isThrowing);
 
-      // 阶段性三爻（下卦成形）提示
+      // 阶段性三爻（下卦成形）提示：只切换可见性，槽位常驻，主按钮位置不跳动
       const baguaNotice = document.getElementById('baguaStageNotice');
       if (baguaNotice) {
         if (coinLines.length >= 3) {
           const lowerBits = coinLines.slice(0, 3).map(v => (v === 7 || v === 9) ? '1' : '0').join('');
           const trigram = trigramTable[lowerBits] || { name: '卦', nature: '象', symbol: '☯' };
-          baguaNotice.style.display = 'block';
+          baguaNotice.classList.add('is-visible');
           baguaNotice.innerHTML = `✨ <strong>下卦已定：${trigram.symbol}【${trigram.name}为${trigram.nature}】</strong> · 内卦奠定，继续推演外卦与变易`;
         } else {
-          baguaNotice.style.display = 'none';
+          baguaNotice.classList.remove('is-visible');
+          baguaNotice.innerHTML = '';
         }
       }
 

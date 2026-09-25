@@ -251,7 +251,7 @@
       width: 48px; height: 48px; border-radius: 50%;
       display: inline-grid; place-items: center;
       background: radial-gradient(circle at 35% 30%, var(--sa-accent-soft), var(--sa-accent));
-      color: #fff; font-family: var(--sa-font-serif); font-weight: 700; font-size: 1.35rem;
+      color: var(--sa-on-accent); font-family: var(--sa-font-serif); font-weight: 700; font-size: 1.35rem;
       border: 1px solid rgba(255, 255, 255, 0.2);
       box-shadow: 0 4px 16px rgba(140, 63, 33, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
       position: relative;
@@ -259,7 +259,7 @@
     html[data-theme="dark"] .sw-seal,
     html[data-theme="zen-dark"] .sw-seal {
       background: radial-gradient(circle at 35% 30%, #f7d668, #d4af37);
-      color: #121316;
+      color: var(--sa-on-accent);
       border-color: rgba(247, 214, 104, 0.6);
       box-shadow: 0 0 20px rgba(212, 175, 55, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
@@ -440,12 +440,12 @@
     .sa-quiz-option.is-correct .sa-quiz-key {
       border-color: var(--sa-ok);
       background: var(--sa-ok);
-      color: #fff;
+      color: var(--sa-on-accent);
     }
     .sa-quiz-option.is-wrong .sa-quiz-key {
       border-color: var(--sa-danger);
       background: var(--sa-danger);
-      color: #fff;
+      color: var(--sa-on-accent);
     }
     /* 爻位点击标定题 YaoPin
        边界要求：每一行都是独立可点的“卡”，与板底、与相邻行都留出明确界线。 */
@@ -920,12 +920,12 @@
     }
     .sw-mode-btn.is-active {
       background: var(--sa-accent);
-      color: #fff;
+      color: var(--sa-on-accent);
       font-weight: 600;
     }
     html[data-theme="dark"] .sw-mode-btn.is-active,
     html[data-theme="zen-dark"] .sw-mode-btn.is-active {
-      color: #0b0c10;
+      color: var(--sa-on-accent);
     }
   </style>
 </head>

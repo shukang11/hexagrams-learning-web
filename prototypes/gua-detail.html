@@ -14,7 +14,7 @@
     html[data-theme="light"] {
       --theme-bg: var(--sa-bg, #f5f1e7);
       --theme-surface: var(--sa-surface, #fffdf9);
-      --theme-surface-raised: #ffffff;
+      --theme-surface-raised: var(--sa-surface-elevated);
       --theme-surface-subtle: var(--sa-bg-soft, #ece5d7);
       --theme-line: var(--sa-line, #ded7c8);
       --theme-line-focus: var(--sa-accent, #8c3f21);
@@ -669,7 +669,9 @@
     .sandbox-yao-btn {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      /* DESIGN.md §8.1 爻线行：爻线与左右文案之间必须留出标准组内间距。
+         取 12px（--sa-space-3），与 .sa-yaopin-row / .sa-assembler-slot 的爻线行一致。 */
+      gap: var(--sa-space-3);
       background: var(--theme-surface-subtle);
       border: 1px solid var(--theme-line);
       border-radius: var(--sa-radius-sm);
@@ -688,20 +690,45 @@
       background: var(--theme-active-soft);
     }
     .sandbox-yao-tag {
+      flex: 0 0 auto;
       font-size: 0.75rem;
       font-weight: 700;
       width: 44px;
       color: var(--theme-text-muted);
+      /* §8.1：爻线行内文本强制单行且 line-height:1，避免状态文案把行高撑变 */
+      white-space: nowrap;
+      line-height: 1;
     }
+    /* 爻线可视化：阳 = 一条长实线，阴 = 两条短断线（与 components.html .sa-hf 同一画法）
+       用 currentColor 填充，使 JS 切换 accent / active 语义色时无需重建样式。 */
     .sandbox-yao-visual {
-      font-family: var(--sa-font-mono);
-      font-size: 1.2rem;
-      letter-spacing: 2px;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      min-width: 104px;
+      height: 12px;
       color: var(--theme-accent);
     }
+    .sandbox-yao-visual .sb-seg {
+      flex: 1 1 0;
+      height: 8px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+    .sandbox-yao-visual .sb-gap {
+      flex: 0 0 16px;
+      height: 8px;
+    }
     .sandbox-yao-toggle-tip {
+      /* §8.1 伴随标记槽位分配：文案独立成槽（最小 8em、右对齐、不折行），
+         使六行的爻线起止垂线严格对齐，不因“阳/阴/已动 ➔ 阳”字数不同而抖动。 */
+      flex: 0 0 auto;
+      min-width: 8em;
       font-size: 0.72rem;
       color: var(--theme-text-muted);
+      text-align: right;
+      white-space: nowrap;
+      line-height: 1;
     }
     .sandbox-target-preview {
       background: var(--theme-surface-subtle);
@@ -790,11 +817,11 @@
       color: var(--theme-text-muted);
     }
     .shiyi-tag.good {
-      border-color: rgba(0, 255, 163, 0.4);
+      border-color: var(--theme-accent-border, var(--sa-border-subtle));
       color: var(--theme-accent);
     }
     .shiyi-tag.bad {
-      border-color: rgba(255, 158, 0, 0.4);
+      border-color: var(--theme-active);
       color: var(--theme-active);
     }
     .line-symbol-mark {
@@ -858,7 +885,7 @@
     }
     .backlink-list-item:hover {
       border-color: var(--theme-accent);
-      background: rgba(0, 255, 163, 0.03);
+      background: var(--theme-accent-soft);
       transform: translateX(4px);
     }
     .backlink-item-main {
@@ -877,8 +904,8 @@
       font-size: 0.72rem;
       padding: 1px 7px;
       border-radius: 4px;
-      background: rgba(0, 255, 163, 0.1);
-      border: 1px solid rgba(0, 255, 163, 0.3);
+      background: var(--theme-accent-soft);
+      border: 1px solid var(--theme-accent-border, var(--sa-border-subtle));
       color: var(--theme-accent);
       white-space: nowrap;
     }
@@ -929,15 +956,11 @@
       top: 65px; /* 吸附在 proto-navbar 下方 */
       scroll-margin-top: 75px; /* 当 scrollIntoView 时避开顶部 65px 导航栏 */
       z-index: 90;
-      background: rgba(10, 15, 13, 0.85);
+      background: var(--theme-surface-subtle);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-radius: var(--sa-radius-md) var(--sa-radius-md) 0 0;
-      transition: all 0.2s ease;
-    }
-    /* 配合亮色主题背景色 */
-    [data-theme="light"] .view-tab-deck {
-      background: rgba(244, 247, 245, 0.85);
+      transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease);
     }
     .view-tab-item {
       background: transparent;
@@ -948,7 +971,9 @@
       cursor: pointer;
       padding: 8px 16px;
       border-radius: var(--sa-radius-md);
-      transition: all 0.2s;
+      transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  background var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
       white-space: nowrap;
     }
     .view-tab-item:hover {
@@ -958,8 +983,8 @@
     .view-tab-item.active {
       color: var(--theme-accent);
       background: var(--theme-accent-soft);
-      border-color: rgba(0, 255, 163, 0.3);
-      box-shadow: 0 2px 8px rgba(0, 255, 163, 0.1);
+      border-color: var(--theme-accent);
+      box-shadow: var(--sa-shadow-sm);
     }
     .view-content-pane {
       display: none;
@@ -983,7 +1008,7 @@
       transition: border-color 0.2s;
     }
     .data-field-item:hover {
-      border-color: rgba(0, 255, 163, 0.3);
+      border-color: var(--theme-accent);
     }
     .data-field-title {
       font-size: 1.05rem;
@@ -1288,32 +1313,32 @@
           <div class="sandbox-interactive-yao-list" id="sandbox-yao-container">
             <button class="sandbox-yao-btn" data-pos="6" onclick="toggleSandboxYao(6)">
               <span class="sandbox-yao-tag">上九</span>
-              <span class="sandbox-yao-visual" id="sb-vis-6">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-visual" id="sb-vis-6" data-val="yang"><i class="sb-seg"></i></span>
               <span class="sandbox-yao-toggle-tip" id="sb-tip-6">阳 (点击变阴)</span>
             </button>
             <button class="sandbox-yao-btn is-changed" data-pos="5" onclick="toggleSandboxYao(5)">
               <span class="sandbox-yao-tag" style="color:var(--theme-active);">六五 ★</span>
-              <span class="sandbox-yao-visual" id="sb-vis-5" style="color:var(--theme-active);">⚊⚊ ⚊⚊</span>
+              <span class="sandbox-yao-visual" id="sb-vis-5" data-val="yin" style="color:var(--theme-active);"><i class="sb-seg"></i><i class="sb-gap"></i><i class="sb-seg"></i></span>
               <span class="sandbox-yao-toggle-tip" id="sb-tip-5" style="color:var(--theme-active);">已动 ➔ 阳</span>
             </button>
             <button class="sandbox-yao-btn" data-pos="4" onclick="toggleSandboxYao(4)">
               <span class="sandbox-yao-tag">九四</span>
-              <span class="sandbox-yao-visual" id="sb-vis-4">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-visual" id="sb-vis-4" data-val="yang"><i class="sb-seg"></i></span>
               <span class="sandbox-yao-toggle-tip" id="sb-tip-4">阳 (点击变阴)</span>
             </button>
             <button class="sandbox-yao-btn" data-pos="3" onclick="toggleSandboxYao(3)">
               <span class="sandbox-yao-tag">九三</span>
-              <span class="sandbox-yao-visual" id="sb-vis-3">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-visual" id="sb-vis-3" data-val="yang"><i class="sb-seg"></i></span>
               <span class="sandbox-yao-toggle-tip" id="sb-tip-3">阳 (点击变阴)</span>
             </button>
             <button class="sandbox-yao-btn" data-pos="2" onclick="toggleSandboxYao(2)">
               <span class="sandbox-yao-tag">九二</span>
-              <span class="sandbox-yao-visual" id="sb-vis-2">⚊⚊⚊⚊⚊</span>
+              <span class="sandbox-yao-visual" id="sb-vis-2" data-val="yang"><i class="sb-seg"></i></span>
               <span class="sandbox-yao-toggle-tip" id="sb-tip-2">阳 (点击变阴)</span>
             </button>
             <button class="sandbox-yao-btn" data-pos="1" onclick="toggleSandboxYao(1)">
               <span class="sandbox-yao-tag">初六</span>
-              <span class="sandbox-yao-visual" id="sb-vis-1">⚊⚊ ⚊⚊</span>
+              <span class="sandbox-yao-visual" id="sb-vis-1" data-val="yin"><i class="sb-seg"></i><i class="sb-gap"></i><i class="sb-seg"></i></span>
               <span class="sandbox-yao-toggle-tip" id="sb-tip-1">阴 (点击变阳)</span>
             </button>
           </div>
@@ -1718,6 +1743,12 @@
       '100010': { id: 3, name: '水雷屯 (错卦)', symbol: '䷂', desc: '云雷方屯，草创初启，万物萌生，屯而未发。' },
     };
 
+    // 爻线画法：阳 = 一条长实线；阴 = 两条短断线（与 components.html .sa-hf__seg 规范一致）
+    const YAO_MARKUP = {
+      1: '<i class="sb-seg"></i>',
+      0: '<i class="sb-seg"></i><i class="sb-gap"></i><i class="sb-seg"></i>'
+    };
+
     function toggleSandboxYao(pos) {
       const idx = pos - 1;
       currentChanged[idx] = !currentChanged[idx];
@@ -1747,13 +1778,15 @@
         if (currentChanged[i]) {
           btn.classList.add('is-changed');
           vis.style.color = 'var(--theme-active)';
-          vis.innerText = val === 1 ? '⚊⚊⚊⚊⚊' : '⚊⚊ ⚊⚊';
+          vis.innerHTML = YAO_MARKUP[val];
+          vis.setAttribute('data-val', val === 1 ? 'yang' : 'yin');
           tip.style.color = 'var(--theme-active)';
           tip.innerText = `动爻 ➔ 变${val === 1 ? '阳' : '阴'}`;
         } else {
           btn.classList.remove('is-changed');
           vis.style.color = 'var(--theme-accent)';
-          vis.innerText = baseLines[i] === 1 ? '⚊⚊⚊⚊⚊' : '⚊⚊ ⚊⚊';
+          vis.innerHTML = YAO_MARKUP[baseLines[i]];
+          vis.setAttribute('data-val', baseLines[i] === 1 ? 'yang' : 'yin');
           tip.style.color = 'var(--theme-text-muted)';
           tip.innerText = baseLines[i] === 1 ? '阳 (点击变阴)' : '阴 (点击变阳)';
         }

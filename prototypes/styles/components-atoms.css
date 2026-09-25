@@ -97,15 +97,15 @@
 }
 
 .sa-btn--secondary:hover:not(:disabled) {
-  background: #ffffff;
-  border-color: #bda47f;
+  background: var(--sa-surface-elevated);
+  border-color: var(--sa-line);
   color: var(--sa-accent);
   box-shadow: 0 3px 8px rgba(78, 59, 42, 0.08);
 }
 
 .sa-btn--secondary:active:not(:disabled) {
-  background: rgba(247, 243, 236, 0.9);
-  border-color: #aa906d;
+  background: var(--sa-bg-soft);
+  border-color: var(--sa-accent);
 }
 
 /* 朴素/幽灵按钮：虚线或透明底，轻量交互 */
@@ -200,7 +200,7 @@
   padding: 0.65rem var(--sa-space-3);
   border: 1px solid var(--sa-line);
   border-radius: var(--sa-radius-md);
-  background: #fff;
+  background: var(--sa-surface);
   color: var(--sa-text);
   font-family: var(--sa-font-sans);
   font-size: var(--sa-text-copy);
@@ -227,8 +227,8 @@
 .sa-field input:disabled,
 .sa-field select:disabled,
 .sa-field textarea:disabled {
-  background: rgba(247, 243, 236, 0.6);
-  border-color: rgba(216, 200, 173, 0.6);
+  background: var(--sa-bg-soft);
+  border-color: var(--sa-line);
   color: var(--sa-muted);
   cursor: not-allowed;
 }
@@ -237,7 +237,7 @@
 .sa-field--error select,
 .sa-field--error textarea {
   border-color: var(--sa-danger);
-  background: #fffafa;
+  background: color-mix(in srgb, var(--sa-danger) 6%, var(--sa-surface));
 }
 
 .sa-field--error input:focus,
@@ -291,7 +291,7 @@
   border-radius: var(--sa-radius-md);
   min-height: var(--sa-tap-target);
   padding: 0.62rem 0.72rem;
-  background: #fffcf5;
+  background: var(--sa-surface);
   color: var(--sa-text);
   text-decoration: none;
   transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
@@ -299,8 +299,8 @@
 }
 
 .sa-history:hover {
-  border-color: #b58f68;
-  background: #fff8e8;
+  border-color: var(--sa-accent);
+  background: var(--sa-bg-soft);
 }
 
 /* ==========================================================================
@@ -390,21 +390,21 @@
 }
 
 .sa-alert--ok {
-  border-color: rgba(47, 111, 79, 0.4);
-  background: rgba(47, 111, 79, 0.08);
-  color: #1a4a32;
+  border-color: color-mix(in srgb, var(--sa-ok) 40%, transparent);
+  background: color-mix(in srgb, var(--sa-ok) 8%, var(--sa-surface));
+  color: var(--sa-ok);
 }
 
 .sa-alert--warn {
-  border-color: rgba(184, 115, 51, 0.42);
-  background: rgba(184, 115, 51, 0.08);
-  color: #703d12;
+  border-color: color-mix(in srgb, var(--sa-warn) 42%, transparent);
+  background: color-mix(in srgb, var(--sa-warn) 8%, var(--sa-surface));
+  color: var(--sa-warn);
 }
 
 .sa-alert--danger {
-  border-color: rgba(160, 48, 48, 0.4);
-  background: rgba(160, 48, 48, 0.08);
-  color: #781c1c;
+  border-color: color-mix(in srgb, var(--sa-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--sa-danger) 8%, var(--sa-surface));
+  color: var(--sa-danger);
 }
 
 /* 骨架屏：静态反馈已经足够清晰，避免无意义的持续动画。 */
@@ -500,7 +500,7 @@
   padding: var(--sa-space-2) var(--sa-space-1);
   border-radius: var(--sa-radius-md);
   border: 1px solid var(--sa-line);
-  background: #fff;
+  background: var(--sa-surface);
   font-size: var(--sa-text-meta);
   color: var(--sa-muted);
 }
@@ -508,7 +508,7 @@
 .sa-stepper__step.is-done {
   border-color: var(--sa-ok);
   color: var(--sa-ok);
-  background: rgba(47, 111, 79, 0.06);
+  background: color-mix(in srgb, var(--sa-ok) 6%, var(--sa-surface));
 }
 
 .sa-stepper__step.is-active {
@@ -637,7 +637,7 @@ html[data-theme="zen-dark"] .sa-yao-row.is-active .sa-yao-line--yin::after {
   font-family: var(--sa-font-serif);
   font-size: 0.8rem;
   font-weight: 600;
-  color: #fffaf0;
+  color: var(--sa-on-accent);
   background: var(--sa-accent);
   border-radius: 3px;
   letter-spacing: 0.1em;
@@ -646,7 +646,7 @@ html[data-theme="zen-dark"] .sa-yao-row.is-active .sa-yao-line--yin::after {
 
 html[data-theme="dark"] .sa-scripture-seal,
 html[data-theme="zen-dark"] .sa-scripture-seal {
-  color: #121316;
+  color: var(--sa-on-accent);
   background: var(--sa-accent);
   box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
 }

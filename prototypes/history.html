@@ -14,7 +14,7 @@
     html[data-theme="light"] {
       --theme-bg: var(--sa-bg, #f5f1e7);
       --theme-surface: var(--sa-surface, #fffdf9);
-      --theme-surface-raised: #ffffff;
+      --theme-surface-raised: var(--sa-surface-elevated);
       --theme-surface-subtle: var(--sa-bg-soft, #ece5d7);
       --theme-line: var(--sa-line, #ded7c8);
       --theme-line-focus: var(--sa-accent, #8c3f21);
@@ -23,6 +23,7 @@
       --theme-text-faint: #8a8275;
       --theme-accent: var(--sa-accent, #8c3f21);
       --theme-accent-soft: rgba(140, 63, 33, 0.08);
+      --theme-accent-border: rgba(140, 63, 33, 0.3);
       --theme-accent-glow: 0 0 16px rgba(140, 63, 33, 0.25);
       --theme-active: var(--sa-accent, #8c3f21);
       --theme-active-soft: rgba(140, 63, 33, 0.12);
@@ -44,6 +45,7 @@
       --theme-text-faint: #555b6e;
       --theme-accent: #d4af37;
       --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-accent-border: rgba(212, 175, 55, 0.28);
       --theme-accent-glow: 0 0 16px rgba(212, 175, 55, 0.35);
       --theme-active: #d96b43;
       --theme-active-soft: rgba(217, 107, 67, 0.15);
@@ -209,9 +211,9 @@
       font-weight: 600;
     }
     .status-verified {
-      background: rgba(0, 255, 163, 0.15);
-      color: #00ffa3;
-      border: 1px solid rgba(0, 255, 163, 0.3);
+      background: var(--theme-accent-soft);
+      color: var(--theme-accent);
+      border: 1px solid var(--theme-accent-border, var(--sa-border-subtle));
     }
     .status-tracking {
       background: rgba(212, 175, 55, 0.15);
