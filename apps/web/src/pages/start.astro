@@ -170,7 +170,7 @@ import YaoLine from "../components/YaoLine.astro";
             </div>
           </div>
 
-          <div class="ladder-footer">
+          <div class="ladder-footer sa-btn-group">
             <button type="button" id="btn-coin-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
               六爻已毕 · 查看卦象详解 →
             </button>
@@ -274,7 +274,7 @@ import YaoLine from "../components/YaoLine.astro";
             <!-- Javascript will inject moving line count tag -->
           </div>
 
-          <div class="ladder-footer">
+          <div class="ladder-footer sa-btn-group">
             <button type="button" id="btn-manual-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w">
               确认排爻 · 查看卦象详解 →
             </button>
@@ -335,7 +335,7 @@ import YaoLine from "../components/YaoLine.astro";
 
           <div class="preview-moving-info" id="number-moving-info"></div>
 
-          <div class="ladder-footer">
+          <div class="ladder-footer sa-btn-group">
             <button type="button" id="btn-number-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
               成卦 · 查看卦象详解 →
             </button>
@@ -385,7 +385,7 @@ import YaoLine from "../components/YaoLine.astro";
 
           <div class="preview-moving-info" id="time-moving-info"></div>
 
-          <div class="ladder-footer">
+          <div class="ladder-footer sa-btn-group">
             <button type="button" id="btn-time-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
               成卦 · 查看卦象详解 →
             </button>
@@ -436,10 +436,10 @@ import YaoLine from "../components/YaoLine.astro";
     if (mode === "time") updateTimePreview();
   }
 
-  tabCoin?.addEventListener("click", () => switchTab("coin"));
-  tabManual?.addEventListener("click", () => switchTab("manual"));
-  document.getElementById("tab-number")?.addEventListener("click", () => switchTab("number"));
-  document.getElementById("tab-time")?.addEventListener("click", () => switchTab("time"));
+  // Tab 切换：逐个绑定（元素可能在某些布局下不渲染，故用可选链容忍缺失）
+  for (const mode of ALL_MODES) {
+    tabs[mode].tab?.addEventListener("click", () => switchTab(mode));
+  }
 
   // Question Input Clear
   const questionInput = document.getElementById("cast-question") as HTMLInputElement | null;
@@ -945,7 +945,7 @@ import YaoLine from "../components/YaoLine.astro";
   .start-container {
     max-width: 1040px;
     margin: 0 auto;
-    padding: var(--sa-space-4) 0 var(--sa-space-12);
+    padding: var(--sa-space-4) 0 var(--sa-space-8);
   }
 
   .start-header {
@@ -954,15 +954,15 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .start-title {
-    font-size: var(--sa-text-3xl);
+    font-size: var(--sa-text-display);
     font-weight: 700;
     margin: var(--sa-space-3) 0 var(--sa-space-2);
     letter-spacing: -0.02em;
   }
 
   .start-desc {
-    color: var(--sa-text-secondary);
-    font-size: var(--sa-text-sm);
+    color: var(--sa-muted);
+    font-size: var(--sa-text-label);
     max-width: 600px;
     margin: 0 auto;
     line-height: 1.6;
@@ -983,7 +983,7 @@ import YaoLine from "../components/YaoLine.astro";
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: var(--sa-text-sm);
+    font-size: var(--sa-text-label);
     font-weight: 600;
   }
 
@@ -1000,14 +1000,14 @@ import YaoLine from "../components/YaoLine.astro";
     border: 1px solid var(--sa-line);
     border-radius: var(--sa-radius-md);
     color: var(--sa-text);
-    font-size: var(--sa-text-base);
-    transition: all var(--sa-motion-fast);
+    font-size: var(--sa-text-copy);
+    transition: all var(--sa-motion-duration-fast);
   }
 
   .question-input:focus {
     outline: none;
     border-color: var(--theme-accent);
-    box-shadow: 0 0 0 3px var(--sa-accent-soft));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-accent) 18%, transparent);
   }
 
   .clear-btn {
@@ -1015,7 +1015,7 @@ import YaoLine from "../components/YaoLine.astro";
     right: 12px;
     background: none;
     border: none;
-    color: var(--sa-text-muted);
+    color: var(--sa-muted);
     font-size: 1.25rem;
     cursor: pointer;
     line-height: 1;
@@ -1043,12 +1043,12 @@ import YaoLine from "../components/YaoLine.astro";
     border-radius: var(--sa-radius-lg);
     cursor: pointer;
     text-align: left;
-    transition: all var(--sa-motion-normal);
+    transition: all var(--sa-motion-duration-normal);
   }
 
   .tab-btn.active {
     border-color: var(--theme-accent);
-    background: var(--sa-accent-soft));
+    background: color-mix(in srgb, var(--sa-accent) 10%, transparent);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   }
 
@@ -1063,13 +1063,13 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .tab-text strong {
-    font-size: var(--sa-text-base);
+    font-size: var(--sa-text-copy);
     color: var(--sa-text);
   }
 
   .tab-text small {
-    font-size: var(--sa-text-xs);
-    color: var(--sa-text-muted);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
   }
 
   /* Main Cast Grid */
@@ -1079,7 +1079,7 @@ import YaoLine from "../components/YaoLine.astro";
     gap: var(--sa-space-6);
   }
 
-  @media (max-width: 840px) {
+  @media (max-width: 900px) {
     .cast-tabs-nav {
       grid-template-columns: 1fr 1fr;
     }
@@ -1107,8 +1107,8 @@ import YaoLine from "../components/YaoLine.astro";
     gap: 6px;
   }
   .number-field-label {
-    font-size: var(--sa-text-xs);
-    color: var(--sa-text-muted);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
   }
   .number-input {
     width: 100%;
@@ -1124,7 +1124,7 @@ import YaoLine from "../components/YaoLine.astro";
   .number-input:focus {
     outline: none;
     border-color: var(--theme-accent);
-    box-shadow: 0 0 0 3px var(--sa-accent-soft));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-accent) 18%, transparent);
   }
   @media (max-width: 560px) {
     .number-inputs {
@@ -1144,12 +1144,12 @@ import YaoLine from "../components/YaoLine.astro";
   .stage-step-tag {
     font-weight: 700;
     color: var(--theme-accent);
-    font-size: var(--sa-text-base);
+    font-size: var(--sa-text-copy);
   }
 
   .stage-target-tag {
-    font-size: var(--sa-text-xs);
-    color: var(--sa-text-muted);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
   }
 
   /* Coins Showcase */
@@ -1206,7 +1206,7 @@ import YaoLine from "../components/YaoLine.astro";
   .coin-hole {
     width: 22px;
     height: 22px;
-    background: var(--theme-bg, #0f1115);
+    background: var(--theme-bg);
     border: 2px solid #6b4d13;
     position: absolute;
   }
@@ -1240,21 +1240,46 @@ import YaoLine from "../components/YaoLine.astro";
 
   .roll-summary {
     font-weight: 700;
-    font-size: var(--sa-text-sm);
+    font-size: var(--sa-text-label);
     color: var(--theme-accent);
     margin-bottom: 4px;
   }
 
   .roll-line-desc {
-    font-size: var(--sa-text-xs);
-    color: var(--sa-text-secondary);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
   }
 
   .stage-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sa-space-3);
+    gap: var(--sa-space-4); /* §8.2 标准呼吸间距，杜绝紧贴误触 */
+    align-items: center;
     justify-content: center;
+  }
+
+  /* 起卦面板：显隐由 hidden 属性驱动；显式声明 display 防止被后续规则覆盖后 hidden 失效 */
+  .cast-panel {
+    display: block;
+  }
+
+  .cast-panel[hidden] {
+    display: none;
+  }
+
+  /* 双栏内的卡片：内部纵向排布，使底部操作区能落到卡底对齐 */
+  .coin-stage-card,
+  .manual-matrix-card,
+  .lines-ladder-card,
+  .manual-preview-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 按钮内的图标槽位：与文字同基线，不撑高行盒 */
+  .btn-sparkle {
+    font-size: 1.05em;
+    line-height: 1;
   }
 
   .toss-btn {
@@ -1273,6 +1298,12 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   /* Ladder Slots */
+  /* 卡底操作区：margin-top:auto 把操作钉在卡片底部，跨模式高度一致 */
+  .ladder-footer {
+    margin-top: auto;
+    padding-top: var(--sa-space-4);
+  }
+
   .ladder-header {
     display: flex;
     justify-content: space-between;
@@ -1284,12 +1315,12 @@ import YaoLine from "../components/YaoLine.astro";
 
   .ladder-header h3 {
     margin: 0;
-    font-size: var(--sa-text-base);
+    font-size: var(--sa-text-copy);
   }
 
   .ladder-hint {
-    font-size: var(--sa-text-xs);
-    color: var(--sa-text-muted);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
   }
 
   .ladder-slots {
@@ -1307,12 +1338,12 @@ import YaoLine from "../components/YaoLine.astro";
     border-radius: var(--sa-radius-sm);
     background: var(--theme-bg);
     border: 1px solid transparent;
-    transition: all var(--sa-motion-fast);
+    transition: all var(--sa-motion-duration-fast);
   }
 
   .ladder-row.current {
     border-color: var(--theme-accent);
-    background: var(--sa-accent-soft));
+    background: color-mix(in srgb, var(--sa-accent) 10%, transparent);
   }
 
   .ladder-row.filled {
@@ -1320,10 +1351,10 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .pos-label {
-    font-size: var(--sa-text-xs);
+    font-size: var(--sa-text-meta);
     font-weight: 600;
     width: 32px;
-    color: var(--sa-text-muted);
+    color: var(--sa-muted);
   }
 
   .ladder-row.current .pos-label {
@@ -1338,18 +1369,18 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .slot-empty {
-    font-size: var(--sa-text-xs);
-    color: var(--sa-text-muted);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
   }
 
   .line-math {
     font-size: 0.75rem;
-    color: var(--sa-text-muted);
+    color: var(--sa-muted);
     font-family: var(--sa-font-mono);
   }
 
   .line-status-label {
-    font-size: var(--sa-text-xs);
+    font-size: var(--sa-text-meta);
     font-weight: 600;
   }
 
@@ -1379,7 +1410,7 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   :global(.mini-yao-line.moving .seg) {
-    background: var(--sa-color-vermilion);
+    background: var(--sa-accent);
     box-shadow: 0 0 6px rgba(224, 75, 43, 0.6);
   }
 
@@ -1402,7 +1433,7 @@ import YaoLine from "../components/YaoLine.astro";
     display: flex;
     justify-content: space-between;
     margin-bottom: var(--sa-space-2);
-    font-size: var(--sa-text-xs);
+    font-size: var(--sa-text-meta);
   }
 
   .pos-badge {
@@ -1411,7 +1442,7 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .pos-status-text {
-    color: var(--sa-text-secondary);
+    color: var(--sa-muted);
   }
 
   .manual-options-group {
@@ -1420,7 +1451,7 @@ import YaoLine from "../components/YaoLine.astro";
     gap: var(--sa-space-2);
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .manual-options-group {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -1444,34 +1475,36 @@ import YaoLine from "../components/YaoLine.astro";
     border: 1px solid var(--sa-line);
     background: var(--sa-surface);
     text-align: center;
-    transition: all var(--sa-motion-fast);
+    transition: all var(--sa-motion-duration-fast);
   }
 
   .opt-box strong {
-    font-size: var(--sa-text-xs);
+    font-size: var(--sa-text-meta);
     color: var(--sa-text);
   }
 
   .opt-box small {
     font-size: 0.65rem;
-    color: var(--sa-text-muted);
+    color: var(--sa-muted);
   }
 
   .manual-opt input:checked + .opt-box {
     border-color: var(--theme-accent);
-    background: var(--sa-accent-soft));
+    background: color-mix(in srgb, var(--sa-accent) 10%, transparent);
   }
 
   .manual-opt input:checked + .opt-box.moving-yang,
   .manual-opt input:checked + .opt-box.moving-yin {
-    border-color: var(--sa-color-vermilion);
+    border-color: var(--sa-accent);
     background: rgba(224, 75, 43, 0.1);
   }
 
   .manual-actions {
     display: flex;
-    gap: var(--sa-space-3);
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
+    gap: var(--sa-space-4); /* §8.2 */
   }
 
   /* Preview Card */
@@ -1503,7 +1536,7 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   .diagram-name {
-    font-size: var(--sa-text-sm);
+    font-size: var(--sa-text-label);
     font-weight: 700;
   }
 

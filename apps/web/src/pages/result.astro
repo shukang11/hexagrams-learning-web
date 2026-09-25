@@ -1,735 +1,882 @@
 ---
+/**
+ * /result —— 解卦结果页（docs/architecture.md §3 主链路终端）。
+ *
+ * 本页整节点重建：此前是 prototypes/result.html 的静态演示稿（硬编码「火风鼎/天风姤」、
+ * 两个 .html 原型死链、10 处内联 onclick、4 个不存在的全局函数、8 个不存在的 getElementById 目标），
+ * 六爻排盘与卦辞永不随实际起卦变化。详见
+ * .agents/notes/proposed/2026-09-25-web-style-contract-gap.md。
+ *
+ * 现行契约：
+ *   - 六爻排盘 / 本变卦名 / 卦辞 / 彖辞 / 动爻爻辞 全部来自 core 计算与 /data/hexagrams/{id}.json；
+ *   - 输出格式 text / json / prompt 三档，分别走 buildPromptTemplate / buildJsonTemplate；
+ *   - 无 alert()、无原型链接、无内联事件处理器（统一 addEventListener）；
+ *   - 空态（无有效参数）与错误态（解析失败）各自给出「发生了什么 + 怎么办」。
+ */
 import Layout from "../components/Layout.astro";
-import Card from "../components/Card.astro";
-import Badge from "../components/Badge.astro";
 import Button from "../components/Button.astro";
 ---
 
-<Layout title="起卦结果 · 观象明理 | Hexagrams Learning" description="易经六爻起卦结果推演，支持多维本变卦对照与专业 AI 提示词导出">
+<Layout
+  title="起卦结果 · 观象明理 | Hexagrams Learning"
+  description="易经六爻起卦结果推演：本卦与变卦对照、动爻爻辞、可复制的 AI 策问提示词。"
+>
   <div class="result-page-wrap">
-    <div id="result-status" class="loading-state">
+    <!-- 加载态（DESIGN.md §0 四态） -->
+    <div id="result-status" class="loading-state" role="status">
       <div class="spinner"></div>
-      <p>正在推演卦象，请稍候...</p>
+      <p>正在推演卦象，请稍候…</p>
     </div>
 
-    <div id="result-panel" style="display: none;">
-<!-- 问事概要与工具条 -->
-    <div class="query-summary-banner">
-      <div class="query-left-meta">
-        <span class="query-tag">策问主题 · 事业与团队转型</span>
-        <div class="query-title" id="resultQueryTitle">「换工作去新团队的势能与风险如何？」</div>
-        <div class="query-time">起卦时间：丙午年 辛卯月 癸亥日 · 铜钱三掷正法</div>
-      </div>
-      <div class="action-tools-group">
-        <button class="btn-tool" id="btn-toggle-demo-static" onclick="toggleDemoStaticMode()">🔄 演示：切换为静卦状态</button>
-        <button class="btn-tool" onclick="alert('已生成复现分享URL (规范对齐 core.encodeShare)：\nhttps://yijing.example.com/result?h=50&m=5&src=random&v=1\n\n已成功复制至剪贴板！')">🔗 复制分享链接 (?h=50&m=5&v=1)</button>
-        <button class="btn-tool" onclick="window.print()">🖨️ 导出 PDF</button>
-        <a href="start.html" class="btn-tool">↺ 重新起卦</a>
-      </div>
-    </div>
-
-    <!-- 本卦 vs 变卦 对比排盘 -->
-    <div class="gua-compare-deck">
-      
-      <!-- 本卦：火风鼎 -->
-      <div class="gua-box-card primary">
-        <span class="card-corner-tag">本卦 (当前定态)</span>
-        <h2 class="gua-name-title">火风鼎（第 50 卦）</h2>
-        <div class="nature-desc">上离 ☲ 火 · 下巽 ☴ 风 · 互卦：泽天夬 ䷪</div>
-        
-        <div class="compare-yao-list">
-          <!-- 上九 -->
-          <div class="yao-row">
-            <span class="yao-index">上九</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <!-- 六五 动爻 -->
-          <div class="yao-row moving-active">
-            <span class="yao-index">六五</span>
-            <div class="yao-bar-yin"><span></span><span></span></div>
-            <span class="moving-mark">● 动爻</span>
-          </div>
-          <!-- 九四 -->
-          <div class="yao-row">
-            <span class="yao-index">九四</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <!-- 九三 -->
-          <div class="yao-row">
-            <span class="yao-index">九三</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <!-- 九二 -->
-          <div class="yao-row">
-            <span class="yao-index">九二</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <!-- 初六 -->
-          <div class="yao-row">
-            <span class="yao-index">初六</span>
-            <div class="yao-bar-yin"><span></span><span></span></div>
-            <span class="moving-mark"></span>
-          </div>
+    <!-- 正常态：整块由脚本填充 -->
+    <div id="result-panel" class="result-panel" hidden>
+      <!-- 问事概要 + 工具条 -->
+      <section class="query-summary-banner">
+        <div class="query-left-meta">
+          <span class="query-tag">本次策问</span>
+          <h1 class="query-title" id="result-query-title">观象明理 · 心诚自应</h1>
+          <p class="query-time" id="result-time"></p>
         </div>
-      </div>
-
-      <!-- 变卦箭头 -->
-      <div class="compare-arrow">➔</div>
-
-      <!-- 变卦：天风姤 -->
-      <div class="gua-box-card">
-        <span class="card-corner-tag">变卦 (未来演变)</span>
-        <h2 class="gua-name-title">天风姤（第 44 卦）</h2>
-        <div class="nature-desc">上乾 ☰ 天 · 下巽 ☴ 风 · 天下有风·柔遇刚</div>
-
-        <div class="compare-yao-list">
-          <div class="yao-row">
-            <span class="yao-index">上九</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <!-- 六五阴爻发动，变阳成为九五 -->
-          <div class="yao-row transformed-active">
-            <span class="yao-index">九五</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark" style="color:var(--theme-accent);">变阳</span>
-          </div>
-          <div class="yao-row">
-            <span class="yao-index">九四</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <div class="yao-row">
-            <span class="yao-index">九三</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <div class="yao-row">
-            <span class="yao-index">九二</span>
-            <div class="yao-bar-yang"></div>
-            <span class="moving-mark"></span>
-          </div>
-          <div class="yao-row">
-            <span class="yao-index">初六</span>
-            <div class="yao-bar-yin"><span></span><span></span></div>
-            <span class="moving-mark"></span>
-          </div>
+        <div class="sa-btn-group tools">
+          <Button id="btn-copy-link" variant="secondary" size="sm">复制复现链接</Button>
+          <Button id="btn-recast" variant="secondary" size="sm" href="/start">重新起卦</Button>
         </div>
+      </section>
+
+      <!-- 本卦 vs 变卦 对照排盘 -->
+      <section class="gua-compare-deck" aria-label="本卦与变卦对照">
+        <div class="gua-box-card primary">
+          <span class="card-corner-tag">本卦 · 当前定态</span>
+          <h2 class="gua-name-title" id="primary-name">—</h2>
+          <p class="gua-nature-desc" id="primary-nature"></p>
+          <div class="compare-yao-list" id="primary-yao-list"></div>
+          <dl class="gua-text-block">
+            <dt>卦辞</dt>
+            <dd id="primary-guaci"></dd>
+            <dt>大象</dt>
+            <dd id="primary-xiang"></dd>
+          </dl>
+        </div>
+
+        <div class="compare-arrow" aria-hidden="true">➔</div>
+
+        <div class="gua-box-card secondary">
+          <span class="card-corner-tag">变卦 · 未来演变</span>
+          <h2 class="gua-name-title" id="changed-name">—</h2>
+          <p class="gua-nature-desc" id="changed-nature"></p>
+          <div class="compare-yao-list" id="changed-yao-list"></div>
+          <dl class="gua-text-block">
+            <dt>卦辞</dt>
+            <dd id="changed-guaci"></dd>
+            <dt>大象</dt>
+            <dd id="changed-xiang"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 断卦重心：动爻数量由真实数据计算，规则表按需展开 -->
+      <section class="rule-bar">
+        <p class="rule-bar__text" id="rule-summary"></p>
+        <button type="button" class="rule-bar__toggle" id="btn-toggle-rule" aria-expanded="false" aria-controls="rule-table">
+          查看 0–6 动爻判定表
+        </button>
+      </section>
+      <div class="rule-table" id="rule-table" hidden>
+        <ul>
+          <li><strong>0 动爻</strong>：以本卦卦辞断。</li>
+          <li><strong>1 动爻</strong>：以本卦该动爻爻辞为主断。</li>
+          <li><strong>2 动爻</strong>：以本卦两动爻爻辞断，以上位者为主。</li>
+          <li><strong>3 动爻</strong>：以本卦卦辞为主、变卦卦辞为辅。</li>
+          <li><strong>4 动爻</strong>：以变卦两不变爻爻辞断，以下位者为主。</li>
+          <li><strong>5 动爻</strong>：以变卦不变之爻爻辞断。</li>
+          <li><strong>6 动爻</strong>：乾坤用九/用六，其余卦以变卦卦辞断。</li>
+        </ul>
+        <p class="rule-table__note">判定依据：朱熹《易学启蒙》变占法。</p>
       </div>
 
-    </div>
+      <!-- 动爻爻辞 -->
+      <section class="yaoci-section" aria-labelledby="yaoci-section-title">
+        <h2 class="section-title" id="yaoci-section-title">动爻爻辞</h2>
+        <div id="moving-yaoci-container" class="yaoci-list"></div>
+      </section>
 
-    <!-- 朱熹《易学启蒙》断卦权重规则条（规范对齐） -->
-    <div style="background:var(--theme-surface-subtle); border:1px solid var(--theme-line); border-radius:var(--theme-card-radius); padding:12px 18px; margin-bottom:var(--sa-space-xl); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-      <div style="font-size:0.85rem; color:var(--theme-text-muted);">
-        ⚖️ <strong>断卦重心依据（朱熹《易学启蒙》七则法）</strong>：当前测得 <strong>1 个动爻</strong>（六五动）。
-        <span style="color:var(--theme-accent);">规则判定：以本卦变爻之爻辞为主断。</span>
-      </div>
-      <button style="font-size:0.75rem; background:transparent; border:1px solid var(--theme-line); color:var(--theme-text-muted); border-radius:4px; padding:4px 8px; cursor:pointer;" onclick="alert('朱熹断卦七则：\n• 0动爻：本卦卦辞\n• 1动爻：本卦动爻辞\n• 2动爻：本卦两动爻辞(上位为主)\n• 3动爻：本卦卦辞为主，之卦卦辞为辅\n• 4动爻：之卦两静爻辞(下位为主)\n• 5动爻：之卦一静爻辞\n• 6动爻：乾坤用九用六，余卦之卦卦辞')">
-        查看0-6动爻完整判定表 ➔
-      </button>
-    </div>
+      <!-- AI 提示词导出站 -->
+      <section class="ai-prompt-station" aria-labelledby="prompt-station-title">
+        <header class="prompt-station-header">
+          <h2 class="prompt-station-title" id="prompt-station-title">导出与 AI 策问提示词</h2>
+          <div class="format-picker" role="group" aria-label="导出格式">
+            <label><input type="radio" name="export-fmt" value="prompt" checked /> 策问提示词</label>
+            <label><input type="radio" name="export-fmt" value="text" /> 卦辞摘要</label>
+            <label><input type="radio" name="export-fmt" value="json" /> JSON（core 规范）</label>
+          </div>
+        </header>
+        <pre class="prompt-box" id="ai-prompt-preview" tabindex="0"></pre>
+        <div class="sa-btn-group prompt-actions">
+          <Button id="btn-copy-ai" variant="primary" size="sm">复制当前格式</Button>
+          <Button id="btn-download" variant="secondary" size="sm">下载为文件</Button>
+        </div>
+      </section>
 
-    <!-- 三断现代决策看板 -->
-    <div class="decision-board">
-      
-      <!-- 维度一：势能定性 -->
-      <div class="decision-card">
-        <div class="decision-card-header">
-          <span class="decision-card-icon">🌊</span>
-          <h3 class="decision-card-title">一、当下势能定性</h3>
+      <!-- 深入单卦（读者路径 A） -->
+      <section class="knowledge-path-link-bar">
+        <div>
+          <h2 id="knowledge-path-title">深入研习本卦</h2>
+          <p id="knowledge-path-desc"></p>
         </div>
-        <div class="decision-card-body">
-          <p><strong>【鼎卦·元吉亨】</strong> 新旧动能转换期。你当前正处于告别旧框架、重塑自我核心价值的“烹饪成熟”阶段。</p>
-          <p>新团队具有高度兼容性与包容度，整体事业大盘处于上升周期，并非被动逃避，而是主动寻求能量场升维。</p>
-        </div>
-        <div class="decision-highlight">
-          🎯 <strong>态势判断</strong>：顺应大势，利于破局，具备长期积累价值。
-        </div>
-      </div>
-
-      <!-- 维度二：核心变数与转机 -->
-      <div class="decision-card" style="border-color: var(--theme-active);">
-        <div class="decision-card-header">
-          <span class="decision-card-icon" style="color:var(--theme-active);">⚡</span>
-          <h3 class="decision-card-title" style="color:var(--theme-active);">二、关键变数 (六五动爻)</h3>
-        </div>
-        <div class="decision-card-body">
-          <p><strong>【爻辞：鼎黄耳金铉，利贞】</strong></p>
-          <p>六五处君位，柔得中道。黄耳为中虚之德，金铉为坚实之任。变卦为“火天大有”，预示全面收获。</p>
-          <p><strong>核心痛点与考验</strong>：新团队中切忌锋芒过露，需保持谦逊虚怀（黄耳），依托团队原有中坚力量（金铉）共同成事。</p>
-        </div>
-        <div class="decision-highlight" style="border-left-color: var(--theme-active);">
-          ⚠️ <strong>破局枢机</strong>：虚心纳谏，结盟核心搭档，忌独断专行。
-        </div>
-      </div>
-
-      <!-- 维度三：行动指南与禁忌 -->
-      <div class="decision-card">
-        <div class="decision-card-header">
-          <span class="decision-card-icon">🧭</span>
-          <h3 class="decision-card-title">三、君子行动准则</h3>
-        </div>
-        <div class="decision-card-body">
-          <p><strong>「君子以正位凝命」</strong></p>
-          <ul>
-            <li><strong>宜</strong>：明确在新团队中的正确定位与职责边界；凝结心神，立足长远目标。</li>
-            <li><strong>忌</strong>：急功近利争取短期政绩；插手非本职权力的敏感地带。</li>
-          </ul>
-        </div>
-        <div class="decision-highlight">
-          🛡️ <strong>心法</strong>：定准位置，先扎下根，柔顺居中待良机（变天风姤，防不期而遇的隐患）。
-        </div>
-      </div>
-
-    </div>
-
-    <!-- AI 结构化 Prompt 注入与多格式导出工作站 (对齐 @hlw/core template.ts & ResultActionBar) -->
-    <div class="ai-prompt-station">
-      <div class="prompt-station-header">
-        <div class="prompt-title-group">
-          <span style="font-size:1.2rem;">🤖</span>
-          <strong>导出与 AI 策问提示词 (多格式)</strong>
-          <span class="prompt-badge">对齐 @hlw/core 契约</span>
-        </div>
-        
-        <!-- 格式选择器 -->
-        <div style="display:flex; align-items:center; gap:10px; font-size:0.8rem; background:var(--theme-surface-subtle); padding:4px 10px; border-radius:6px; border:1px solid var(--theme-line); flex-wrap:wrap;">
-          <span style="color:var(--theme-text-muted);">导出格式：</span>
-          <label style="cursor:pointer;"><input type="radio" name="export-fmt" value="prompt" checked onchange="switchFormat('prompt')"> AI 深度推演 Prompt</label>
-          <label style="cursor:pointer;"><input type="radio" name="export-fmt" value="json" onchange="switchFormat('json')"> JSON (core规范)</label>
-          <label style="cursor:pointer;"><input type="radio" name="export-fmt" value="text" onchange="switchFormat('text')"> 纯文本摘要</label>
-          <span style="color:var(--theme-line);">|</span>
-          <span style="color:var(--theme-text-muted);">Prompt 视角：</span>
-          <select id="promptRoleSelect" onchange="updatePromptRole(this.value)" style="background:var(--theme-surface); color:var(--theme-text); border:1px solid var(--theme-line); border-radius:4px; font-size:0.75rem; padding:2px 6px;">
-            <option value="business">💼 职场战略顾问</option>
-            <option value="life">🧘 个人修养/心理</option>
-            <option value="game">⚔️ 博弈与危机拆解</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="prompt-box" id="promptText" style="white-space:pre-wrap; font-family:var(--sa-font-mono); font-size:0.85rem; line-height:1.6;">你是一位深谙中国传统易经哲学（兼通象数与义理）与现代商业、职场认知决策模型的战略顾问。
-用户当前策问事项：「换工作去新团队的势能与风险如何？」
-推演排盘数据如下：
-- 本卦：第50卦【火风鼎】（上离下巽，燃木化食，正位凝命）
-- 动爻：六五爻发动（爻辞：鼎黄耳金铉，利贞）
-- 变卦：第44卦【天风姤】（上乾下巽，天下有风·柔遇刚）
-
-请从以下三个维度为我展开深入且务实的战略推演：
-1. 【环境场域与势能诊断】：结合鼎卦特征，剖析我进入新团队可能面临的人际动力场与利益格局。
-2. 【六五爻的核心博弈策略】：如何在"中虚柔顺（黄耳）"与"刚健原则（金铉）"之间取得平衡？第一季度应防范什么暗礁？
-3. 【具体落地行动清单】：列出入职前 30 天与 90 天的核心动作与禁忌清单。</div>
-
-      <div class="prompt-actions">
-        <button class="btn-copy-prompt" onclick="copyCurrentFormat()">📋 复制所选格式内容</button>
-        <button class="btn-tool" onclick="alert('已启动内置 AI 对话面板！')">✦ 在本站内直接呼叫 AI 解析</button>
-      </div>
-    </div>
-
-    <!-- 深入单卦溯源推荐条 (实现读者路径A打通) -->
-    <div class="knowledge-path-link-bar">
-      <div class="path-link-text">
-        <h4>📖 读者路径 A · 深入研习本卦知识源流</h4>
-        <p>
-          从本次起卦结果，顺流探究【火风鼎】的卦德、卦变、五行生克，以及它在【错卦】【综卦】【互卦】网络中的时空坐标。
-        </p>
-      </div>
-      <a href="gua-detail.html" class="btn-goto-detail">
-        进入【火风鼎】单卦详解 ➔
-      </a>
-    </div>
+        <Button id="btn-goto-detail" variant="secondary" href="/gua">进入单卦详解</Button>
+      </section>
     </div>
   </div>
+
+  <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
 </Layout>
 
 <style>
-/* 主题变量真源已收敛至 apps/web/src/styles/tokens.css（对齐 DESIGN.md §1.3 双主题唯一性）。
-   页内不再重复定义 --theme-* 变量块，避免与 tokens.css 双源漂移。 */
+  .result-page-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--sa-space-5) 0 var(--sa-space-8);
+  }
 
-    body {
-      background-color: var(--theme-bg);
-      color: var(--theme-text);
-      font-family: var(--sa-font-serif);
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      line-height: 1.6;
-    }
+  /* 正常态容器（显隐由脚本切 hidden 属性控制） */
+  .result-panel[hidden] {
+    display: none;
+  }
 
-    /* 顶部导航 */
-    .proto-navbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--sa-space-md) var(--sa-space-xl);
-      background: var(--theme-surface);
-      border-bottom: 1px solid var(--theme-line);
-      backdrop-filter: blur(12px);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+  /* 加载态 */
+  .loading-state {
+    text-align: center;
+    padding: var(--sa-space-8) var(--sa-space-4);
+    color: var(--sa-muted);
+  }
+  .loading-state .spinner {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto var(--sa-space-5);
+    border: 3px solid var(--sa-border-subtle);
+    border-top-color: var(--sa-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
     }
-    .proto-brand {
-      display: flex;
-      align-items: center;
-      gap: var(--sa-space-sm);
-      text-decoration: none;
-      color: var(--theme-text);
-    }
-    .proto-brand .logo-seal {
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--theme-accent);
-      border-radius: var(--sa-radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--theme-accent);
-      font-weight: bold;
-    }
-    .proto-brand .brand-title {
-      font-size: var(--sa-font-lg);
-      font-weight: 700;
-    }
-    .proto-nav-links {
-      display: flex;
-      align-items: center;
-      gap: var(--sa-space-md);
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-    .proto-nav-links a {
-      text-decoration: none;
-      color: var(--theme-text-muted);
-      font-size: var(--sa-font-sm);
-      padding: 6px 12px;
-      border-radius: var(--sa-radius-md);
-    }
-    .proto-nav-links a:hover,
-    .proto-nav-links a.active {
-      color: var(--theme-accent);
-      background: var(--theme-accent-soft);
-    }
+  }
 
-    .theme-toggle-group {
-      display: inline-flex;
-      background: var(--theme-surface-subtle);
-      padding: 3px;
-      border-radius: var(--sa-radius-full);
-      border: 1px solid var(--theme-line);
-    }
-    .theme-toggle-btn {
-      border: none;
-      background: transparent;
-      color: var(--theme-text-muted);
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      border-radius: var(--sa-radius-full);
-      cursor: pointer;
-    }
-    .theme-toggle-btn.active {
-      background: var(--theme-accent);
-      color: var(--theme-btn-text);
-      font-weight: 600;
-    }
+  /* 空态 / 错误态面板（脚本注入） */
+  .result-notice {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    text-align: center;
+  }
+  .result-notice p {
+    margin: 0 0 var(--sa-space-5);
+    color: var(--sa-text);
+    font-size: var(--sa-text-copy);
+  }
+  .result-notice--error p {
+    color: var(--sa-danger);
+  }
 
-    .proto-status-banner {
-      background: var(--theme-surface-subtle);
-      border-bottom: 1px dashed var(--theme-line);
-      padding: 6px var(--sa-space-xl);
-      font-size: 0.8rem;
-      color: var(--theme-text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+  /* 问事横幅 */
+  .query-summary-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-4);
+    padding: var(--sa-space-5) var(--sa-space-6);
+    margin-bottom: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+  }
+  .query-left-meta {
+    min-width: 0;
+  }
+  .query-tag {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-accent);
+    font-weight: 700;
+    letter-spacing: var(--sa-tracking-loose);
+  }
+  .query-title {
+    margin: var(--sa-space-1) 0 0;
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    font-weight: 700;
+    color: var(--sa-text);
+    overflow-wrap: anywhere;
+  }
+  .query-time {
+    margin: var(--sa-space-1) 0 0;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+  }
+  .tools {
+    flex-shrink: 0;
+  }
 
-    /* 容器 */
-    .result-container {
-      max-width: 1040px;
-      margin: var(--sa-space-xl) auto;
-      padding: 0 var(--sa-space-md);
-      width: 100%;
-      box-sizing: border-box;
-    }
+  /* 本变卦对照 */
+  .gua-compare-deck {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--sa-space-5);
+    align-items: start;
+    margin-bottom: var(--sa-space-6);
+  }
+  .compare-arrow {
+    align-self: center;
+    font-size: 1.5rem;
+    color: var(--sa-accent);
+  }
 
-    /* 所问何事横幅 */
-    .query-summary-banner {
-      background: var(--theme-surface);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-lg) var(--sa-space-xl);
-      margin-bottom: var(--sa-space-xl);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .query-left-meta {
-      display: flex;
-      flex-direction: column;
-    }
-    .query-tag {
-      font-size: 0.75rem;
-      color: var(--theme-accent);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      font-weight: bold;
-    }
-    .query-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-    .query-time {
-      font-size: 0.8rem;
-      color: var(--theme-text-muted);
-      margin-top: 2px;
-    }
+  .gua-box-card {
+    position: relative;
+    padding: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    box-shadow: var(--sa-shadow-card);
+    min-width: 0;
+  }
+  .gua-box-card.primary {
+    border-color: var(--sa-accent);
+  }
+  .card-corner-tag {
+    display: inline-block;
+    margin-bottom: var(--sa-space-3);
+    padding: 2px var(--sa-space-2);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-sm);
+  }
+  .gua-name-title {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--sa-text);
+  }
+  .gua-nature-desc {
+    margin: var(--sa-space-2) 0 var(--sa-space-5);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+  }
 
-    .action-tools-group {
-      display: flex;
-      gap: 10px;
-    }
-    .btn-tool {
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      border: 1px solid var(--theme-line);
-      border-radius: var(--sa-radius-md);
-      background: var(--theme-surface-raised);
-      color: var(--theme-text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-    .btn-tool:hover {
-      border-color: var(--theme-accent);
-      color: var(--theme-accent);
-    }
+  /* 六爻排盘：爻位名 + 卦形 + 动爻标记，三列对齐不折行（DESIGN.md §8.1） */
+  .compare-yao-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+    margin-bottom: var(--sa-space-5);
+  }
+  .yao-strip-item {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr 2.5rem;
+    align-items: center;
+    gap: var(--sa-space-3);
+  }
+  .yao-pos-tag {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .yao-graphic {
+    height: var(--sa-yao-height);
+    border-radius: var(--sa-yao-radius);
+    background: var(--sa-text);
+  }
+  .yao-graphic.is-broken {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sa-yao-split);
+    background: transparent;
+  }
+  .yao-graphic.is-broken span {
+    background: var(--sa-text);
+    border-radius: var(--sa-yao-radius);
+  }
+  .yao-strip-item.is-moving .yao-graphic,
+  .yao-strip-item.is-moving .yao-graphic.is-broken span {
+    background: var(--sa-accent);
+  }
+  .yao-motion-tag {
+    font-size: var(--sa-text-meta);
+    font-weight: 700;
+    color: var(--sa-accent);
+    white-space: nowrap;
+    line-height: 1;
+  }
 
-    /* 本卦 vs 变卦 并列排盘卡 */
+  /* 卦辞 / 大象 */
+  .gua-text-block {
+    margin: 0;
+    padding-top: var(--sa-space-4);
+    border-top: 1px solid var(--sa-line);
+  }
+  .gua-text-block dt {
+    margin-bottom: var(--sa-space-1);
+    font-size: var(--sa-text-meta);
+    font-weight: 700;
+    color: var(--sa-muted);
+  }
+  .gua-text-block dd {
+    margin: 0 0 var(--sa-space-4);
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-copy);
+    line-height: 1.7;
+    color: var(--sa-text);
+    overflow-wrap: anywhere;
+  }
+  .gua-text-block dd:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 断卦规则条 */
+  .rule-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-4) var(--sa-space-5);
+    margin-bottom: var(--sa-space-4);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+  }
+  .rule-bar__text {
+    margin: 0;
+    font-size: var(--sa-text-label);
+    color: var(--sa-muted);
+  }
+  .rule-bar__text strong {
+    color: var(--sa-text);
+  }
+  .rule-bar__toggle {
+    min-height: var(--sa-tap-target);
+    padding: var(--sa-space-2) var(--sa-space-4);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+    background: transparent;
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-sm);
+    cursor: pointer;
+  }
+  .rule-bar__toggle:hover {
+    color: var(--sa-accent);
+    border-color: var(--sa-accent);
+  }
+  .rule-table {
+    padding: var(--sa-space-4) var(--sa-space-5);
+    margin-bottom: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+  }
+  .rule-table ul {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: var(--sa-text-label);
+    line-height: 1.8;
+    color: var(--sa-muted);
+  }
+  .rule-table__note {
+    margin: var(--sa-space-3) 0 0;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-faint);
+  }
+
+  /* 动爻爻辞 */
+  .yaoci-section {
+    margin-bottom: var(--sa-space-6);
+  }
+  .yaoci-list {
+    display: grid;
+    gap: var(--sa-space-4);
+  }
+  .yaoci-card {
+    padding: var(--sa-space-5);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-left: 3px solid var(--sa-accent);
+    border-radius: var(--sa-radius-md);
+  }
+  .yaoci-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-3);
+  }
+  .yaoci-tag {
+    font-size: var(--sa-text-meta);
+    font-weight: 700;
+    color: var(--sa-accent);
+    white-space: nowrap;
+  }
+  .yaoci-text {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-copy);
+    line-height: 1.7;
+    color: var(--sa-text);
+    overflow-wrap: anywhere;
+  }
+  .yaoci-empty {
+    padding: var(--sa-space-5);
+    text-align: center;
+    font-size: var(--sa-text-label);
+    color: var(--sa-muted);
+    background: var(--sa-surface-subtle);
+    border: 1px dashed var(--sa-line);
+    border-radius: var(--sa-radius-md);
+  }
+
+  /* AI 提示词导出站 */
+  .ai-prompt-station {
+    padding: var(--sa-space-6);
+    margin-bottom: var(--sa-space-6);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+  }
+  .prompt-station-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-4);
+  }
+  .prompt-station-title {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    font-weight: 700;
+    color: var(--sa-text);
+  }
+  .format-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-4);
+  }
+  .format-picker label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sa-space-1);
+    min-height: var(--sa-tap-target);
+    font-size: var(--sa-text-label);
+    color: var(--sa-text);
+    cursor: pointer;
+  }
+  .prompt-box {
+    margin: 0;
+    padding: var(--sa-space-4);
+    max-height: 240px;
+    overflow: auto;
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-meta);
+    line-height: 1.6;
+    color: var(--sa-text);
+    background: var(--sa-bg);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prompt-actions {
+    margin-top: var(--sa-space-4);
+  }
+
+  /* 深入单卦 */
+  .knowledge-path-link-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-5);
+    padding: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-accent);
+    border-radius: var(--sa-radius-lg);
+  }
+  .knowledge-path-link-bar h2 {
+    margin: 0 0 var(--sa-space-2);
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    color: var(--sa-accent);
+  }
+  .knowledge-path-link-bar p {
+    margin: 0;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+  }
+
+  /* 提示条（对齐 /history 的 toast 交互） */
+  .toast-msg {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 200;
+    padding: var(--sa-space-3) var(--sa-space-5);
+    font-size: var(--sa-text-label);
+    color: var(--theme-btn-text);
+    background: var(--sa-accent);
+    border-radius: var(--sa-radius-md);
+    opacity: 0;
+    transform: translateX(-50%) translateY(100px);
+    transition: transform 200ms var(--sa-ease-spring-soft, ease-out), opacity 200ms ease-out;
+    pointer-events: none;
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 平板：对照结构转纵排（§9.1 641–900 收窄） */
+  @media (max-width: 900px) {
     .gua-compare-deck {
-      display: grid;
-      grid-template-columns: 1fr 60px 1fr;
-      gap: var(--sa-space-md);
-      margin-bottom: var(--sa-space-2xl);
-      align-items: center;
+      grid-template-columns: 1fr;
     }
-    @media (max-width: 768px) {
-      .gua-compare-deck {
-        grid-template-columns: 1fr;
-      }
-      .compare-arrow {
-        text-align: center;
-        transform: rotate(90deg);
-      }
-    }
-
-    .gua-box-card {
-      background: var(--theme-surface);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-xl);
-      position: relative;
-    }
-    .gua-box-card.primary {
-      border-color: var(--theme-accent);
-    }
-    .card-corner-tag {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      font-size: 0.75rem;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: var(--theme-surface-raised);
-      color: var(--theme-text-muted);
-      border: 1px solid var(--theme-line);
-    }
-    .gua-name-title {
-      font-size: 1.6rem;
-      font-weight: 800;
-      margin: 0 0 6px;
-      color: var(--theme-text);
-    }
-    .gua-nature-desc {
-      font-size: 0.85rem;
-      color: var(--theme-text-muted);
-      margin-bottom: var(--sa-space-lg);
-    }
-
-    /* 爻线展示（自下而上排列） */
-    .compare-yao-list {
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 10px;
-    }
-    .yao-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 14px;
-    }
-    .yao-index {
-      font-size: 0.75rem;
-      width: 28px;
-      color: var(--theme-text-muted);
-    }
-    .yao-bar-yang {
-      flex: 1;
-      height: 6px;
-      background: var(--theme-accent);
-      border-radius: 2px;
-    }
-    .yao-bar-yin {
-      flex: 1;
-      display: flex;
-      gap: 8px;
-      height: 6px;
-    }
-    .yao-bar-yin span {
-      flex: 1;
-      background: var(--theme-accent);
-      border-radius: 2px;
-    }
-    .yao-row.moving-active .yao-bar-yin span {
-      background: var(--theme-active);
-      box-shadow: 0 0 8px var(--theme-active-soft);
-    }
-    .yao-row.transformed-active .yao-bar-yang {
-      background: var(--theme-active);
-    }
-    .moving-mark {
-      font-size: 0.75rem;
-      color: var(--theme-active);
-      font-weight: bold;
-      width: 44px;
-    }
-
     .compare-arrow {
-      text-align: center;
-      font-size: 1.8rem;
-      color: var(--theme-accent);
+      justify-self: center;
+      transform: rotate(90deg);
     }
+  }
 
-    /* 三断决策看板（核心功能） */
-    .decision-board {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: var(--sa-space-lg);
-      margin-bottom: var(--sa-space-2xl);
-    }
-    @media (max-width: 860px) {
-      .decision-board {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .decision-card {
-      background: var(--theme-surface);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-lg);
-      display: flex;
-      flex-direction: column;
-    }
-    .decision-card-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: var(--sa-space-md);
-      border-bottom: 1px solid var(--theme-line);
-      padding-bottom: 10px;
-    }
-    .decision-card-icon {
-      font-size: 1.2rem;
-    }
-    .decision-card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0;
-    }
-    .decision-card-body {
-      font-size: 0.9rem;
-      color: var(--theme-text);
-      line-height: 1.6;
-      flex-grow: 1;
-    }
-    .decision-highlight {
-      background: var(--theme-surface-subtle);
-      border-left: 3px solid var(--theme-accent);
-      padding: 8px 12px;
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: var(--theme-text-muted);
-    }
-
-    /* AI 结构化 Prompt 注入区 */
-    .ai-prompt-station {
-      background: var(--theme-surface-subtle);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-xl);
-      margin-bottom: var(--sa-space-2xl);
-    }
-    .prompt-station-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--sa-space-md);
-    }
-    .prompt-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .prompt-badge {
-      font-size: 0.75rem;
-      background: var(--theme-accent-soft);
-      color: var(--theme-accent);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 600;
-    }
-    .prompt-box {
-      background: var(--theme-bg);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--sa-radius-md);
-      padding: 14px;
-      font-family: var(--sa-font-mono);
-      font-size: 0.85rem;
-      color: var(--theme-text-muted);
-      white-space: pre-wrap;
-      max-height: 180px;
-      overflow-y: auto;
-      line-height: 1.5;
-    }
-    .prompt-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 14px;
-    }
-    .btn-copy-prompt {
-      padding: 10px 24px;
-      background: var(--theme-btn-gradient);
-      color: var(--theme-btn-text);
-      font-weight: 700;
-      border: none;
-      border-radius: var(--sa-radius-md);
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    /* 深入单卦溯源推荐条 (实现路径A打通) */
+  /* 移动：工具条与导出操作撑满（§9.2） */
+  @media (max-width: 640px) {
+    .query-summary-banner,
+    .ai-prompt-station,
     .knowledge-path-link-bar {
-      background: var(--theme-surface);
-      border: 1px solid var(--theme-accent);
-      border-radius: var(--theme-card-radius);
-      padding: var(--sa-space-xl);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--sa-space-lg);
-      flex-wrap: wrap;
+      padding: var(--sa-space-4);
     }
-    .path-link-text h4 {
-      margin: 0 0 6px;
-      font-size: 1.1rem;
-      color: var(--theme-accent);
+    .gua-box-card {
+      padding: var(--sa-space-4);
     }
-    .path-link-text p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--theme-text-muted);
+    .tools,
+    .prompt-actions {
+      width: 100%;
     }
-    .btn-goto-detail {
-      padding: 12px 24px;
-      background: var(--theme-surface-raised);
-      border: 1px solid var(--theme-accent);
-      color: var(--theme-accent);
-      text-decoration: none;
-      border-radius: var(--sa-radius-md);
-      font-weight: 600;
-      font-size: 0.9rem;
-      white-space: nowrap;
+    .tools > *,
+    .prompt-actions > * {
+      flex: 1;
     }
-    .btn-goto-detail:hover {
-      background: var(--theme-accent);
-      color: var(--theme-btn-text);
+    .result-page-wrap {
+      padding-left: var(--sa-space-3);
+      padding-right: var(--sa-space-3);
     }
-
-.result-page-wrap {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 1rem 0 3rem;
-}
-
-.loading-state {
-  text-align: center;
-  padding: 5rem 1rem;
-  color: var(--sa-text-secondary);
-}
-
-.loading-state .spinner {
-  width: 40px;
-  height: 40px;
-  margin: 0 auto 1.5rem;
-  border: 3px solid var(--sa-border-subtle);
-  border-top-color: var(--theme-accent);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+  }
 </style>
 
-
 <script>
-  import { 
-    buildPromptTemplate, 
-    buildJsonTemplate, 
-    linesToBits, 
-    linesToTrigrams, 
-    sharePayloadToCastingResult 
+  import {
+    buildPromptTemplate,
+    buildJsonTemplate,
+    sharePayloadToCastingResult,
+    type CastingResult,
+    type HexagramDetail,
+    type SharePayload,
   } from "@hlw/core";
-  import { fetchHexagramDetail } from "../lib/hexagram-detail";
+  import { fetchHexagramDetail, extractDaxiang } from "../lib/hexagram-detail";
   import { copyText } from "../lib/copy";
-  import { buildResultHref, getQuestionFromSearch, parseShareFromLocation } from "../lib/url";
+  import { getQuestionFromSearch, parseShareFromLocation } from "../lib/url";
   import { saveHistory } from "../lib/storage";
-  import { getHexagramUnicode } from "../lib/hexagram-relations";
 
-  let currentResult: any = null;
-  let primaryDetail: any = null;
-  let changedDetail: any = null;
-  let currentFormat: "text" | "json" = "text";
-  let activeRole: string = "general";
+  type OutputFormat = "prompt" | "text" | "json";
+
+  const LINE_POSITION_NAMES = ["初", "二", "三", "四", "五", "上"] as const;
+
+  let currentResult: CastingResult | null = null;
+  let primaryDetail: HexagramDetail | null = null;
+  let changedDetail: HexagramDetail | null = null;
+  let currentFormat: OutputFormat = "prompt";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+  function showToast(text: string) {
+    const toastEl = $("toast");
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.classList.add("show");
+    setTimeout(() => toastEl.classList.remove("show"), 2500);
+  }
+
+  /** 爻的显示名：初九 / 六二 / 上六 …（DESIGN.md §4.4 术语表） */
+  function lineLabel(value: number, position: number): string {
+    const isYang = value === 7 || value === 9;
+    const name = LINE_POSITION_NAMES[position - 1];
+    if (position === 1) return isYang ? "初九" : "初六";
+    if (position === 6) return isYang ? "上九" : "上六";
+    return isYang ? `九${name}` : `六${name}`;
+  }
+
+  /** 渲染一列六爻：自上而下（上爻在前），动爻以 accent 强调 + 文字标记（§6 不只靠颜色）。 */
+  function renderYaoList(container: HTMLElement | null, lines: number[], changing: readonly number[]) {
+    if (!container) return;
+    container.innerHTML = "";
+    for (let i = 5; i >= 0; i--) {
+      const value = lines[i]!;
+      const position = i + 1;
+      const isYang = value === 7 || value === 9;
+      const isMoving = changing.includes(position);
+
+      const row = document.createElement("div");
+      row.className = `yao-strip-item${isMoving ? " is-moving" : ""}`;
+
+      const tag = document.createElement("span");
+      tag.className = "yao-pos-tag";
+      tag.textContent = lineLabel(value, position);
+
+      const graphic = document.createElement("div");
+      graphic.className = `yao-graphic${isYang ? "" : " is-broken"}`;
+      if (isYang) {
+        graphic.append(document.createElement("span"));
+      } else {
+        graphic.append(document.createElement("span"), document.createElement("span"));
+      }
+
+      const motion = document.createElement("span");
+      motion.className = "yao-motion-tag";
+      motion.textContent = isMoving ? "动爻" : "";
+
+      row.append(tag, graphic, motion);
+      container.append(row);
+    }
+  }
+
+  /** 变卦爻值：老阳(9)→少阳(7)，老阴(6)→少阴(8)，即动爻翻转。 */
+  function changedLinesOf(lines: number[]): number[] {
+    return lines.map((v) => (v === 6 ? 7 : v === 9 ? 8 : v));
+  }
+
+  function renderYaoCi(result: CastingResult, detail: HexagramDetail | null) {
+    const container = $("moving-yaoci-container");
+    if (!container) return;
+    container.innerHTML = "";
+
+    if (result.changingLines.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "yaoci-empty";
+      empty.textContent = "六爻皆静，无动爻。以本卦卦辞与大象断之。";
+      container.append(empty);
+      return;
+    }
+
+    for (const position of result.changingLines) {
+      const idx = position - 1;
+      const value = result.lines[idx]!;
+      const isYang = value === 9;
+
+      const card = document.createElement("article");
+      card.className = "yaoci-card";
+
+      const header = document.createElement("div");
+      header.className = "yaoci-header";
+      const tag = document.createElement("span");
+      tag.className = "yaoci-tag";
+      tag.textContent = `${lineLabel(value, position)} · ${isYang ? "老阳变阴" : "老阴变阳"}`;
+      header.append(tag);
+
+      const text = document.createElement("p");
+      text.className = "yaoci-text";
+      text.textContent = detail?.yaoci?.[idx] ?? "该爻爻辞暂缺，请查阅原典。";
+
+      card.append(header, text);
+      container.append(card);
+    }
+  }
+
+  function renderRuleSummary(result: CastingResult) {
+    const summaryEl = $("rule-summary");
+    if (!summaryEl) return;
+    const count = result.changingLines.length;
+    const labels = result.changingLines.map((p) => lineLabel(result.lines[p - 1]!, p));
+    const rules: Record<number, string> = {
+      0: "以本卦卦辞断。",
+      1: "以本卦该动爻爻辞为主断。",
+      2: "以本卦两动爻爻辞断，以上位者为主。",
+      3: "以本卦卦辞为主、变卦卦辞为辅。",
+      4: "以变卦两不变爻爻辞断，以下位者为主。",
+      5: "以变卦不变之爻爻辞断。",
+      6: "乾坤用九/用六，其余卦以变卦卦辞断。",
+    };
+    const moving = count ? `（${labels.join("、")}）` : "";
+    summaryEl.innerHTML = "";
+    const strong = document.createElement("strong");
+    strong.textContent = `当前 ${count} 个动爻${moving}`;
+    summaryEl.append("断卦重心：", strong, ` 规则判定：${rules[count]}`);
+  }
+
+  function currentOutputText(): string {
+    if (!currentResult || !primaryDetail) return "";
+    if (currentFormat === "json") {
+      return buildJsonTemplate(currentResult, primaryDetail, changedDetail ?? undefined);
+    }
+    if (currentFormat === "text") {
+      const lines = [
+        `本卦：${primaryDetail.name}（第${primaryDetail.id}卦）`,
+        `动爻：${currentResult.changingLines.length ? currentResult.changingLines.map((p) => lineLabel(currentResult.lines[p - 1]!, p)).join("、") : "无"}`,
+        `变卦：${changedDetail ? `${changedDetail.name}（第${changedDetail.id}卦）` : "无变卦"}`,
+        "",
+        `卦辞：${primaryDetail.guaci}`,
+        `大象：${extractDaxiang(primaryDetail.xiang) || "—"}`,
+      ];
+      return lines.join("\n");
+    }
+    return buildPromptTemplate(currentResult, primaryDetail);
+  }
+
+  function updatePromptPreview() {
+    const previewEl = $("ai-prompt-preview");
+    if (!previewEl) return;
+    previewEl.textContent = currentOutputText();
+  }
+
+  function fillCard(prefix: "primary" | "changed", detail: HexagramDetail | null) {
+    const nameEl = $(`${prefix}-name`);
+    const natureEl = $(`${prefix}-nature`);
+    const guaciEl = $(`${prefix}-guaci`);
+    const xiangEl = $(`${prefix}-xiang`);
+
+    if (!detail) {
+      if (nameEl) nameEl.textContent = "无变卦";
+      if (natureEl) natureEl.textContent = "六爻皆静，纯依本卦彖象占之。";
+      if (guaciEl) guaciEl.textContent = "—";
+      if (xiangEl) xiangEl.textContent = "—";
+      return;
+    }
+    if (nameEl) nameEl.textContent = `${detail.name}（第 ${detail.id} 卦）`;
+    if (natureEl) natureEl.textContent = `上${detail.upperTrigram} 下${detail.lowerTrigram}`;
+    if (guaciEl) guaciEl.textContent = detail.guaci || "—";
+    if (xiangEl) xiangEl.textContent = extractDaxiang(detail.xiang) || "—";
+  }
+
+  function renderView(result: CastingResult, pDet: HexagramDetail | null, cDet: HexagramDetail | null, question?: string) {
+    const titleEl = $("result-query-title");
+    if (titleEl) titleEl.textContent = question ? `问事：${question}` : "观象明理 · 心诚自应";
+
+    const timeEl = $("result-time");
+    if (timeEl) {
+      const dateStr = new Date().toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const sourceText =
+        result.source === "random" ? "随机起卦" : result.source === "manual" ? "手动录入" : result.source === "number" ? "数字起卦" : "时间起卦";
+      timeEl.textContent = `推演于 ${dateStr} · ${sourceText}`;
+    }
+
+    fillCard("primary", pDet);
+    // 无动爻时 changesHexagramId === primaryHexagramId，变卦区按静卦语义展示。
+    const hasChanged = result.changingLines.length > 0;
+    fillCard("changed", hasChanged ? cDet : null);
+    renderYaoList($("primary-yao-list"), result.lines, result.changingLines);
+    renderYaoList($("changed-yao-list"), hasChanged ? changedLinesOf(result.lines) : result.lines, []);
+    renderYaoCi(result, pDet);
+    renderRuleSummary(result);
+
+    const pathTitle = $("knowledge-path-title");
+    if (pathTitle && pDet) pathTitle.textContent = `深入研习本卦：${pDet.name}`;
+    const pathDesc = $("knowledge-path-desc");
+    if (pathDesc && pDet) {
+      pathDesc.textContent = `继续探究${pDet.name}的卦德、卦变与五行生克，以及它在错综互卦网络中的坐标。`;
+    }
+    const detailBtn = $("btn-goto-detail") as HTMLAnchorElement | null;
+    if (detailBtn && pDet) detailBtn.href = `/gua/${pDet.slug}`;
+
+    updatePromptPreview();
+  }
+
+  function renderNotice(html: string, variant: "empty" | "error") {
+    const statusEl = $("result-status");
+    if (!statusEl) return;
+    statusEl.className = "loading-state";
+    const box = document.createElement("div");
+    // 显式两份类名（不用 `result-notice--${variant}` 拼接）：
+    // 类名必须以完整静态字符串出现，插值拼接会让「未定义类」门禁无法判定。
+    box.className = variant === "error" ? "result-notice result-notice--error" : "result-notice";
+    box.innerHTML = html;
+    statusEl.replaceChildren(box);
+  }
+
+  function setupEvents() {
+    $("btn-copy-link")?.addEventListener("click", async () => {
+      try {
+        await copyText(window.location.href);
+        showToast("复现链接已复制");
+      } catch {
+        showToast("复制失败，请手动复制浏览器地址栏");
+      }
+    });
+
+    $("btn-copy-ai")?.addEventListener("click", async () => {
+      const text = currentOutputText();
+      if (!text) return;
+      try {
+        await copyText(text);
+        showToast("内容已复制，可直接粘贴给 AI");
+      } catch {
+        showToast("复制失败，请手动选中文案复制");
+      }
+    });
+
+    $("btn-download")?.addEventListener("click", () => {
+      const text = currentOutputText();
+      if (!text) return;
+      const ext = currentFormat === "json" ? "json" : "txt";
+      const blob = new Blob([text], { type: currentFormat === "json" ? "application/json" : "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `hexagram-result.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("文件已下载");
+    });
+
+    document.querySelectorAll<HTMLInputElement>('input[name="export-fmt"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        currentFormat = radio.value as OutputFormat;
+        updatePromptPreview();
+      });
+    });
+
+    const ruleToggle = $("btn-toggle-rule");
+    const ruleTable = $("rule-table");
+    ruleToggle?.addEventListener("click", () => {
+      const open = ruleTable?.hasAttribute("hidden") ?? false;
+      if (open) ruleTable?.removeAttribute("hidden");
+      else ruleTable?.setAttribute("hidden", "");
+      ruleToggle.setAttribute("aria-expanded", String(open));
+      ruleToggle.textContent = open ? "收起判定表" : "查看 0–6 动爻判定表";
+    });
+  }
 
   async function init() {
-    const statusEl = document.getElementById("result-status");
-    const panelEl = document.getElementById("result-panel");
-    const payload = parseShareFromLocation(window.location.search);
+    const statusEl = $("result-status");
+    const panelEl = $("result-panel");
 
+    const payload: SharePayload | null = parseShareFromLocation(window.location.search);
     if (!payload) {
-      if (statusEl) {
-        statusEl.innerHTML = `
-          <div style="padding: 2rem; background: var(--sa-card-bg); border-radius: var(--sa-radius-md); border: 1px solid var(--sa-border-subtle); max-width: 500px; margin: 0 auto;">
-            <p style="font-size: 1.1rem; margin-bottom: 1.5rem; color: var(--sa-text-primary);">⚠️ 未检测到有效卦象参数，或分享链接已失效。</p>
-            <a href="/start" class="btn-tool" style="display: inline-block; padding: 0.6rem 1.5rem; background: var(--theme-accent); color: #000; font-weight: 600; border-radius: var(--sa-radius-sm); text-decoration: none;">前往重新起卦</a>
-          </div>
-        `;
-      }
+      renderNotice(
+        `<p>未检测到有效的卦象参数，或该分享链接已失效。</p>
+         <a class="sa-btn sa-btn--primary" href="/start">前往起卦</a>`,
+        "empty",
+      );
       return;
     }
 
@@ -737,254 +884,38 @@ import Button from "../components/Button.astro";
       const result = sharePayloadToCastingResult(payload);
       currentResult = result;
 
-      // 并行请求本卦与变卦详情
       const [pDet, cDet] = await Promise.all([
         fetchHexagramDetail(result.primaryHexagramId),
-        result.changedHexagramId ? fetchHexagramDetail(result.changedHexagramId) : Promise.resolve(null)
+        result.changedHexagramId ? fetchHexagramDetail(result.changedHexagramId) : Promise.resolve(null),
       ]);
       primaryDetail = pDet;
       changedDetail = cDet;
 
-      // 问事从 URL ?q= 读取（分享链接不回带敏感文本，故不作为复现要素）
       const question = getQuestionFromSearch(window.location.search);
 
-      // 保存到本地历史 (IndexedDB)
+      // 本地留档：失败不影响主线（隐私数据只在浏览器，见 apps/web/AGENTS.md）。
+      // saveHistory 接收 CastingResult，签名与去重由 lib/storage 内部完成。
       try {
-        await saveHistory({
-          createdAt: new Date().toISOString(),
-          question: question || "未设所问",
-          payload,
-          primaryHexagramName: primaryDetail?.name || "未知卦",
-          changedHexagramName: changedDetail?.name || "无变卦",
-          changingCount: result.changingLines.length
-        });
+        await saveHistory(result);
       } catch (err) {
-        console.warn("保存历史记录失败:", err);
+        console.warn("保存历史记录失败", err);
       }
 
-      // 渲染 DOM 节点
-      renderView(payload, result, pDet, cDet, question);
+      renderView(result, pDet, cDet, question);
 
-      // 显示内容面板
-      if (statusEl) statusEl.style.display = "none";
-      if (panelEl) panelEl.style.display = "block";
-
+      if (statusEl) statusEl.hidden = true;
+      if (panelEl) panelEl.hidden = false;
       setupEvents();
     } catch (err) {
-      console.error("加载卦象结果失败:", err);
-      if (statusEl) {
-        statusEl.innerHTML = `
-          <p style="color: var(--theme-accent); margin-bottom: 1rem;">推演数据解析错误，请检查网络或参数格式。</p>
-          <a href="/start" style="color: var(--sa-text-secondary); text-decoration: underline;">返回起卦页</a>
-        `;
-      }
+      console.error("加载卦象结果失败", err);
+      renderNotice(
+        `<p>卦象数据解析失败，可能是链接参数损坏或网络中断。</p>
+         <a class="sa-btn sa-btn--primary" href="/start">前往起卦</a>`,
+        "error",
+      );
     }
   }
 
-  function renderView(payload: any, result: any, pDet: any, cDet: any, question?: string) {
-    // 1. 顶部概要
-    const titleEl = document.querySelector(".query-title");
-    if (titleEl) {
-      titleEl.textContent = question ? `问事：「${question}」` : "问事：观象明理·心诚自应";
-    }
-
-    const timeEl = document.querySelector(".query-time");
-    if (timeEl) {
-      const dateStr = new Date().toLocaleString("zh-CN", { 
-        year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" 
-      });
-      timeEl.textContent = `推演于 ${dateStr} · 周易古法`;
-    }
-
-    // 2. 本卦展示
-    const pNameEl = document.querySelector(".gua-box-card.primary .gua-name-title");
-    if (pNameEl && pDet) {
-      pNameEl.innerHTML = `${pDet.name}为${pDet.upperTrigram} <span class="badge-idx">第${pDet.id}卦</span>`;
-    }
-
-    const pNatureEl = document.querySelector(".gua-box-card.primary .nature-desc");
-    if (pNatureEl && pDet) {
-      pNatureEl.textContent = `【${pDet.upperTrigram}上${pDet.lowerTrigram}下】· ${pDet.essence || "刚柔相济，进退有时"}`;
-    }
-
-    // 本卦爻线
-    renderYaoDeck(".gua-box-card.primary .modern-yao-deck", result.lines, result.changingLines);
-
-    // 本卦大象与彖辞
-    const daxiangEl = document.getElementById("res-daxiang");
-    if (daxiangEl && pDet) daxiangEl.textContent = pDet.xiang || "天行健，君子以自强不息。";
-
-    const tuanciEl = document.getElementById("res-tuanci");
-    if (tuanciEl && pDet) tuanciEl.textContent = pDet.guaci || "元亨利贞。";
-
-    // 3. 变卦展示
-    const cCard = document.querySelector(".gua-box-card.secondary");
-    if (cDet && result.changingLines.length > 0) {
-      const cNameEl = cCard?.querySelector(".gua-name-title");
-      if (cNameEl) {
-        cNameEl.innerHTML = `${cDet.name}卦 <span class="badge-idx">第${cDet.id}卦</span>`;
-      }
-
-      const cNatureEl = cCard?.querySelector(".nature-desc");
-      if (cNatureEl) {
-        cNatureEl.textContent = `【${cDet.upperTrigram}上${cDet.lowerTrigram}下】· ${cDet.essence || "物极必反，因势利导"}`;
-      }
-
-      // 计算变卦爻值 (6变7, 9变8)
-      const changedLines = result.lines.map((val: number) => {
-        if (val === 6) return 7;
-        if (val === 9) return 8;
-        return val;
-      });
-      renderYaoDeck(".gua-box-card.secondary .modern-yao-deck", changedLines, []);
-    } else if (cCard) {
-      // 静卦状态
-      const cNameEl = cCard.querySelector(".gua-name-title");
-      if (cNameEl) cNameEl.innerHTML = `无变卦 <span class="badge-idx">纯静卦</span>`;
-      const cNatureEl = cCard.querySelector(".nature-desc");
-      if (cNatureEl) cNatureEl.textContent = "六爻皆静，纯依本卦彖象占之";
-      renderYaoDeck(".gua-box-card.secondary .modern-yao-deck", result.lines, []);
-    }
-
-    // 4. 动爻释义卡片
-    const yaociContainer = document.getElementById("moving-yaoci-container");
-    if (yaociContainer) {
-      if (!result.changingLines || result.changingLines.length === 0) {
-        yaociContainer.innerHTML = `
-          <div style="padding: 1.5rem; text-align: center; color: var(--sa-text-secondary); background: var(--sa-card-bg); border-radius: var(--sa-radius-md); border: 1px dashed var(--sa-border-subtle);">
-            六爻安详皆为静爻，取本卦卦辞及大象断事即可，无动爻相冲。
-          </div>
-        `;
-      } else {
-        const linesMap = ["初", "二", "三", "四", "五", "上"];
-        let html = "";
-        result.changingLines.forEach((pos: number) => {
-          const idx = pos - 1;
-          const val = result.lines[idx];
-          const isYang = val === 7 || val === 9;
-          const label = isYang ? (pos === 1 ? "初九" : pos === 6 ? "上九" : `九${linesMap[idx]}`) : (pos === 1 ? "初六" : pos === 6 ? "上六" : `六${linesMap[idx]}`);
-          const yaociText = pDet?.yaoci?.[idx] || "爻辞研读中...";
-          
-          html += `
-            <div class="yaoci-card">
-              <div class="yaoci-header">
-                <span class="yao-pos-badge ${val === 6 || val === 9 ? "moving" : ""}">${label} · ${val === 6 || val === 9 ? "动爻" : "静爻"}</span>
-                <span class="yaoci-tag">${val === 9 ? "老阳变阴" : "老阴变阳"}</span>
-              </div>
-              <div class="yaoci-text">${yaociText}</div>
-            </div>
-          `;
-        });
-        yaociContainer.innerHTML = html;
-      }
-    }
-
-    // 5. 更新 AI 提示词预览
-    updatePromptPreview();
-  }
-
-  function renderYaoDeck(selector: string, lines: number[], changingLines: number[]) {
-    const deck = document.querySelector(selector);
-    if (!deck) return;
-
-    const lineNames = ["初", "二", "三", "四", "五", "上"];
-    // 六爻由上到下显示，因此反转渲染 [5, 4, 3, 2, 1, 0]
-    let html = "";
-    for (let i = 5; i >= 0; i--) {
-      const val = lines[i];
-      const pos = i + 1;
-      const isYang = val === 1 || val === 7 || val === 9;
-      const isMoving = changingLines.includes(pos);
-
-      html += `
-        <div class="yao-strip-item ${isMoving ? "moving" : ""}">
-          <div class="yao-pos-tag">${lineNames[i]}爻</div>
-          <div class="yao-graphic-wrap">
-            ${isYang ? `
-              <div class="segment full"></div>
-            ` : `
-              <div class="segment broken"></div>
-              <div class="segment broken"></div>
-            `}
-          </div>
-          ${isMoving ? `<div class="yao-motion-tag">动</div>` : `<div></div>`}
-        </div>
-      `;
-    }
-    deck.innerHTML = html;
-  }
-
-  function updatePromptPreview() {
-    const previewEl = document.getElementById("ai-prompt-preview");
-    if (!previewEl || !currentResult || !primaryDetail) return;
-
-    if (currentFormat === "json") {
-      const json = buildJsonTemplate(currentResult, primaryDetail, changedDetail);
-      previewEl.textContent = JSON.stringify(json, null, 2);
-    } else {
-      const text = buildPromptTemplate(currentResult, primaryDetail, changedDetail);
-      previewEl.textContent = text;
-    }
-  }
-
-  function setupEvents() {
-    // 复制复现链接
-    const copyLinkBtn = document.getElementById("btn-copy-link");
-    if (copyLinkBtn) {
-      copyLinkBtn.addEventListener("click", async () => {
-        try {
-          await copyText(window.location.href);
-          alert("✓ 复现链接已复制到剪贴板");
-        } catch (e) {
-          alert("复制失败，请手动复制浏览器地址栏");
-        }
-      });
-    }
-
-    // 导出/复制 AI 提示词
-    const copyAiBtn = document.getElementById("btn-copy-ai");
-    if (copyAiBtn) {
-      copyAiBtn.addEventListener("click", async () => {
-        const previewEl = document.getElementById("ai-prompt-preview");
-        if (previewEl && previewEl.textContent) {
-          await copyText(previewEl.textContent);
-          alert("✓ AI 提示词已复制！请直接粘贴给 ChatGPT / Claude / DeepSeek 研判");
-        }
-      });
-    }
-
-    // 切换 AI 格式
-    const btnFormatText = document.getElementById("btn-format-text");
-    const btnFormatJson = document.getElementById("btn-format-json");
-
-    if (btnFormatText && btnFormatJson) {
-      btnFormatText.addEventListener("click", () => {
-        currentFormat = "text";
-        btnFormatText.classList.add("active");
-        btnFormatJson.classList.remove("active");
-        updatePromptPreview();
-      });
-      btnFormatJson.addEventListener("click", () => {
-        currentFormat = "json";
-        btnFormatJson.classList.add("active");
-        btnFormatText.classList.remove("active");
-        updatePromptPreview();
-      });
-    }
-
-    // 角色标签切换
-    const rolePills = document.querySelectorAll(".role-pill");
-    rolePills.forEach(pill => {
-      pill.addEventListener("click", () => {
-        rolePills.forEach(p => p.classList.remove("active"));
-        pill.classList.add("active");
-        activeRole = pill.getAttribute("data-role") || "general";
-        updatePromptPreview();
-      });
-    });
-  }
-
-  // 页面加载触发
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
