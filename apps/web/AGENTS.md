@@ -51,5 +51,26 @@
 bun run dev                 # 本地开发服务器 (http://localhost:4321)
 bun run build               # 构建生产静态站点至 dist/
 bun run preview             # 预览静态构建产物
-bun run astro-check         # Astro 类型与模板检查
+bun run astro-check         # Astro 类型与模板检查（需先装 @astrojs/check）
 ```
+
+## 契约门禁（改动样式/页面后必读）
+
+以下断言由 `bun test` 驱动，任何回潮都会红：
+
+| 文件 | 守护的契约 |
+|------|-----------|
+| `src/styles/css-contract.test.ts` | 类名有定义、token 有定义、声明括号平衡、无冗余 hex fallback、断点只有 900/640/560、页内不新增 `--theme-*`、无 `alert()`/内联 `on*=`、无硬编码颜色（仅按选择器块豁免铜钱）、与原型基础令牌同源 |
+| `src/styles/theme-contract.test.ts` | 只有 light / zen-dark 两套主题，绝不出现 cyber-zen |
+| `src/link-contract.test.ts` | 页面静态 `href`/`src` 必须命中 Astro 路由或 `public/` 资源；禁止引用 `prototypes/*.html`；`<script>` 中不得出现未声明的裸标识符（`foo?.`）；`getElementById` 目标须全仓库可达 |
+
+**易踩的三个坑**（均由门禁真实拦下过）：
+
+1. **类名不要用插值拼前缀**：`class="foo foo--${variant}"` 会让门禁看到残缺的 `foo--` 而误报。
+   改用完整静态字符串：`variant === "error" ? "foo foo--error" : "foo"`。
+2. **注释里写 `alert(` / `onclick=` 不会报错**（门禁剔除注释后再判），但真代码里出现就会被拦。
+3. **`?.` 不保护「标识符不存在」**：`tabCoin?.addEventListener(...)` 在 `tabCoin` 未声明时会立即抛
+   `ReferenceError`，**中止整个 `<script>`**，页面上所有 handler 都不注册（表现为「点什么都不反应」）。
+   而 `bun test` / `astro build` / `astro check` 全绿——它们不执行浏览器脚本。
+   `link-contract` 会拦下这种写法；请确保每个 `foo?.` 的 `foo` 真的声明过。
+
