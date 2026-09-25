@@ -13,7 +13,7 @@
     html[data-theme="light"] {
       --theme-bg: var(--sa-bg, #f5f1e7);
       --theme-surface: var(--sa-surface, #fffdf9);
-      --theme-surface-raised: #ffffff;
+      --theme-surface-raised: var(--sa-surface-elevated);
       --theme-surface-subtle: var(--sa-bg-soft, #ece5d7);
       --theme-line: var(--sa-line, #ded7c8);
       --theme-line-subtle: rgba(140, 115, 85, 0.24);
@@ -61,12 +61,12 @@
       --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
       --theme-btn-text: #121316;
 
-      /* 五行色彩体系（观象玄黑：微光辨识） */
-      --wuxing-jin: #e2e8f0;
-      --wuxing-mu: #10b981;
-      --wuxing-shui: #38bdf8;
-      --wuxing-huo: #f43f5e;
-      --wuxing-tu: #d97706;
+      /* 五行色彩体系（观象玄黑：降饱和提明度，与玄墨赤金调和） */
+      --wuxing-jin: #c8d0dc;
+      --wuxing-mu: #5fb98c;
+      --wuxing-shui: #6aa9d6;
+      --wuxing-huo: #d9776a;
+      --wuxing-tu: #c99a52;
     }
 
     * { box-sizing: border-box; }
@@ -292,7 +292,8 @@
     }
     .h-line-yang {
       height: 3.5px;
-      background: var(--theme-accent);
+      background: var(--theme-text);
+      opacity: 0.85;
       border-radius: 1px;
     }
     .h-line-yin {
@@ -302,13 +303,18 @@
     }
     .h-line-yin span {
       flex: 1;
-      background: var(--theme-accent);
+      background: var(--theme-text);
+      opacity: 0.85;
       border-radius: 1px;
     }
-    /* 标明世爻、应爻微光 */
-    .h-line-shi {
-      box-shadow: 0 0 6px var(--theme-accent);
-      position: relative;
+    /* 世爻：仅以强调色 + 满不透明度区分，卦画像上不叠加任何 box-shadow / 光晕 / 描边。
+       爻线仅 3.5px 高、行距仅 2.5px，任何投影（模糊或 1px 实心环）都会溢出到邻爻、
+       并把阴爻的中缝框成矩形，产生“奇怪的阴影”。与正式站 GuaIndex 的配色策略一致
+       （见 apps/web/src/pages/gua/index.astro 的 .h-line-shi span）。 */
+    .h-line-yang.h-line-shi,
+    .h-line-yin.h-line-shi span {
+      background: var(--theme-accent);
+      opacity: 1;
     }
 
     /* ========================================================
@@ -446,6 +452,8 @@
       color: var(--theme-accent);
       font-weight: 500;
       border: 1px solid var(--theme-line);
+      white-space: nowrap; /* 关系标签连成一句，避免括号被折行拆散 */
+      cursor: help;        /* 悬停可看 title 中的覆/变释义 */
     }
     .pair-duo {
       display: grid;
@@ -466,7 +474,8 @@
       transition: background 0.2s;
     }
     .sub-hex-card:hover {
-      background: var(--theme-surface-raised);
+      background: var(--theme-accent-soft);
+      box-shadow: inset 0 0 0 1px var(--theme-accent-border, var(--sa-border-subtle));
     }
     .sub-hex-info {
       flex: 1;
@@ -515,8 +524,8 @@
       color: var(--theme-accent);
     }
     .adv-pill.xiao-xi {
-      border-color: #38bdf8;
-      color: #38bdf8;
+      border-color: var(--wuxing-shui);
+      color: var(--wuxing-shui);
     }
     body.show-advanced .advanced-badge-row {
       display: flex !important;
@@ -560,11 +569,11 @@
       border-radius: 4px;
       font-weight: bold;
     }
-    .wuxing-jin { background: rgba(226, 232, 240, 0.12); color: var(--wuxing-jin); border: 1px solid var(--wuxing-jin); }
-    .wuxing-mu  { background: rgba(16, 185, 129, 0.12); color: var(--wuxing-mu);  border: 1px solid var(--wuxing-mu);  }
-    .wuxing-shui{ background: rgba(56, 189, 248, 0.12); color: var(--wuxing-shui);border: 1px solid var(--wuxing-shui);}
-    .wuxing-huo { background: rgba(244, 63, 94, 0.12);  color: var(--wuxing-huo); border: 1px solid var(--wuxing-huo); }
-    .wuxing-tu  { background: rgba(217, 119, 6, 0.12);  color: var(--wuxing-tu);  border: 1px solid var(--wuxing-tu);  }
+    .wuxing-jin { background: color-mix(in srgb, var(--wuxing-jin) 12%, transparent); color: var(--wuxing-jin); border: 1px solid var(--wuxing-jin); }
+    .wuxing-mu  { background: color-mix(in srgb, var(--wuxing-mu) 12%, transparent);  color: var(--wuxing-mu);  border: 1px solid var(--wuxing-mu);  }
+    .wuxing-shui{ background: color-mix(in srgb, var(--wuxing-shui) 12%, transparent); color: var(--wuxing-shui); border: 1px solid var(--wuxing-shui);}
+    .wuxing-huo { background: color-mix(in srgb, var(--wuxing-huo) 12%, transparent);  color: var(--wuxing-huo); border: 1px solid var(--wuxing-huo); }
+    .wuxing-tu  { background: color-mix(in srgb, var(--wuxing-tu) 12%, transparent);  color: var(--wuxing-tu);  border: 1px solid var(--wuxing-tu);  }
 
     .palace-rule-tip {
       font-size: 0.78rem;
@@ -617,12 +626,12 @@
       font-weight: bold;
     }
     .ladder-card.is-youhun .ladder-step-name {
-      border: 1px dashed #38bdf8;
-      color: #38bdf8;
+      border: 1px dashed var(--wuxing-shui);
+      color: var(--wuxing-shui);
     }
     .ladder-card.is-guihun .ladder-step-name {
-      border: 1px dashed #f43f5e;
-      color: #f43f5e;
+      border: 1px dashed var(--wuxing-huo);
+      color: var(--wuxing-huo);
     }
 
     .ladder-card .hex-visual-mini {
@@ -851,7 +860,7 @@
         </div>
 
         <div class="sub-desc" id="lensHelpTip">
-          两两相耦 · 非覆即变 (综卦与错卦)
+          两两相耦 · 非覆即变（覆＝综卦·上下倒转，变＝错卦·阴阳全反）；卦画像中强调色爻为世爻
         </div>
       </div>
 
@@ -3070,10 +3079,11 @@
       bits.forEach((b, idx) => {
         const isShi = shiYao === (idx + 1);
         const shiClass = isShi ? 'h-line-shi' : '';
+        const shiTip = isShi ? ' · 世爻（本卦主体）' : '';
         if (b === 1) {
-          html += `<div class="h-line-yang ${shiClass}" title="第${idx+1}爻 · 阳"></div>`;
+          html += `<div class="h-line-yang ${shiClass}" title="第${idx+1}爻 · 阳${shiTip}"></div>`;
         } else {
-          html += `<div class="h-line-yin ${shiClass}" title="第${idx+1}爻 · 阴"><span></span><span></span></div>`;
+          html += `<div class="h-line-yin ${shiClass}" title="第${idx+1}爻 · 阴${shiTip}"><span></span><span></span></div>`;
         }
       });
       html += '</div>';
@@ -3122,7 +3132,7 @@
 
       // 更新提示语
       const tip = document.getElementById('lensHelpTip');
-      if (lens === 'wenwang') tip.innerText = '两两相耦 · 非覆即变 (综卦与错卦)';
+      if (lens === 'wenwang') tip.innerText = '两两相耦 · 非覆即变（覆＝综卦·上下倒转，变＝错卦·阴阳全反）；卦画像中强调色爻为世爻';
       else if (lens === 'palace') tip.innerText = '京房纳甲 · 一宫统八卦 · 世应爻变递进';
       else if (lens === 'matrix') tip.innerText = '横内纵外 · 8×8 经纬交叉定卦';
 
@@ -3215,7 +3225,8 @@
         // 判断是对卦还是错卦
         const revA = [...a.bits].reverse().join('');
         const isFu = revA === b.bits.join('');
-        const relation = isFu ? '覆（综卦·旋转180°）' : '变（错卦·六爻全反）';
+        const relation = isFu ? '互覆（综卦·上下倒转）' : '互变（错卦·阴阳全反）';
+        const relationTip = '本对两卦之间的关系：覆＝综卦（整卦上下倒转180°），变＝错卦（六爻阴阳全部取反）。' + (isFu ? '本对为综卦关系。' : '本对为错卦关系。');
 
         const isXiaoXi = a.xiaoXi || b.xiaoXi;
 
@@ -3229,7 +3240,7 @@
         box.innerHTML = `
           <div class="pair-header">
             <span>第 ${pairIndex} 对耦卦 · ${pairIndex <= 15 ? '上经天道' : '下经人伦'}</span>
-            <span class="pair-relation-tag">${relation}</span>
+            <span class="pair-relation-tag" title="${relationTip}">两卦关系：${relation}</span>
           </div>
           <div class="pair-duo">
             ${renderSingleSubCard(a)}
@@ -3247,7 +3258,7 @@
           <div class="sub-hex-info">
             <div class="sub-hex-no">#${String(h.id).padStart(2, '0')}</div>
             <div class="sub-hex-title">${h.name} · ${h.fullName}</div>
-            <div class="sub-hex-nature">${h.upperNature}${h.lowerNature} (${h.upper}${h.lower})</div>
+            <div class="sub-hex-nature">${h.upperNature}${h.lowerNature}（上${h.upper}下${h.lower}）</div>
             <div class="sub-hex-keys">${h.keywords ? h.keywords.join(' · ') : ''}</div>
             <div class="advanced-badge-row">
               <span class="adv-pill">${h.palace}</span>
@@ -3467,7 +3478,7 @@
           <div class="sub-hex-info">
             <div class="sub-hex-no">#${String(g.id).padStart(2, '0')} · ${g.palace}</div>
             <div class="sub-hex-title">${g.fullName} (${g.name})</div>
-            <div class="sub-hex-nature">${g.upperNature}${g.lowerNature} · 世${g.shi}应${g.ying}</div>
+            <div class="sub-hex-nature">${g.upperNature}${g.lowerNature}（上${g.upper}下${g.lower}） · 世${g.shi}应${g.ying}</div>
             <div class="sub-hex-keys">${g.keywords ? g.keywords.join(' · ') : ''}</div>
           </div>
         `;
