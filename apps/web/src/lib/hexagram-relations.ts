@@ -61,7 +61,6 @@ export function findHexagramByBits(bits: boolean[]): HexagramDetail | null {
 }
 
 // 错卦：全爻变反（阴阳全变，对立面的视角）
-// 错卦：全爻变反（阴阳全变，对立面的视角）
 export function getCuoGua(detailOrId: HexagramDetail | number): HexagramDetail | null {
   const detail = typeof detailOrId === "number" ? getHexagramById(detailOrId) : detailOrId;
   if (!detail) return null;

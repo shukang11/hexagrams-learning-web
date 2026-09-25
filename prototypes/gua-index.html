@@ -309,8 +309,8 @@
     }
     /* 世爻：仅以强调色 + 满不透明度区分，卦画像上不叠加任何 box-shadow / 光晕 / 描边。
        爻线仅 3.5px 高、行距仅 2.5px，任何投影（模糊或 1px 实心环）都会溢出到邻爻、
-       并把阴爻的中缝框成矩形，产生“奇怪的阴影”。与正式站 GuaIndex 的配色策略一致
-       （见 apps/web/src/pages/gua/index.astro 的 .h-line-shi span）。 */
+       并把阴爻的中缝框成矩形，产生“奇怪的阴影”。与正式站的配色策略一致
+       （见 apps/web/src/components/HexagramFigure.astro 的 .figure-line.is-shi .seg）。 */
     .h-line-yang.h-line-shi,
     .h-line-yin.h-line-shi span {
       background: var(--theme-accent);
@@ -3225,8 +3225,8 @@
         // 判断是对卦还是错卦
         const revA = [...a.bits].reverse().join('');
         const isFu = revA === b.bits.join('');
-        const relation = isFu ? '互覆（综卦·上下倒转）' : '互变（错卦·阴阳全反）';
-        const relationTip = '本对两卦之间的关系：覆＝综卦（整卦上下倒转180°），变＝错卦（六爻阴阳全部取反）。' + (isFu ? '本对为综卦关系。' : '本对为错卦关系。');
+        const relation = isFu ? '互覆（综卦）' : '互变（错卦）';
+        const relationTip = '本对两卦之间的关系：覆＝综卦（整卦上下倒转），变＝错卦（六爻阴阳全部取反）。' + (isFu ? '本对为综卦关系。' : '本对为错卦关系。');
 
         const isXiaoXi = a.xiaoXi || b.xiaoXi;
 
@@ -3240,7 +3240,7 @@
         box.innerHTML = `
           <div class="pair-header">
             <span>第 ${pairIndex} 对耦卦 · ${pairIndex <= 15 ? '上经天道' : '下经人伦'}</span>
-            <span class="pair-relation-tag" title="${relationTip}">两卦关系：${relation}</span>
+            <span class="pair-relation-tag" title="${relationTip}">${isFu ? '↺' : '⇋'} 两卦关系：${relation}</span>
           </div>
           <div class="pair-duo">
             ${renderSingleSubCard(a)}
@@ -3258,7 +3258,7 @@
           <div class="sub-hex-info">
             <div class="sub-hex-no">#${String(h.id).padStart(2, '0')}</div>
             <div class="sub-hex-title">${h.name} · ${h.fullName}</div>
-            <div class="sub-hex-nature">${h.upperNature}${h.lowerNature}（上${h.upper}下${h.lower}）</div>
+            <div class="sub-hex-nature">上${h.upper}（${h.upperNature}）· 下${h.lower}（${h.lowerNature}）</div>
             <div class="sub-hex-keys">${h.keywords ? h.keywords.join(' · ') : ''}</div>
             <div class="advanced-badge-row">
               <span class="adv-pill">${h.palace}</span>
@@ -3478,7 +3478,7 @@
           <div class="sub-hex-info">
             <div class="sub-hex-no">#${String(g.id).padStart(2, '0')} · ${g.palace}</div>
             <div class="sub-hex-title">${g.fullName} (${g.name})</div>
-            <div class="sub-hex-nature">${g.upperNature}${g.lowerNature}（上${g.upper}下${g.lower}） · 世${g.shi}应${g.ying}</div>
+            <div class="sub-hex-nature">上${g.upper}（${g.upperNature}）下${g.lower}（${g.lowerNature}） · 世${g.shi}应${g.ying}</div>
             <div class="sub-hex-keys">${g.keywords ? g.keywords.join(' · ') : ''}</div>
           </div>
         `;

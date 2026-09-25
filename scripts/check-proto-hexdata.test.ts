@@ -16,6 +16,8 @@ import {
   palaceRankOf,
   xiaoXiOf
 } from "../packages/core/src/dimensions";
+import { idToBits } from "../packages/core/src/hexagram";
+import { pairRelationOf } from "../packages/core/src/pair-relations";
 
 const PROTOTYPE_PATH = "prototypes/gua-index.html";
 
@@ -38,6 +40,7 @@ interface ProtoEntry {
   fullName: string;
   upperNature: string;
   lowerNature: string;
+  bits: number[];
   palace: string;
   palaceCode: string;
   wuxing: string;
@@ -127,6 +130,36 @@ describe("原型内嵌卦数据契约（gua-index.html）", () => {
         if (actual !== value) {
           mismatches.push(`#${entry.id} ${entry.name} ${field}: ${JSON.stringify(actual)} ≠ ${JSON.stringify(value)}`);
         }
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it("六爻爻画与 core 的 idToBits 一致", () => {
+    const mismatches: string[] = [];
+    for (const entry of entries) {
+      const expected = idToBits(entry.id);
+      if (JSON.stringify(entry.bits) !== JSON.stringify(expected)) {
+        mismatches.push(`#${entry.id} ${entry.name}: ${JSON.stringify(entry.bits)} ≠ ${JSON.stringify(expected)}`);
+      }
+    }
+    expect(mismatches).toEqual([]);
+  });
+
+  it("文王 32 对偶的关系标签与 core 判定一致", () => {
+    // 原型在 renderWenwangView 中由内嵌 bits 现算「覆 / 变」，此处用同一算法复现，
+    // 并与 core 的 pairRelationOf 逐对对比——两处判定必须永远一致。
+    const byId = new Map(entries.map((e) => [e.id, e]));
+    const mismatches: string[] = [];
+    for (let pairIdx = 1; pairIdx <= 32; pairIdx++) {
+      const firstId = pairIdx * 2 - 1;
+      const secondId = pairIdx * 2;
+      const first = byId.get(firstId)!;
+      const second = byId.get(secondId)!;
+      const protoRelation = [...first.bits].reverse().join("") === second.bits.join("") ? "覆" : "变";
+      const coreRelation = pairRelationOf(firstId, secondId);
+      if (protoRelation !== coreRelation) {
+        mismatches.push(`第 ${pairIdx} 对 (#${firstId}/#${secondId}): 原型 ${protoRelation} ≠ core ${coreRelation}`);
       }
     }
     expect(mismatches).toEqual([]);
