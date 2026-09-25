@@ -1,0 +1,293 @@
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join, extname, relative } from "node:path";
+import { describe, expect, it } from "bun:test";
+
+/**
+ * 页面级链接契约门禁 —— AGENTS.md 声称 `bun test` 覆盖「死链」，但既有断言
+ * （packages/data/scripts/gua-content.test.ts 的 DeadLinkIssue）只校验 `gua/` 正文里的
+ * Markdown 链接，**不覆盖 apps/web 页面自身**。
+ *
+ * 后果：`pages/result.astro` 里的 `href="start.html"` / `href="gua-detail.html"`
+ * 两个指向原型的死链长期存在，构建成功、测试全绿、点开即 404。
+ *
+ * 本测试扫描 `apps/web/src/**` 中的静态 `href` / `src`，断言每一处都指向
+ * 真实存在的站内路由或 `public/` 静态资源。带 `${}` 插值、`#` 锚点开头的动态值一律跳过
+ * （它们的取值域由各自的数据源负责，静态不可判定）。
+ */
+
+const srcDir = join(import.meta.dir);
+const webRoot = join(srcDir, "..");
+const pagesDir = join(srcDir, "pages");
+const publicDir = join(webRoot, "public");
+
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules") continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(path));
+    else out.push(path);
+  }
+  return out;
+}
+
+/**
+ * 由 pages/ 目录推导 Astro 的路由集合。
+ * `index.astro` → `/`，`gua/index.astro` → `/gua`，`gua/[slug].astro` → `/gua/*`（动态段）。
+ */
+function collectRoutes(): { exact: Set<string>; dynamic: string[] } {
+  const exact = new Set<string>();
+  const dynamic: string[] = [];
+  for (const file of walk(pagesDir)) {
+    const ext = extname(file);
+    if (ext !== ".astro" && ext !== ".ts") continue;
+    if (file.endsWith(".test.ts")) continue;
+
+    let route = relative(pagesDir, file).replace(/\\/g, "/").replace(/\.(astro|ts)$/, "");
+    const isDynamic = route.includes("[");
+    route = route.replace(/\/index$/, "").replace(/^index$/, "");
+    const normalized = route === "" ? "/" : `/${route}`;
+
+    if (isDynamic) dynamic.push(normalized);
+    else exact.add(normalized);
+  }
+  return { exact, dynamic };
+}
+
+const { exact: routes, dynamic: dynamicRoutes } = collectRoutes();
+
+/** public/ 下的静态资源，按站内绝对路径登记。 */
+function collectPublicAssets(): Set<string> {
+  const assets = new Set<string>();
+  if (!existsSync(publicDir)) return assets;
+  for (const file of walk(publicDir)) {
+    assets.add("/" + relative(publicDir, file).replace(/\\/g, "/"));
+  }
+  return assets;
+}
+
+const publicAssets = collectPublicAssets();
+
+/** 动态路由 `/gua/*` 匹配 `/gua/anything`（非空且不再含 `/`）。 */
+function matchesDynamic(pathname: string): boolean {
+  for (const route of dynamicRoutes) {
+    const parts = route.split("/");
+    const target = pathname.split("/");
+    if (parts.length !== target.length) continue;
+    if (parts.every((seg, i) => seg.startsWith("[") ? target[i] !== "" : seg === target[i])) return true;
+  }
+  return false;
+}
+
+/** 判定一处站内路径是否可达（页面路由或 public 静态资源）。 */
+function resolve(pathname: string): boolean {
+  if (pathname === "/") return routes.has("/");
+  const clean = pathname.replace(/\/$/, "");
+  if (routes.has(clean) || routes.has(pathname)) return true;
+  if (matchesDynamic(clean)) return true;
+  if (publicAssets.has(pathname) || publicAssets.has(clean)) return true;
+  // 目录索引：/gua/ → routes 里的 /gua
+  return false;
+}
+
+interface LinkIssue {
+  file: string;
+  line: number;
+  attr: string;
+  value: string;
+}
+
+/**
+ * 只扫 `.astro` 真标记文件。`.ts` 里出现的 `href="$2"` 之类是正则替换产物
+ * （见 lib/markdown.ts 的行内链接渲染），不是可判定的静态链接目标。
+ */
+const sourceFiles = walk(srcDir).filter((f) => extname(f) === ".astro" && !f.endsWith(".test.ts"));
+
+describe("页面级链接契约（无站内死链）", () => {
+  it("每个静态 href/src 都指向存在的路由或 public 资源", () => {
+    const issues: LinkIssue[] = [];
+
+    for (const file of sourceFiles) {
+      const lines = readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
+      lines.forEach((line, idx) => {
+        for (const m of line.matchAll(/\b(href|src)=["']([^"']*)["']/g)) {
+          const value = m[2].trim();
+          // 跳过：插值、空值、纯锚点、外链、协议相对、mailto / tel / data:
+          if (!value || value.includes("${") || value.startsWith("#")) continue;
+          if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(value)) continue;
+          if (!value.startsWith("/")) {
+            // 相对路径（如 `start.html`）在生产端会被解析成同目录资源，属原型漏改，一律拦下。
+            issues.push({ file: relative(webRoot, file).replace(/\\/g, "/"), line: idx + 1, attr: m[1], value });
+            continue;
+          }
+          // 去掉查询串与锚点后判定
+          const pathname = value.split(/[?#]/)[0];
+          if (resolve(pathname)) continue;
+          issues.push({ file: relative(webRoot, file).replace(/\\/g, "/"), line: idx + 1, attr: m[1], value });
+        }
+      });
+    }
+
+    expect(
+      issues,
+      `站内死链（相对 .html 属原型残留，绝对路径必须命中路由或 public 资源）：\n` +
+        issues.map((i) => `${i.file}:${i.line}  ${i.attr}="${i.value}"`).join("\n"),
+    ).toEqual([]);
+  });
+
+  it("页面不存在指向原型目录（.html 演示稿）的链接", () => {
+    const offenders: string[] = [];
+    for (const file of sourceFiles) {
+      const lines = readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
+      lines.forEach((line, idx) => {
+        for (const m of line.matchAll(/\b(href|src)=["']([^"']*\.html)["']/g)) {
+          offenders.push(`${relative(webRoot, file).replace(/\\/g, "/")}:${idx + 1}  ${m[2]}`);
+        }
+      });
+    }
+    expect(
+      offenders,
+      `页面还在引用 prototypes/*.html 演示稿（应改为真实 Astro 路由）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+});
+
+/**
+ * 页面 `<script>` 运行时健全性门禁。
+ *
+ * 为什么需要它：`pages/start.astro` 曾引用**从未声明**的 `tabCoin` / `tabManual`：
+ *
+ *     tabCoin?.addEventListener("click", () => switchTab("coin"));
+ *
+ * `?.` 只保护「值是 null」，**不保护「标识符根本不存在」**—— 未声明的裸标识符会立即抛
+ * `ReferenceError`，整个 `<script>` 模块中止，页面上所有 handler 都不会注册。
+ * 表现为「点什么都不反应」，而 `bun test`、`astro build`、`astro check` 全绿
+ * （它们不执行浏览器脚本，静态分析也看不出漏声明）。
+ *
+ * 本测试做两件事：
+ *   1. 找出 `<script>` 中以 `foo?.` / `foo.bar` 形式使用、但本文件从未声明的裸标识符；
+ *   2. 校验 `getElementById("x")` / `querySelector("#x")` 的目标在模板里真实存在。
+ */
+const JS_GLOBALS = new Set([
+  "window", "document", "console", "Math", "Date", "JSON", "Number", "String", "Array",
+  "Object", "Boolean", "Promise", "Set", "Map", "URL", "URLSearchParams", "Blob", "File",
+  "FileReader", "navigator", "localStorage", "sessionStorage", "setTimeout", "clearTimeout",
+  "setInterval", "clearInterval", "parseInt", "parseFloat", "isNaN", "isFinite",
+  "requestAnimationFrame", "cancelAnimationFrame", "fetch", "alert", "confirm", "prompt",
+  "queueMicrotask", "structuredClone", "globalThis", "CustomEvent", "Event", "HTMLElement",
+  "Image", "Audio", "TextEncoder", "TextDecoder", "crypto", "performance", "undefined",
+]);
+
+/** 从参数列表里提取参数名（容忍 TS 类型标注、默认值、解构、剩余参数）。 */
+function addParamNames(list: string, names: Set<string>): void {
+  // 按顶层逗号切分（括号/花括号/中括号内的逗号不算）
+  let depth = 0;
+  let current = "";
+  const parts: string[] = [];
+  for (const ch of list) {
+    if ("([{<".includes(ch)) depth++;
+    else if (")]}>" .includes(ch)) depth--;
+    if (ch === "," && depth === 0) {
+      parts.push(current);
+      current = "";
+    } else current += ch;
+  }
+  parts.push(current);
+
+  for (const rawPart of parts) {
+    let part = rawPart.trim();
+    if (!part) continue;
+    // 去掉剩余参数与默认值
+    part = part.replace(/^\.\.\./, "").replace(/=.*$/s, "").trim();
+    // 解构参数：取内部的标识符
+    if (part.startsWith("{") || part.startsWith("[")) {
+      for (const m of part.matchAll(/(?:^|[,{\[])\s*([A-Za-z_$][\w$]*)\s*(?=[,}\]:]|$)/g)) names.add(m[1]);
+      continue;
+    }
+    // 去掉 TS 类型标注：`detail: HexagramDetail | null` → `detail`
+    const name = part.split(":")[0]!.trim();
+    if (/^[A-Za-z_$][\w$]*$/.test(name)) names.add(name);
+  }
+}
+
+/** 收集一个 JS 片段里被声明的标识符（含解构、import、函数、参数）。 */
+function declaredNames(js: string): Set<string> {
+  const names = new Set<string>();
+  for (const m of js.matchAll(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)/g)) names.add(m[1]);
+  for (const m of js.matchAll(/(?:const|let|var)\s+\{([^}]*)\}/g)) addParamNames(m[1], names);
+  for (const m of js.matchAll(/(?:const|let|var)\s+\[([^\]]*)\]/g)) addParamNames(m[1], names);
+  for (const m of js.matchAll(/function\s+([A-Za-z_$][\w$]*)/g)) names.add(m[1]);
+  for (const m of js.matchAll(/import\s+([\s\S]*?)\s+from\s/g)) {
+    for (const part of m[1].split(",")) {
+      const name = part.replace(/[{}*]/g, "").split(/\s+as\s+/).pop()!.trim();
+      if (/^[A-Za-z_$][\w$]*$/.test(name)) names.add(name);
+    }
+  }
+  // 箭头函数参数（含单参无括号）
+  for (const m of js.matchAll(/\(([^()]*)\)\s*=>/g)) addParamNames(m[1], names);
+  for (const m of js.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)\s*=>/g)) names.add(m[1]);
+  // 函数声明参数
+  for (const m of js.matchAll(/function\s*[A-Za-z_$]?[\w$]*\s*\(([^)]*)\)/g)) addParamNames(m[1], names);
+  for (const m of js.matchAll(/catch\s*\(\s*([A-Za-z_$][\w$]*)/g)) names.add(m[1]);
+  return names;
+}
+
+describe("页面脚本运行时健全性", () => {
+  const astroFiles = sourceFiles;
+
+  it("<script> 中不存在未声明的裸标识符（防 ReferenceError 让整页失效）", () => {
+    const offenders: string[] = [];
+    for (const file of astroFiles) {
+      const raw = readFileSync(file, "utf8");
+      const relFile = relative(webRoot, file).replace(/\\/g, "/");
+      const blocks = [...raw.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+      for (const block of blocks) {
+        const js = block[1]!;
+        const declared = declaredNames(js);
+        const offset = block.index! + block[0].indexOf(block[1]!);
+        // 只看「裸标识符 ?. 可选链」，这是最容易漏声明又不会报错的写法
+        for (const m of js.matchAll(/(?<![\w.$])([A-Za-z_$][\w$]*)\?\./g)) {
+          const name = m[1]!;
+          if (declared.has(name) || JS_GLOBALS.has(name)) continue;
+          const line = raw.slice(0, offset + m.index!).split("\n").length;
+          offenders.push(`${relFile}:${line}  ${name}?.  ← 该标识符在本文件从未声明`);
+        }
+      }
+    }
+    expect(
+      offenders,
+      `未声明标识符（?. 不保护「不存在」，会抛 ReferenceError 并中止整个 <script>）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+
+  it("getElementById 的目标在全仓库某个模板中存在（含被引入的子组件）", () => {
+    // 注意：id 可能在子组件里（如 `#guaxuge-banner` 在 GuaxugeBanner.astro），
+    // 因此判定域是「所有 .astro 的 id 并集」，而不是当前单文件。
+    const allIds = new Set<string>();
+    for (const file of astroFiles) {
+      const raw = readFileSync(file, "utf8");
+      for (const m of raw.matchAll(/\bid="([^"]+)"/g)) allIds.add(m[1]!);
+    }
+
+    const offenders: string[] = [];
+    for (const file of astroFiles) {
+      const raw = readFileSync(file, "utf8");
+      const relFile = relative(webRoot, file).replace(/\\/g, "/");
+      const js = [...raw.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+        .map((m) => m[1]!)
+        .join("\n");
+
+      for (const m of js.matchAll(/getElementById\(\s*"([^"]+)"\s*\)/g)) {
+        if (allIds.has(m[1]!)) continue;
+        const line = js.slice(m.index!).split("\n")[0]!;
+        // 已用 ?. 容忍缺失的属已入库的退化，不在此拦（它确实不会崩）。
+        if (/\?\./.test(line)) continue;
+        offenders.push(`${relFile}  #${m[1]}（全仓库 .astro 中无此 id）`);
+      }
+    }
+    expect(
+      offenders,
+      `脚本引用了不存在的 id（DOM 查不到 → 绑定静默失效 / 渲染无处可写）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+});
