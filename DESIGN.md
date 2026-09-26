@@ -151,7 +151,11 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 - 组内元素之间保持 8px（space-2）。
 - 组与组之间保持 16px（space-4）。
 - 板块与板块之间保持 32–40px（space-6 / space-7）。
-- 页面主容器基准：统一放宽为 `max-width: 1280px`（`--sa-container-max-width`），紧凑型阅读维持 `1040px~1120px`。顶栏 Navbar、底栏 Footer 与主视图对齐两端垂线（左右 padding: 20px）。
+- 页面主容器基准：**两档封闭枚举**，不得新增第三个值。
+  - `wide` = `1280px`（`--sa-container-max-width`）：导航、页脚、64 卦矩阵、三栏知识库。
+  - `prose` = `1040px`（`--sa-container-max-width-prose`）：阅读列与单列工作台（起卦/解卦/单卦详解/历史）。
+  - 半侧水平留白统一 `20px`（`--sa-container-gutter`），不因页面而异。
+  - 宽度与水平留白由 `.sa-container` / `.sa-container--prose` **唯一提供**（`styles/global.css`）；页面 `<style>` 不得自行声明容器 `max-width` 或水平 padding，新页面必须显式带上该类。顶栏 Navbar、底栏 Footer 与主视图对齐两端垂线。
 
 ### 2.3 规则
 

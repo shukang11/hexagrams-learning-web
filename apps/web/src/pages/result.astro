@@ -21,7 +21,7 @@ import Button from "../components/Button.astro";
   title="起卦结果 · 观象明理 | Hexagrams Learning"
   description="易经六爻起卦结果推演：本卦与变卦对照、动爻爻辞、可复制的 AI 策问提示词。"
 >
-  <div class="result-page-wrap">
+  <div class="sa-container sa-container--prose result-page-wrap">
     <!-- 加载态（DESIGN.md §0 四态） -->
     <div id="result-status" class="loading-state" role="status">
       <div class="spinner"></div>
@@ -133,9 +133,7 @@ import Button from "../components/Button.astro";
 
 <style>
   .result-page-wrap {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: var(--sa-space-5) 0 var(--sa-space-8);
+    padding-block: var(--sa-space-5) var(--sa-space-8);
   }
 
   /* 正常态容器（显隐由脚本切 hidden 属性控制） */
@@ -570,10 +568,6 @@ import Button from "../components/Button.astro";
     .tools > *,
     .prompt-actions > * {
       flex: 1;
-    }
-    .result-page-wrap {
-      padding-left: var(--sa-space-3);
-      padding-right: var(--sa-space-3);
     }
   }
 </style>

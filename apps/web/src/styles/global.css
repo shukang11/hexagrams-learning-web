@@ -67,9 +67,20 @@ svg {
   display: block;
 }
 
-.container {
-  width: min(1080px, 92vw);
-  margin: 0 auto;
+/* 版心容器（DESIGN.md §2.2）—— 全站宽度与水平留白的唯一真源。
+   两档：wide（默认，--sa-container-max-width）/ prose（阅读列与单列工作台）。
+   顶栏、底栏、知识库骨架与所有页面主容器一律复用本类；
+   页面 <style> 不得自行声明 max-width（≥900px）或水平 padding。
+   契约由 styles/container-contract.test.ts 守护。 */
+.sa-container {
+  width: 100%;
+  max-width: var(--sa-container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--sa-container-gutter);
+}
+
+.sa-container--prose {
+  max-width: var(--sa-container-max-width-prose);
 }
 
 .page-header {
@@ -655,10 +666,6 @@ footer {
 }
 
 @media (max-width: 640px) {
-  .container {
-    width: min(1080px, 94vw);
-  }
-
   main {
     padding-top: 1.2rem;
   }

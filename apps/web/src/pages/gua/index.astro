@@ -128,7 +128,7 @@ function flatSearchText(g: HexagramEnriched): string {
 ---
 
 <Layout title="六十四卦多维速查 | 周易六十四卦多重视角检索">
-  <div class="gua-index-container">
+  <div class="sa-container gua-index-container">
     {/* 页面顶栏标头 */}
     <header class="page-header-block">
       <div>
@@ -502,9 +502,7 @@ function flatSearchText(g: HexagramEnriched): string {
 
 <style>
   .gua-index-container {
-    max-width: 1280px;
-    margin: 20px auto 60px;
-    padding: 0 20px;
+    margin-block: 20px 60px;
   }
 
   .page-header-block {
@@ -906,9 +904,6 @@ function flatSearchText(g: HexagramEnriched): string {
   }
 
   @media (max-width: 900px) {
-    .gua-index-container {
-      padding: 0 12px;
-    }
     .control-console-box {
       flex-direction: column;
       align-items: stretch;

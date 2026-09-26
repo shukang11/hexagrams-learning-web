@@ -7,7 +7,7 @@ import Card from "../components/Card.astro";
 ---
 
 <Layout title="问卦档案 · 实践复盘与实证研习" description="本地隐私优先的问卦历史记录、复盘回溯与数据备份导出。">
-  <div class="history-page">
+  <div class="sa-container sa-container--prose history-page">
     <!-- 顶部状态栏 -->
     <div class="history-banner">
       <div class="banner-left">
@@ -298,9 +298,7 @@ import Card from "../components/Card.astro";
 
 <style>
   .history-page {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: var(--sa-space-6) var(--sa-space-4) var(--sa-space-8);
+    padding-block: var(--sa-space-6) var(--sa-space-8);
   }
 
   /* 状态条 */

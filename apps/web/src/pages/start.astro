@@ -5,7 +5,7 @@ import Card from "../components/Card.astro";
 ---
 
 <Layout title="起卦问事 · 易经学习实验场" description="支持三枚铜钱摇卦模拟与手动排爻起卦，静心起卦，以察吉凶">
-  <div class="start-container">
+  <div class="sa-container sa-container--prose start-container">
     <!-- Header -->
     <header class="start-header">
       <Badge variant="primary">☯ 筮仪观象</Badge>
@@ -1031,9 +1031,7 @@ import Card from "../components/Card.astro";
 
 <style>
   .start-container {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: var(--sa-space-4) 0 var(--sa-space-8);
+    padding-block: var(--sa-space-4) var(--sa-space-8);
   }
 
   .start-header {

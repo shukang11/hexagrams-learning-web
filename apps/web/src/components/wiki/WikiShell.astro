@@ -15,7 +15,7 @@ const { groups, currentSlug, isCover = false } = Astro.props;
 const hasAside = Astro.slots.has("aside");
 ---
 
-<div class:list={["wiki-shell", { "has-aside": hasAside }]}>
+<div class:list={["sa-container", "wiki-shell", { "has-aside": hasAside }]}>
   <WikiTree groups={groups} currentSlug={currentSlug} isCover={isCover} />
   <div class="wiki-main">
     <slot />
@@ -25,15 +25,11 @@ const hasAside = Astro.slots.has("aside");
 
 <style>
   .wiki-shell {
-    max-width: var(--sa-container-max-width, 1280px);
-    width: 100%;
-    margin: 0 auto;
-    padding: var(--sa-space-lg) var(--sa-space-md) var(--sa-space-7);
+    padding-block: var(--sa-space-lg) var(--sa-space-7);
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
     gap: var(--sa-space-2xl);
     align-items: start;
-    box-sizing: border-box;
   }
 
   .wiki-shell.has-aside {

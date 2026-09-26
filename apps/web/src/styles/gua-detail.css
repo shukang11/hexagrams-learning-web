@@ -12,13 +12,8 @@
        --theme-error / -bg     → --theme-active / --theme-active-soft
      ========================================================================== */
 
-  /* 版心：原型 .detail-container = max-width 1040px，双侧留白 */
   .gua-detail-page {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 24px 20px 80px;
-    width: 100%;
-    box-sizing: border-box;
+    padding-block: 24px 80px;
     color: var(--theme-text);
     font-family: var(--sa-font-serif);
   }
@@ -1362,7 +1357,7 @@
   /* ---------- 移动端收紧 ---------- */
   @media (max-width: 640px) {
     .gua-detail-page {
-      padding: 16px 14px 64px;
+      padding-block: 16px 64px;
     }
     .hero-panoramic-card,
     .detail-section {
@@ -1397,4 +1392,4 @@
     .chain-card:hover {
       transform: none;
     }
-  }
+  }

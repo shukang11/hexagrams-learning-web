@@ -47,7 +47,7 @@ const navItems = [
   </head>
   <body>
     <header class="app-navbar">
-      <div class="navbar-container" data-transition-ignore>
+      <div class="sa-container navbar-container" data-transition-ignore>
         <a href="/" class="app-brand">
           <div class="logo-seal">易</div>
           <div class="brand-title">周易策问</div>
@@ -75,7 +75,7 @@ const navItems = [
       <slot />
     </main>
     <footer class="app-footer">
-      <div class="footer-container">
+      <div class="sa-container footer-container">
         <div class="footer-meta">
           <span>静态优先 · 本地隐私优先 · 易学研习实验场</span>
           <span class="footer-dot">·</span>
@@ -141,9 +141,7 @@ const navItems = [
     view-transition-name: sa-navbar;
   }
   .navbar-container {
-    max-width: var(--sa-container-max-width, 1280px);
-    margin: 0 auto;
-    padding: var(--sa-space-3) 20px;
+    padding-block: var(--sa-space-3);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -253,14 +251,11 @@ const navItems = [
   .app-footer {
     border-top: 1px solid var(--theme-line);
     background: var(--theme-surface);
-    padding: var(--sa-space-6) var(--sa-space-4);
+    padding-block: var(--sa-space-6);
     margin-top: auto;
     view-transition-name: sa-footer;
   }
   .footer-container {
-    max-width: var(--sa-container-max-width, 1280px);
-    margin: 0 auto;
-    padding: 0 20px;
     display: flex;
     flex-direction: column;
     align-items: center;

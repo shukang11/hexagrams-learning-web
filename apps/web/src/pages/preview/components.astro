@@ -9,7 +9,7 @@ const testLines = [7, 8, 9, 8, 7, 6]; // 离为火 / 动爻初九、上九等
 ---
 
 <Layout title="组件体系预览 (Design System Components)">
-  <div style="max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sa-space-8);">
+  <div class="sa-container sa-container--prose preview-components-stack">
     
     <header style="border-bottom: 1px solid var(--sa-border-subtle); padding-bottom: var(--sa-space-4);">
       <h2 style="font-size: 1.75rem; margin-bottom: var(--sa-space-2);">设计系统与组件库 (Tokens & Components)</h2>
@@ -106,3 +106,12 @@ const testLines = [7, 8, 9, 8, 7, 6]; // 离为火 / 动爻初九、上九等
 
   </div>
 </Layout>
+
+<style>
+  /* 宽度与水平留白来自 .sa-container（DESIGN.md §2.2）；本页只管纵向节奏。 */
+  .preview-components-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-8);
+  }
+</style>

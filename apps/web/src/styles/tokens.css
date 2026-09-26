@@ -96,8 +96,12 @@
   --sa-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
   --sa-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 
-  /* 容器版心 */
+  /* 容器版心（DESIGN.md §2.2）：两档封闭枚举 + 唯一水平留白。
+     wide（1280）用于导航/页脚/64 卦矩阵/三栏知识库；prose（1040）用于阅读列与单列工作台。
+     页面不得自带宽度，一律消费 .sa-container（styles/global.css）。 */
   --sa-container-max-width: 1280px;
+  --sa-container-max-width-prose: 1040px;
+  --sa-container-gutter: 20px;
 
   /* 材质与阴影（宣纸微浮雕与柔和漫反射，对齐原型 tokens-vars.css） */
   --sa-shadow-sm: 0 1px 2px rgba(29, 26, 22, 0.04);

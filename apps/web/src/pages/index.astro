@@ -6,7 +6,7 @@ import Card from "../components/Card.astro";
 ---
 
 <Layout title="Hexagrams Learning · 易经学习实验场" description="面向新手的易经起卦与学习站点，静态优先，本地隐私优先">
-  <div class="home-hero-viewport">
+  <div class="sa-container home-hero-viewport">
     <!-- 顶部庄重标语区 -->
     <div class="hero-header-center">
       <div class="hero-subbadge">
@@ -153,11 +153,7 @@ import Card from "../components/Card.astro";
 
     /* 首页主容器 */
     .home-hero-viewport {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: var(--sa-space-8) var(--sa-space-4) var(--sa-space-9);
-      width: 100%;
-      box-sizing: border-box;
+      padding-block: var(--sa-space-8) var(--sa-space-9);
     }
 
     /* 顶部文人宏观题眉与标语 */
