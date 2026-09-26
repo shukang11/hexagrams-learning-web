@@ -383,7 +383,21 @@ import Card from "../components/Card.astro";
 </Layout>
 
 <script>
-  import { linesToHexagramId, changedHexagramId, castManual, castByNumbers, castByTime, type LineValue, type LinePos, type CastingSource, type NumberCastingParams, type TimeCastingParams } from "@hlw/core";
+  import {
+    linesToHexagramId,
+    changedHexagramId,
+    castManual,
+    castByNumbers,
+    castByTime,
+    trigramNameByNumber,
+    trigramNameOf,
+    getTrigramMeta,
+    type LineValue,
+    type LinePos,
+    type CastingSource,
+    type NumberCastingParams,
+    type TimeCastingParams
+  } from "@hlw/core";
   import { buildResultHref } from "../lib/url";
   import { listHexagrams } from "@hlw/data/summary";
 
@@ -500,18 +514,6 @@ import Card from "../components/Card.astro";
     return isYang ? `九${cn}` : `六${cn}`;
   }
 
-  // 八卦映射（下卦成形提示用）
-  const TRIGRAM_NAMES: Record<string, string> = {
-    "111": "乾☰天",
-    "000": "坤☷地",
-    "100": "震☳雷",
-    "010": "坎☵水",
-    "001": "艮☶山",
-    "011": "巽☴风",
-    "101": "离☲火",
-    "110": "兑☱泽"
-  };
-
   function renderCoinLadder() {
     const rows = document.querySelectorAll(".ladder-row");
     rows.forEach((row) => {
@@ -557,9 +559,9 @@ import Card from "../components/Card.astro";
     // 进度徽章 + 下卦成形提示
     let extraHint = "";
     if (coinLines.length >= 3) {
-      const lowerBits = coinLines.slice(0, 3).map((v) => (v === 7 || v === 9 ? "1" : "0")).join("");
-      const lowerName = TRIGRAM_NAMES[lowerBits];
-      if (lowerName) extraHint = ` · 内卦已定 ${lowerName}`;
+      const lowerBits = coinLines.slice(0, 3).map((v) => (v === 7 || v === 9 ? 1 : 0));
+      const lowerMeta = getTrigramMeta(trigramNameOf(lowerBits));
+      if (lowerMeta) extraHint = ` · 内卦已定 ${lowerMeta.name}${lowerMeta.symbol}${lowerMeta.nature}`;
     }
     if (coinProgressBadge) {
       coinProgressBadge.textContent =
@@ -822,9 +824,6 @@ import Card from "../components/Card.astro";
 
   // ---------- 数字起卦 / 时间起卦（共用渲染） ----------
 
-  /** 先天八卦数：1乾 2兑 3离 4震 5巽 6坎 7艮 8坤（与 core 的先天数同序）。 */
-  const TRIGRAM_NAME_BY_NUMBER = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
-
   let numberResult: ReturnType<typeof castByNumbers> | null = null;
   let timeResult: Awaited<ReturnType<typeof castByTime>> | null = null;
   let timeState: "loading" | "ready" | "error" = "loading";
@@ -893,7 +892,8 @@ import Card from "../components/Card.astro";
 
   /** 余数 → 先天卦名；余 0 时显式写出「→ 8」，使取数过程可逐步核对。 */
   function trigramByRemainder(remainder: number, num: number): string {
-    return remainder === 0 ? `余 0 → 8 ${TRIGRAM_NAME_BY_NUMBER[num - 1]}` : `余 ${remainder} → ${TRIGRAM_NAME_BY_NUMBER[num - 1]}`;
+    const name = trigramNameByNumber(num);
+    return remainder === 0 ? `余 0 → 8 ${name}` : `余 ${remainder} → ${name}`;
   }
 
   /** 动爻算式；余 0 时显式写出「→ 6」。 */
@@ -902,7 +902,7 @@ import Card from "../components/Card.astro";
   }
 
   function trigramPairText(upperNum: number, lowerNum: number): string {
-    return `上卦 ${TRIGRAM_NAME_BY_NUMBER[upperNum - 1]} · 下卦 ${TRIGRAM_NAME_BY_NUMBER[lowerNum - 1]}`;
+    return `上卦 ${trigramNameByNumber(upperNum)} · 下卦 ${trigramNameByNumber(lowerNum)}`;
   }
 
   /** 数字取数算式：全部数值取自 core 的 numberParams，页面只负责排版。 */

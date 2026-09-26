@@ -9,6 +9,7 @@ import {
   isPigua,
   palaceRankOf,
   trigramBitsOfHexagram,
+  trigramNameOf,
   wuxingDynamic,
   xiaoXiIndexOf,
   xiaoXiOf
@@ -73,6 +74,24 @@ describe("dimensions / 八卦属性", () => {
 
   it("未知八卦名返回 null（降级路径）", () => {
     expect(getTrigramMeta("无")).toBeNull();
+  });
+
+  it("trigramNameOf 由三爻 bits 取八卦名（初爻权重 4、二爻 2、上爻 1）", () => {
+    // 一阳在下=震、一阴在下=巽；一阳在中=坎、一阴在中=离；一阳在上=艮、一阴在上=兑
+    expect(trigramNameOf([1, 1, 1])).toBe("乾");
+    expect(trigramNameOf([0, 0, 0])).toBe("坤");
+    expect(trigramNameOf([1, 0, 0])).toBe("震");
+    expect(trigramNameOf([0, 1, 1])).toBe("巽");
+    expect(trigramNameOf([0, 1, 0])).toBe("坎");
+    expect(trigramNameOf([1, 0, 1])).toBe("离");
+    expect(trigramNameOf([0, 0, 1])).toBe("艮");
+    expect(trigramNameOf([1, 1, 0])).toBe("兑");
+  });
+
+  it("trigramNameOf 拒绝非法输入（长度与取值）", () => {
+    expect(() => trigramNameOf([1, 1])).toThrow("三爻 bits");
+    expect(() => trigramNameOf([1, 1, 1, 0])).toThrow("三爻 bits");
+    expect(() => trigramNameOf([1, 1, 2])).toThrow("三爻 bits");
   });
 });
 

@@ -46,15 +46,29 @@ export function castManual(lines: LineValue[]): CastingResult {
 
 // ---------- 数字起卦（梅花易数·二数法） ----------
 
-/** 先天八卦数 → 爻值（初爻→上爻，阳=7 阴=8）。数序：1乾 2兑 3离 4震 5巽 6坎 7艮 8坤。 */
-function trigramNumberToBits(num: number): LineValue[] {
-  // TRIGRAM_BY_BITS 索引 = 初爻*4+中爻*2+上爻；先天数 1乾→idx7 2兑→6 3离→5 4震→4 5巽→3 6坎→2 7艮→1 8坤→0
-  const idx = 8 - num;
-  const name = TRIGRAM_BY_BITS[idx];
-  if (!name) {
+/**
+ * 先天八卦数 → `TRIGRAM_BY_BITS` 索引（初爻*4+中爻*2+上爻；1乾→7 2兑→6 3离→5
+ * 4震→4 5巽→3 6坎→2 7艮→1 8坤→0）。「先天数 ↔ bits 索引」全仓库只在这一处换算。
+ */
+function trigramIndexByNumber(num: number): number {
+  if (!Number.isInteger(num) || num < 1 || num > 8) {
     throw new Error(`先天数必须在 1..8，收到 ${num}`);
   }
-  const bitValue = idx; // 0坤..7乾 即 3 bits 的十进制
+  return 8 - num;
+}
+
+/**
+ * 先天八卦数 → 卦名（乾1 兑2 离3 震4 巽5 坎6 艮7 坤8）。
+ * 界面需要把取数明细里的 `upperNum` / `lowerNum` 显示成卦名时用它，
+ * 不要在各页面另抄一份数组（八卦名称的唯一真源是 hexagram 的 `TRIGRAM_BY_BITS`）。
+ */
+export function trigramNameByNumber(num: number): string {
+  return TRIGRAM_BY_BITS[trigramIndexByNumber(num)]!;
+}
+
+/** 先天八卦数 → 爻值（初爻→上爻，阳=7 阴=8）。数序：1乾 2兑 3离 4震 5巽 6坎 7艮 8坤。 */
+function trigramNumberToBits(num: number): LineValue[] {
+  const bitValue = trigramIndexByNumber(num); // 0坤..7乾 即 3 bits 的十进制
   return [bitValue & 4 ? 7 : 8, bitValue & 2 ? 7 : 8, bitValue & 1 ? 7 : 8] as LineValue[];
 }
 

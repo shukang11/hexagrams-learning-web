@@ -314,7 +314,8 @@ function buildPalaceIndex(): Map<number, PalaceRank> {
   const index = new Map<number, PalaceRank>();
   for (const pureId of PURE_HEXAGRAM_IDS) {
     const pureBits = idToBits(pureId);
-    const meta = getTrigramMeta(trigramNameOf(pureBits));
+    // 纯卦上下同体，取本宫三爻即得卦名（trigramNameOf 只吃三爻，不吃重卦六爻）
+    const meta = getTrigramMeta(trigramNameOf(pureBits.slice(0, 3)));
     if (!meta) continue;
 
     let bits = [...pureBits];
@@ -359,8 +360,12 @@ function buildPalaceIndex(): Map<number, PalaceRank> {
 /**
  * 由三爻 bits（初爻在前）取八卦名。
  * 与 hexagram.ts 的 `TRIGRAM_BY_BITS` 索引约定一致：初爻权重 4、二爻 2、三爻 1。
+ * 界面需要把三爻显示成卦名（不够六爻、拿不到完整卦时）用它，不要自行另抄映射表。
  */
-function trigramNameOf(bits: number[]): string {
+export function trigramNameOf(bits: number[]): string {
+  if (bits.length !== 3 || bits.some((b) => b !== 0 && b !== 1)) {
+    throw new Error(`三爻 bits 必须是长度为 3 的 0/1 数组，收到 [${bits.join(",")}]`);
+  }
   const idx = bits[0]! * 4 + bits[1]! * 2 + bits[2]! * 1;
   return TRIGRAM_BY_BITS[idx]!;
 }

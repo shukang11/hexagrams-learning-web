@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { castManual, castRandom, castByNumbers, castByTime } from "./casting";
+import { castManual, castRandom, castByNumbers, castByTime, trigramNameByNumber } from "./casting";
+import { TRIGRAM_NAMES } from "./dimensions";
+import { linesToTrigrams } from "./hexagram";
 
 describe("castManual", () => {
   test("throws when lines length is not 6", () => {
@@ -56,6 +58,33 @@ describe("castByNumbers（数字起卦）", () => {
   test("拒绝非正整数", () => {
     expect(() => castByNumbers(0, 1)).toThrow("正整数");
     expect(() => castByNumbers(1.5, 2)).toThrow("正整数");
+  });
+});
+
+// 「先天数 → 卦名」只有一个真源（casting 的 trigramNameByNumber，底层是 hexagram 的
+// TRIGRAM_BY_BITS）。这里锁三件事：数序本身、与 TRIGRAM_NAMES 不漂移、与真实起卦结果一致。
+describe("trigramNameByNumber（先天数 → 卦名）", () => {
+  const ALL_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+  test("1..8 依次为 乾 兑 离 震 巽 坎 艮 坤", () => {
+    expect(ALL_NUMBERS.map(trigramNameByNumber)).toEqual(["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"]);
+  });
+
+  test("与 TRIGRAM_NAMES（八卦标准序）同序，防止两处各自漂移", () => {
+    expect(ALL_NUMBERS.map(trigramNameByNumber)).toEqual([...TRIGRAM_NAMES]);
+  });
+
+  test("与 castByNumbers 实际所成之卦一致（n1 上卦 / n2 下卦）", () => {
+    for (const num of ALL_NUMBERS) {
+      expect(linesToTrigrams(castByNumbers(1, num).lines).lower).toBe(trigramNameByNumber(num));
+      expect(linesToTrigrams(castByNumbers(num, 1).lines).upper).toBe(trigramNameByNumber(num));
+    }
+  });
+
+  test("越界与非整数抛错", () => {
+    for (const bad of [0, 9, -1, 1.5, Number.NaN]) {
+      expect(() => trigramNameByNumber(bad)).toThrow("先天数必须在 1..8");
+    }
   });
 });
 
