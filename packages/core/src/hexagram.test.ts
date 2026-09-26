@@ -5,8 +5,10 @@ import {
   idToBits,
   linesToHexagramId,
   linesToTrigrams,
-  changedHexagramId
+  changedHexagramId,
+  lineTitle
 } from "./hexagram";
+import type { LinePos, LineValue } from "./types";
 import { WENWANG_BITS, WENWANG_TAG_TO_ID } from "./wenwang-bits";
 import { castManual } from "./casting";
 
@@ -42,6 +44,37 @@ describe("文王卦序编码（与 data 契约对齐）", () => {
       const tag = `${upper}${lower}`;
       expect(WENWANG_TAG_TO_ID[tag], `id=${id} ${tag} 不在表内`).toBe(id);
     }
+  });
+});
+
+describe("爻题（lineTitle）", () => {
+  const ALL_POS: LinePos[] = [1, 2, 3, 4, 5, 6];
+
+  test("六爻爻题全量：初九/九二/九三/九四/九五/上九 与 初六/六二/六三/六四/六五/上六", () => {
+    expect(ALL_POS.map((pos) => lineTitle(7, pos))).toEqual(["初九", "九二", "九三", "九四", "九五", "上九"]);
+    expect(ALL_POS.map((pos) => lineTitle(8, pos))).toEqual(["初六", "六二", "六三", "六四", "六五", "上六"]);
+  });
+
+  test("老少不分：爻题只取阴阳（6/8 → 六，7/9 → 九）", () => {
+    for (const pos of ALL_POS) {
+      expect(lineTitle(6, pos)).toBe(lineTitle(8, pos));
+      expect(lineTitle(7, pos)).toBe(lineTitle(9, pos));
+      expect(lineTitle(7, pos)).not.toBe(lineTitle(8, pos));
+    }
+  });
+
+  test("初爻与上爻的位置字前置，中间四爻后置（写反会得到「九初」「六上」）", () => {
+    expect([lineTitle(7, 1), lineTitle(8, 1)]).toEqual(["初九", "初六"]);
+    expect([lineTitle(7, 6), lineTitle(8, 6)]).toEqual(["上九", "上六"]);
+    for (const pos of [2, 3, 4, 5] as LinePos[]) {
+      expect(lineTitle(7, pos).startsWith("九")).toBe(true);
+      expect(lineTitle(8, pos).startsWith("六")).toBe(true);
+    }
+  });
+
+  test("12 个爻题互不相同（防位置字排错导致重名）", () => {
+    const all = ([7, 8] as LineValue[]).flatMap((value) => ALL_POS.map((pos) => lineTitle(value, pos)));
+    expect(new Set(all).size).toBe(12);
   });
 });
 

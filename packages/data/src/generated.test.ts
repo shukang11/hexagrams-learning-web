@@ -5,6 +5,7 @@ import detailData from "../generated/hexagrams.generated.json";
 import summaryData from "../generated/hexagrams.summary.generated.json";
 import trigramData from "../generated/trigrams.generated.json";
 import { listHexagrams, listHexagramDetails, getHexagramBySlug, getHexagramById, DATA_MODE } from "./index";
+import { lineTitle, idToBaseLines, type LinePos } from "@hlw/core";
 import { getHexagramById as getHexagramByIdDetail } from "./detail";
 import { listHexagrams as listHexagramsSummary } from "./summary";
 import { listTrigramSymbols, getTrigramSymbols } from "./trigrams";
@@ -25,6 +26,26 @@ describe("from-gua 生成产物", () => {
       expect(h.lowerTrigram).toBeTruthy();
       expect(h.guaci).toBeTruthy();
       expect(h.yaoci.length).toBeGreaterThan(0);
+    }
+  });
+
+  // 爻题是 core 的单一真源（lineTitle）；拿 64 卦共 386 条真实爻辞反查它没跑偏——
+  // 若 core 的称呼改成「二九」或顺序改成上→初，这里会成片失败。
+  it("爻辞条目前缀与 core 的爻题一致（顺序初→上，称呼 初九/六二/上六）", () => {
+    const details = listHexagramDetails() as any[];
+    expect(details.length).toBe(64);
+    for (const h of details) {
+      const lines = idToBaseLines(h.id);
+      const six = h.yaoci.slice(0, 6);
+      expect(six.length, `${h.name} 六爻爻辞不足 6 条`).toBe(6);
+      six.forEach((text: string, i: number) => {
+        const prefix = `${lineTitle(lines[i]!, (i + 1) as LinePos)}：`;
+        expect(text.startsWith(prefix), `${h.name} 第 ${i + 1} 条爻辞应以「${prefix}」开头，实际：「${text}」`).toBe(true);
+      });
+      // 仅乾坤多一条「用九 / 用六」，其余卦不得多出
+      expect(h.yaoci.length, `${h.name} 爻辞条数异常`).toBe(h.id === 1 || h.id === 2 ? 7 : 6);
+      if (h.id === 1) expect(h.yaoci[6].startsWith("用九：")).toBe(true);
+      if (h.id === 2) expect(h.yaoci[6].startsWith("用六：")).toBe(true);
     }
   });
 

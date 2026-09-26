@@ -31,6 +31,21 @@ export function normalizeChangingLines(lines: number[]): LinePos[] {
   return uniq;
 }
 
+/** 六爻位置字（初、二、三、四、五、上）。 */
+const LINE_POS_CHARS = ["初", "二", "三", "四", "五", "上"] as const;
+
+/**
+ * 爻题（爻的规范称呼）：初九 / 六二 / 上六 …
+ * 与 gua/ 爻辞条目前缀同名，界面不得自行拼装（见 DESIGN.md §4.4 术语表）。
+ *
+ * 读法：初爻与上爻的位置字**前置**（初九 / 上六），中间四爻**后置**（九二 / 六五）。
+ */
+export function lineTitle(value: LineValue, pos: LinePos): string {
+  const yinYang = YANG_VALUES.has(value) ? "九" : "六";
+  const posChar = LINE_POS_CHARS[pos - 1]!;
+  return pos === 1 || pos === 6 ? `${posChar}${yinYang}` : `${yinYang}${posChar}`;
+}
+
 export function linesToBits(lines: LineValue[]): number[] {
   assertLineValues(lines);
   return lines.map((line) => (YANG_VALUES.has(line) ? 1 : 0));

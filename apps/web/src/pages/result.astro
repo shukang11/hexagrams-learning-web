@@ -577,8 +577,11 @@ import Button from "../components/Button.astro";
     buildPromptTemplate,
     buildJsonTemplate,
     sharePayloadToCastingResult,
+    lineTitle,
     type CastingResult,
     type HexagramDetail,
+    type LinePos,
+    type LineValue,
     type SharePayload,
   } from "@hlw/core";
   import { fetchHexagramDetail, extractDaxiang } from "../lib/hexagram-detail";
@@ -587,8 +590,6 @@ import Button from "../components/Button.astro";
   import { saveHistory } from "../lib/storage";
 
   type OutputFormat = "prompt" | "text" | "json";
-
-  const LINE_POSITION_NAMES = ["初", "二", "三", "四", "五", "上"] as const;
 
   let currentResult: CastingResult | null = null;
   let primaryDetail: HexagramDetail | null = null;
@@ -605,22 +606,13 @@ import Button from "../components/Button.astro";
     setTimeout(() => toastEl.classList.remove("show"), 2500);
   }
 
-  /** 爻的显示名：初九 / 六二 / 上六 …（DESIGN.md §4.4 术语表） */
-  function lineLabel(value: number, position: number): string {
-    const isYang = value === 7 || value === 9;
-    const name = LINE_POSITION_NAMES[position - 1];
-    if (position === 1) return isYang ? "初九" : "初六";
-    if (position === 6) return isYang ? "上九" : "上六";
-    return isYang ? `九${name}` : `六${name}`;
-  }
-
   /** 渲染一列六爻：自上而下（上爻在前），动爻以 accent 强调 + 文字标记（§6 不只靠颜色）。 */
-  function renderYaoList(container: HTMLElement | null, lines: number[], changing: readonly number[]) {
+  function renderYaoList(container: HTMLElement | null, lines: LineValue[], changing: readonly LinePos[]) {
     if (!container) return;
     container.innerHTML = "";
     for (let i = 5; i >= 0; i--) {
       const value = lines[i]!;
-      const position = i + 1;
+      const position = (i + 1) as LinePos;
       const isYang = value === 7 || value === 9;
       const isMoving = changing.includes(position);
 
@@ -629,7 +621,7 @@ import Button from "../components/Button.astro";
 
       const tag = document.createElement("span");
       tag.className = "yao-pos-tag";
-      tag.textContent = lineLabel(value, position);
+      tag.textContent = lineTitle(value, position);
 
       const graphic = document.createElement("div");
       graphic.className = `yao-graphic${isYang ? "" : " is-broken"}`;
@@ -649,8 +641,8 @@ import Button from "../components/Button.astro";
   }
 
   /** 变卦爻值：老阳(9)→少阳(7)，老阴(6)→少阴(8)，即动爻翻转。 */
-  function changedLinesOf(lines: number[]): number[] {
-    return lines.map((v) => (v === 6 ? 7 : v === 9 ? 8 : v));
+  function changedLinesOf(lines: LineValue[]): LineValue[] {
+    return lines.map((v): LineValue => (v === 6 ? 7 : v === 9 ? 8 : v));
   }
 
   function renderYaoCi(result: CastingResult, detail: HexagramDetail | null) {
@@ -678,7 +670,7 @@ import Button from "../components/Button.astro";
       header.className = "yaoci-header";
       const tag = document.createElement("span");
       tag.className = "yaoci-tag";
-      tag.textContent = `${lineLabel(value, position)} · ${isYang ? "老阳变阴" : "老阴变阳"}`;
+      tag.textContent = `${lineTitle(value, position)} · ${isYang ? "老阳变阴" : "老阴变阳"}`;
       header.append(tag);
 
       const text = document.createElement("p");
@@ -694,7 +686,7 @@ import Button from "../components/Button.astro";
     const summaryEl = $("rule-summary");
     if (!summaryEl) return;
     const count = result.changingLines.length;
-    const labels = result.changingLines.map((p) => lineLabel(result.lines[p - 1]!, p));
+    const labels = result.changingLines.map((p) => lineTitle(result.lines[p - 1]!, p));
     const rules: Record<number, string> = {
       0: "以本卦卦辞断。",
       1: "以本卦该动爻爻辞为主断。",
@@ -719,7 +711,7 @@ import Button from "../components/Button.astro";
     if (currentFormat === "text") {
       const lines = [
         `本卦：${primaryDetail.name}（第${primaryDetail.id}卦）`,
-        `动爻：${currentResult.changingLines.length ? currentResult.changingLines.map((p) => lineLabel(currentResult.lines[p - 1]!, p)).join("、") : "无"}`,
+        `动爻：${currentResult.changingLines.length ? currentResult.changingLines.map((p) => lineTitle(currentResult.lines[p - 1]!, p)).join("、") : "无"}`,
         `变卦：${changedDetail ? `${changedDetail.name}（第${changedDetail.id}卦）` : "无变卦"}`,
         "",
         `卦辞：${primaryDetail.guaci}`,

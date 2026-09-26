@@ -392,6 +392,7 @@ import Card from "../components/Card.astro";
     trigramNameByNumber,
     trigramNameOf,
     getTrigramMeta,
+    lineTitle,
     type LineValue,
     type LinePos,
     type CastingSource,
@@ -505,19 +506,10 @@ import Card from "../components/Card.astro";
     document.getElementById("coin-3")
   ];
 
-  // 爻题映射：规范称呼（初九/六二/上六）
-  function yaoTitle(pos: number, lineVal: LineValue | undefined): string {
-    const isYang = lineVal === 7 || lineVal === 9;
-    if (pos === 1) return isYang ? "初九" : "初六";
-    if (pos === 6) return isYang ? "上九" : "上六";
-    const cn = ["初", "二", "三", "四", "五", "上"][pos - 1];
-    return isYang ? `九${cn}` : `六${cn}`;
-  }
-
   function renderCoinLadder() {
     const rows = document.querySelectorAll(".ladder-row");
     rows.forEach((row) => {
-      const pos = parseInt(row.getAttribute("data-pos") || "1", 10);
+      const pos = parseInt(row.getAttribute("data-pos") || "1", 10) as LinePos;
       const lineVal = coinLines[pos - 1];
       const display = row.querySelector(".line-display");
       const math = row.querySelector(".line-math");
@@ -527,7 +519,8 @@ import Card from "../components/Card.astro";
       if (coinLines.length === pos - 1) {
         row.classList.add("current");
       }
-      if (posLabel) posLabel.textContent = yaoTitle(pos, lineVal);
+      // 未掷之爻不显示爻题：爻题要断言阴阳，未掷时无从谈起，回落模板初始的「初爻/上爻」
+      if (posLabel) posLabel.textContent = lineVal === undefined ? POS_NAMES[pos - 1]! : lineTitle(lineVal, pos);
 
       if (lineVal !== undefined) {
         row.classList.add("filled");
