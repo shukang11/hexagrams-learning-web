@@ -260,6 +260,45 @@ describe("页面脚本运行时健全性", () => {
     ).toEqual([]);
   });
 
+  it("非内联 <script> 不引用 frontmatter 变量（两者是不同模块，引用即运行时 ReferenceError）", () => {
+    // 来源：YaoSandboxView 的 <script> 里写了 POS_NAMES[idx]，而 POS_NAMES 只在 frontmatter 声明
+    // —— Astro 的非 inline <script> 会被单独打包，取不到 frontmatter 变量。
+    // 它位于 forEach 回调里，所以模块能加载、构建与 bun test 全绿，只在**用户点击时**抛错，
+    // 且抛错点在回调末尾，导致同一函数里后续的结果面板更新全部失效。
+    // 既有的裸标识符门禁只看 `foo?.`，漏掉了这种不带可选链的引用。
+    const offenders: string[] = [];
+    for (const file of astroFiles) {
+      const raw = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+      const relFile = relative(webRoot, file).replace(/\\/g, "/");
+      const fm = raw.match(/^---\n([\s\S]*?)\n---/);
+      if (!fm) continue;
+      const fmNames = declaredNames(fm[1]!);
+      if (fmNames.size === 0) continue;
+
+      const blocks = [...raw.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*\bis:inline)[^>]*>([\s\S]*?)<\/script>/g)];
+      for (const block of blocks) {
+        const js = block[1]!;
+        const localNames = declaredNames(js);
+        const offset = block.index! + block[0].indexOf(js);
+        for (const name of fmNames) {
+          if (localNames.has(name) || JS_GLOBALS.has(name)) continue;
+          for (const m of js.matchAll(new RegExp(`(?<![\\w.$])${name}(?![\\w$])`, "g"))) {
+            // 跳过注释与字符串里的偶然命中（只看行内是否像代码引用实在难判，这里靠逐行排除注释）
+            const lineStart = js.lastIndexOf("\n", m.index!) + 1;
+            const lineText = js.slice(lineStart, js.indexOf("\n", m.index!) === -1 ? undefined : js.indexOf("\n", m.index!));
+            if (/^\s*(\/\/|\*|\/\*)/.test(lineText)) continue;
+            const line = raw.slice(0, offset + m.index!).split("\n").length;
+            offenders.push(`${relFile}:${line}  ${name}  ← 只在 frontmatter 声明，<script> 取不到`);
+          }
+        }
+      }
+    }
+    expect(
+      offenders,
+      `非内联 <script> 引用了 frontmatter 变量（运行时报 ReferenceError，且会让同一函数后续逻辑全部失效）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+
   it("getElementById 的目标在全仓库某个模板中存在（含被引入的子组件）", () => {
     // 注意：id 可能在子组件里（如 `#guaxuge-banner` 在 GuaxugeBanner.astro），
     // 因此判定域是「所有 .astro 的 id 并集」，而不是当前单文件。

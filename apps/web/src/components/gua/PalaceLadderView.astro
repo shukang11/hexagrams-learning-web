@@ -1,7 +1,7 @@
 ---
 // apps/web/src/components/gua/PalaceLadderView.astro
 import type { HexagramEnriched } from "../../lib/gua-index-data";
-import { PALACE_INFOS, TRIGRAM_PALACES } from "../../lib/gua-index-data";
+import { listPalaces } from "@hlw/core";
 import HexagramFigure from "../HexagramFigure.astro";
 
 interface Props {
@@ -14,21 +14,21 @@ const { dataMap, bitsMap } = Astro.props;
 
 <div class="palace-view-container" id="palace-view-container">
   {
-    PALACE_INFOS.map((palace) => {
-      const guaIds = TRIGRAM_PALACES[palace.code] || [];
+    listPalaces().map((palace) => {
+      const guaIds = palace.guaIds;
 
       return (
         <section
           class="palace-block-section"
-          id={`palace-${palace.code}`}
-          data-palace-code={palace.code}
+          id={`palace-${palace.pureId}`}
+          data-palace-code={palace.pureId}
         >
           <div class="palace-section-header">
             <div class="palace-title-group">
-              <span class={`palace-wuxing-tag wx-${palace.wuxing}`}>
-                {palace.wuxing}
+              <span class={`palace-wuxing-tag wx-${palace.palaceElement}`}>
+                {palace.palaceElement}
               </span>
-              <h3 class="palace-heading">{palace.name}</h3>
+              <h3 class="palace-heading">{palace.palaceName}</h3>
               <span class="palace-intro">
                 主卦为纯卦，自初爻起逐爻递变，至游魂四爻、归魂内卦复本
               </span>

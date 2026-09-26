@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { linePosName, type LinePos } from "@hlw/core";
 export function initGuaDetailClient(config) {
   const {
     lookupMapJson,
@@ -58,8 +59,6 @@ export function initGuaDetailClient(config) {
       const sbResultDesc = document.getElementById("sb-result-desc");
       const sbGotoLink = document.getElementById("sb-goto-link");
 
-      const POS_NAMES = { 1: "初爻", 2: "二爻", 3: "三爻", 4: "四爻", 5: "五爻", 6: "上爻" };
-
       function updateSandboxUI() {
         const changingPositions = [];
         for (let i = 0; i < 6; i++) {
@@ -116,7 +115,7 @@ export function initGuaDetailClient(config) {
           sbGotoLink.classList.add("disabled");
           sbGotoLink.removeAttribute("href");
         } else {
-          const changedNames = changingPositions.map((p) => POS_NAMES[p]).join("、");
+          const changedNames = changingPositions.map((p) => linePosName(p as LinePos)).join("、");
           activeChangesText.textContent = `动爻：${changedNames}（共 ${changingPositions.length} 爻动）`;
           sbStatusBadge.textContent = `演化之卦 · ${changingPositions.length} 爻动`;
           sbStatusBadge.classList.add("changed");

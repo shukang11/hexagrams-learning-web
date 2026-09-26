@@ -7,6 +7,7 @@ import {
   guaDeOf,
   hexagramFullName,
   isPigua,
+  listPalaces,
   palaceRankOf,
   trigramBitsOfHexagram,
   trigramNameOf,
@@ -16,30 +17,26 @@ import {
 } from "./dimensions";
 
 /**
- * 京房八宫八阶对照夹具（与 apps/web/src/lib/gua-index-data.ts 的
- * TRIGRAM_PALACES 一致）。用于校验纯算法推导不漂移。
+ * 京房八宫八阶对照夹具（手写，独立于实现）。
+ * 内容与**顺序**均取自真源 `gua/03_推演系统/六爻预测/八宫与世爻.md` 的八宫表。
+ * 仅用于校验纯算法推导不漂移：算法改了而夹具没改，会成片失败。
  */
-const PALACE_FIXTURE: Record<string, number[]> = {
-  qian: [1, 44, 33, 12, 20, 23, 35, 14],
-  kan: [29, 60, 3, 63, 49, 55, 36, 7],
-  gen: [52, 22, 26, 41, 38, 10, 61, 53],
-  zhen: [51, 16, 40, 32, 46, 48, 28, 17],
-  xun: [57, 9, 37, 42, 25, 21, 27, 18],
-  li: [30, 56, 50, 64, 4, 59, 6, 13],
-  kun: [2, 24, 19, 11, 34, 43, 5, 8],
-  dui: [58, 47, 45, 31, 39, 15, 62, 54]
-};
-
-const PALACE_NAMES: Record<string, string> = {
-  qian: "乾宫",
-  kan: "坎宫",
-  gen: "艮宫",
-  zhen: "震宫",
-  xun: "巽宫",
-  li: "离宫",
-  kun: "坤宫",
-  dui: "兑宫"
-};
+const PALACE_FIXTURE: ReadonlyArray<{
+  palaceName: string;
+  palaceElement: string;
+  pureName: string;
+  pureId: number;
+  guaIds: number[];
+}> = [
+  { palaceName: "乾宫", palaceElement: "金", pureName: "乾", pureId: 1, guaIds: [1, 44, 33, 12, 20, 23, 35, 14] },
+  { palaceName: "兑宫", palaceElement: "金", pureName: "兑", pureId: 58, guaIds: [58, 47, 45, 31, 39, 15, 62, 54] },
+  { palaceName: "离宫", palaceElement: "火", pureName: "离", pureId: 30, guaIds: [30, 56, 50, 64, 4, 59, 6, 13] },
+  { palaceName: "震宫", palaceElement: "木", pureName: "震", pureId: 51, guaIds: [51, 16, 40, 32, 46, 48, 28, 17] },
+  { palaceName: "巽宫", palaceElement: "木", pureName: "巽", pureId: 57, guaIds: [57, 9, 37, 42, 25, 21, 27, 18] },
+  { palaceName: "坎宫", palaceElement: "水", pureName: "坎", pureId: 29, guaIds: [29, 60, 3, 63, 49, 55, 36, 7] },
+  { palaceName: "艮宫", palaceElement: "土", pureName: "艮", pureId: 52, guaIds: [52, 22, 26, 41, 38, 10, 61, 53] },
+  { palaceName: "坤宫", palaceElement: "土", pureName: "坤", pureId: 2, guaIds: [2, 24, 19, 11, 34, 43, 5, 8] }
+];
 
 const RANKS = [
   "本宫纯卦",
@@ -160,14 +157,46 @@ describe("dimensions / 五行气化", () => {
 
 describe("dimensions / 京房八宫宿位（纯算法 vs 校验表）", () => {
   it("八宫八阶序列与标准对照表完全一致", () => {
-    for (const [code, ids] of Object.entries(PALACE_FIXTURE)) {
-      ids.forEach((id, idx) => {
+    for (const group of PALACE_FIXTURE) {
+      group.guaIds.forEach((id, idx) => {
         const rank = palaceRankOf(id)!;
         expect(rank).not.toBeNull();
-        expect(rank.palaceName).toBe(PALACE_NAMES[code]!);
+        expect(rank.palaceName).toBe(group.palaceName);
         expect(rank.step).toBe(idx + 1);
         expect(rank.rank).toBe(RANKS[idx]!);
       });
+    }
+  });
+
+  it("listPalaces 的宫序、宫五行、本宫纯卦与八阶序列同夹具（顺序也锁死）", () => {
+    const palaces = listPalaces();
+    expect(palaces.length).toBe(8);
+    palaces.forEach((group, i) => {
+      const expected = PALACE_FIXTURE[i]!;
+      expect(group.palaceName).toBe(expected.palaceName);
+      expect(group.palaceElement).toBe(expected.palaceElement);
+      expect(group.pureName).toBe(expected.pureName);
+      expect(group.pureId).toBe(expected.pureId);
+      expect(group.guaIds).toEqual(expected.guaIds);
+      // 本宫纯卦必为宫下第一阶
+      expect(palaceRankOf(group.pureId)).toMatchObject({ rank: "本宫纯卦", step: 1, isChun: true });
+    });
+  });
+
+  it("八宫顺序即真源八宫表顺序：乾 兑 离 震 巽 坎 艮 坤", () => {
+    expect(listPalaces().map((g) => g.pureName)).toEqual(["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"]);
+    expect(listPalaces().map((g) => g.palaceElement)).toEqual(["金", "金", "火", "木", "木", "水", "土", "土"]);
+  });
+
+  it("八宫恰好划分 64 卦，无重叠无遗漏（listPalaces 与 palaceRankOf 同源）", () => {
+    const all = listPalaces().flatMap((g) => g.guaIds);
+    expect(all.length).toBe(64);
+    expect(new Set(all).size).toBe(64);
+    expect([...all].sort((a, b) => a - b)).toEqual([...Array(64)].map((_, i) => i + 1));
+    for (const id of all) {
+      expect(palaceRankOf(id)!.palaceName).toBe(
+        listPalaces().find((g) => g.guaIds.includes(id))!.palaceName
+      );
     }
   });
 

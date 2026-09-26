@@ -7,7 +7,7 @@ interface Props {
   zongGua: any;
   huGua: any;
 }
-import { getHexagramUnicode } from "../../lib/hexagram-relations";
+import { hexagramSymbol } from "@hlw/core";
 
 const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
 ---
@@ -36,7 +36,7 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           {cuoGua ? (
             <a href={`/gua/${cuoGua.slug}`} class="rel-quad-card">
               <div class="rel-badge highlight">错卦 · 阴阳对立</div>
-              <div class="rel-symbol">{getHexagramUnicode(cuoGua.id)}</div>
+              <div class="rel-symbol">{hexagramSymbol(cuoGua.id)}</div>
               <div class="rel-name">{cuoGua.name}卦</div>
               <div class="rel-tag">{cuoGua.upperTrigram}{cuoGua.lowerTrigram} · 全爻翻转</div>
               <p class="rel-desc">完全对立视角的底线思维，若走向极端将遭遇的对立面。</p>
@@ -52,7 +52,7 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           {zongGua ? (
             <a href={`/gua/${zongGua.slug}`} class="rel-quad-card">
               <div class="rel-badge highlight">综卦 · 换位反转</div>
-              <div class="rel-symbol">{getHexagramUnicode(zongGua.id)}</div>
+              <div class="rel-symbol">{hexagramSymbol(zongGua.id)}</div>
               <div class="rel-name">{zongGua.name}卦</div>
               <div class="rel-tag">{zongGua.upperTrigram}{zongGua.lowerTrigram} · 180°颠倒</div>
               <p class="rel-desc">站在对方、对手或全局审视，同一件事的另一体面。</p>
@@ -69,7 +69,7 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           {huGua ? (
             <a href={`/gua/${huGua.slug}`} class="rel-quad-card">
               <div class="rel-badge highlight">互卦 · 核心潜伏</div>
-              <div class="rel-symbol">{getHexagramUnicode(huGua.id)}</div>
+              <div class="rel-symbol">{hexagramSymbol(huGua.id)}</div>
               <div class="rel-name">{huGua.name}卦</div>
               <div class="rel-tag">{huGua.upperTrigram}{huGua.lowerTrigram} · 二三四+三四五</div>
               <p class="rel-desc">去掉初爻与上爻，事物内部深层次的发展动机与内在机理。</p>

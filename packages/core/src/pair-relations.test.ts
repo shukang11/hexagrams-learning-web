@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { cuoGuaId, pairRelationOf, PAIR_RELATION_META, zongGuaId } from "./pair-relations";
+import { cuoGuaId, huGuaId, pairRelationOf, PAIR_RELATION_META, zongGuaId } from "./pair-relations";
 import { idToBits } from "./hexagram";
 
 /**
@@ -113,6 +113,28 @@ describe("对偶关系（覆 / 变）", () => {
   it("非法卦序传给 zongGuaId / cuoGuaId 时抛异常", () => {
     expect(() => zongGuaId(0)).toThrow();
     expect(() => cuoGuaId(65)).toThrow();
+  });
+
+  it("互卦：二三四爻为下互、三四五爻为上互", () => {
+    expect(huGuaId(1)).toBe(1); // 乾：六爻纯阳，互卦仍为乾
+    expect(huGuaId(2)).toBe(2); // 坤：六爻纯阴，互卦仍为坤
+    expect(huGuaId(3)).toBe(23); // 水雷屯 → 山地剥
+    expect(huGuaId(11)).toBe(54); // 地天泰 → 雷泽归妹
+    expect(huGuaId(63)).toBe(64); // 水火既济 → 火水未济（下互坎、上互离）
+    expect(huGuaId(64)).toBe(63);
+  });
+
+  it("互卦与爻画自洽：下互取 bits[1..3]、上互取 bits[2..4]", () => {
+    for (let id = 1; id <= 64; id++) {
+      const bits = idToBits(id);
+      const expected = [bits[1], bits[2], bits[3], bits[2], bits[3], bits[4]];
+      expect(idToBits(huGuaId(id))).toEqual(expected);
+    }
+  });
+
+  it("非法卦序传给 huGuaId 时抛异常", () => {
+    expect(() => huGuaId(0)).toThrow();
+    expect(() => huGuaId(65)).toThrow();
   });
 
   it("每种关系都有展示文案与释义", () => {

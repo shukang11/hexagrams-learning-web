@@ -1,24 +1,23 @@
 ---
 // apps/web/src/pages/gua/index.astro
-import { hexagramFullName } from "@hlw/core";
+import {
+  TRIGRAM_NAMES,
+  getTrigramMeta,
+  hexagramFullName,
+  idToBaseLines,
+  linesToBits,
+  listPalaces,
+  palaceRankOf,
+  xiaoXiOf
+} from "@hlw/core";
 import Layout from "../../components/Layout.astro";
 import { listHexagrams } from "@hlw/data";
-import {
-  TRIGRAM_ORDER,
-  TRIGRAM_NATURE,
-  PALACE_INFOS,
-  TRIGRAM_PALACES,
-  PALACE_RANKS,
-  XIAO_XI_GUA,
-  WENWANG_PAIRS,
-  type HexagramEnriched
-} from "../../lib/gua-index-data";
+import { WENWANG_PAIRS, type HexagramEnriched } from "../../lib/gua-index-data";
 import GuaxugeBanner from "../../components/gua/GuaxugeBanner.astro";
 import WenwangPairsView from "../../components/gua/WenwangPairsView.astro";
 import PalaceLadderView from "../../components/gua/PalaceLadderView.astro";
 import MatrixCoordView from "../../components/gua/MatrixCoordView.astro";
 import HexagramFigure from "../../components/HexagramFigure.astro";
-import { getHexagramBitsFromSummary } from "../../lib/hexagram-relations";
 
 const summaries = listHexagrams();
 
@@ -26,21 +25,16 @@ const summaries = listHexagrams();
 const dataMap = new Map<number, HexagramEnriched>();
 const bitsMap = new Map<number, number[]>();
 
-// 建立 ID -> 八宫归属逆向索引
-const idToPalace = new Map<
-  number,
-  { palace: string; palaceCode: string; wuxing: string; rankInfo: (typeof PALACE_RANKS)[number] }
->();
-for (const p of PALACE_INFOS) {
-  const gList = TRIGRAM_PALACES[p.code] || [];
-  gList.forEach((gid, stepIdx) => {
+// 建立 ID -> 八宫归属逆向索引（八宫表由 core 推导，顺序即真源八宫表顺序）
+const idToPalace = new Map<number, { palace: string; wuxing: string; rank: ReturnType<typeof palaceRankOf> }>();
+for (const group of listPalaces()) {
+  for (const gid of group.guaIds) {
     idToPalace.set(gid, {
-      palace: p.name,
-      palaceCode: p.code,
-      wuxing: p.wuxing,
-      rankInfo: PALACE_RANKS[stepIdx]
+      palace: group.palaceName,
+      wuxing: group.palaceElement,
+      rank: palaceRankOf(gid)
     });
-  });
+  }
 }
 
 // 建立 ID -> 32 对偶序号映射
@@ -51,17 +45,15 @@ for (const pair of WENWANG_PAIRS) {
 }
 
 for (const s of summaries) {
-  // getHexagramBitsFromSummary 返回 boolean[] (true=阳)，转为 number[] (1=阳, 0=阴)
-  const boolBits = getHexagramBitsFromSummary(s);
-  const bits = boolBits.map((b) => (b ? 1 : 0));
+  const bits = linesToBits(idToBaseLines(s.id));
   bitsMap.set(s.id, bits);
 
-  const pal = idToPalace.get(s.id) || {
-    palace: "乾宫",
-    palaceCode: "qian",
-    wuxing: "金",
-    rankInfo: PALACE_RANKS[0]
-  };
+  const pal = idToPalace.get(s.id);
+  const rank = pal?.rank;
+  if (!pal || !rank) {
+    // 八宫表覆盖 64 卦（core 有测试锁定）；取不到即为契约破坏，不静默降级成错数据
+    throw new Error(`八宫归属缺失：id=${s.id} ${s.name}`);
+  }
 
   const enriched: HexagramEnriched = {
     id: s.id,
@@ -71,20 +63,19 @@ for (const s of summaries) {
     fullName: hexagramFullName(s.name, s.upperTrigram, s.lowerTrigram),
     upper: s.upperTrigram,
     lower: s.lowerTrigram,
-    upperNature: TRIGRAM_NATURE[s.upperTrigram] || s.upperTrigram,
-    lowerNature: TRIGRAM_NATURE[s.lowerTrigram] || s.lowerTrigram,
+    upperNature: getTrigramMeta(s.upperTrigram)?.nature ?? s.upperTrigram,
+    lowerNature: getTrigramMeta(s.lowerTrigram)?.nature ?? s.lowerTrigram,
     keywords: s.keywords || [],
     palace: pal.palace,
-    palaceCode: pal.palaceCode,
     wuxing: pal.wuxing,
-    rank: pal.rankInfo.rank,
-    shi: pal.rankInfo.shi,
-    ying: pal.rankInfo.ying,
-    isChun: pal.rankInfo.isChun,
-    isYouHun: pal.rankInfo.isYouHun,
-    isGuiHun: pal.rankInfo.isGuiHun,
-    xiaoXi: XIAO_XI_GUA[s.id] || null,
-    pairIdx: idToPair.get(s.id) || 1
+    rank: rank.rank,
+    shi: rank.shi,
+    ying: rank.ying,
+    isChun: rank.isChun,
+    isYouHun: rank.isYouHun,
+    isGuiHun: rank.isGuiHun,
+    xiaoXi: xiaoXiOf(s.id)?.label ?? null,
+    pairIdx: idToPair.get(s.id) ?? 1
   };
   dataMap.set(s.id, enriched);
 }
@@ -95,8 +86,8 @@ const matrix: (HexagramEnriched | null)[][] = Array.from({ length: 8 }, () =>
 );
 
 summaries.forEach((s) => {
-  const rIdx = TRIGRAM_ORDER.indexOf(s.upperTrigram as any);
-  const cIdx = TRIGRAM_ORDER.indexOf(s.lowerTrigram as any);
+  const rIdx = TRIGRAM_NAMES.indexOf(s.upperTrigram as never);
+  const cIdx = TRIGRAM_NAMES.indexOf(s.lowerTrigram as never);
   if (rIdx !== -1 && cIdx !== -1) {
     matrix[rIdx][cIdx] = dataMap.get(s.id)!;
   }
@@ -200,9 +191,9 @@ function flatSearchText(g: HexagramEnriched): string {
         <div class="chips-flex-group">
           <button type="button" class="filter-chip active" data-palace-filter="all">全部八宫</button>
           {
-            PALACE_INFOS.map((p) => (
-              <button type="button" class="filter-chip" data-palace-filter={p.code}>
-                {p.name} ({p.wuxing})
+            listPalaces().map((p) => (
+              <button type="button" class="filter-chip" data-palace-filter={p.pureId}>
+                {p.palaceName} ({p.palaceElement})
               </button>
             ))
           }
@@ -215,9 +206,9 @@ function flatSearchText(g: HexagramEnriched): string {
           <span class="sub-ctrl-label">经卦高亮轴：</span>
           <button type="button" class="filter-chip active" data-matrix-filter="all">全坐标</button>
           {
-            TRIGRAM_ORDER.map((tri) => (
+            TRIGRAM_NAMES.map((tri) => (
               <button type="button" class="filter-chip" data-matrix-filter={tri}>
-                {tri} ({TRIGRAM_NATURE[tri]})
+                {tri} ({getTrigramMeta(tri)?.nature})
               </button>
             ))
           }

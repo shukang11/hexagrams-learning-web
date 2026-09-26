@@ -1,7 +1,7 @@
 ---
 // apps/web/src/components/gua/MatrixCoordView.astro
 import type { HexagramEnriched } from "../../lib/gua-index-data";
-import { TRIGRAM_ORDER, TRIGRAM_NATURE } from "../../lib/gua-index-data";
+import { TRIGRAM_NAMES, getTrigramMeta } from "@hlw/core";
 import HexagramFigure from "../HexagramFigure.astro";
 
 interface Props {
@@ -23,11 +23,11 @@ const { matrix, bitsMap } = Astro.props;
           </div>
         </th>
         {
-          TRIGRAM_ORDER.map((tri) => (
+          TRIGRAM_NAMES.map((tri) => (
             <th class="col-header-th" data-col-trigram={tri}>
               <div class="header-cell-inner">
                 <span class="tri-symbol">{tri}</span>
-                <span class="tri-nature">{TRIGRAM_NATURE[tri]}</span>
+                <span class="tri-nature">{getTrigramMeta(tri)?.nature}</span>
               </div>
             </th>
           ))
@@ -36,15 +36,15 @@ const { matrix, bitsMap } = Astro.props;
     </thead>
     <tbody>
       {
-        TRIGRAM_ORDER.map((upperTri, rIdx) => (
+        TRIGRAM_NAMES.map((upperTri, rIdx) => (
           <tr data-row-trigram={upperTri}>
             <th class="row-header-th" data-row-trigram={upperTri}>
               <div class="header-cell-inner">
                 <span class="tri-symbol">{upperTri}</span>
-                <span class="tri-nature">{TRIGRAM_NATURE[upperTri]}</span>
+                <span class="tri-nature">{getTrigramMeta(upperTri)?.nature}</span>
               </div>
             </th>
-            {TRIGRAM_ORDER.map((lowerTri, cIdx) => {
+            {TRIGRAM_NAMES.map((lowerTri, cIdx) => {
               const cell = matrix[rIdx][cIdx];
               if (!cell) {
                 return <td class="matrix-cell empty-cell">-</td>;

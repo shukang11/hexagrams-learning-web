@@ -1,98 +1,31 @@
-import { getHexagramById, listHexagramDetails } from "@hlw/data/detail";
-import type { HexagramDetail, HexagramSummary } from "@hlw/core";
-import { TRIGRAM_NATURE } from "./gua-index-data";
+// apps/web/src/lib/hexagram-relations.ts
+//
+// 卦关系的**取数适配层**：把 core 的纯算法结果（卦序 id）解析成 data 层的
+// `HexagramDetail`，供页面直接渲染。
+//
+// 关系判定（错/综/互）与六爻阴阳一律由 @hlw/core 推导，本文件不重算象数，
+// 也不持有任何八卦/爻位对照表。契约：docs/topics/knowledge-model/hexagram-dimensions.md
+// 「严禁手工重复搬运八卦象数与生克常数」。
 
-// 八卦三爻序列（下爻到上爻）：阳1，阴0
-const TRIGRAM_BITS: Record<string, boolean[]> = {
-  坤: [false, false, false],
-  艮: [false, false, true],
-  坎: [false, true, false],
-  巽: [false, true, true],
-  震: [true, false, false],
-  离: [true, false, true],
-  兑: [true, true, false],
-  乾: [true, true, true]
-};
+import { cuoGuaId, huGuaId, idToBaseLines, linesToBits, zongGuaId, type HexagramDetail } from "@hlw/core";
+import { getHexagramById } from "@hlw/data/detail";
 
-export function getHexagramBitsFromSummary(summary: HexagramSummary): boolean[] {
-  const lower = TRIGRAM_BITS[summary.lowerTrigram] || [true, true, true];
-  const upper = TRIGRAM_BITS[summary.upperTrigram] || [true, true, true];
-  return [...lower, ...upper];
+/** 由卦序取六爻阴阳（true = 阳，初爻在前）。 */
+export function getHexagramBits(id: number): boolean[] {
+  return linesToBits(idToBaseLines(id)).map((bit) => bit === 1);
 }
 
-// 提取六爻阴阳序列 (true 为阳 1，false 为阴 0)
-// 根据爻辞名称判断：九为阳，六为阴
-export function getHexagramBitsFromDetail(detail: HexagramDetail): boolean[] {
-  const bits: boolean[] = [];
-  // 仅取前 6 条爻
-  for (let i = 0; i < 6; i++) {
-    const text = detail.yaoci[i] || "";
-    // 初九、九二、九三、九四、九五、上九 -> 阳
-    // 初六、六二、六三、六四、六五、上六 -> 阴
-    if (text.includes("九")) {
-      bits.push(true);
-    } else {
-      bits.push(false);
-    }
-  }
-  return bits;
+/** 错卦（变卦）：六爻阴阳全部取反。 */
+export function getCuoGua(id: number): HexagramDetail | null {
+  return getHexagramById(cuoGuaId(id));
 }
 
-// 缓存 bits 到 HexagramDetail 的映射
-let bitsMap: Map<string, HexagramDetail> | null = null;
-
-function ensureBitsMap() {
-  if (!bitsMap) {
-    bitsMap = new Map();
-    const all = listHexagramDetails();
-    for (const h of all) {
-      const bits = getHexagramBitsFromDetail(h);
-      const key = bits.map((b) => (b ? "1" : "0")).join("");
-      bitsMap.set(key, h);
-    }
-  }
-  return bitsMap;
+/** 综卦（覆卦）：六爻整体上下倒转。 */
+export function getZongGua(id: number): HexagramDetail | null {
+  return getHexagramById(zongGuaId(id));
 }
 
-export function findHexagramByBits(bits: boolean[]): HexagramDetail | null {
-  const map = ensureBitsMap();
-  const key = bits.map((b) => (b ? "1" : "0")).join("");
-  return map.get(key) ?? null;
-}
-
-// 错卦：全爻变反（阴阳全变，对立面的视角）
-export function getCuoGua(detailOrId: HexagramDetail | number): HexagramDetail | null {
-  const detail = typeof detailOrId === "number" ? getHexagramById(detailOrId) : detailOrId;
-  if (!detail) return null;
-  const bits = getHexagramBitsFromDetail(detail);
-  const cuoBits = bits.map((b) => !b);
-  return findHexagramByBits(cuoBits);
-}
-
-// 综卦：上下反转（颠倒视角看局势）
-export function getZongGua(detailOrId: HexagramDetail | number): HexagramDetail | null {
-  const detail = typeof detailOrId === "number" ? getHexagramById(detailOrId) : detailOrId;
-  if (!detail) return null;
-  const bits = getHexagramBitsFromDetail(detail);
-  const zongBits = [...bits].reverse();
-  return findHexagramByBits(zongBits);
-}
-
-// 互卦：由二三四爻组成下卦，三四五爻组成上卦（事态发展的内在核心机枢）
-export function getHuGua(detailOrId: HexagramDetail | number): HexagramDetail | null {
-  const detail = typeof detailOrId === "number" ? getHexagramById(detailOrId) : detailOrId;
-  if (!detail) return null;
-  const bits = getHexagramBitsFromDetail(detail);
-  if (bits.length < 6) return null;
-  // 索引 0..5 对应初爻到上爻
-  // 下互卦：二(1)、三(2)、四(3)
-  // 上互卦：三(2)、四(3)、五(4)
-  const huBits = [bits[1], bits[2], bits[3], bits[2], bits[3], bits[4]];
-  return findHexagramByBits(huBits);
-}
-
-// Unicode 六十四卦符号 (U+4DC0 ~ U+4DFF)
-export function getHexagramUnicode(id: number): string {
-  if (id < 1 || id > 64) return "䷀";
-  return String.fromCodePoint(0x4dc0 + (id - 1));
+/** 互卦（互体）：二三四爻为下互、三四五爻为上互，交错成卦，主事态中程内核。 */
+export function getHuGua(id: number): HexagramDetail | null {
+  return getHexagramById(huGuaId(id));
 }

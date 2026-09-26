@@ -291,8 +291,25 @@ export interface PalaceRank {
   isGuiHun: boolean;
 }
 
-/** 八纯卦 id（本宫纯卦），文王卦序。 */
-const PURE_HEXAGRAM_IDS = [1, 2, 29, 30, 51, 52, 57, 58] as const;
+/** 一宫之全貌：宫名 / 宫五行 / 本宫纯卦 + 由纯卦逐爻递变而来的八阶卦序。 */
+export interface PalaceGroup {
+  /** 宫名，如「乾宫」 */
+  palaceName: string;
+  /** 宫位五行 */
+  palaceElement: string;
+  /** 本宫纯卦 id（等于 `guaIds[0]`） */
+  pureId: number;
+  /** 本宫纯卦名 */
+  pureName: string;
+  /** 八阶卦 id（首项即本宫纯卦，依次至归魂） */
+  guaIds: number[];
+}
+
+/**
+ * 八纯卦 id，按**八宫排列顺序**：乾、兑、离、震、巽、坎、艮、坤。
+ * 真源：`gua/03_推演系统/六爻预测/八宫与世爻.md` 的八宫表（与八卦标准序同序）。
+ */
+const PALACE_PURE_IDS = [1, 58, 30, 51, 57, 29, 52, 2] as const;
 
 /** 八阶定义：纯卦 → 一世至五世 → 游魂 → 归魂（世应爻位取京房定例）。 */
 const PALACE_STEPS = [
@@ -310,51 +327,42 @@ const PALACE_STEPS = [
  * 由八纯卦出发、按京房爻变规则推导整张八宫表（不手写 64 卦对照表）：
  * 自初爻起依次变一至五爻得一世至五世；再变第四爻为游魂；下卦三爻复归本宫为归魂。
  */
-function buildPalaceIndex(): Map<number, PalaceRank> {
-  const index = new Map<number, PalaceRank>();
-  for (const pureId of PURE_HEXAGRAM_IDS) {
+function buildPalaces(): PalaceGroup[] {
+  return PALACE_PURE_IDS.map((pureId) => {
     const pureBits = idToBits(pureId);
     // 纯卦上下同体，取本宫三爻即得卦名（trigramNameOf 只吃三爻，不吃重卦六爻）
-    const meta = getTrigramMeta(trigramNameOf(pureBits.slice(0, 3)));
-    if (!meta) continue;
+    const pureName = trigramNameOf(pureBits.slice(0, 3));
+    const meta = getTrigramMeta(pureName);
+    if (!meta) {
+      throw new Error(`八宫本宫纯卦无法解析：id=${pureId}`);
+    }
 
     let bits = [...pureBits];
-    const sequence: number[] = [bitsToId(bits)];
+    const guaIds: number[] = [bitsToId(bits)];
     for (let line = 0; line < 5; line += 1) {
       bits = [...bits];
       bits[line] = bits[line] ? 0 : 1;
-      sequence.push(bitsToId(bits));
+      guaIds.push(bitsToId(bits));
     }
     // 游魂：再变第四爻（index 3）
     bits = [...bits];
     bits[3] = bits[3] ? 0 : 1;
-    sequence.push(bitsToId(bits));
+    guaIds.push(bitsToId(bits));
     // 归魂：下卦三爻复归本宫纯卦
     bits = [...bits];
     bits[0] = pureBits[0]!;
     bits[1] = pureBits[1]!;
     bits[2] = pureBits[2]!;
-    sequence.push(bitsToId(bits));
+    guaIds.push(bitsToId(bits));
 
-    sequence.forEach((id, idx) => {
-      if (index.has(id)) return;
-      const step = PALACE_STEPS[idx]!;
-      index.set(id, {
-        palaceName: `${meta.name}宫`,
-        palaceElement: meta.element,
-        pureId,
-        pureName: meta.name,
-        rank: step.rank,
-        step: idx + 1,
-        shi: step.shi,
-        ying: step.ying,
-        isChun: step.isChun,
-        isYouHun: step.isYouHun,
-        isGuiHun: step.isGuiHun
-      });
-    });
-  }
-  return index;
+    return {
+      palaceName: `${pureName}宫`,
+      palaceElement: meta.element,
+      pureId,
+      pureName,
+      guaIds
+    };
+  });
 }
 
 /**
@@ -370,7 +378,37 @@ export function trigramNameOf(bits: number[]): string {
   return TRIGRAM_BY_BITS[idx]!;
 }
 
-const PALACE_INDEX = buildPalaceIndex();
+/** 八宫全表（顺序即真源八宫表顺序：乾、兑、离、震、巽、坎、艮、坤）。 */
+const PALACES = buildPalaces();
+
+const PALACE_INDEX = new Map<number, PalaceRank>();
+for (const group of PALACES) {
+  group.guaIds.forEach((id, idx) => {
+    if (PALACE_INDEX.has(id)) return; // 八宫互斥；若数据异常，先出现的宫优先
+    const step = PALACE_STEPS[idx]!;
+    PALACE_INDEX.set(id, {
+      palaceName: group.palaceName,
+      palaceElement: group.palaceElement,
+      pureId: group.pureId,
+      pureName: group.pureName,
+      rank: step.rank,
+      step: idx + 1,
+      shi: step.shi,
+      ying: step.ying,
+      isChun: step.isChun,
+      isYouHun: step.isYouHun,
+      isGuiHun: step.isGuiHun
+    });
+  });
+}
+
+/**
+ * 八宫全表，顺序取真源八宫表（乾、兑、离、震、巽、坎、艮、坤）。
+ * 视图层的宫序与宫下八阶一律取此表，不得再手写一份宫表。
+ */
+export function listPalaces(): PalaceGroup[] {
+  return PALACES;
+}
 
 /** 取某卦的京房八宫宿位；id 非法返回 null。 */
 export function palaceRankOf(id: number): PalaceRank | null {

@@ -1,49 +1,24 @@
 import { expect, test } from "bun:test";
-import { getHexagramById } from "@hlw/data/detail";
-import {
-  getCuoGua,
-  getZongGua,
-  getHuGua,
-  getHexagramUnicode,
-  getHexagramBitsFromDetail
-} from "./hexagram-relations";
+import { getCuoGua, getHexagramBits, getHuGua, getZongGua } from "./hexagram-relations";
 
-test("getHexagramUnicode calculates correct symbols", () => {
-  expect(getHexagramUnicode(1)).toBe("䷀"); // 乾
-  expect(getHexagramUnicode(2)).toBe("䷁"); // 坤
-  expect(getHexagramUnicode(50)).toBe("䷱"); // 鼎
-  expect(getHexagramUnicode(64)).toBe("䷿"); // 未济
+// 本文件只测「适配层自己的职责」：把 core 的卦序结果解析成 data 层的 HexagramDetail。
+// 关系判定（错/综/互）、六爻阴阳、卦符本身一律由 @hlw/core 负责，在 packages/core 里测。
+// 详见 docs/topics/knowledge-model/hexagram-dimensions.md「严禁手工重复搬运八卦象数」。
+
+test("getHexagramBits：由卦序给出六爻阴阳（true = 阳，初爻在前）", () => {
+  expect(getHexagramBits(1)).toEqual([true, true, true, true, true, true]); // 乾
+  expect(getHexagramBits(2)).toEqual([false, false, false, false, false, false]); // 坤
+  expect(getHexagramBits(3)).toEqual([true, false, false, false, true, false]); // 水雷屯（下震上坎）
 });
 
-test("qian (id: 1) cuo is kun, zong is qian, hu is qian", () => {
-  const qian = getHexagramById(1)!;
-  expect(qian).toBeDefined();
-
-  const bits = getHexagramBitsFromDetail(qian);
-  expect(bits).toEqual([true, true, true, true, true, true]);
-
-  const cuo = getCuoGua(qian);
-  const zong = getZongGua(qian);
-  const hu = getHuGua(qian);
-
-  expect(cuo?.name).toBe("坤");
-  expect(zong?.name).toBe("乾");
-  expect(hu?.name).toBe("乾");
+test("错/综/互解析为 data 层的卦：乾三关系皆同体", () => {
+  expect(getCuoGua(1)?.name).toBe("坤");
+  expect(getZongGua(1)?.name).toBe("乾");
+  expect(getHuGua(1)?.name).toBe("乾");
 });
 
-test("zhun (id: 3) cuo/zong/hu calculations", () => {
-  const zhun = getHexagramById(3)!; // 水雷屯
-  expect(zhun).toBeDefined();
-
-  // 屯卦综卦为蒙卦 (山水蒙)
-  const zong = getZongGua(zhun);
-  expect(zong?.name).toBe("蒙");
-
-  // 屯卦错卦为鼎卦 (火风鼎)
-  const cuo = getCuoGua(zhun);
-  expect(cuo?.name).toBe("鼎");
-
-  // 屯卦互卦为剥卦/坤艮等验证
-  const hu = getHuGua(zhun);
-  expect(hu).toBeDefined();
+test("屯(3)：综为蒙、错为鼎、互为剥", () => {
+  expect(getZongGua(3)?.name).toBe("蒙"); // 山水蒙
+  expect(getCuoGua(3)?.name).toBe("鼎"); // 火风鼎
+  expect(getHuGua(3)?.name).toBe("剥"); // 山地剥
 });

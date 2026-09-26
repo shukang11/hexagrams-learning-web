@@ -46,6 +46,29 @@ export function lineTitle(value: LineValue, pos: LinePos): string {
   return pos === 1 || pos === 6 ? `${posChar}${yinYang}` : `${yinYang}${posChar}`;
 }
 
+/** 爻位名（初爻 / 二爻 / … / 上爻）。与爻题（初九/六二）不同：只讲位置，不论阴阳。 */
+export function linePosName(pos: LinePos): string {
+  return `${LINE_POS_CHARS[pos - 1]!}爻`;
+}
+
+/**
+ * 爻位是否当位（得正）：阳爻居初三五（奇位）、阴爻居二四上（偶位）。
+ * 只分阴阳，不看老少（6/8 皆为阴，7/9 皆为阳）。
+ */
+export function isLineDangWei(value: LineValue, pos: LinePos): boolean {
+  return YANG_VALUES.has(value) === (pos % 2 === 1);
+}
+
+/**
+ * 卦符（Unicode「易经六爻符号」U+4DC0..U+4DFF）。
+ * 该区段按**文王卦序**排列（U+4DC0 = 乾），故可直接由卦序 id 推导。
+ * 非法卦序返回空串，由调用方决定降级表现。
+ */
+export function hexagramSymbol(id: number): string {
+  if (!Number.isInteger(id) || id < 1 || id > 64) return "";
+  return String.fromCodePoint(0x4dc0 + (id - 1));
+}
+
 export function linesToBits(lines: LineValue[]): number[] {
   assertLineValues(lines);
   return lines.map((line) => (YANG_VALUES.has(line) ? 1 : 0));

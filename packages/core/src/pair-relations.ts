@@ -31,6 +31,19 @@ export function cuoGuaId(id: number): number {
 }
 
 /**
+ * 互卦（互体）：由本卦二三四爻为下互、三四五爻为上互，交错成卦，
+ * 主事态中程的内在机枢（与综、错并列的第三种关系）。
+ *
+ * 六爻阴阳相同或上下卦同体时，交错所得与原卦同体（如乾之互卦仍为乾）。
+ */
+export function huGuaId(id: number): number {
+  assertValidId(id);
+  const bits = idToBits(id);
+  // 下互取 bits[1..3]（二三四爻），上互取 bits[2..4]（三四五爻）
+  return bitsToId([bits[1]!, bits[2]!, bits[3]!, bits[2]!, bits[3]!, bits[4]!]);
+}
+
+/**
  * 判定两卦的对偶关系：互为综卦为「覆」，互为错卦为「变」，两者皆非返回 null。
  *
  * 少数卦对（如泰/否、既济/未济）同时互为综卦与错卦——它们满足「倒转后等于阴阳全反」。

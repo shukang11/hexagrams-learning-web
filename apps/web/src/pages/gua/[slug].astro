@@ -1,14 +1,17 @@
 ---
 import Layout from "../../components/Layout.astro";
-import { getCuoGua, getZongGua, getHuGua, getHexagramUnicode, getHexagramBitsFromDetail } from "../../lib/hexagram-relations";
+import { getCuoGua, getZongGua, getHuGua, getHexagramBits } from "../../lib/hexagram-relations";
 import { listHexagramDetails } from "@hlw/data/detail";
 import type { HexagramDetail } from "@hlw/core";
 import {
   getTrigramMeta,
   hexagramFullName,
+  hexagramSymbol,
+  linePosName,
   palaceRankOf,
   wuxingDynamic,
-  xiaoXiOf
+  xiaoXiOf,
+  type LinePos
 } from "@hlw/core";
 import {
   parseXiang,
@@ -46,8 +49,8 @@ const zongGua = getZongGua(hexagram.id);
 const huGua = getHuGua(hexagram.id);
 
 // 2. 基础符号与爻线
-const unicodeChar = getHexagramUnicode(hexagram.id);
-const bits = getHexagramBitsFromDetail(hexagram); // [初, 二, 三, 四, 五, 上] (boolean: true = yang)
+const unicodeChar = hexagramSymbol(hexagram.id);
+const bits = getHexagramBits(hexagram.id); // [初, 二, 三, 四, 五, 上] (boolean: true = yang)
 
 // 3. 象传与六爻元数据结构化
 const parsedXiang = parseXiang(hexagram.xiang);
@@ -95,11 +98,10 @@ const teaching = buildTeachingPayload(
 const teachingJson = JSON.stringify(teaching);
 
 // Mini-Ladder 无障碍替代文本（自上爻至初爻）
-const LADDER_POS_NAMES = ["上爻", "五爻", "四爻", "三爻", "二爻", "初爻"];
 const ladderAriaLabel = hexagram.name + "卦六爻卦象（自上爻至初爻）：" + bits
   .slice()
   .reverse()
-  .map((b, idx) => LADDER_POS_NAMES[idx] + (b ? "阳" : "阴"))
+  .map((b, idx) => linePosName((6 - idx) as LinePos) + (b ? "阳" : "阴"))
   .join("，");
 
 // 8. 类象分类清洗

@@ -1,31 +1,12 @@
-import { describe, it, expect } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { pairRelationOf } from "@hlw/core";
-import {
-  TRIGRAM_PALACES,
-  PALACE_INFOS,
-  WENWANG_PAIRS,
-  PAIR_NOTES,
-  XIAO_XI_GUA,
-  GUAXUGE_CHUNKS
-} from "./gua-index-data";
+import { GUAXUGE_CHUNKS, PAIR_NOTES, WENWANG_PAIRS } from "./gua-index-data";
+
+// 本文件只覆盖本模块仍持有的**展示层**数据：文王对偶结构、人文旁注、卦序歌文案。
+// 八宫宿位/八阶/世应、十二辟卦、八卦象数已全部回归 @hlw/core，
+// 其断言随之下沉到 packages/core（见 dimensions.test.ts 的「京房八宫宿位」与「十二辟卦」）。
 
 describe("六十四卦多维索引数据", () => {
-  it("八宫卦严格覆盖 64 卦且每宫 8 卦无重复", () => {
-    const allGuaIds = new Set<number>();
-    for (const info of PALACE_INFOS) {
-      const palaceList = TRIGRAM_PALACES[info.code];
-      expect(palaceList).toBeDefined();
-      expect(palaceList.length).toBe(8);
-      // 首卦必须是八纯卦
-      expect(palaceList[0]).toBe(info.chunId);
-      for (const id of palaceList) {
-        expect(allGuaIds.has(id)).toBe(false);
-        allGuaIds.add(id);
-      }
-    }
-    expect(allGuaIds.size).toBe(64);
-  });
-
   it("文王卦序 32 对偶严格覆盖 64 卦，首尾衔接", () => {
     expect(WENWANG_PAIRS.length).toBe(32);
     const seen = new Set<number>();
@@ -52,15 +33,6 @@ describe("六十四卦多维索引数据", () => {
       expect(pairIdx).toBeGreaterThanOrEqual(1);
       expect(pairIdx).toBeLessThanOrEqual(32);
     }
-  });
-
-  it("十二辟卦包含 12 候卦，且覆盖乾坤坎离震艮巽兑", () => {
-    const xiaoXiIds = Object.keys(XIAO_XI_GUA).map(Number);
-    expect(xiaoXiIds.length).toBe(12);
-    expect(xiaoXiIds).toContain(1); // 乾
-    expect(xiaoXiIds).toContain(2); // 坤
-    expect(xiaoXiIds).toContain(24); // 复
-    expect(xiaoXiIds).toContain(44); // 姤
   });
 
   it("卦序歌包含上经 6 句与下经 7 句，全部在 1~32 对偶范围内", () => {

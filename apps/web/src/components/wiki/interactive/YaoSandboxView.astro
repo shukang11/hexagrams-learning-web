@@ -1,6 +1,7 @@
 ---
 // apps/web/src/components/wiki/interactive/YaoSandboxView.astro
 // MDX 专用免 import 轻量六爻演变沙盒组件
+import { linePosName, type LinePos } from "@hlw/core";
 import { buildHexagramLookupMap } from "../../../lib/gua-detail-helper";
 
 interface Props {
@@ -14,7 +15,8 @@ const { initialLines = "111111", caption = "点击任意爻位翻转阴阳，观
 const lookupMap = buildHexagramLookupMap();
 const lookupJson = JSON.stringify(lookupMap);
 
-const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+/** 爻位名（初爻…上爻）取自 core；idx 为 0 基爻位。 */
+const posNameAt = (idx: number) => linePosName((idx + 1) as LinePos);
 ---
 
 <div class="yao-sandbox-wrapper" data-initial-lines={initialLines} data-lookup={lookupJson}>
@@ -45,11 +47,11 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
             type="button"
             class="yao-row-btn"
             data-index={idx}
-            aria-label={`切换第 ${idx + 1} 爻：当前为 ${POS_NAMES[idx]} 阳爻`}
-            title={`点击使【${POS_NAMES[idx]}】阴阳互换`}
+            aria-label={`切换第 ${idx + 1} 爻：当前为 ${posNameAt(idx)} 阳爻`}
+            title={`点击使【${posNameAt(idx)}】阴阳互换`}
           >
             <div class="yao-meta">
-              <span class="pos-name">{POS_NAMES[idx]}</span>
+              <span class="pos-name">{posNameAt(idx)}</span>
               <span class="state-tag" id={`state-tag-${idx}`}>阳</span>
             </div>
 
@@ -97,6 +99,8 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
 </div>
 
 <script>
+  import { linePosName, type LinePos } from "@hlw/core";
+
   function initWikiSandboxes() {
     const wrappers = document.querySelectorAll<HTMLElement>(".yao-sandbox-wrapper");
     wrappers.forEach((wrap) => {
@@ -134,7 +138,11 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
           if (stateTag) {
             stateTag.textContent = isYang ? "阳" : "阴";
           }
-          row.setAttribute("aria-label", `切换第 ${idx + 1} 爻：当前为 ${POS_NAMES[idx]} ${isYang ? "阳" : "阴"}爻`);
+          // 爻位名取自 core，不在客户端再存一份
+          row.setAttribute(
+            "aria-label",
+            `切换第 ${idx + 1} 爻：当前为 ${linePosName((idx + 1) as LinePos)} ${isYang ? "阳" : "阴"}爻`
+          );
         });
 
         // 状态文字
@@ -158,7 +166,7 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
         const gua = lookupMap[currentKey];
 
         if (gua) {
-          if (resSymbol) resSymbol.textContent = gua.symbol || "䷀";
+          if (resSymbol) resSymbol.textContent = gua.symbol;
           if (resId) resId.textContent = `第 ${String(gua.id).padStart(2, "0")} 卦`;
           if (resName) resName.textContent = gua.name;
           if (resTrigrams) resTrigrams.textContent = `${gua.upperTrigram}上${gua.lowerTrigram}下`;
@@ -529,3 +537,4 @@ const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
     text-decoration: underline;
   }
 </style>
+

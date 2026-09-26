@@ -393,6 +393,7 @@ import Card from "../components/Card.astro";
     trigramNameOf,
     getTrigramMeta,
     lineTitle,
+    linePosName,
     type LineValue,
     type LinePos,
     type CastingSource,
@@ -407,7 +408,6 @@ import Card from "../components/Card.astro";
 
   // Global state for coin mode
   const coinLines: LineValue[] = [];
-  const POS_NAMES = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
   let isTossing = false;
 
   // Tab switching
@@ -520,7 +520,7 @@ import Card from "../components/Card.astro";
         row.classList.add("current");
       }
       // 未掷之爻不显示爻题：爻题要断言阴阳，未掷时无从谈起，回落模板初始的「初爻/上爻」
-      if (posLabel) posLabel.textContent = lineVal === undefined ? POS_NAMES[pos - 1]! : lineTitle(lineVal, pos);
+      if (posLabel) posLabel.textContent = lineVal === undefined ? linePosName(pos) : lineTitle(lineVal, pos);
 
       if (lineVal !== undefined) {
         row.classList.add("filled");
@@ -566,7 +566,7 @@ import Card from "../components/Card.astro";
     // Update status
     if (coinLines.length < 6) {
       if (coinStepBadge) coinStepBadge.textContent = `第 ${coinLines.length + 1} / 6 次摇掷`;
-      if (coinTargetPos) coinTargetPos.textContent = `目标：${POS_NAMES[coinLines.length]}（第 ${coinLines.length + 1} 爻）`;
+      if (coinTargetPos) coinTargetPos.textContent = `目标：${linePosName((coinLines.length + 1) as LinePos)}（第 ${coinLines.length + 1} 爻）`;
       if (btnTossCoin) btnTossCoin.disabled = false;
       if (btnCoinComplete) btnCoinComplete.disabled = true;
       if (btnUndoCoin) btnUndoCoin.disabled = coinLines.length === 0 || isTossing;
@@ -584,7 +584,7 @@ import Card from "../components/Card.astro";
     coinLines.pop();
     renderCoinLadder();
     if (rollSummary) rollSummary.textContent = "↩ 已撤销上一爻";
-    if (rollLineDesc) rollLineDesc.textContent = `可继续摇掷${POS_NAMES[coinLines.length]}，或点撤销退回更前`;
+    if (rollLineDesc) rollLineDesc.textContent = `可继续摇掷${linePosName((coinLines.length + 1) as LinePos)}，或点撤销退回更前`;
   }
 
   function tossOneLine() {
@@ -762,7 +762,7 @@ import Card from "../components/Card.astro";
     } else {
       if (changedWrap) changedWrap.style.opacity = "1";
       if (arrowEl) arrowEl.style.opacity = "1";
-      const posStr = movingPositions.map((p) => POS_NAMES[p - 1]).join("、");
+      const posStr = movingPositions.map(linePosName).join("、");
       if (movingInfo) {
         movingInfo.innerHTML = `<span class="sa-badge sa-badge--moving">有 ${movingPositions.length} 个动爻 (${posStr})</span>`;
       }
@@ -860,7 +860,7 @@ import Card from "../components/Card.astro";
     } else {
       if (changedWrap) changedWrap.style.opacity = "1";
       if (arrowEl) arrowEl.style.opacity = "1";
-      const posStr = moving.map((p) => POS_NAMES[p - 1]).join("、");
+      const posStr = moving.map(linePosName).join("、");
       if (movingInfo) movingInfo.innerHTML = `<span class="sa-badge sa-badge--moving">有 ${moving.length} 个动爻 (${posStr})</span>`;
     }
   }
@@ -891,7 +891,7 @@ import Card from "../components/Card.astro";
 
   /** 动爻算式；余 0 时显式写出「→ 6」。 */
   function movingLineText(total: number, remainder: number, pos: LinePos): string {
-    return `${total}÷6 ${remainder === 0 ? "余 0 → 6" : `余 ${remainder}`} = ${POS_NAMES[pos - 1]}动`;
+    return `${total}÷6 ${remainder === 0 ? "余 0 → 6" : `余 ${remainder}`} = ${linePosName(pos)}动`;
   }
 
   function trigramPairText(upperNum: number, lowerNum: number): string {

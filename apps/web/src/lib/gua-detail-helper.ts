@@ -1,9 +1,10 @@
 /**
- * 单卦详情页专属辅助函数库：负责象传解析、六爻元数据结构化、八宫与辟卦归属推导
+ * 单卦详情页专属辅助函数库：象传解析、六爻元数据结构化，以及「卦画 → 卦」查找字典。
+ * 象数（爻题、爻位名、当位、卦符）一律取自 @hlw/core，本文件不重算也不另存映射表。
  */
 import { listHexagrams } from "@hlw/data";
-import { getHexagramBitsFromSummary } from "./hexagram-relations";
-import { PALACE_INFOS, TRIGRAM_PALACES, PALACE_RANKS, XIAO_XI_GUA } from "./gua-index-data";
+import { hexagramSymbol, isLineDangWei, linePosName, lineTitle, type LinePos } from "@hlw/core";
+import { getHexagramBits } from "./hexagram-relations";
 
 export interface ParsedXiang {
   daxiang: string;
@@ -17,9 +18,11 @@ export interface MiniHexagramLookup {
   id: number;
   name: string;
   slug: string;
+  /** 卦符（Unicode 卦符区，按文王卦序） */
   symbol: string;
   upperTrigram: string;
   lowerTrigram: string;
+  /** 卦性短句（取真源 keywords 拼接） */
   nature: string;
 }
 
@@ -27,16 +30,20 @@ export function buildHexagramLookupMap(): Record<string, MiniHexagramLookup> {
   const map: Record<string, MiniHexagramLookup> = {};
   const summaries = listHexagrams();
   for (const s of summaries) {
-    const bits = getHexagramBitsFromSummary(s);
+    const bits = getHexagramBits(s.id);
     const key = bits.map((b) => (b ? "1" : "0")).join("");
     map[key] = {
       id: s.id,
       name: s.name,
       slug: s.slug,
-      symbol: s.symbol,
+      // 卦符由 core 按卦序推导。此前写的是 s.symbol，而 HexagramSummary 并无该字段，
+      // 于是变卦面板永远拿不到卦符，只能降级成 ☯ / ䷀。
+      symbol: hexagramSymbol(s.id),
       upperTrigram: s.upperTrigram,
       lowerTrigram: s.lowerTrigram,
-      nature: s.nature || ""
+      // 原走 `s.nature`，而 HexagramSummary 并无该字段，于是该格永远显示通用降级句。
+      // 改为拼接真源 keywords（短标签，如「刚健 · 开创 · 规则」）。
+      nature: (s.keywords ?? []).join(" · ")
     };
   }
   return map;
@@ -54,15 +61,6 @@ export interface ParsedYao {
   natureLabel: string; // "阳刚 · 得正" or "阴柔 · 顺承" 等
   posName: string; // "初爻", "二爻" 等
 }
-
-const POS_NAMES: Record<number, string> = {
-  1: "初爻",
-  2: "二爻",
-  3: "三爻",
-  4: "四爻",
-  5: "五爻",
-  6: "上爻"
-};
 
 /**
  * 解析 data 里的 xiang 字段：
@@ -133,7 +131,7 @@ export function parseYaoList(
   bits: boolean[] = [],
   xiaoxiangMap: Record<number, string> = {}
 ): ParsedYao[] {
-  return [1, 2, 3, 4, 5, 6].map((pos) => {
+  return ([1, 2, 3, 4, 5, 6] as LinePos[]).map((pos) => {
     const idx = pos - 1;
     const rawYao = yaoci[idx] || "";
     const isYang = bits[idx] ?? true;
@@ -148,19 +146,12 @@ export function parseYaoList(
       name = rawYao.substring(0, colonIdx).trim();
       ci = rawYao.substring(colonIdx + 1).trim();
     } else {
-      const defaultYaoChar = isYang ? "九" : "六";
-      const posChar = pos === 1 ? "初" : pos === 6 ? "上" : ["二", "三", "四", "五"][pos - 2];
-      name = pos === 1 ? `初${defaultYaoChar}` : pos === 6 ? `上${defaultYaoChar}` : `${defaultYaoChar}${posChar}`;
+      // 爻辞缺前缀属真源异常：按 core 的爻题补齐，不再本地重写一套
+      name = lineTitle(yaoValue, pos);
     }
 
-    // 时位阴阳判定
-    // 阳爻居奇数位(1, 3, 5)为当位/得正，居偶数位(2, 4, 6)为不当位
-    // 阴爻居偶数位(2, 4, 6)为当位/得正，居奇数位(1, 3, 5)为不当位
-    const isOddPos = pos % 2 === 1;
-    const isDangWei = (isYang && isOddPos) || (!isYang && !isOddPos);
-    const natureLabel = isYang
-      ? (isDangWei ? "阳刚 · 得位" : "阳刚 · 失位")
-      : (isDangWei ? "阴柔 · 得位" : "阴柔 · 失位");
+    // 时位判定：当位（得正）= 阳居奇位、阴居偶位；规则由 core 提供
+    const natureLabel = `${isYang ? "阳刚" : "阴柔"} · ${isLineDangWei(yaoValue, pos) ? "得位" : "失位"}`;
 
     return {
       pos,
@@ -172,39 +163,9 @@ export function parseYaoList(
       ci,
       xiaoxiang: xiaoxiangMap[pos],
       natureLabel,
-      posName: POS_NAMES[pos]
+      posName: linePosName(pos)
     };
   });
 }
 
-/**
- * 获取京房八宫信息
- */
-export function getPalaceInfo(hexagramId: number) {
-  for (const palace of PALACE_INFOS) {
-    const list = TRIGRAM_PALACES[palace.code];
-    if (list) {
-      const rankIdx = list.indexOf(hexagramId);
-      if (rankIdx !== -1) {
-        const rank = PALACE_RANKS[rankIdx];
-        return {
-          palace: palace.name,
-          wuxing: palace.wuxing,
-          rankName: rank.rank,
-          shi: rank.shi,
-          ying: rank.ying,
-          nature: `${palace.name}第${rankIdx + 1}阶 · ${rank.rank} (世在${rank.shi}爻，应在${rank.ying}爻)`
-        };
-      }
-    }
-  }
-  return null;
-}
-
-/**
- * 获取十二辟卦（消息卦）信息
- */
-export function getXiaoXiGuaInfo(hexagramId: number): string | null {
-  return XIAO_XI_GUA[hexagramId] || null;
-}
 

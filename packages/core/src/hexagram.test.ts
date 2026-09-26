@@ -6,7 +6,10 @@ import {
   linesToHexagramId,
   linesToTrigrams,
   changedHexagramId,
-  lineTitle
+  lineTitle,
+  linePosName,
+  isLineDangWei,
+  hexagramSymbol
 } from "./hexagram";
 import type { LinePos, LineValue } from "./types";
 import { WENWANG_BITS, WENWANG_TAG_TO_ID } from "./wenwang-bits";
@@ -75,6 +78,46 @@ describe("爻题（lineTitle）", () => {
   test("12 个爻题互不相同（防位置字排错导致重名）", () => {
     const all = ([7, 8] as LineValue[]).flatMap((value) => ALL_POS.map((pos) => lineTitle(value, pos)));
     expect(new Set(all).size).toBe(12);
+  });
+});
+
+describe("爻位名与当位（linePosName / isLineDangWei）", () => {
+  const ALL_POS: LinePos[] = [1, 2, 3, 4, 5, 6];
+
+  test("爻位名：初爻 / 二爻 / … / 上爻", () => {
+    expect(ALL_POS.map(linePosName)).toEqual(["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"]);
+  });
+
+  test("当位（得正）：阳居奇位、阴居偶位", () => {
+    expect(ALL_POS.map((pos) => isLineDangWei(7, pos))).toEqual([true, false, true, false, true, false]);
+    expect(ALL_POS.map((pos) => isLineDangWei(8, pos))).toEqual([false, true, false, true, false, true]);
+  });
+
+  test("老少不影响当位判定（6 同 8、9 同 7）", () => {
+    for (const pos of ALL_POS) {
+      expect(isLineDangWei(9, pos)).toBe(isLineDangWei(7, pos));
+      expect(isLineDangWei(6, pos)).toBe(isLineDangWei(8, pos));
+    }
+  });
+});
+
+describe("卦符（hexagramSymbol）", () => {
+  test("按文王卦序取 Unicode 卦符区 U+4DC0..U+4DFF", () => {
+    expect(hexagramSymbol(1)).toBe("䷀"); // 乾
+    expect(hexagramSymbol(2)).toBe("䷁"); // 坤
+    expect(hexagramSymbol(50)).toBe("䷱"); // 鼎
+    expect(hexagramSymbol(63)).toBe("䷾"); // 既济
+    expect(hexagramSymbol(64)).toBe("䷿"); // 未济
+    expect(hexagramSymbol(1).codePointAt(0)).toBe(0x4dc0);
+    expect(hexagramSymbol(64).codePointAt(0)).toBe(0x4dff);
+  });
+
+  test("64 卦互不相同，非法卦序返回空串", () => {
+    const all = [...Array(64)].map((_, i) => hexagramSymbol(i + 1));
+    expect(new Set(all).size).toBe(64);
+    for (const bad of [0, 65, -1, 1.5, Number.NaN]) {
+      expect(hexagramSymbol(bad)).toBe("");
+    }
   });
 });
 
