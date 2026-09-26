@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { castManual, linesToHexagramId, changingLinesFromValues } from "@hlw/core";
-import { buildResultHref, getQuestionFromSearch, parseShareFromLocation } from "./url";
+import { buildResultHref, getQuestionFromSearch, parseShareFromLocation, startHrefForSource } from "./url";
 
 // 回归守护：2026-09-13 修复「buildResultHref 收到 {lines, question} 被 Rollup 树摇剪成 {}，
 // 导致 /start → /result 主链路崩溃」的 P0。
@@ -49,5 +49,31 @@ describe("buildResultHref（分享链路）", () => {
     expect(getQuestionFromSearch("?h=1&m=&src=manual&q=%E6%B5%8B%E8%AF%95")).toBe("测试");
     expect(getQuestionFromSearch("?h=1&m=&src=manual")).toBeUndefined();
     expect(getQuestionFromSearch("")).toBeUndefined();
+  });
+});
+
+// 「重新起卦」保留原模式：结果页把 src 回填成 /start?mode=... 深链。
+// 契约：映射值域必须落在 start.astro 的 ALL_MODES 内（那边 modeFromUrl 对非法值回落 coin），
+//       且 random（领域词汇）对应 coin（UI 词汇），不得回落到裸 /start 丢掉模式。
+describe("startHrefForSource（重新起卦回填模式）", () => {
+  const ALL_START_MODES = ["coin", "manual", "number", "time"];
+
+  it("每种来源都映射到合法的 /start?mode=...（无裸 /start）", () => {
+    for (const source of ["random", "manual", "number", "time"] as const) {
+      const href = startHrefForSource(source);
+      expect(href).toMatch(/^\/start\?mode=[a-z]+$/);
+      const mode = new URLSearchParams(href.slice("/start".length)).get("mode");
+      expect(ALL_START_MODES).toContain(mode!);
+    }
+  });
+
+  it("random → coin（与 /start 的铜钱模式词汇对齐）", () => {
+    expect(startHrefForSource("random")).toBe("/start?mode=coin");
+  });
+
+  it("manual / number / time 原样保留", () => {
+    expect(startHrefForSource("manual")).toBe("/start?mode=manual");
+    expect(startHrefForSource("number")).toBe("/start?mode=number");
+    expect(startHrefForSource("time")).toBe("/start?mode=time");
   });
 });

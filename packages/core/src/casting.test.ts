@@ -20,6 +20,17 @@ describe("castByNumbers（数字起卦）", () => {
     expect(result.changingLines).toEqual([5]);
     expect(result.changedHexagramId).toBe(15);
     expect(result.source).toBe("number");
+    expect(result.numberParams).toEqual({
+      n1: 38,
+      n2: 15,
+      upperRemainder: 6,
+      upperNum: 6,
+      lowerRemainder: 7,
+      lowerNum: 7,
+      sum: 53,
+      movingRemainder: 5,
+      movingPos: 5
+    });
   });
 
   test("余 0 处理：8/16 → 上下皆坤 → 坤(2)，动爻=6", () => {
@@ -27,6 +38,12 @@ describe("castByNumbers（数字起卦）", () => {
     expect(result.primaryHexagramId).toBe(2);
     expect(result.lines).toEqual([8, 8, 8, 8, 8, 6]);
     expect(result.changingLines).toEqual([6]);
+    expect(result.numberParams.upperRemainder).toBe(0);
+    expect(result.numberParams.upperNum).toBe(8);
+    expect(result.numberParams.lowerRemainder).toBe(0);
+    expect(result.numberParams.lowerNum).toBe(8);
+    expect(result.numberParams.movingRemainder).toBe(0);
+    expect(result.numberParams.movingPos).toBe(6);
   });
 
   test("两数和大余 6：动爻 = (n1+n2) % 6，余 0 → 6", () => {
@@ -57,6 +74,37 @@ describe("castByTime（时间起卦）", () => {
     const before = await castByTime(new Date(2000, 0, 1, 0, 0, 0));
     const again = await castByTime(new Date(2000, 0, 1, 0, 0, 0));
     expect(before).toEqual(again);
+  });
+
+  test("取数明细可核对：2026-09-13 亥时 → 年支午7 + 八月8 + 初三3 = 18 → 上卦兑(2)；+亥12 = 30 → 下卦坎(6)；30 % 6 = 0 → 上爻动", async () => {
+    const result = await castByTime(new Date(2026, 8, 13, 21, 30, 0));
+    expect(result.timeParams).toEqual({
+      yearZhi: "午",
+      yearNum: 7,
+      monthNum: 8,
+      dayNum: 3,
+      timeZhi: "亥",
+      timeNum: 12,
+      monthInChinese: "八",
+      dayInChinese: "初三",
+      upperSum: 18,
+      upperRemainder: 2,
+      total: 30,
+      lowerRemainder: 6,
+      movingRemainder: 0,
+      upperNum: 2,
+      lowerNum: 6,
+      movingPos: 6
+    });
+  });
+
+  test("取数明细与所成之卦自洽（重算先天数所对应的上下卦）", async () => {
+    const result = await castByTime(new Date(2026, 8, 26, 20, 32, 0));
+    const { upperNum, lowerNum, movingPos } = result.timeParams;
+    expect({ upperNum, lowerNum, movingPos }).toEqual({ upperNum: 7, lowerNum: 2, movingPos: 6 });
+    // 7 艮（上） + 2 兑（下） = 山泽损(41)，上爻动
+    expect(result.primaryHexagramId).toBe(41);
+    expect(result.changingLines).toEqual([movingPos]);
   });
 });
 

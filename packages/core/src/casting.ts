@@ -59,17 +59,51 @@ function trigramNumberToBits(num: number): LineValue[] {
 }
 
 /**
+ * 数字起卦的取数明细：把「数从何来」一并交给调用方，便于界面展示与用户核对。
+ * 界面不得自行重算这些数值（象数运算的唯一归属地是 core）。
+ */
+export interface NumberCastingParams {
+  /** 第一个数（取上卦） */
+  n1: number;
+  /** 第二个数（取下卦） */
+  n2: number;
+  /** n1 除以 8 的余数（0 表示余 0 → 取 8） */
+  upperRemainder: number;
+  /** 上卦先天数（1..8） */
+  upperNum: number;
+  /** n2 除以 8 的余数（0 表示余 0 → 取 8） */
+  lowerRemainder: number;
+  /** 下卦先天数（1..8） */
+  lowerNum: number;
+  /** 两数之和 */
+  sum: number;
+  /** 两数之和除以 6 的余数（0 表示余 0 → 取 6） */
+  movingRemainder: number;
+  /** 动爻位（1..6） */
+  movingPos: LinePos;
+}
+
+/** 数字起卦结果：在通用起卦结果之外附带取数明细。 */
+export interface NumberCastingResult extends CastingResult {
+  source: "number";
+  numberParams: NumberCastingParams;
+}
+
+/**
  * 数字起卦：心中默念两数，n1 取上卦（%8 余 0→8），n2 取下卦，动爻 = (n1+n2) % 6（余 0→6）。
  * 梅花易数正统：八卦用先天数（乾1兑2离3震4巽5坎6艮7坤8）。
  */
-export function castByNumbers(n1: number, n2: number): CastingResult {
+export function castByNumbers(n1: number, n2: number): NumberCastingResult {
   if (!Number.isInteger(n1) || !Number.isInteger(n2) || n1 <= 0 || n2 <= 0) {
     throw new Error("两个数必须是正整数");
   }
 
-  const upperNum = n1 % 8 === 0 ? 8 : n1 % 8;
-  const lowerNum = n2 % 8 === 0 ? 8 : n2 % 8;
-  const movingPos = (((n1 % 6) + (n2 % 6)) % 6) === 0 ? 6 : ((n1 % 6) + (n2 % 6)) % 6;
+  const upperRemainder = n1 % 8;
+  const lowerRemainder = n2 % 8;
+  const upperNum = upperRemainder === 0 ? 8 : upperRemainder;
+  const lowerNum = lowerRemainder === 0 ? 8 : lowerRemainder;
+  const sumRemainder = (n1 + n2) % 6;
+  const movingPos = sumRemainder === 0 ? 6 : sumRemainder;
 
   const bits = [
     ...trigramNumberToBits(lowerNum),
@@ -87,7 +121,18 @@ export function castByNumbers(n1: number, n2: number): CastingResult {
     changingLines: moving,
     changedHexagramId: changedHexagramId(bits, moving),
     source: "number",
-    lines: bits
+    lines: bits,
+    numberParams: {
+      n1,
+      n2,
+      upperRemainder,
+      upperNum,
+      lowerRemainder,
+      lowerNum,
+      sum: n1 + n2,
+      movingRemainder: sumRemainder,
+      movingPos: movingPos as LinePos
+    }
   };
 }
 
@@ -109,13 +154,58 @@ const EARTHLY_BRANCH_ORDER: Record<string, number> = {
 };
 
 /**
+ * 时间起卦的取数明细：把「数从何来」一并交给调用方，便于界面展示与用户核对。
+ * 界面不得自行重算这些数值（象数运算的唯一归属地是 core）。
+ */
+export interface TimeCastingParams {
+  /** 年支（按立春分界的精确年支，如「午」） */
+  yearZhi: string;
+  /** 年支序（子=1 … 亥=12） */
+  yearNum: number;
+  /** 农历月（闰月取当月，1..12） */
+  monthNum: number;
+  /** 农历日（1..30） */
+  dayNum: number;
+  /** 时辰支（如「亥」） */
+  timeZhi: string;
+  /** 时辰支序（子=1 … 亥=12） */
+  timeNum: number;
+  /** 农历月中文（如「八」） */
+  monthInChinese: string;
+  /** 农历日中文（如「十六」） */
+  dayInChinese: string;
+  /** 上卦取数：年支序 + 农历月 + 农历日 */
+  upperSum: number;
+  /** upperSum 除以 8 的余数（0 表示余 0 → 取 8） */
+  upperRemainder: number;
+  /** 下卦与动爻取数：upperSum + 时辰支序 */
+  total: number;
+  /** total 除以 8 的余数（0 表示余 0 → 取 8） */
+  lowerRemainder: number;
+  /** total 除以 6 的余数（0 表示余 0 → 取 6） */
+  movingRemainder: number;
+  /** 上卦先天数（1..8） */
+  upperNum: number;
+  /** 下卦先天数（1..8） */
+  lowerNum: number;
+  /** 动爻位（1..6） */
+  movingPos: LinePos;
+}
+
+/** 时间起卦结果：在通用起卦结果之外附带取数明细。 */
+export interface TimeCastingResult extends CastingResult {
+  source: "time";
+  timeParams: TimeCastingParams;
+}
+
+/**
  * 时间起卦：以农历年月日时取数。
  * 上卦 = (年支序 + 农历月 + 农历日) % 8（余 0→8）
  * 下卦 = (年支序 + 农历月 + 农历日 + 时辰序) % 8
  * 动爻 = 总和 % 6（余 0→6）
  * 依赖 lunar-typescript（纯 TS，edge 兼容）。
  */
-export async function castByTime(date: Date = new Date()): Promise<CastingResult> {
+export async function castByTime(date: Date = new Date()): Promise<TimeCastingResult> {
   // 动态加载：维持静态优先，非浏览器/bundle 才需注入；lunar-typescript 纯 TS 无 Node 依赖
   const { Solar } = await import("lunar-typescript") as typeof import("lunar-typescript");
   const solar = Solar.fromDate(date);
@@ -130,9 +220,12 @@ export async function castByTime(date: Date = new Date()): Promise<CastingResult
 
   const upperSum = yearNum + monthNum + dayNum;
   const total = upperSum + timeNum;
-  const upperNum = upperSum % 8 === 0 ? 8 : upperSum % 8;
-  const lowerNum = total % 8 === 0 ? 8 : total % 8;
-  const movingPos = total % 6 === 0 ? 6 : total % 6;
+  const upperRemainder = upperSum % 8;
+  const lowerRemainder = total % 8;
+  const movingRemainder = total % 6;
+  const upperNum = upperRemainder === 0 ? 8 : upperRemainder;
+  const lowerNum = lowerRemainder === 0 ? 8 : lowerRemainder;
+  const movingPos = movingRemainder === 0 ? 6 : movingRemainder;
 
   const bits = [
     ...trigramNumberToBits(lowerNum),
@@ -149,6 +242,24 @@ export async function castByTime(date: Date = new Date()): Promise<CastingResult
     changingLines: moving,
     changedHexagramId: changedHexagramId(bits, moving),
     source: "time",
-    lines: bits
+    lines: bits,
+    timeParams: {
+      yearZhi,
+      yearNum,
+      monthNum,
+      dayNum,
+      timeZhi,
+      timeNum,
+      monthInChinese: lunar.getMonthInChinese(),
+      dayInChinese: lunar.getDayInChinese(),
+      upperSum,
+      upperRemainder,
+      total,
+      lowerRemainder,
+      movingRemainder,
+      upperNum,
+      lowerNum,
+      movingPos: movingPos as LinePos
+    }
   };
 }

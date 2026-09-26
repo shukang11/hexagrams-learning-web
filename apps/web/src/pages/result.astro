@@ -589,7 +589,7 @@ import Button from "../components/Button.astro";
   } from "@hlw/core";
   import { fetchHexagramDetail, extractDaxiang } from "../lib/hexagram-detail";
   import { copyText } from "../lib/copy";
-  import { getQuestionFromSearch, parseShareFromLocation } from "../lib/url";
+  import { getQuestionFromSearch, parseShareFromLocation, startHrefForSource } from "../lib/url";
   import { saveHistory } from "../lib/storage";
 
   type OutputFormat = "prompt" | "text" | "json";
@@ -778,6 +778,10 @@ import Button from "../components/Button.astro";
         result.source === "random" ? "随机起卦" : result.source === "manual" ? "手动录入" : result.source === "number" ? "数字起卦" : "时间起卦";
       timeEl.textContent = `推演于 ${dateStr} · ${sourceText}`;
     }
+
+    // 「重新起卦」保留原模式：把本次 src 映射回 /start 的 mode 深链（random→coin）。
+    const recastBtn = $("btn-recast") as HTMLAnchorElement | null;
+    if (recastBtn) recastBtn.href = startHrefForSource(result.source);
 
     fillCard("primary", pDet);
     // 无动爻时 changesHexagramId === primaryHexagramId，变卦区按静卦语义展示。

@@ -2,8 +2,6 @@
 import Layout from "../components/Layout.astro";
 import Badge from "../components/Badge.astro";
 import Card from "../components/Card.astro";
-import Button from "../components/Button.astro";
-import YaoLine from "../components/YaoLine.astro";
 ---
 
 <Layout title="起卦问事 · 易经学习实验场" description="支持三枚铜钱摇卦模拟与手动排爻起卦，静心起卦，以察吉凶">
@@ -309,8 +307,8 @@ import YaoLine from "../components/YaoLine.astro";
           </div>
 
           <div class="stage-actions">
-            <button type="button" id="btn-number-auto" class="sa-btn sa-btn--primary sa-btn--lg toss-btn">
-              🔢 输入两数 · 即时成卦
+            <button type="button" id="btn-number-complete" class="sa-btn sa-btn--primary sa-btn--lg toss-btn" disabled>
+              🔢 成卦 · 查看卦象详解 →
             </button>
           </div>
         </Card>
@@ -334,12 +332,6 @@ import YaoLine from "../components/YaoLine.astro";
           </div>
 
           <div class="preview-moving-info" id="number-moving-info"></div>
-
-          <div class="ladder-footer sa-btn-group">
-            <button type="button" id="btn-number-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
-              成卦 · 查看卦象详解 →
-            </button>
-          </div>
         </Card>
       </div>
     </div>
@@ -359,8 +351,8 @@ import YaoLine from "../components/YaoLine.astro";
           </div>
 
           <div class="stage-actions">
-            <button type="button" id="btn-time-auto" class="sa-btn sa-btn--primary sa-btn--lg toss-btn">
-              ⏱️ 依此刻时辰起卦
+            <button type="button" id="btn-time-complete" class="sa-btn sa-btn--primary sa-btn--lg toss-btn" disabled>
+              ⏱️ 正在读取此刻时空…
             </button>
           </div>
         </Card>
@@ -384,12 +376,6 @@ import YaoLine from "../components/YaoLine.astro";
           </div>
 
           <div class="preview-moving-info" id="time-moving-info"></div>
-
-          <div class="ladder-footer sa-btn-group">
-            <button type="button" id="btn-time-complete" class="sa-btn sa-btn--primary sa-btn--lg full-w" disabled>
-              成卦 · 查看卦象详解 →
-            </button>
-          </div>
         </Card>
       </div>
     </div>
@@ -397,7 +383,7 @@ import YaoLine from "../components/YaoLine.astro";
 </Layout>
 
 <script>
-  import { linesToHexagramId, changedHexagramId, castManual, castByNumbers, castByTime, type LineValue, type LinePos } from "@hlw/core";
+  import { linesToHexagramId, changedHexagramId, castManual, castByNumbers, castByTime, type LineValue, type LinePos, type CastingSource, type NumberCastingParams, type TimeCastingParams } from "@hlw/core";
   import { buildResultHref } from "../lib/url";
   import { listHexagrams } from "@hlw/data/summary";
 
@@ -418,7 +404,7 @@ import YaoLine from "../components/YaoLine.astro";
   };
   const ALL_MODES = ["coin", "manual", "number", "time"] as const;
 
-  function switchTab(mode: "coin" | "manual" | "number" | "time") {
+  function switchTab(mode: CastMode, syncUrl = true) {
     for (const m of ALL_MODES) {
       const { tab, panel } = tabs[m];
       if (m === mode) {
@@ -434,11 +420,28 @@ import YaoLine from "../components/YaoLine.astro";
     if (mode === "manual") updateManualPreview();
     if (mode === "number") updateNumberPreview();
     if (mode === "time") updateTimePreview();
+    if (syncUrl) syncModeToUrl(mode);
   }
 
   // Tab 切换：逐个绑定（元素可能在某些布局下不渲染，故用可选链容忍缺失）
   for (const mode of ALL_MODES) {
     tabs[mode].tab?.addEventListener("click", () => switchTab(mode));
+  }
+
+  /** 起卦模式 id；与 tabs / ALL_MODES 同源，避免字面量散落三处。 */
+  type CastMode = (typeof ALL_MODES)[number];
+
+  /** 把当前模式同步进 URL（只改 mode，保留 q），使刷新与转发能落回同一模式。 */
+  function syncModeToUrl(mode: CastMode) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("mode", mode);
+    window.history.replaceState(null, "", url);
+  }
+
+  /** 深链 /start?mode=number|time|manual|coin；缺失或非法值回落到铜钱模式。 */
+  function modeFromUrl(): CastMode {
+    const raw = new URLSearchParams(window.location.search).get("mode");
+    return (ALL_MODES as readonly string[]).includes(raw ?? "") ? (raw as CastMode) : "coin";
   }
 
   // Question Input Clear
@@ -452,7 +455,7 @@ import YaoLine from "../components/YaoLine.astro";
   }
 
   /** 把六爻值转成分享链接（h/m/src），并携带问事参数。 */
-  function buildHrefFromLines(lines: LineValue[], source: "random" | "manual", rawQuestion?: string): string {
+  function buildHrefFromLines(lines: LineValue[], source: CastingSource, rawQuestion?: string): string {
     const result = castManual(lines);
     return buildResultHref(
       {
@@ -819,8 +822,12 @@ import YaoLine from "../components/YaoLine.astro";
 
   // ---------- 数字起卦 / 时间起卦（共用渲染） ----------
 
+  /** 先天八卦数：1乾 2兑 3离 4震 5巽 6坎 7艮 8坤（与 core 的先天数同序）。 */
+  const TRIGRAM_NAME_BY_NUMBER = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
+
   let numberResult: ReturnType<typeof castByNumbers> | null = null;
   let timeResult: Awaited<ReturnType<typeof castByTime>> | null = null;
+  let timeState: "loading" | "ready" | "error" = "loading";
 
   function renderHexagramPair(result: { primaryHexagramId: number; changedHexagramId: number; changingLines: LinePos[]; lines: LineValue[] }, prefix: string) {
     const primaryDiagram = document.getElementById(`${prefix}-diagram-primary`);
@@ -842,11 +849,11 @@ import YaoLine from "../components/YaoLine.astro";
       const val = result.lines[i];
       const isYang = val === 7 || val === 9;
       const isMoving = val === 6 || val === 9;
-      pLinesHtml += `<div class="mini-yao-line ${isYang ? "yang" : "yin"} ${isMoving ? "moving" : ""}>
+      pLinesHtml += `<div class="mini-yao-line ${isYang ? "yang" : "yin"} ${isMoving ? "moving" : ""}">
         <div class="seg"></div>${isYang ? "" : '<div class="gap"></div><div class="seg"></div>'}
       </div>`;
       const cIsYang = val === 9 ? false : val === 6 ? true : isYang;
-      cLinesHtml += `<div class="mini-yao-line ${cIsYang ? "yang" : "yin"}>
+      cLinesHtml += `<div class="mini-yao-line ${cIsYang ? "yang" : "yin"}">
         <div class="seg"></div>${cIsYang ? "" : '<div class="gap"></div><div class="seg"></div>'}
       </div>`;
     }
@@ -866,79 +873,160 @@ import YaoLine from "../components/YaoLine.astro";
     }
   }
 
-  function numberFormulaText(n1: number, n2: number, result: ReturnType<typeof castByNumbers>): string {
-    const upper = n1 % 8 === 0 ? 8 : n1 % 8;
-    const lower = n2 % 8 === 0 ? 8 : n2 % 8;
-    const moving = ((n1 % 6) + (n2 % 6)) % 6 === 0 ? 6 : ((n1 % 6) + (n2 % 6)) % 6;
-    const uNames = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
-    return `${n1} ÷ 8 余 ${upper} ${uNames[upper - 1]}（上卦） · ${n2} ÷ 8 余 ${lower} ${uNames[lower - 1]}（下卦） · 和 ${n1 + n2} ÷ 6 余 ${moving}（${moving}爻动）`;
+  /** 空态：清掉上一次的卦象，避免「输入已非法却还显示旧卦」的误导。 */
+  function clearHexagramPair(prefix: string) {
+    const primaryDiagram = document.getElementById(`${prefix}-diagram-primary`);
+    const changedDiagram = document.getElementById(`${prefix}-diagram-changed`);
+    const primaryNameEl = document.getElementById(`${prefix}-name-primary`);
+    const changedNameEl = document.getElementById(`${prefix}-name-changed`);
+    const changedWrap = document.getElementById(`${prefix}-changed-wrap`);
+    const arrowEl = document.getElementById(`${prefix}-diagram-arrow`);
+    const movingInfo = document.getElementById(`${prefix}-moving-info`);
+    if (primaryDiagram) primaryDiagram.innerHTML = "";
+    if (changedDiagram) changedDiagram.innerHTML = "";
+    if (primaryNameEl) primaryNameEl.textContent = "待起卦";
+    if (changedNameEl) changedNameEl.textContent = "待起卦";
+    if (movingInfo) movingInfo.innerHTML = "";
+    if (changedWrap) changedWrap.style.opacity = "0.35";
+    if (arrowEl) arrowEl.style.opacity = "0.35";
+  }
+
+  /** 余数 → 先天卦名；余 0 时显式写出「→ 8」，使取数过程可逐步核对。 */
+  function trigramByRemainder(remainder: number, num: number): string {
+    return remainder === 0 ? `余 0 → 8 ${TRIGRAM_NAME_BY_NUMBER[num - 1]}` : `余 ${remainder} → ${TRIGRAM_NAME_BY_NUMBER[num - 1]}`;
+  }
+
+  /** 动爻算式；余 0 时显式写出「→ 6」。 */
+  function movingLineText(total: number, remainder: number, pos: LinePos): string {
+    return `${total}÷6 ${remainder === 0 ? "余 0 → 6" : `余 ${remainder}`} = ${POS_NAMES[pos - 1]}动`;
+  }
+
+  function trigramPairText(upperNum: number, lowerNum: number): string {
+    return `上卦 ${TRIGRAM_NAME_BY_NUMBER[upperNum - 1]} · 下卦 ${TRIGRAM_NAME_BY_NUMBER[lowerNum - 1]}`;
+  }
+
+  /** 数字取数算式：全部数值取自 core 的 numberParams，页面只负责排版。 */
+  function numberFormulaText(p: NumberCastingParams): string {
+    const upper = `${p.n1}÷8 ${trigramByRemainder(p.upperRemainder, p.upperNum)}（上卦）`;
+    const lower = `${p.n2}÷8 ${trigramByRemainder(p.lowerRemainder, p.lowerNum)}（下卦）`;
+    const moving = movingLineText(p.sum, p.movingRemainder, p.movingPos);
+    return `${upper} · ${lower} · ${p.n1}＋${p.n2} = ${p.sum}，${moving}`;
+  }
+
+  /** 时间取数算式：全部数值取自 core 的 timeParams（含农历月日与支序）。 */
+  function timeFormulaText(p: TimeCastingParams): string {
+    const upper = `年支${p.yearZhi}(${p.yearNum})＋月${p.monthNum}＋日${p.dayNum} = ${p.upperSum}，${p.upperSum}÷8 ${trigramByRemainder(p.upperRemainder, p.upperNum)}（上卦）`;
+    const lower = `＋${p.timeZhi}时(${p.timeNum}) = ${p.total}，${p.total}÷8 ${trigramByRemainder(p.lowerRemainder, p.lowerNum)}（下卦）`;
+    const moving = movingLineText(p.total, p.movingRemainder, p.movingPos);
+    return `${upper} · ${lower} · ${moving}`;
   }
 
   function updateNumberPreview() {
     const n1 = parseInt((document.getElementById("num-1") as HTMLInputElement | null)?.value ?? "", 10);
     const n2 = parseInt((document.getElementById("num-2") as HTMLInputElement | null)?.value ?? "", 10);
     const btn = document.getElementById("btn-number-complete") as HTMLButtonElement | null;
-    if (!Number.isInteger(n1) || !Number.isInteger(n2) || n1 <= 0 || n2 <= 0) {
+    const hintEl = document.getElementById("number-formula");
+    const paramsEl = document.getElementById("number-params");
+    const valid = Number.isInteger(n1) && Number.isInteger(n2) && n1 > 0 && n2 > 0;
+    if (!valid) {
+      numberResult = null;
       if (btn) btn.disabled = true;
+      if (hintEl) hintEl.textContent = "两数都需为大于 0 的整数。请重新输入后再起卦。";
+      if (paramsEl) paramsEl.textContent = "等待输入";
+      clearHexagramPair("number");
       return;
     }
     try {
       numberResult = castByNumbers(n1, n2);
       renderHexagramPair(numberResult, "number");
-      const paramsEl = document.getElementById("number-params");
-      if (paramsEl) paramsEl.textContent = numberFormulaText(n1, n2, numberResult);
+      if (hintEl) hintEl.textContent = numberFormulaText(numberResult.numberParams);
+      if (paramsEl) paramsEl.textContent = trigramPairText(numberResult.numberParams.upperNum, numberResult.numberParams.lowerNum);
       if (btn) btn.disabled = false;
     } catch {
+      numberResult = null;
       if (btn) btn.disabled = true;
+      if (hintEl) hintEl.textContent = "该组数字无法起卦。请换一组正整数重试。";
+      if (paramsEl) paramsEl.textContent = "等待输入";
+      clearHexagramPair("number");
+    }
+  }
+
+  /** 时间起卦唯一主按钮的三态文案（加载 / 就绪 / 失败），避免「永远转圈」与死按钮。 */
+  function setTimeButton(state: "loading" | "ready" | "error") {
+    const btn = document.getElementById("btn-time-complete") as HTMLButtonElement | null;
+    if (!btn) return;
+    if (state === "loading") {
+      btn.disabled = true;
+      btn.textContent = "⏱️ 正在读取此刻时空…";
+    } else if (state === "ready") {
+      btn.disabled = false;
+      btn.textContent = "⏱️ 成卦 · 查看卦象详解 →";
+    } else {
+      btn.disabled = false;
+      btn.textContent = "↻ 重新读取此刻时空";
     }
   }
 
   function updateTimePreview() {
-    const btn = document.getElementById("btn-time-complete") as HTMLButtonElement | null;
-    castByTime()
+    const labelEl = document.getElementById("time-now-label");
+    const hintEl = document.getElementById("time-formula");
+    const paramsEl = document.getElementById("time-params");
+    const at = new Date();
+    timeResult = null;
+    timeState = "loading";
+    setTimeButton("loading");
+    if (labelEl) labelEl.textContent = "正在读取此刻时空…";
+    if (hintEl) hintEl.textContent = "依当下农历年月日时取数：年支序＋月＋日 → 上卦；再＋时辰序 → 下卦与动爻。";
+    if (paramsEl) paramsEl.textContent = "等待起卦";
+    clearHexagramPair("time");
+
+    castByTime(at)
       .then((result) => {
         timeResult = result;
+        timeState = "ready";
         renderHexagramPair(result, "time");
-        if (btn) btn.disabled = false;
+        const p = result.timeParams;
+        const gregorian = at.toLocaleString("zh-CN", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        if (labelEl) labelEl.textContent = `农历 ${p.monthInChinese}月${p.dayInChinese} ${p.timeZhi}时 · 公历 ${gregorian}`;
+        if (hintEl) hintEl.textContent = timeFormulaText(p);
+        if (paramsEl) paramsEl.textContent = trigramPairText(p.upperNum, p.lowerNum);
+        setTimeButton("ready");
       })
       .catch(() => {
-        if (btn) btn.disabled = true;
+        timeResult = null;
+        timeState = "error";
+        clearHexagramPair("time");
+        if (labelEl) labelEl.textContent = "此刻时空读取失败";
+        if (hintEl) hintEl.textContent = "农历换算组件未能加载。请检查网络后重试，或改用数字起卦。";
+        if (paramsEl) paramsEl.textContent = "等待起卦";
+        setTimeButton("error");
       });
   }
 
   (document.getElementById("num-1") as HTMLInputElement | null)?.addEventListener("input", updateNumberPreview);
   (document.getElementById("num-2") as HTMLInputElement | null)?.addEventListener("input", updateNumberPreview);
-  document.getElementById("btn-number-auto")?.addEventListener("click", updateNumberPreview);
+
   document.getElementById("btn-number-complete")?.addEventListener("click", () => {
     if (!numberResult) return;
     const question = questionInput?.value?.trim() || undefined;
-    const href = buildHrefFromLines(numberResult.lines, "number", question);
-    window.location.href = href;
+    window.location.href = buildHrefFromLines(numberResult.lines, "number", question);
   });
 
-  document.getElementById("btn-time-auto")?.addEventListener("click", updateTimePreview);
+  // 时间面板只有一个主按钮：就绪时推进到详解，失败时即重试（文案随之切换）
   document.getElementById("btn-time-complete")?.addEventListener("click", () => {
-    if (!timeResult) return;
-    const question = questionInput?.value?.trim() || undefined;
-    const href = buildHrefFromLines(timeResult.lines, "time", question);
-    window.location.href = href;
+    if (timeState === "ready" && timeResult) {
+      const question = questionInput?.value?.trim() || undefined;
+      window.location.href = buildHrefFromLines(timeResult.lines, "time", question);
+      return;
+    }
+    updateTimePreview();
   });
-
-  // 时间面板：刷新当前农历时空参数标签
-  if (typeof window !== "undefined") {
-    castByTime().then((result) => {
-      const label = document.getElementById("time-now-label");
-      const paramsEl = document.getElementById("time-params");
-      if (label) {
-        label.textContent = `${new Date().toLocaleString("zh-CN", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} · 依此农历时刻起卦`;
-      }
-      if (paramsEl) paramsEl.textContent = `年支+月+日 → 上卦；+时辰 → 下卦、动爻`;
-    }).catch(() => { });
-  }
 
   // Init
   renderCoinLadder();
   updateManualPreview();
+  // 深链：/start?mode=number|time 直接落在对应模式；后续点击由 switchTab 同步 URL
+  switchTab(modeFromUrl(), false);
 </script>
 
 <style>
@@ -1134,8 +1222,10 @@ import YaoLine from "../components/YaoLine.astro";
 
   .stage-header {
     display: flex;
+    flex-wrap: wrap; /* 窄屏下把长标签降到下一行，避免把标题挤成两行 */
     justify-content: space-between;
-    align-items: center;
+    align-items: baseline;
+    gap: var(--sa-space-2);
     border-bottom: 1px solid var(--sa-line);
     padding-bottom: var(--sa-space-3);
     margin-bottom: var(--sa-space-6);
@@ -1145,11 +1235,13 @@ import YaoLine from "../components/YaoLine.astro";
     font-weight: 700;
     color: var(--theme-accent);
     font-size: var(--sa-text-copy);
+    white-space: nowrap;
   }
 
   .stage-target-tag {
     font-size: var(--sa-text-meta);
     color: var(--sa-muted);
+    min-width: 0;
   }
 
   /* Coins Showcase */
