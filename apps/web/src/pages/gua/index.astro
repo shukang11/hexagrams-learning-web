@@ -728,9 +728,11 @@ function flatSearchText(g: HexagramEnriched): string {
     outline: none;
   }
 
+  /* 与原型 .sub-chip 同源：hover 同 active，三件套（边框 + 字色 + 淡金底）。 */
   .filter-chip:hover {
     border-color: var(--theme-accent);
-    color: var(--theme-text);
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
   }
 
   .filter-chip.active {
@@ -773,7 +775,7 @@ function flatSearchText(g: HexagramEnriched): string {
   .flat-search-card:hover {
     border-color: var(--theme-accent);
     transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--sa-shadow-hover);
   }
 
   /* 卡片左侧卦形列：固定不缩，避免小屏下六爻被压扁 */

@@ -120,17 +120,6 @@
     gap: var(--sa-space-2);
     margin-bottom: 10px;
   }
-  .gua-num-badge {
-    font-family: var(--sa-font-mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--theme-accent);
-    background: var(--theme-accent-soft);
-    border: 1px solid var(--theme-accent);
-    border-radius: var(--sa-radius-full);
-    padding: 2px 10px;
-    letter-spacing: 0.04em;
-  }
   .gua-pinyin-tag {
     font-family: var(--sa-font-mono);
     font-size: 0.85rem;
@@ -172,7 +161,8 @@
     line-height: var(--sa-leading-copy);
   }
 
-  /* 左侧象数柱：序号胶囊 + 纯爻画 Mini-Ladder（自上爻至初爻，阳连阴断） */
+  /* 左侧象数柱：只放纯爻画 Mini-Ladder（自上爻至初爻，阳连阴断）。
+     不带底衬面板：卦画自身即视觉重心，再包一层卡片会与 hero 卡叠成“卡片套卡片”。 */
   .hex-hero-left {
     display: flex;
     flex-direction: column;
@@ -180,9 +170,6 @@
     justify-content: center;
     gap: var(--sa-space-3);
     padding: var(--sa-space-4) var(--sa-space-3);
-    background: var(--theme-surface-subtle);
-    border: 1px solid var(--theme-line);
-    border-radius: var(--sa-radius-md);
     flex: 0 0 auto;
   }
   .mini-ladder {
@@ -486,23 +473,43 @@
     color: var(--theme-accent);
   }
 
-  /* ---------- 2. 吸顶 TAB（原型 .view-tab-deck / .view-tab-item） ---------- */
+  /* ---------- 2. 吸顶 TAB（原型 .view-tab-deck / .view-tab-item） ----------
+     配色语义：下划线式标签页（下划线由 global.css 的 .tab-btn 定义，此处沿用其契约）。
+     为何不用「胶囊 + 淡背景」：
+      页面底色 --theme-bg 与托盘色 --theme-surface-subtle 在浅色下对比仅 1.11
+      （#f5f1e7 vs #ece5d7），选中态的 accent-soft(8%) 叠上去又只剩 1.12 ——
+     三层米色叠在一起，谁也没能突出谁，且吸顶时看不出浮层边界。
+     下划线式不依赖色差，改用「线」这一维度划分层次，浅/暗两主题表现一致。 */
   .detail-sticky-tabs {
     position: sticky;
-    top: 57px; /* Layout 导航条高度下方吸附 */
+    /* 吸附在导航下方，高度由 --sa-navbar-height 真源提供（见 Layout.astro）。
+       原为写死的 57px，但实测导航在 ≥901px / ≤900px / ≤640px 三个档位
+       实际高度是 71 / 140 / 192px，写死会让 TAB 栏被导航遮住 14 / 83 / 135px。
+       scroll-margin-top 同步预留，避免 scrollIntoView 时标题被导航盖住。 */
+    top: var(--sa-navbar-height);
+    scroll-margin-top: var(--sa-navbar-height);
     z-index: 90;
     margin-bottom: var(--sa-space-6);
-    background: var(--theme-surface-subtle);
+    /* 未吸顶时完全透明，只用通栏底线划界；不透明色色差既无效又会被藏住浮层性质。 */
+    background: transparent;
+    border-bottom: 1px solid var(--theme-line);
+    transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  /* 吸顶后必须变成不透明实底，否则正文会从标签文字下方透出来互相叠字。
+     实底 + 一道向下投影：实底保证可读，投影才是真正划开浮层边界的手段。
+     靠填色划边界在本调色盘上行不通——表面色与页面底色对比仅 1.09〜1.11
+     （纸色系刻意低对比），所以这层阴影是「挣来的」，不是装饰。 */
+  .detail-sticky-tabs.is-stuck {
+    background: var(--theme-surface);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--theme-line);
-    border-radius: var(--sa-radius-md) var(--sa-radius-md) 0 0;
-    transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    box-shadow: var(--sa-shadow-card);
   }
   .tabs-inner {
     display: flex;
     gap: var(--sa-space-2);
-    padding: 10px 0;
+    padding: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -510,41 +517,61 @@
   .tabs-inner::-webkit-scrollbar {
     display: none;
   }
-  .tab-btn {
+  /* 限定在本页吸顶 TAB 内：.tab-btn 在 global.css（全局下划线式）与
+     start.css（曾为卡片式）中同名。不限定父级时三份定义会在同一个页面互相覆写，
+     胜负取决于打包顺序——隐形耦合。限定后本文件只管本页 TAB。 */
+  .detail-sticky-tabs .tab-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 */
-    padding: 8px 16px;
+    padding: var(--sa-space-2) var(--sa-space-4);
     font-family: var(--sa-font-sans);
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--theme-text-muted);
     background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--sa-radius-md);
+    /* 下划线式：无边框、无圆角、无阴影，选中态只靠「字色 + 一条线」双通道 */
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    /* 下划线需与托盘通栏底重合成一条线，而非悬浮其上方 1px（global.css 同法） */
+    margin-bottom: -1px;
     cursor: pointer;
     white-space: nowrap;
     transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
-                background var(--sa-motion-duration-fast) var(--sa-motion-ease),
                 border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
   }
-  .tab-btn:hover {
+  .detail-sticky-tabs .tab-btn:hover {
+    /* 浅色下「提亮背景」不可见（surface-raised 白 vs 托盘米黄仅 1.23），
+       改用「字色加深」这一主通道，深浅主题都成立（DESIGN.md §1.2）。 */
     color: var(--theme-text);
-    background: var(--theme-surface-raised);
   }
-  .tab-btn.active {
+  .detail-sticky-tabs .tab-btn.active,
+  .detail-sticky-tabs .tab-btn[aria-selected="true"] {
     color: var(--theme-accent);
-    background: var(--theme-accent-soft);
-    border-color: var(--theme-accent);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    background: transparent;
+    /* 2px 下划线是形状变化，满足 §6「状态不只靠颜色」 */
+    border-bottom-color: var(--theme-accent);
+    /* 字重不变：中文下加粗会改变元素宽度并推动邻居（css-contract 守护） */
   }
-  .tab-icon {
+  /* 图标限定在本页吸顶 TAB 内。
+     原本写裸 .tab-icon，而 /gua 页（gua/index.astro）也用 .tab-icon 但样式定义在
+     自己的 <style> 里——本文件是全局非 scoped 资产，会把 0.95rem 漏过去压住对方。
+     限定父级后，这个类名不再跨页生效。 */
+  .detail-sticky-tabs .tab-icon {
     font-size: 0.95rem;
     line-height: 1;
   }
-  /* 维度序号：以圆环形状 + 数字双通道标序，不只靠颜色（DESIGN.md §6） */
-  .tab-num {
+  /* Tab 文字标签。过去这个类在 [slug].astro 里无任何定义，靠 start.css 的 .tab-text
+     遮住（页级样式漏成全局）——限定父级并补上声明，消除隐形依赖。 */
+  .detail-sticky-tabs .tab-text {
+    line-height: var(--sa-leading-label);
+  }
+  /* 维度序号：以圆环形状 + 数字双通道标序，不只靠颜色（DESIGN.md §6）
+     下划线式 TAB 上，序号环不再用 surface-raised 实底：那会变成一颗浮在纸上的白珠，
+     与「无底、只用线」的托盘语汇相冲。改为描边圆环，底色透明。 */
+  .detail-sticky-tabs .tab-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -553,39 +580,42 @@
     padding: 0 5px;
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-full);
-    background: var(--theme-surface-raised);
+    background: transparent;
     color: var(--theme-text-muted);
     font-family: var(--sa-font-mono);
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 1;
   }
-  .tab-btn.active .tab-num {
+  /* 选中：环变实心 accent + 白字，形状与颜色双通道（不只靠颜色） */
+  .detail-sticky-tabs .tab-btn.active .tab-num,
+  .detail-sticky-tabs .tab-btn[aria-selected="true"] .tab-num {
     border-color: var(--theme-accent);
     background: var(--theme-accent);
     color: var(--theme-btn-text);
   }
-  .tab-badge {
+  /* 限定父级：/gua 页也用 .tab-badge，本文件不得跨页覆盖 */
+  .detail-sticky-tabs .tab-badge {
     font-size: 0.68rem;
     font-weight: 600;
     padding: 1px 6px;
     border-radius: 4px;
-    background: var(--theme-surface-raised);
+    background: transparent;
     border: 1px solid var(--theme-line);
     color: var(--theme-text-muted);
   }
-  .tab-btn.active .tab-badge {
+  .detail-sticky-tabs .tab-btn.active .tab-badge,
+  .detail-sticky-tabs .tab-btn[aria-selected="true"] .tab-badge {
     border-color: var(--theme-accent);
     color: var(--theme-accent);
     background: transparent;
   }
 
-  .tab-panel {
-    display: none;
-  }
-  .tab-panel.active {
-    display: block;
-  }
+  /* .tab-panel 的显隐契约由 global.css 统一提供：
+       .tab-panel { display: block } / .tab-panel[hidden] { display: none }
+     本文件不再用 .active 类覆写——两种真相同时存在时，初始 HTML 的 hidden
+     会与 .active 类矛盾（首屏两个面板都带 hidden，第三个却带 .active），
+     而 global.css 的 [hidden] 规则会被 .tab-panel.active 的优先级盖掉。 */
 
   /* ---------- 通用区块卡（原型 .relation-quad-section 等） ---------- */
   .detail-section {
@@ -668,20 +698,27 @@
   .rel-quad-card.disabled {
     opacity: 0.6;
   }
+  /* 卡头一行：左关系徽章、右卦画。卦画是卡片视觉重心，置于右上方并显著放大。 */
+  .rel-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sa-space-3);
+    margin-bottom: 6px;
+  }
   .rel-badge {
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--theme-text-muted);
-    margin-bottom: 6px;
   }
   .rel-badge.highlight {
     color: var(--theme-accent);
   }
   .rel-symbol {
-    font-size: 1.4rem;
-    line-height: 1;
+    font-size: 3rem;
+    line-height: 0.9;
     color: var(--theme-accent);
-    margin-bottom: 6px;
+    flex-shrink: 0;
   }
   .rel-name {
     font-size: 1.15rem;
@@ -904,16 +941,12 @@
   .sb-gua-info {
     min-width: 0;
   }
+  /* 卦名行：卡内只展示卦名（序号由页面面包屑与本卡所在详情页自身隐含） */
   .sb-title-row {
     display: flex;
     align-items: baseline;
     gap: 8px;
     flex-wrap: wrap;
-  }
-  .sb-id {
-    font-size: 0.75rem;
-    color: var(--theme-text-muted);
-    font-family: var(--sa-font-mono);
   }
   .sb-name {
     margin: 0;
@@ -1384,7 +1417,7 @@
   @media (prefers-reduced-motion: reduce) {
     .rel-quad-card,
     .chain-card,
-    .tab-btn,
+    .detail-sticky-tabs .tab-btn,
     .sandbox-line-item {
       transition: none;
     }

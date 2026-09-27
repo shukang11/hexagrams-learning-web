@@ -169,11 +169,10 @@ const { matrix, bitsMap } = Astro.props;
     transition: all 0.15s ease;
   }
 
+  /* 与原型 .matrix-compass-table td:hover 同源：只换淡金底，不缩放、不加阴影。 */
   .matrix-cell:hover {
     border-color: var(--theme-accent);
-    background: var(--theme-surface-raised, rgba(255, 255, 255, 0.05));
-    transform: scale(1.02);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background: var(--theme-accent-soft);
   }
 
   .matrix-cell.focused-axis {

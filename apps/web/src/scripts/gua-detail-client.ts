@@ -20,21 +20,78 @@ export function initGuaDetailClient(config) {
       const tabPanels = document.querySelectorAll(".tab-panel");
       const tabsWrapper = document.getElementById("detail-tabs-anchor");
 
+      /**
+       * 吸顶态切换：非吸顶时托盘完全透明（只用底线划界），吸顶后必须变成不透明实底，
+       * 否则正文会从标签文字下方透出来互相叠字。
+       * 用 IntersectionObserver 盯住托盘上方/下方各 1px 的哨兵，而非监听 scroll：
+       * 滚动事件在移动端每一帧都触发，会让这层纯样式变化拖慢滚动。
+       */
+      if (tabsWrapper) {
+        // 哨兵放在托盘之前（1px 高，不占位）：托盘未吸顶时哨兵可见，吸顶后哨兵被滚出上方。
+        const sentinel = document.createElement("div");
+        sentinel.setAttribute("aria-hidden", "true");
+        sentinel.style.cssText = "height:1px;margin-bottom:-1px;pointer-events:none;";
+        tabsWrapper.parentElement?.insertBefore(sentinel, tabsWrapper);
+
+        // 吸顶线位置读 --sa-navbar-height 真源（随断点/字体由 JS 实测覆写），
+        // 不写死数值——否则窄屏会误判吸顶时机。
+        const readStickOffset = () => {
+          const raw = getComputedStyle(document.documentElement)
+            .getPropertyValue("--sa-navbar-height")
+            .trim();
+          const parsed = Number.parseFloat(raw);
+          return Number.isFinite(parsed) ? parsed : 0;
+        };
+
+        let stuckObserver;
+        let appliedOffset = null;
+        const observeStuck = () => {
+          // 吸顶线未变则不重建：resize 期间本函数每帧被调，
+          // 而 rootMargin 在值不变时重建没有任何意义（IntersectionObserver 的
+          // 首次回调是异步的，反复重建反而会把 is-stuck 再推迟一帧才归位）。
+          const offset = readStickOffset();
+          if (stuckObserver && offset === appliedOffset) return;
+          appliedOffset = offset;
+
+          stuckObserver?.disconnect();
+          stuckObserver = new IntersectionObserver(
+            ([entry]) => {
+              tabsWrapper.classList.toggle("is-stuck", !entry.isIntersecting);
+            },
+            {
+              // 上边界收到吸顶线位置：哨兵越过吸顶线即判定托盘已吸附。
+              rootMargin: `-${offset}px 0px 0px 0px`,
+              threshold: 0,
+            },
+          );
+          stuckObserver.observe(sentinel);
+        };
+        observeStuck();
+        /* 重建时机必须与 Layout.astro 写入 --sa-navbar-height 的时机对齐，
+           否则 rootMargin 会停在旧值上（它创建后不可变）。
+           Layout 在 5 个时机写这个变量：首屏 / fonts.ready / resize / load /
+           astro:after-swap；此处只挂了 resize 就会漏掉字体就绪这一最常发生的高度漂移
+           ——导航在窄屏下会因字体到位而从 71px 跳到 140px，而字体加载完成并不触发 resize。 */
+        // 字体就绪后导航会重新折行，高度改变（Layout / GuaxugeBanner 同此举校准）
+        // 注意：不能写 document.fonts?.ready.then(...)——可选链只护到 .ready，
+        // 若 fonts 不存在，.then 仍会在 undefined 上调用而抛 TypeError。
+        if (document.fonts?.ready) document.fonts.ready.then(observeStuck);
+        window.addEventListener("load", observeStuck);
+        // 导航高度是内容驱动的，resize 后需重建观察器（rootMargin 不可变）。
+        window.addEventListener("resize", observeStuck, { passive: true });
+        // View Transitions 跨页返回后顶栏高度可能不同（Layout 同此时机重算）
+        document.addEventListener("astro:after-swap", observeStuck);
+      }
+
       tabBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
-          const targetId = btn.getAttribute("data-tab");
+          // 面板 id 取 data-target（[slug].astro 上的属性名），
+          // 与 aria-controls 一致；不要再用 data-tab（那是 components.html 的旧名）。
+          const targetId = btn.getAttribute("data-target") || btn.getAttribute("aria-controls");
           if (!targetId) return;
 
           const isAlreadyActive = btn.classList.contains("active");
-
-          tabBtns.forEach((b) => b.classList.remove("active"));
-          tabPanels.forEach((p) => p.classList.remove("active"));
-
-          btn.classList.add("active");
-          const panel = document.getElementById(targetId);
-          if (panel) {
-            panel.classList.add("active");
-          }
+          activateTab(btn, targetId);
 
           // 如果已经处于激活状态又点击了 Tab，或者切换后视口在下方，平滑滚动至 tab 顶部
           if (tabsWrapper) {
@@ -46,6 +103,45 @@ export function initGuaDetailClient(config) {
         });
       });
 
+      /**
+       * 激活一个 Tab。同步四个通道：
+       *   - .active 类（样式）
+       *   - aria-selected（读屏）
+       *   - panel 的 hidden 属性（可访问性树里真正隐藏，而非仅 display:none）
+       *   - roving tabIndex（整个 Tab 列表在 Tab 键序列中只占一个停留点）
+       * 只切 .active 类会让 aria-selected 与 hidden 停留在初始值，
+       * 读屏用户会听到「选中第一个」而实际看到第三个面板。
+       */
+      function activateTab(activeBtn, targetId) {
+        tabBtns.forEach((b) => {
+          const on = b === activeBtn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+          b.tabIndex = on ? 0 : -1;
+        });
+        tabPanels.forEach((p) => {
+          const on = p.id === targetId;
+          p.classList.toggle("active", on);
+          if (on) p.removeAttribute("hidden");
+          else p.setAttribute("hidden", "");
+        });
+      }
+
+      // 左右方向键在 Tab 之间移动（WAI-ARIA Tabs 模式）
+      const tabList = tabsWrapper?.querySelector(".tabs-inner") ?? tabsWrapper;
+      tabList?.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        const list = Array.from(tabBtns);
+        let i = list.findIndex((b) => b.classList.contains("active"));
+        if (i < 0) i = 0;
+        i = e.key === "ArrowRight" ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+        const next = list[i];
+        next.focus();
+        const targetId = next.getAttribute("data-target") || next.getAttribute("aria-controls");
+        if (targetId) activateTab(next, targetId);
+        e.preventDefault();
+      });
+
       // ========== 2. 爻变推演沙盒逻辑 ==========
       const lineItems = document.querySelectorAll(".sandbox-line-item");
       const resetBtn = document.getElementById("sandbox-reset-btn");
@@ -53,7 +149,6 @@ export function initGuaDetailClient(config) {
 
       const sbStatusBadge = document.getElementById("sb-status-badge");
       const sbResultUnicode = document.getElementById("sb-result-unicode");
-      const sbResultId = document.getElementById("sb-result-id");
       const sbResultName = document.getElementById("sb-result-name");
       const sbResultTrigrams = document.getElementById("sb-result-trigrams");
       const sbResultDesc = document.getElementById("sb-result-desc");
@@ -107,7 +202,6 @@ export function initGuaDetailClient(config) {
           sbStatusBadge.classList.remove("changed");
 
           sbResultUnicode.textContent = currentSymbol;
-          sbResultId.textContent = `第 ${currentId} 卦`;
           sbResultName.textContent = `${currentName}卦`;
           sbResultTrigrams.textContent = "当前本卦";
           sbResultDesc.textContent = "点击左侧任一爻线翻转阴阳，右侧将实时推演出对应的变卦（之卦），并给出走向提示。";
@@ -122,7 +216,6 @@ export function initGuaDetailClient(config) {
 
           if (target) {
             sbResultUnicode.textContent = target.symbol || "☯";
-            sbResultId.textContent = `第 ${target.id} 卦`;
             sbResultName.textContent = `${target.name}卦`;
             sbResultTrigrams.textContent = `${target.upperTrigram}${target.lowerTrigram} · 变卦`;
             sbResultDesc.textContent = `当本卦【${currentName}】在${changedNames}生发质变，将演变为第 ${target.id} 卦【${target.name}】。`;

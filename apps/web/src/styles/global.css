@@ -20,6 +20,13 @@
   --radius-lg: var(--sa-radius-lg);
   --radius-md: var(--sa-radius-md);
   --font-body: var(--sa-font-sans);
+
+  /* ---- 吸顶栈真源（由 JS 实测写入，见 components/Layout.astro 与 gua/GuaxugeBanner.astro） ----
+     吸顶元素的高度由内容与视口共同决定，CSS 里写死数值必然随断点/字体而漂移。
+     下面两个值仅作为 JS 不可用时的静态回退，消费方（吸顶元素的 top / scroll-margin-top）
+     一律通过变量取值。契约由 css-contract.test.ts 守护。 */
+  --sa-navbar-height: 71px;   /* 全局顶栏（Layout.astro 内亦有声明，此处为其回退基准） */
+  --sa-guaxuge-height: 132px; /* /gua 页卦序歌伴读栏（第二个吸顶层） */
 }
 
 *,
@@ -467,33 +474,6 @@ textarea {
   font-size: 0.9rem;
 }
 
-.preview-hub-grid {
-  margin-top: 1rem;
-}
-
-.preview-basic-grid {
-  align-items: start;
-}
-
-.preview-stack {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.preview-figure-row {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.preview-figure-row > div {
-  min-width: 160px;
-}
-
-.preview-advanced-card {
-  margin-top: 0.9rem;
-}
-
 /* Tabs 标签页（对齐 DESIGN.md 结构组件） */
 .tabs-nav {
   display: flex;
@@ -634,9 +614,14 @@ textarea {
   color: var(--theme-accent);
 }
 
+/* 动爻：仅靠强调色区分，不叠加任何 box-shadow / 光晕。
+   与 HexagramFigure 的 .figure-line.is-shi、start.css 的 .mini-yao-line.moving .seg、
+   以及 prototypes/gua-index.html 的世爻策略一致：爻线高度矮（--hf-segment-height）、行距窄，
+   任何投影都会溢出到邻爻，并把阴爻中缝框成矩形，产生“奇怪的阴影”。
+   动爻的可辨识性由强调色 + 右侧 .yao-line__tag「动」（或位标后的「·动」）双码承担，
+   不依赖颜色单独承载信息。 */
 .yao-line.is-moving .yao-line__segment {
-  background: linear-gradient(90deg, var(--theme-accent), var(--sa-accent-soft));
-  box-shadow: 0 0 8px var(--theme-accent-soft);
+  background: var(--theme-accent);
 }
 
 footer {
@@ -681,14 +666,6 @@ footer {
   .nav a {
     flex: 1 1 calc(50% - 0.4rem);
     text-align: center;
-  }
-
-  .preview-figure-row {
-    flex-direction: column;
-  }
-
-  .preview-figure-row > div {
-    min-width: 0;
   }
 }
 

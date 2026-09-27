@@ -53,11 +53,13 @@ const hasAside = Astro.slots.has("aside");
 </style>
 
 <style is:global>
-  /* 左右悬空导航栏：桌面端 sticky 悬浮，带独立内部滚动 */
+  /* 左右悬空导航栏：桌面端 sticky 悬浮，带独立内部滚动。
+     top 消费 --sa-navbar-height 真源（实测值，见 Layout.astro）：
+     原为写死的 80px，而导航实测 71px，白留 9px 缝隙。 */
   @media (min-width: 901px) {
     .wiki-tree {
       position: sticky;
-      top: 80px;
+      top: calc(var(--sa-navbar-height) + var(--sa-space-2));
       max-height: calc(100vh - 100px);
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -65,7 +67,7 @@ const hasAside = Astro.slots.has("aside");
     }
     .wiki-toc {
       position: sticky;
-      top: 80px;
+      top: calc(var(--sa-navbar-height) + var(--sa-space-2));
       max-height: calc(100vh - 100px);
       overflow-y: auto;
       overscroll-behavior: contain;

@@ -302,28 +302,82 @@ describe("页面脚本运行时健全性", () => {
   it("getElementById 的目标在全仓库某个模板中存在（含被引入的子组件）", () => {
     // 注意：id 可能在子组件里（如 `#guaxuge-banner` 在 GuaxugeBanner.astro），
     // 因此判定域是「所有 .astro 的 id 并集」，而不是当前单文件。
+    //
+    // 判定的两个方向都要容忍动态拼接：
+    //   - 模板侧 `id={`manual-text-${pos}`}`：Astro 表达式，取静态前缀 `manual-text-`；
+    //   - 脚本侧 `byId(`manual-text-${pos}`)` 或 `byId("manual-text-" + pos)`：同样取前缀。
+    // 前缀命中即视为可达（无法静态枚举 1..6，但能挡住「整个 id 名写错」这类真故障）。
     const allIds = new Set<string>();
+    const allIdPrefixes = new Set<string>();
     for (const file of astroFiles) {
       const raw = readFileSync(file, "utf8");
       for (const m of raw.matchAll(/\bid="([^"]+)"/g)) allIds.add(m[1]!);
+      // id={`x-${...}`} → 前缀 `x-`
+      for (const m of raw.matchAll(/\bid=\{`([^`$]*)\$/g)) {
+        if (m[1]) allIdPrefixes.add(m[1]);
+      }
+      // id={"x-" + ...} / id={`${...}-suffix`} 等：只要开头有静态串即登记
+      for (const m of raw.matchAll(/\bid=\{\s*"([^"$]+)"\s*\+/g)) allIdPrefixes.add(m[1]!);
     }
 
+    /** 一处 id 引用是否可达。 */
+    const isReachable = (id: string): boolean => {
+      // 1. 精确命中某个静态 id
+      if (allIds.has(id)) return true;
+      // 2. 命中模板侧动态 id 的静态前缀（id={`manual-text-${pos}`}）
+      for (const prefix of allIdPrefixes) if (prefix && id.startsWith(prefix)) return true;
+      // 3. 自身是前缀且存在以它开头的静态 id（脚本侧 byId(`tab-${m}`) 对 id="tab-coin"）
+      for (const existing of allIds) if (existing.startsWith(id)) return true;
+      return false;
+    };
+
     const offenders: string[] = [];
+
+    /**
+     * 逐个校验一段 JS 里的 id 目标；`firstLine` 用于把行号映射回原文件。
+     *
+     * 四种写法都要认，否则门禁会变成真空（脚本抽离后普遍改走 `byId()` 包装）：
+     *   document.getElementById("x")     （字面串）
+     *   byId("x")                        （本仓库的包装函数）
+     *   byId(`x-${p}`)                   （模板字面量 → 前缀）
+     *   byId("x-" + p)                   （字符串拼接 → 前缀）
+     */
+    const ID_CALL = /(?:getElementById|byId)(?:<[^>]*>)?\(\s*(["`])([^"`]*)\1/g;
+    const checkJs = (js: string, relFile: string, firstLine: number) => {
+      for (const m of js.matchAll(ID_CALL)) {
+        const quote = m[1];
+        // 模板字面量截到首个 `${` 为止，取静态前缀；整名全动态（`${p}-x`）时为空串，无法判定
+        const candidate = quote === "`" ? m[2]!.split("${")[0]! : m[2]!;
+        if (!candidate) continue;
+        if (isReachable(candidate)) continue;
+        const line = firstLine + js.slice(0, m.index!).split("\n").length - 1;
+        const tail = js.slice(m.index!).split("\n")[0]!;
+        // 已用 ?. 容忍缺失的属已入库的退化，不在此拦（它确实不会崩）。
+        if (/\?\./.test(tail)) continue;
+        offenders.push(`${relFile}:${line}  #${candidate}（全仓库 .astro 中无此 id）`);
+      }
+    };
+
     for (const file of astroFiles) {
       const raw = readFileSync(file, "utf8");
       const relFile = relative(webRoot, file).replace(/\\/g, "/");
-      const js = [...raw.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
-        .map((m) => m[1]!)
-        .join("\n");
-
-      for (const m of js.matchAll(/getElementById\(\s*"([^"]+)"\s*\)/g)) {
-        if (allIds.has(m[1]!)) continue;
-        const line = js.slice(m.index!).split("\n")[0]!;
-        // 已用 ?. 容忍缺失的属已入库的退化，不在此拦（它确实不会崩）。
-        if (/\?\./.test(line)) continue;
-        offenders.push(`${relFile}  #${m[1]}（全仓库 .astro 中无此 id）`);
+      for (const block of raw.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+        const firstLine = raw.slice(0, block.index!).split("\n").length;
+        checkJs(block[1]!, relFile, firstLine);
       }
     }
+
+    /**
+     * 脚本抽离后的盲区补位：`scripts/**` 的 .ts 不在 .astro 的 <script> 里，
+     * 原门禁扫不到（见 .agents/notes/implemented/2026-09-27-start-page-split.md）。
+     * 这些模块在浏览器里执行，引用了不存在的 id 同样会静默失效。
+     */
+    for (const file of walk(join(srcDir, "scripts")).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))) {
+      const raw = readFileSync(file, "utf8");
+      const relFile = relative(webRoot, file).replace(/\\/g, "/");
+      checkJs(raw, relFile, 1);
+    }
+
     expect(
       offenders,
       `脚本引用了不存在的 id（DOM 查不到 → 绑定静默失效 / 渲染无处可写）：\n${offenders.join("\n")}`,

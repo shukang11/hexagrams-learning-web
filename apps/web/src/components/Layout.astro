@@ -15,9 +15,9 @@ const navItems = [
   { href: "/start", label: "起卦策问" },
   { href: "/result", label: "解卦看板" },
   { href: "/gua", label: "64卦速查" },
-  { href: "/history", label: "历史归档" },
+  // /history 已屏蔽（路由不生成，见 apps/web/src/pages-archived/history.astro），
+  // 待重新设计后再加回。
   { href: "/wiki", label: "知识文档" },
-  { href: "/preview/components", label: "组件契约" },
 ];
 ---
 
@@ -58,7 +58,7 @@ const navItems = [
               ? currentPath === "/" 
               : currentPath.startsWith(item.href);
             return (
-              <a href={item.href} class={isActive ? "active" : ""}>
+              <a href={item.href} class={isActive ? "active" : ""} data-label={item.label}>
                 {item.label}
               </a>
             );
@@ -84,9 +84,7 @@ const navItems = [
         <div class="footer-links">
           <a href="/start">快速起卦</a>
           <a href="/gua">64卦速查</a>
-          <a href="/history">本地历史</a>
           <a href="/wiki">知识文档</a>
-          <a href="/preview/components">设计规范契约</a>
         </div>
       </div>
     </footer>
@@ -122,11 +120,39 @@ const navItems = [
 
       initThemeToggle();
       document.addEventListener('astro:after-swap', initThemeToggle);
+
+      /**
+       * 把实测的吸顶导航高度写回 --sa-navbar-height，供吸顶元素（如 /gua/[slug]
+       * 的 .detail-sticky-tabs）消费。
+       *
+       * 为什么要用 JS 而不是 CSS 媒体查询：导航高度是**内容驱动**的——
+       * 六个导航链接会随宽度从一行(71px) → 折行为第二行(140px) → 链接自身再折行(192px)，
+       * 而拐点取决于字体渲染（实测在 ~563px，与 DESIGN.md §9.1 允许的 560px 断点不重合）。
+       * 用媒体查询就无法与真实布局精确对齐，会在拐点附近的窄带里重新出现同一遮挡 bug。
+       * 实测写入则永远与实际高度一致。
+       */
+      function syncNavbarHeight() {
+        const navbar = document.querySelector('.app-navbar');
+        if (!navbar) return;
+        const h = navbar.getBoundingClientRect().height;
+        if (h > 0) document.documentElement.style.setProperty('--sa-navbar-height', `${h}px`);
+      }
+
+      syncNavbarHeight();
+      // 首次渲染字体到位后高度会变，需在字体就绪后再校准一次
+      if (document.fonts?.ready) document.fonts.ready.then(syncNavbarHeight);
+      window.addEventListener('resize', syncNavbarHeight, { passive: true });
+      // View Transitions：跨页导航后顶栏高度可能不同，重新校准
+      document.addEventListener('astro:after-swap', syncNavbarHeight);
+      window.addEventListener('load', syncNavbarHeight);
     </script>
   </body>
 </html>
 
 <style>
+  /* 吸顶导航高度真源 --sa-navbar-height 的静态回退声明在 styles/global.css。
+     此处不重复声明，避免双源漂移；JS 在下方实测后覆写实际值。 */
+
   .app-navbar {
     position: sticky;
     top: 0;
@@ -195,11 +221,16 @@ const navItems = [
     transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
                 background-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
   }
+  /* 高亮态**不改字重**，只用强调色 + 淡底。
+     原因：中文加粗会变宽（实测「64卦速查」宽 81.88→82.86px）。
+     而 .navbar-container 是 justify-content:space-between，.app-nav-links 在剩余空间里居中，
+     选中项一变宽，整组宽度 +0.98px，居中所致全体项左移 0.49px ——
+     就是「切换导航项时左右偏移」的现象。
+     颜色 + 背景已足以表达选中态，无需再叠字重（也就不需要预留粗体宽度）。 */
   .app-nav-links a:hover,
   .app-nav-links a.active {
     color: var(--theme-accent);
     background: var(--theme-accent-soft);
-    font-weight: 600;
   }
   .theme-toggle-group {
     display: inline-flex;

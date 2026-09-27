@@ -1,5 +1,16 @@
 ---
-// apps/web/src/pages/history.astro
+// apps/web/src/pages-archived/history.astro
+//
+// ⚠️ 已屏蔽（2026-09-27）：本页不在 src/pages/ 下，Astro 不会为它生成路由，
+//    直接访问 /history 返回 404。源码保留仅供后续重新设计时参考。
+//    屏蔽原因：owner 将重做本页的逻辑与相关信息架构（见
+//    .agents/notes/implemented/2026-09-27-history-page-shelved.md）。
+//    重启方式：移回 apps/web/src/pages/ 即可。
+//    pages-archived/ 与 pages/ 同处 src/ 下一层，相对路径深度相同，
+//    故 `../components/` 等 import 无需修改。
+//
+// 注意：/result 仍在通过 lib/storage.ts 的 saveHistory() 写入 IndexedDB，
+//    而本页是唯一的读取/导出/清空入口。屏蔽期间用户本地数据将无 UI 可达。
 import Layout from "../components/Layout.astro";
 import Badge from "../components/Badge.astro";
 import Button from "../components/Button.astro";

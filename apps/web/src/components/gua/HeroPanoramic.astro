@@ -37,9 +37,10 @@ const {
     <!-- 1. 全息全景 HERO 卡片（Mini-Ladder + 象数属性胶囊 + 三段式教学抽屉） -->
     <header class="hero-panoramic-card">
       <div class="hero-header-top">
-        <!-- 左侧：序号胶囊 + 纯爻画 Mini-Ladder（自上爻至初爻） -->
+        <!-- 左侧：纯爻画 Mini-Ladder（自上爻至初爻）。
+             不带序号胶囊，也不带底衬面板：卦画本身就是视觉重心，再包一层卡片只会与
+             外层的 hero 卡叠成“卡片套卡片”。 -->
         <div class="hex-hero-left">
-          <span class="gua-num-badge">第 {hexagram.id} 卦</span>
           <div class="mini-ladder" role="img" aria-label={ladderAriaLabel}>
             {bits.slice().reverse().map((b) => (
               <div class={`mini-yao ${b ? "yang" : "yin"}`}>

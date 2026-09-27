@@ -21,11 +21,16 @@ import { describe, expect, it } from "bun:test";
 const srcDir = join(import.meta.dir, "..");
 const repoRoot = join(srcDir, "..", "..", "..");
 
-/** 递归收集源码；跳过测试自身与 node_modules。 */
+/** 递归收集源码；跳过测试自身、node_modules 与归档目录。 */
 function walk(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === "node_modules") continue;
+    // 归档目录（pages-archived/ 等）：其中的页面已不生成路由、不进构建产物，
+    // 故不属生产端契约管辖。若一并扫描，它们会以**同名类**命中生产页的 DOM 事实
+    // （如 .filter-btn 在 /gua 与归档页上都存在，parentOf 是全局类名映射），
+    // 产生指向已下线文件的假阳性。
+    if (entry.name.endsWith("-archived")) continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walk(path));
     else out.push(path);
@@ -151,9 +156,13 @@ for (const file of templateFiles) {
  * 豁免按「文件 + 选择器块」精确登记（不是全局放行）：
  * 铜钱块之外的任何新增硬编码仍会被拦下。
  * 背景：.agents/notes/proposed/2026-09-25-web-style-contract-gap.md（已落地修复第 8 条）。
+ *
+ * 铜钱样式已从 pages/start.astro 的 <style> 抽到 styles/start-coins.css
+ * （见 .agents/notes/implemented/2026-09-27-start-page-split.md），
+ * 故登记项随之迁址——**该块再次迁址时必须同步改这里**，否则此豁免静默失效。
  */
 const HARDCODED_COLOR_EXEMPT_BLOCKS: { file: string; selector: RegExp }[] = [
-  { file: "src/pages/start.astro", selector: /\.coin-(?:item|inner|char|hole|face|edge)\b/ },
+  { file: "src/styles/start-coins.css", selector: /\.coin-(?:item|inner|char|hole|face|edge)\b/ },
 ];
 
 /** 该硬编码色是否落在已登记的豁免选择器块内。`offset` 为该色值在 `css` 中的确切位置。 */
@@ -301,6 +310,235 @@ describe("生产端 CSS 契约（DESIGN.md §1.2 / §2.3 / §3.1）", () => {
       });
     }
     expect(offenders, `token 已定义，fallback 冗余：\n${offenders.join("\n")}`).toEqual([]);
+  });
+
+  it("独立 .css 资产内不得出现 :global()（Astro 不会剥离，产物成为非法选择器）", () => {
+    // `:global()` 是 Astro 编译期语法，只在 .astro 的 <style> 块内被剥离并作用域化。
+    // 一旦样式被抽到 src/styles/*.css 并用 frontmatter `import` 加载，Astro 视其为
+    // 纯全局 CSS 资产，原样透传，产物里出现 `:global(.x){...}`：浏览器无法解析该
+    // 伪类，整条规则被静默丢弃。本文件本就是全局作用域，写裸类名即可。
+    //
+    // 为什么必须机器拦：这类失效在源码层面完全合法（源码是合法 Astro 语法、
+    // 类名/token/括号检查全部通过），bun test 与 astro build 全绿，
+    // 只有浏览器渲染时才成片失效。2026-09-27 起卦台拆分即因此丢掉 5 条规则，
+    // 导致 /start 四个模式的卦象预览爻线全部塌陷（只剩卦名文字）。
+    // 同时断言产物：见本文件 css-contract 之外，已用探针实测 Astro 5.17 行为。
+    const offenders: string[] = [];
+    for (const [file, css] of styles) {
+      if (!file.endsWith(".css")) continue; // .astro 的 <style> 块内合法，由 Astro 剥离
+      const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+      const lineStarts = lineStartOffsets(noComments);
+      for (const m of noComments.matchAll(/:global\s*\(/g)) {
+        offenders.push(`${rel(file)}:${lineOf(lineStarts, m.index)}`);
+      }
+    }
+    expect(
+      offenders,
+      `独立 .css 资产中出现 :global()（应改为裸选择器，否则产物中整条规则被浏览器丢弃）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+
+  it("吸顶元素不得写死 top 偏移：必须消费 --sa-navbar-height", () => {
+    // 吸顶导航高度由内容决定且随视口变（实测：≥901px=71px，≤900px=140px，≤640px=192px）。
+    // 任何「吸附在导航下方」的元素（如 /gua/[slug] 的吸顶 TAB）若写死 top 数值，
+    // 会在窄屏把元素大半埋进导航里（2026-09-27 实测：写死 57px 时被遮 14/83/135px）。
+    // 故一律消费 --sa-navbar-height（真源在 Layout.astro，随断点覆写）。
+    //
+    // 为什么必须机器拦：这类失效在源码、构建、令牌与类名检查上全部合法，
+    // 只有真实浏览器里才看得出来，且只在特定视口宽度下才显形。
+    const offenders: string[] = [];
+    for (const [file, css] of styles) {
+      const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+      const lineStarts = lineStartOffsets(noComments);
+      for (const m of noComments.matchAll(/position:\s*sticky\b[^}]*?\btop:\s*(\d+(?:\.\d+)?)px/g)) {
+        const px = Number(m[1]);
+        if (px === 0) continue; // top:0 即吸附到视口顶，不需要导航高度
+        offenders.push(`${rel(file)}:${lineOf(lineStarts, m.index)}  top: ${px}px`);
+      }
+      // 响应式覆写也是常见漏点：媒体查询里的裸 `top: 60px` 与 sticky 声明不在同一块，
+      // 上面的正则抳不到。但只拦「大到可当成导航偏移」的值（≥40px）——
+      // CSS 里大量 `top: 1px/2px/4px` 是图标微对齐与描边偏移，全部报会变成假阳性噪声，
+      // 反而让人把门禁关掉。
+      for (const m of noComments.matchAll(/\btop:\s*(\d+(?:\.\d+)?)px/g)) {
+        const px = Number(m[1]);
+        if (px < 40) continue;
+        const line = lineOf(lineStarts, m.index);
+        if (offenders.some((o) => o.includes(`${rel(file)}:${line}`))) continue; // 去重
+        offenders.push(`${rel(file)}:${line}  top: ${px}px`);
+      }
+      // 锚点跳转的避让量同样是「导航高度」的硬编码副本，一并拦下
+      for (const m of noComments.matchAll(/scroll-margin-top:\s*(\d+(?:\.\d+)?)px/g)) {
+        const line = lineOf(lineStarts, m.index);
+        if (!offenders.some((o) => o.includes(`${rel(file)}:${line}`))) {
+          offenders.push(`${rel(file)}:${line}  scroll-margin-top: ${m[1]}px`);
+        }
+      }
+    }
+    expect(
+      offenders,
+      `吸顶元素写死了 top 偏移（应改用 var(--sa-navbar-height)，否则窄屏下会被吸顶导航遮挡）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+
+  it("横向排列的交互项不得改字重/字号：会在中文下变宽并推动邻居", () => {
+    // 中文加粗/放大会变宽。在**横向**排列（flex row 且非最后一列）里，
+    // 交互态（:hover/:active/.is-*）改 font-weight/font-size 会推动邻居。
+    // 实测：/start 等页切换导航项时「64卦速查」宽 81.88→82.86px，
+    // 因 .app-nav-links 在剩余空间居中，整组变宽 0.98px 导致全体项左移 0.49px
+    // —— 即用户反馈的「切换导航项时左右偏移」。
+    //
+    // 为何限定横向：已实测验证 WikiTree / WikiToc / sa-stepper 等**纵向**堆叠里的
+    // 交互态加粗不会造成任何位移（Δx=Δy=0，且它们本来就不因此变宽），
+    // 一并拦下只会产生假阳性噪声——噪声会让门禁被关掉。故只查横向 flex 容器的子级。
+    //
+    // 父子关系来源：从**构建产物 HTML** 里实际解析，而不是猜 CSS 文本。
+    // 因为 `display:flex` 声明在父类上、`font-weight` 声明在子类上的写法里，
+    // 二者之间往往没有任何 CSS 关系（如 .theme-toggle-group / .theme-toggle-btn），
+    // 单看 CSS 无法判定“谁是谁的子级”；而 HTML 是权威事实。
+    const parentOf = new Map<string, string>(); // 子类名 -> 父类名
+    const distDir = join(repoRoot, "apps", "web", "dist");
+    const htmlFiles: string[] = [];
+    const collectHtml = (dir: string): void => {
+      let entries: { name: string; isDirectory(): boolean }[];
+      try {
+        entries = readdirSync(dir, { withFileTypes: true }) as never;
+      } catch {
+        return; // dist 不存在（未先 build）：本断言退化为只查 CSS 并列关系
+      }
+      for (const e of entries) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) collectHtml(p);
+        else if (e.name.endsWith(".html")) htmlFiles.push(p);
+      }
+    };
+    collectHtml(distDir);
+    for (const f of htmlFiles) {
+      const html = readFileSync(f, "utf8");
+      // 极简标签栈：只需拿到「class 为 X 的元素，其最近的带 class 祖先 Y」
+      const stack: string[] = [];
+      for (const m of html.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g)) {
+        const closing = m[1] === "/";
+        const tag = m[2].toLowerCase();
+        if (["br", "img", "input", "hr", "meta", "link", "source", "path", "use"].includes(tag)) continue;
+        if (closing) {
+          stack.pop();
+          continue;
+        }
+        const cls = /class="([^"]*)"/.exec(m[3])?.[1] ?? "";
+        const parentCls = [...stack].reverse().find((c) => c !== "");
+        if (cls && parentCls) {
+          for (const child of cls.split(/\s+/)) {
+            if (child && !parentOf.has(child)) parentOf.set(child, parentCls);
+          }
+        }
+        stack.push(cls);
+      }
+    }
+
+    // 已登记豁免：经真实浏览器实测确认**不会**造成位移的情形。
+    // 必须逐条附实测依据，不得堆业务类名。
+    //
+    // 共同原因：这些控件都是**带内边距、有富余空间**的按钮/chip，
+    // 加粗虽使文字变宽（如 .filter-chip 56.89→57.84px），但元素自身宽度不变、
+    // 邻居 x 也不变（实测 Δx=Δy=Δ宽=0）。
+    // 与导航不同（那里 `.app-nav-links a` 是 content-sized 的 inline-flex，
+    // 加粗直接改变元素宽度 81.88→82.86px，并因整组居中而推动全体 0.49px），
+    // 故这些是真无害，不是漏网。
+    const KNOWN_NO_SHIFT: { file: string; selector: string }[] = [
+      { file: "src/components/Layout.astro", selector: ".theme-toggle-btn" }, // 两标签等宽，Δ=0
+      { file: "src/pages/gua/index.astro", selector: ".lens-tab-btn" },
+      { file: "src/pages/gua/index.astro", selector: ".filter-chip" },
+      { file: "src/pages/gua/index.astro", selector: ".advanced-toggle-label" }, // 所在 row 的唯一子元素
+      { file: "src/components/gua/GuaxugeBanner.astro", selector: ".song-chunk" },
+      // 以下所在组件全站未被任何页面引用（87 个构建产物中均无），不存在可位移的运行时 DOM
+      { file: "src/components/wiki/interactive/HexagramView.astro", selector: ".marker-dot" },
+      { file: "src/components/wiki/interactive/YaoSandboxView.astro", selector: ".yao-row-btn" },
+      { file: "src/components/wiki/interactive/YaoSandboxView.astro", selector: ".active-count" },
+    ];
+    const isExempt = (file: string, selector: string): boolean =>
+      KNOWN_NO_SHIFT.some((e) => rel(file) === e.file && selector.startsWith(e.selector));
+
+    const offenders: string[] = [];
+    for (const [file, css] of styles) {
+      const noComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
+      const lineStarts = lineStartOffsets(noComments);
+
+      // 本文件内声明为「横向 flex 容器」的类（未声明 flex-direction: column）
+      const rowParents = new Set<string>();
+      for (const m of noComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const body = m[2];
+        if (!/display:\s*(?:inline-)?flex/.test(body)) continue;
+        if (/flex-direction:\s*column/.test(body)) continue;
+        for (const raw of m[1].split(",")) {
+          const sel = raw.trim();
+          if (/^\.[\w-]+$/.test(sel)) rowParents.add(sel.slice(1));
+        }
+      }
+
+      /**
+       * 把选择器末段展开为**候选标识符**列表（从具体到宽泛），用于在 DOM 里定位该元素。
+       *
+       * 为何要多个候选：CSS 里常写 `.app-nav-links a.active`（裸标签 + 状态类），
+       * 而构建产物 HTML 是 `<a class="active" …>`。
+       * 于是只能靠状态类 `active` 反查到它的父级 `.app-nav-links`，
+       * 所以状态类必须**排在最前**（最具体），而非被过滤掉。
+       */
+      const ownerCandidates = (selector: string): string[] => {
+        const last = selector.split(/\s+/).pop() ?? "";
+        const bare = last.replace(/::?[a-z-]+(?:\([^)]*\))?/gi, "");
+        const out: string[] = [];
+        // 1) 全部类名，原序（含 active/current 这类状态类）
+        for (const p of bare.split(".").filter(Boolean)) out.push(p);
+        // 2) 标签名
+        const tag = bare.match(/^[a-z][\w-]*/i);
+        if (tag) out.push(tag[0]);
+        return [...new Set(out)];
+      };
+
+      /** 该状态选择器挂靠的元素，其祖先链上是否出现横向 flex 容器。 */
+      const isInRow = (selector: string): boolean => {
+        for (const start of ownerCandidates(selector)) {
+          let cur: string | undefined = start;
+          const seen = new Set<string>();
+          while (cur && !seen.has(cur)) {
+            seen.add(cur);
+            const par = parentOf.get(cur);
+            if (!par) break;
+            for (const p of par.split(/\s+/)) if (rowParents.has(p)) return true;
+            cur = par.split(/\s+/)[0];
+          }
+        }
+        return false;
+      };
+
+      for (const m of noComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        // 选择器可能是逗号列表（`.a:hover, .a.active`），必须逐条判定，
+        // 否则“取最后一段”会把第二条粘在第一条尾部而永远匹配不上。
+        for (const one of m[1].split(",")) {
+          const selector = one.trim();
+          if (!selector) continue;
+          const body = m[2];
+          // 交互态 = 伪类（:hover/:active/…）或状态类。
+          // 状态类必须包含**裸名**形式（.active/.current/.selected/.open…）——
+          // 只认 `.is-*`/`.has-*` 会漏掉 `.app-nav-links a.active` 这种最普通的写法，
+          // 而本次要拦的导航偏移恰恰就是它。
+          const isInteractiveState =
+            /:(?:hover|active|focus|checked|target|focus-visible|focus-within)\b/.test(selector) ||
+            /\.(?:is|has)-[\w-]+/.test(selector) ||
+            /\.(?:active|current|selected|open|expanded|highlighted|on|checked|disabled)\b/.test(selector);
+          if (!isInteractiveState) continue;
+          const decls = [...body.matchAll(/\b(font-weight|font-size)\s*:\s*([^;]+)/g)].map((d) => `${d[1]}: ${d[2].trim()}`);
+          if (!decls.length) continue;
+          if (!isInRow(selector)) continue;
+          if (isExempt(file, selector)) continue;
+          offenders.push(`${rel(file)}:${lineOf(lineStarts, m.index)}  ${selector.slice(0, 46)} → ${decls.join("; ")}`);
+        }
+      }
+    }
+    expect(
+      offenders,
+      `横向排列的交互项改变了字重/字号（中文下会变宽并推动邻居，造成切换时位移；请改用颜色/背景/描边，或预留宽度）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
   });
 
   it("断点只有 900 / 640 / 560 三档（DESIGN.md §9.1）", () => {

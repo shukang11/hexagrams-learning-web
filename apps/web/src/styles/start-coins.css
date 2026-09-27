@@ -1,0 +1,86 @@
+/* 起卦台 · 三枚铜钱拟物（/start 独有）。
+ *
+ * 从 pages/start.astro 的 <style> 块机械抽出（选择器与声明逐字未改，仅去掉缩进）。
+ * 本块是全站唯一刻意保留的写实拟物：金属高光/阴面需要非语义的明暗阶，
+ * 不能被主题翻转，故在 styles/css-contract.test.ts 的 HARDCODED_COLOR_EXEMPT_BLOCKS
+ * 中以「file + selector」登记豁免（注意：豁免按文件名登记，本文件迁址时须同步更新）。
+ * 加载方式沿用 styles/gua-detail.css 先例：页面 frontmatter import（全局、非 scoped）。
+ */
+
+/* Coins Showcase */
+.coins-plate {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sa-space-6);
+  padding: var(--sa-space-8) var(--sa-space-4);
+  min-height: 180px;
+  perspective: 1000px;
+}
+
+.coin-item {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.coins-plate.is-tossing .coin-item {
+  animation: coin-spin 0.45s ease-in-out infinite;
+}
+
+@keyframes coin-spin {
+  0% { transform: rotateY(0deg) translateY(0); }
+  50% { transform: rotateY(180deg) translateY(-25px); }
+  100% { transform: rotateY(360deg) translateY(0); }
+}
+
+.coin-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 4px 10px rgba(0,0,0,0.3);
+  border: 3px solid #cca04b;
+  position: relative;
+}
+
+.coin-inner.front {
+  background: radial-gradient(circle, #e2bb67 40%, #b88628 100%);
+  color: #442a00;
+}
+
+.coin-inner.back {
+  background: radial-gradient(circle, #ab8438 40%, #856117 100%);
+  color: #ffd88a;
+}
+
+.coin-hole {
+  width: 22px;
+  height: 22px;
+  background: var(--theme-bg);
+  border: 2px solid #6b4d13;
+  position: absolute;
+}
+
+.coin-char {
+  position: absolute;
+  font-size: 0.75rem;
+  font-weight: 900;
+  font-family: var(--sa-font-serif);
+}
+
+.coin-char.top { top: 6px; }
+.coin-char.bottom { bottom: 6px; }
+.coin-char.left { left: 8px; }
+.coin-char.right { right: 8px; }
+
+.manchu-mark {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+

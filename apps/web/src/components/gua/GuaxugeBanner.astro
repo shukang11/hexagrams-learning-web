@@ -52,10 +52,35 @@ import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
   </div>
 </div>
 
+<script>
+  /**
+   * 把本伴读栏的实测高度写回 --sa-guaxuge-height。
+   *
+   * 它是 /gua 页第二个吸顶层（第一个是 .app-navbar），其高度由内容决定且随视口变
+   * （实测 132 / 186 / 248px）。下方 .pair-card-box 的 scroll-margin-top 必须
+   * 预留「导航 + 本栏」两层，而两层高度都不固定，只能叠加两个真源变量，
+   * 不能像原来那样手算成一个 260px 常量（实测误差 57 / 66 / 180px）。
+   */
+  function syncGuaxugeHeight(): void {
+    const el = document.querySelector(".guaxuge-banner");
+    if (!el) return;
+    const h = el.getBoundingClientRect().height;
+    if (h > 0) document.documentElement.style.setProperty("--sa-guaxuge-height", `${h}px`);
+  }
+
+  syncGuaxugeHeight();
+  if (document.fonts?.ready) document.fonts.ready.then(syncGuaxugeHeight);
+  window.addEventListener("resize", syncGuaxugeHeight, { passive: true });
+  document.addEventListener("astro:after-swap", syncGuaxugeHeight);
+</script>
+
 <style>
   .guaxuge-banner {
     position: sticky;
-    top: 70px;
+    /* 紧贴在吸顶导航下方，不再写死数值。
+       原为 70px（原型注释还写着“主导航栏高度 (~58px)”，早已过时），
+       而导航实测 71px —— 写死会在所有视口都差 1px，窄屏更是被遮几十像素。 */
+    top: var(--sa-navbar-height);
     z-index: 40;
     background: var(--theme-surface);
     border: 1px solid var(--sa-accent-border, color-mix(in srgb, var(--sa-accent) 45%, transparent));
@@ -168,7 +193,8 @@ import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
 
   @media (max-width: 900px) {
     .guaxuge-banner {
-      top: 60px;
+      /* top 必须继续消费真源：原先此处覆写为 60px，而导航在 ≤900px 实测已是 140px，
+         导致伴读栏被顶栏遮住 80px（≤560px 时遮 132px）。上面只留不随视口变的排版调整。 */
       padding: 10px 12px;
     }
     .guaxuge-sub {

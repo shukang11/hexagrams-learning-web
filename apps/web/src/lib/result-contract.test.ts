@@ -62,15 +62,34 @@ describe("/result 数据契约", () => {
     expect(extractDaxiang("")).toBe("");
   });
 
-  it("页面脚本不存在 alert / 内联 handler / 原型死链，且 saveHistory 传 CastingResult", () => {
+  it("页面脚本不存在 alert / 内联 handler / 原型死链，且本地留档状态符合契约", () => {
     const src = readFileSync(join(import.meta.dir, "..", "pages", "result.astro"), "utf8");
     // 抠掉注释与文档头部再判，避免说明文字误报
-    const code = src.replace(/^---[\s\S]*?---/m, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    const code = src.replace(/^---[\s\S]*?---/m, "").replace(/\/[\*][\s\S]*?\*\//g, "");
     expect(code).not.toContain("alert(");
     expect(code).not.toMatch(/\son(?:click|change)=/);
     expect(code).not.toMatch(/href="[^"]*\.html"/);
-    // saveHistory 契约：必须是 CastingResult，而不是历史上那个不存在的对象字面量
-    expect(code).toMatch(/saveHistory\(result\)/);
+
+    // ---- 本地留档契约 ----
+    // 历史上这里只能接受“传 CastingResult 而非对象字面量”一种形态：
+    //   expect(code).toMatch(/saveHistory\(result\)/);
+    // 但 /history 屏蔽后留档已暂停（见 .agents/notes/implemented/2026-09-27-history-page-shelved.md），
+    // 而**行注释中的代码仍会被上面的改写保留**——若继续用 toMatch，
+    // 上面那条断言会因匹配到注释里的 `saveHistory(result)` 而假绿，变成陈货。
+    // 故改为断言「两种合法状态互斥且必然居其一」：
+    //   ⏸️ 暂停态：调用被行注释封存，且必须带暂停标记（防静默恢复）
+    //   ✅ 启用态：调用真实生效，且必须是 CastingResult 形态
+    const paused = code.includes("本地留档：⏸️ 暂停中");
+    // 剥掉行注释后再看调用是否真的生效
+    const codeNoLineComments = code.replace(/^\s*\/\/.*$/gm, "");
+    const liveCalls = [...codeNoLineComments.matchAll(/saveHistory\(([^)]*)/g)].map((m) => m[1].trim());
+
+    if (paused) {
+      expect(liveCalls, "留档标记为暂停，但代码中存在生效的 saveHistory 调用——二者必须一致").toEqual([]);
+    } else {
+      expect(liveCalls, "留档未暂停时必须恰好有一处生效的 saveHistory 调用").toHaveLength(1);
+      expect(liveCalls[0], "saveHistory 必须传 CastingResult，而非对象字面量").toBe("result");
+    }
     expect(code).not.toMatch(/saveHistory\(\{/);
   });
 });

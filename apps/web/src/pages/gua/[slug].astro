@@ -131,12 +131,12 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
       <div class="nav-pagination">
         {prevGua && (
           <a href={"/gua/" + prevGua.slug} class="nav-pager-btn" title={"上一卦: 第" + prevGua.id + "卦 " + prevGua.name}>
-            <span>← 第{prevGua.id}卦 {prevGua.name}</span>
+            <span>← {prevGua.name}卦</span>
           </a>
         )}
         {nextGua && (
           <a href={"/gua/" + nextGua.slug} class="nav-pager-btn" title={"下一卦: 第" + nextGua.id + "卦 " + nextGua.name}>
-            <span>第{nextGua.id}卦 {nextGua.name} →</span>
+            <span>{nextGua.name}卦 →</span>
           </a>
         )}
       </div>
@@ -162,18 +162,18 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
     <!-- 研习教学抽屉（原生 <dialog>：Esc 退出 / 焦点陷阱 / 遮罩点击关闭） -->
     <TeachingDrawer hexagram={hexagram} />
 
-    <!-- 2. 三维透镜吸顶导航 TAB -->
+    <!-- 2. 三维透镜吸顶导航 TAB（WAI-ARIA Tabs 模式：tablist + roving tabIndex） -->
     <nav class="detail-sticky-tabs" id="detail-tabs-anchor" aria-label="卦象详情维度切换">
-      <div class="tabs-inner">
-        <button class="tab-btn active" data-target="tab-relations" role="tab" aria-selected="true" aria-controls="tab-relations">
+      <div class="tabs-inner" role="tablist">
+        <button class="tab-btn active" type="button" data-target="tab-relations" role="tab" aria-selected="true" aria-controls="tab-relations" tabindex="0">
           <span class="tab-num">1</span>
           <span class="tab-text">四维卦变与动态演化</span>
         </button>
-        <button class="tab-btn" data-target="tab-yaoci" role="tab" aria-selected="false" aria-controls="tab-yaoci">
+        <button class="tab-btn" type="button" data-target="tab-yaoci" role="tab" aria-selected="false" aria-controls="tab-yaoci" tabindex="-1">
           <span class="tab-num">2</span>
           <span class="tab-text">六爻辞传与当代决策</span>
         </button>
-        <button class="tab-btn" data-target="tab-symbolism" role="tab" aria-selected="false" aria-controls="tab-symbolism">
+        <button class="tab-btn" type="button" data-target="tab-symbolism" role="tab" aria-selected="false" aria-controls="tab-symbolism" tabindex="-1">
           <span class="tab-num">3</span>
           <span class="tab-text">万物类象与断卦要诀</span>
         </button>
@@ -211,7 +211,7 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
             <div class="chain-role">承前 · 前因</div>
             {prevGua ? (
               <a href={"/gua/" + prevGua.slug} class="chain-link">
-                <span class="chain-name">第{prevGua.id}卦 {prevGua.name}</span>
+                <span class="chain-name">{prevGua.name}卦</span>
                 <span class="chain-jump">查看因由 →</span>
               </a>
             ) : <div class="chain-empty">始于乾始</div>}
@@ -220,7 +220,7 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
           <div class="chain-card current">
             <div class="chain-role">当前阶段</div>
             <div class="chain-main-info">
-              <span class="chain-curr-name">第{hexagram.id}卦 {hexagram.name}</span>
+              <span class="chain-curr-name">{hexagram.name}卦</span>
               <p class="chain-curr-tuan">{hexagram.tuan}</p>
             </div>
           </div>
@@ -229,7 +229,7 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
             <div class="chain-role">启后 · 走向</div>
             {nextGua ? (
               <a href={"/gua/" + nextGua.slug} class="chain-link">
-                <span class="chain-name">第{nextGua.id}卦 {nextGua.name}</span>
+                <span class="chain-name">{nextGua.name}卦</span>
                 <span class="chain-jump">预判趋势 →</span>
               </a>
             ) : <div class="chain-empty">终于未济</div>}

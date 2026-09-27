@@ -587,7 +587,9 @@ import Button from "../components/Button.astro";
   import { fetchHexagramDetail, extractDaxiang } from "../lib/hexagram-detail";
   import { copyText } from "../lib/copy";
   import { getQuestionFromSearch, parseShareFromLocation, startHrefForSource } from "../lib/url";
-  import { saveHistory } from "../lib/storage";
+  // ⏸️ saveHistory 导入已随本地留档一同暂停（2026-09-27，因 /history 屏蔽）。
+  // 恢复留档时需同时恢复下面这行 import：
+  //   import { saveHistory } from "../lib/storage";
 
   type OutputFormat = "prompt" | "text" | "json";
 
@@ -883,13 +885,20 @@ import Button from "../components/Button.astro";
 
       const question = getQuestionFromSearch(window.location.search);
 
-      // 本地留档：失败不影响主线（隐私数据只在浏览器，见 apps/web/AGENTS.md）。
-      // saveHistory 接收 CastingResult，签名与去重由 lib/storage 内部完成。
-      try {
-        await saveHistory(result);
-      } catch (err) {
-        console.warn("保存历史记录失败", err);
-      }
+      // 本地留档：⏸️ 暂停中（2026-09-27）。
+      // 原因：/history 页面已屏蔽（移入 src/pages-archived/），而它是读取 / 导出 / 清空
+      // 本地记录的唯一入口。若本处继续写入，用户数据会静默累积在 IndexedDB 里
+      // 却无任何 UI 可读、可导、可删——等同制造数据黑洞。
+      // 故屏蔽期间“既不读也不写”，待 /history 重新设计后连同新的信息架构一起恢复。
+      // 决策记录：.agents/notes/implemented/2026-09-27-history-page-shelved.md
+      //
+      // 恢复方式：取消下方注释即可。saveHistory 接收 CastingResult，
+      // 签名与去重由 lib/storage 内部完成；失败不影响主线。
+      // try {
+      //   await saveHistory(result);
+      // } catch (err) {
+      //   console.warn("保存历史记录失败", err);
+      // }
 
       renderView(result, pDet, cDet, question);
 

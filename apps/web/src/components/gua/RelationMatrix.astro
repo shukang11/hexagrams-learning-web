@@ -25,8 +25,10 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
         <div class="relation-quad-grid">
           <!-- 本卦 -->
           <div class="rel-quad-card current">
-            <div class="rel-badge">当前本卦</div>
-            <div class="rel-symbol">{unicodeChar}</div>
+            <div class="rel-head-row">
+              <div class="rel-badge">当前本卦</div>
+              <div class="rel-symbol">{unicodeChar}</div>
+            </div>
             <div class="rel-name">{hexagram.name}卦</div>
             <div class="rel-tag">{hexagram.upperTrigram}{hexagram.lowerTrigram} · 立足当下</div>
             <p class="rel-desc">你当前所处的核心场域与基本盘。</p>
@@ -35,8 +37,10 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           <!-- 错卦 -->
           {cuoGua ? (
             <a href={`/gua/${cuoGua.slug}`} class="rel-quad-card">
-              <div class="rel-badge highlight">错卦 · 阴阳对立</div>
-              <div class="rel-symbol">{hexagramSymbol(cuoGua.id)}</div>
+              <div class="rel-head-row">
+                <div class="rel-badge highlight">错卦 · 阴阳对立</div>
+                <div class="rel-symbol">{hexagramSymbol(cuoGua.id)}</div>
+              </div>
               <div class="rel-name">{cuoGua.name}卦</div>
               <div class="rel-tag">{cuoGua.upperTrigram}{cuoGua.lowerTrigram} · 全爻翻转</div>
               <p class="rel-desc">完全对立视角的底线思维，若走向极端将遭遇的对立面。</p>
@@ -51,8 +55,10 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           <!-- 综卦 -->
           {zongGua ? (
             <a href={`/gua/${zongGua.slug}`} class="rel-quad-card">
-              <div class="rel-badge highlight">综卦 · 换位反转</div>
-              <div class="rel-symbol">{hexagramSymbol(zongGua.id)}</div>
+              <div class="rel-head-row">
+                <div class="rel-badge highlight">综卦 · 换位反转</div>
+                <div class="rel-symbol">{hexagramSymbol(zongGua.id)}</div>
+              </div>
               <div class="rel-name">{zongGua.name}卦</div>
               <div class="rel-tag">{zongGua.upperTrigram}{zongGua.lowerTrigram} · 180°颠倒</div>
               <p class="rel-desc">站在对方、对手或全局审视，同一件事的另一体面。</p>
@@ -68,8 +74,10 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           <!-- 互卦 -->
           {huGua ? (
             <a href={`/gua/${huGua.slug}`} class="rel-quad-card">
-              <div class="rel-badge highlight">互卦 · 核心潜伏</div>
-              <div class="rel-symbol">{hexagramSymbol(huGua.id)}</div>
+              <div class="rel-head-row">
+                <div class="rel-badge highlight">互卦 · 核心潜伏</div>
+                <div class="rel-symbol">{hexagramSymbol(huGua.id)}</div>
+              </div>
               <div class="rel-name">{huGua.name}卦</div>
               <div class="rel-tag">{huGua.upperTrigram}{huGua.lowerTrigram} · 二三四+三四五</div>
               <p class="rel-desc">去掉初爻与上爻，事物内部深层次的发展动机与内在机理。</p>
@@ -82,4 +90,4 @@ const { hexagram, unicodeChar, bits, cuoGua, zongGua, huGua } = Astro.props;
           )}
         </div>
       </div>
-
+

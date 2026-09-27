@@ -185,11 +185,12 @@ const { dataMap, bitsMap } = Astro.props;
     min-width: 105px;
   }
 
+  /* 与原型 .ladder-card 同源：底色提亮 + 强调边 + 上浮；阴影统一走 token。 */
   .palace-step-card:hover {
     border-color: var(--theme-accent);
     transform: translateY(-2px);
     background: var(--theme-surface-raised, rgba(255, 255, 255, 0.05));
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--sa-shadow-hover);
   }
 
   .palace-step-card.is-chun {

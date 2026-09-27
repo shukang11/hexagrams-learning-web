@@ -296,7 +296,8 @@ if (article.ext === "mdx") {
     padding-bottom: var(--sa-space-xs);
     border-bottom: 1px solid var(--theme-line);
     color: var(--theme-text);
-    scroll-margin-top: 80px;
+    /* 锚点跳转时避开吸顶导航，消费真源而非写死 80px */
+    scroll-margin-top: calc(var(--sa-navbar-height) + var(--sa-space-2));
   }
   .doc-body :global(h3) {
     font-family: var(--sa-font-serif);
@@ -304,7 +305,7 @@ if (article.ext === "mdx") {
     font-weight: 700;
     margin: var(--sa-space-xl) 0 var(--sa-space-sm);
     color: var(--theme-text);
-    scroll-margin-top: 80px;
+    scroll-margin-top: calc(var(--sa-navbar-height) + var(--sa-space-2));
   }
   /* 基础文本段落样式：统一采用语义化 --sa-text-copy 与主文字色 --theme-text */
   .doc-body :global(p) {

@@ -177,6 +177,7 @@
       flex-wrap: wrap;
       position: relative;
     }
+    /* 左侧象数柱：纯卦画，不带底衬面板（去掉序号胶囊与外层背景框，避免卡片套卡片） */
     .hex-hero-left {
       display: flex;
       flex-direction: column;
@@ -185,19 +186,6 @@
       gap: 12px;
       min-width: 100px;
       padding: 16px 12px;
-      background: var(--theme-surface-subtle);
-      border: 1px solid var(--theme-line);
-      border-radius: var(--sa-radius-md);
-    }
-    .hex-order-badge {
-      font-size: 0.8rem;
-      color: var(--theme-accent);
-      font-family: var(--sa-font-mono);
-      padding: 2px 10px;
-      border: 1px solid var(--theme-accent);
-      border-radius: var(--sa-radius-full);
-      background: var(--theme-accent-soft);
-      font-weight: 600;
     }
     /* 六爻象数图 (Mini-Ladder) */
     .mini-ladder {
@@ -508,74 +496,90 @@
       grid-template-columns: repeat(3, 1fr);
       gap: var(--sa-space-lg);
     }
-    @media (max-width: 768px) {
+    /* 响应式：三列 → 平板起降为单列（DESIGN.md §9.1 只允许 900 / 640 / 560 三档） */
+    @media (max-width: 900px) {
       .quad-grid {
         grid-template-columns: 1fr;
       }
     }
 
+    /* 四维关系卡：三层节奏 —— 卡头（关系 + 卦画）/ 卦名 / 释义，底部一条机械标注。
+       自「序号」等冗余字段移除后，卡内只剩这三层，故间距按 DESIGN.md §2.2 收拢为
+       组内 8px（space-2）、组间 16px（space-4），不再保留旧序号版留下的零散数值。 */
     .quad-card {
       background: var(--theme-surface-subtle);
       border: 1px solid var(--theme-line);
       border-radius: var(--sa-radius-md);
-      padding: var(--sa-space-md) var(--sa-space-lg);
+      padding: var(--sa-space-4) var(--sa-space-5);
       text-decoration: none;
       color: inherit;
-      transition: all 0.2s;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  transform var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
       display: flex;
       flex-direction: column;
     }
     .quad-card:hover {
       border-color: var(--theme-accent);
       transform: translateY(-2px);
+      box-shadow: var(--sa-shadow-hover);
     }
+    /* 卡头：左关系徽章、右卦画。卦画是卡片视觉重心，显著放大后与徽章同起于顶线。 */
     .quad-header-row {
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
+      gap: var(--sa-space-3);
+      margin-bottom: var(--sa-space-2);
     }
     .quad-type-badge {
       font-size: 0.75rem;
       font-weight: bold;
       color: var(--theme-accent);
-    }
-    .quad-logic-tag {
-      font-size: 0.7rem;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--theme-surface-raised);
-      border: 1px solid var(--theme-line);
-      color: var(--theme-text-muted);
-    }
-    .quad-gua-name {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 2px 0 8px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      /* 与 3rem 卦画同起于顶线：补偿字号差造成的中文侧行盒留白 */
+      padding-top: var(--sa-space-1);
+      line-height: var(--sa-leading-meta);
     }
     .quad-gua-symbol {
-      font-size: 1.4rem;
+      font-size: 3rem;
       color: var(--theme-accent);
-      line-height: 1;
+      line-height: 0.9;
+      flex-shrink: 0;
+      /* 字体上缘留白按自身 em 偏移抵消（随字号缩放，非间距节奏值） */
+      margin-top: -0.08em;
     }
+    /* 卦名：卡内唯一的重音行，紧贴卡头（space-2）而与释义拉开（space-3） */
+    .quad-gua-name {
+      font-family: var(--sa-font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: var(--sa-leading-heading);
+      color: var(--theme-text);
+      margin: 0 0 var(--sa-space-3) 0;
+    }
+    /* 释义：正文角色，flex-grow 吸收各卡文案长度差，使底栏对齐 */
     .quad-gua-desc {
       font-size: 0.82rem;
       color: var(--theme-text-muted);
-      line-height: 1.55;
+      line-height: 1.65;
       flex-grow: 1;
     }
+    /* 底栏：机械标注（旋转 180° / 取爻方式）＋ 去向提示，与释义以 space-4 隔开 */
     .quad-card-foot {
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: var(--sa-space-4);
+      padding-top: var(--sa-space-2);
       border-top: 1px dashed var(--theme-line);
       font-size: 0.75rem;
+      line-height: var(--sa-leading-meta);
       color: var(--theme-accent);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: var(--sa-space-3);
+    }
+    .quad-card-foot span:last-child {
+      flex-shrink: 0;
+      font-weight: 600;
     }
 
     /* 序卦承上启下导航导引条 */
@@ -945,52 +949,81 @@
       }
     }
 
-    /* 多维详解 Tab 切换控制栏与内容区（吸顶粘性常驻设计） */
+    /* 多维详解 Tab 切换控制栏与内容区（吸顶粘性常驻设计）
+       配色：下划线式标签页，与 global.css 的 .tab-btn 契约同源。
+       为何不用「胶囊 + 淡背景」：
+         页面底 #f5f1e7 与托盘底 surface-subtle #ece5d7 在浅色下对比仅 1.11，
+         选中态 accent-soft(8%) 叠上去又只剩 1.12 —— 三层米色叠在一起，
+         谁也没突出谁，且吸顶时看不出浮层边界。下划线式不依赖色差，
+         改用「线」这一维度划分层次，浅/暗两主题表现一致。 */
     .view-tab-deck {
-      display: flex;
-      gap: 8px;
       margin-bottom: var(--sa-space-xl);
-      border-bottom: 1px solid var(--theme-line);
-      padding: 10px 0;
       position: sticky;
       top: 65px; /* 吸附在 proto-navbar 下方 */
       scroll-margin-top: 75px; /* 当 scrollIntoView 时避开顶部 65px 导航栏 */
       z-index: 90;
-      background: var(--theme-surface-subtle);
+      /* 未吸顶时完全透明，只用通栏底线划界；不透明色色差既无效又会被藏住浮层性质。 */
+      background: transparent;
+      border-bottom: 1px solid var(--theme-line);
+      transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    /* 可选溢出滚动放在内层，使通栏底线始终满宽（与生产 .tabs-inner 同构） */
+    .view-tab-deck-inner {
+      display: flex;
+      gap: var(--sa-space-2);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .view-tab-deck-inner::-webkit-scrollbar {
+      display: none;
+    }
+    /* 吸顶后必须变成不透明实底，否则正文会从标签文字下方透出来互相叠字。
+       实底 + 一道向下的柔和投影：实底保证可读，投影才是真正划开浮层边界的手段。
+       靠填色划边界在本调色盘上行不通——表面色与页面底色对比仅 1.09〜1.11
+       （纸色系刻意低对比），所以这层阴影是「挣来的」，不是装饰。 */
+    .view-tab-deck.is-stuck {
+      background: var(--theme-surface);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-radius: var(--sa-radius-md) var(--sa-radius-md) 0 0;
-      transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      box-shadow: var(--sa-shadow-card);
     }
     .view-tab-item {
       background: transparent;
-      border: 1px solid transparent;
+      /* 下划线式：无边框、无圆角、无阴影，选中态只靠「字色 + 一条线」双通道 */
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      /* 下划线需与托盘通栏底重合成一条线，而非悬浮其上方 1px */
+      margin-bottom: -1px;
       font-size: 0.95rem;
       font-weight: 600;
       color: var(--theme-text-muted);
       cursor: pointer;
-      padding: 8px 16px;
-      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-2) var(--sa-space-4);
       transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
-                  background var(--sa-motion-duration-fast) var(--sa-motion-ease),
                   border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
       white-space: nowrap;
     }
     .view-tab-item:hover {
+      /* 浅色下「提亮背景」不可见（surface-raised 白 vs 托盘米黄仅 1.23），
+         改用「字色加深」这一主通道，深浅主题都成立（DESIGN.md §1.2）。 */
       color: var(--theme-text);
-      background: var(--theme-surface-raised);
     }
     .view-tab-item.active {
       color: var(--theme-accent);
-      background: var(--theme-accent-soft);
-      border-color: var(--theme-accent);
-      box-shadow: var(--sa-shadow-sm);
+      background: transparent;
+      /* 2px 下划线是形状变化，满足 §6「状态不只靠颜色」 */
+      border-bottom-color: var(--theme-accent);
     }
+    /* 面板显隐契约与 global.css 同源：默认可见，[hidden] 才隐藏。
+       不用 .active 类控制显隐——那会与 HTML 的 hidden 属性形成两种真相，
+       且 .active 的优先级会盖掉 [hidden]，让初始隐藏失效。 */
     .view-content-pane {
-      display: none;
-    }
-    .view-content-pane.active {
       display: block;
+    }
+    .view-content-pane[hidden] {
+      display: none;
     }
 
     /* 象义扩展与实战断卦条目（改用纵向 List 布局，阅读舒适度更佳） */
@@ -1075,7 +1108,6 @@
     <div class="hex-hero-card">
       <!-- 左侧：序号徽章 + 纯正六爻象数画 (去重 Unicode 字符，放大梯子更加直观) -->
       <div class="hex-hero-left">
-        <span class="hex-order-badge">第 50 卦</span>
         <!-- 六爻象数图 (从上爻至初爻依次渲染) -->
         <div class="mini-ladder" aria-label="火风鼎六爻卦象排布">
           <div class="mini-yao yang" title="上九：阳爻"><div class="bar"></div></div>
@@ -1185,15 +1217,17 @@
       </div>
     </div>
 
-    <!-- 维度视图切换 Tab -->
+    <!-- 维度视图切换 Tab（WAI-ARIA Tabs 模式：tablist + roving tabIndex） -->
     <div class="view-tab-deck">
-      <button class="view-tab-item active" id="btn-tab-network" onclick="switchDetailTab('network')">🕸️ 四维卦变与动态演化</button>
-      <button class="view-tab-item" id="btn-tab-lines" onclick="switchDetailTab('lines')">📜 六爻辞传与当代决策</button>
-      <button class="view-tab-item" id="btn-tab-aspects" onclick="switchDetailTab('aspects')">🧭 万物类象与断卦要诀 (实战字段)</button>
+      <div class="view-tab-deck-inner" role="tablist">
+        <button type="button" class="view-tab-item active" id="btn-tab-network" role="tab" aria-selected="true" aria-controls="pane-network" tabindex="0" onclick="switchDetailTab('network')">🕸️ 四维卦变与动态演化</button>
+        <button type="button" class="view-tab-item" id="btn-tab-lines" role="tab" aria-selected="false" aria-controls="pane-lines" tabindex="-1" onclick="switchDetailTab('lines')">📜 六爻辞传与当代决策</button>
+        <button type="button" class="view-tab-item" id="btn-tab-aspects" role="tab" aria-selected="false" aria-controls="pane-aspects" tabindex="-1" onclick="switchDetailTab('aspects')">🧭 万物类象与断卦要诀 (实战字段)</button>
+      </div>
     </div>
 
     <!-- TAB 1: 四维卦变拓扑网络（错综互变 + 演化沙盒） -->
-    <div id="pane-network" class="view-content-pane active">
+    <div id="pane-network" class="view-content-pane active" role="tabpanel" aria-labelledby="btn-tab-network" tabindex="0">
       
       <!-- 1.1 四维关系卡片 -->
       <div class="relation-quad-section">
@@ -1210,17 +1244,14 @@
           <a href="gua-detail.html" class="quad-card">
             <div class="quad-header-row">
               <span class="quad-type-badge">☯ 综卦 · 因果相承</span>
-              <span class="quad-logic-tag">旋转 180° (覆卦)</span>
-            </div>
-            <div class="quad-gua-name">
-              <span>第 49 卦 · 泽火革</span>
               <span class="quad-gua-symbol">䷰</span>
             </div>
+            <div class="quad-gua-name">泽火革</div>
             <div class="quad-gua-desc">
               倒转视之即为革。革为打破陈规旧俗，鼎为确立新体制法度。「革去故，鼎取新」，不革不足以鼎。
             </div>
             <div class="quad-card-foot">
-              <span>研读伴生因果</span>
+              <span>研读伴生因果 · 旋转 180° (覆卦)</span>
               <span>查看 ➔</span>
             </div>
           </a>
@@ -1229,17 +1260,14 @@
           <a href="gua-detail.html" class="quad-card">
             <div class="quad-header-row">
               <span class="quad-type-badge">🪞 错卦 · 阴阳对偶</span>
-              <span class="quad-logic-tag">六爻反相 (对卦)</span>
-            </div>
-            <div class="quad-gua-name">
-              <span>第 03 卦 · 水雷屯</span>
               <span class="quad-gua-symbol">䷂</span>
             </div>
+            <div class="quad-gua-name">水雷屯</div>
             <div class="quad-gua-desc">
               六爻阴阳全反。屯卦为草创初期的艰难稚嫩，鼎卦为大功告成的化食正位。两相对照明得失，防于未然。
             </div>
             <div class="quad-card-foot">
-              <span>对照镜面底色</span>
+              <span>对照镜面底色 · 六爻反相 (对卦)</span>
               <span>查看 ➔</span>
             </div>
           </a>
@@ -1248,17 +1276,14 @@
           <a href="gua-detail.html" class="quad-card">
             <div class="quad-header-row">
               <span class="quad-type-badge">⚡ 互卦 · 核心动量</span>
-              <span class="quad-logic-tag">取二三四 / 三四五爻</span>
-            </div>
-            <div class="quad-gua-name">
-              <span>第 43 卦 · 泽天夬</span>
               <span class="quad-gua-symbol">䷪</span>
             </div>
+            <div class="quad-gua-name">泽天夬</div>
             <div class="quad-gua-desc">
               内部深层基因。鼎卦之中潜藏着强烈的决断与破决意志，成鼎必须经历果断抉择，去伪存真。
             </div>
             <div class="quad-card-foot">
-              <span>剖析深层动机</span>
+              <span>剖析深层动机 · 取二三四 / 三四五爻</span>
               <span>查看 ➔</span>
             </div>
           </a>
@@ -1276,7 +1301,7 @@
         </div>
         <div class="xugua-flow-grid">
           <a href="gua-detail.html" class="xugua-node-card">
-            <div class="xugua-node-label">前承所自 · 第 49 卦</div>
+            <div class="xugua-node-label">前承所自</div>
             <div class="xugua-node-name"><span>䷰</span> 泽火革 (革卦)</div>
             <div class="xugua-node-reason">“革物者莫若鼎，故受之以鼎。”——破旧之后，万物归宿在于建章立制。</div>
           </a>
@@ -1288,7 +1313,7 @@
           </div>
 
           <a href="gua-detail.html" class="xugua-node-card">
-            <div class="xugua-node-label">后启所趋 · 第 51 卦</div>
+            <div class="xugua-node-label">后启所趋</div>
             <div class="xugua-node-name"><span>䷲</span> 震为雷 (震卦)</div>
             <div class="xugua-node-reason">“主器者莫若长子，故受之以震。”——大器既成，须有继起者奋发掌舵、震动作为。</div>
           </a>
@@ -1351,7 +1376,7 @@
             </div>
             <div class="sandbox-result-name" id="sb-res-name">
               <span style="font-size:1.6rem; color:var(--theme-accent);" id="sb-res-symbol">䷍</span>
-              <span id="sb-res-text">火风鼎 之 火天大有 (第 14 卦)</span>
+              <span id="sb-res-text">火风鼎 之 火天大有</span>
             </div>
             <div class="sandbox-result-desc" id="sb-res-desc">
               五爻变动（六五变九五，阴变为阳）：柔中之君转为刚健大中，上下五阳同心归附。从“立新制之鼎”跃升为“盛大丰足、受天休命之大有”。
@@ -1368,7 +1393,7 @@
     </div>
 
     <!-- TAB 2: 六爻逐爻层析 -->
-    <div id="pane-lines" class="view-content-pane">
+    <div id="pane-lines" class="view-content-pane" role="tabpanel" aria-labelledby="btn-tab-lines" tabindex="0" hidden>
       <div class="lines-breakdown-section">
         <div class="section-head">
           <h3 class="section-title">
@@ -1455,7 +1480,7 @@
     </div>
 
     <!-- TAB 3: 实战万物类象与断卦要诀（完整对齐 gua/03_64卦 模板规范与 packages/data 扩展字段，采用舒适的 List 纵向排版） -->
-    <div id="pane-aspects" class="view-content-pane">
+    <div id="pane-aspects" class="view-content-pane" role="tabpanel" aria-labelledby="btn-tab-aspects" tabindex="0" hidden>
       <div class="data-fields-list">
         <div class="data-field-item">
           <div class="data-field-title">📌 卦义核心要点 (Markdown 基础库)</div>
@@ -1687,6 +1712,32 @@
       try { localStorage.setItem('hlw_prototype_theme', normalized); } catch (e) {}
     }
 
+    /**
+     * 激活一个 Tab。同步四个通道（与生产 gua-detail-client.ts 的 activateTab 同构）：
+     *   - .active 类（样式）
+     *   - aria-selected（读屏）
+     *   - panel 的 hidden 属性（可访问性树里真正隐藏）
+     *   - roving tabIndex（整个 Tab 列表在 Tab 键序列中只占一个停留点）
+     */
+    function activateDetailTab(tabId) {
+      const PANES = ['network', 'lines', 'aspects'];
+      PANES.forEach(t => {
+        const btn = document.getElementById(`btn-tab-${t}`);
+        const pane = document.getElementById(`pane-${t}`);
+        const on = t === tabId;
+        if (btn) {
+          btn.classList.toggle('active', on);
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+          btn.tabIndex = on ? 0 : -1;
+        }
+        if (pane) {
+          pane.classList.toggle('active', on);
+          if (on) pane.removeAttribute('hidden');
+          else pane.setAttribute('hidden', '');
+        }
+      });
+    }
+
     function switchDetailTab(tabId) {
       const currentActiveBtn = document.querySelector('.view-tab-item.active');
       const isAlreadyActive = currentActiveBtn && currentActiveBtn.id === `btn-tab-${tabId}`;
@@ -1704,18 +1755,7 @@
         return;
       }
 
-      // 切换到其他 Tab
-      const tabs = ['lines', 'aspects', 'network'];
-      tabs.forEach(t => {
-        const btn = document.getElementById(`btn-tab-${t}`);
-        const pane = document.getElementById(`pane-${t}`);
-        if (btn) btn.classList.remove('active');
-        if (pane) pane.classList.remove('active');
-      });
-      const activeBtn = document.getElementById(`btn-tab-${tabId}`);
-      const activePane = document.getElementById(`pane-${tabId}`);
-      if (activeBtn) activeBtn.classList.add('active');
-      if (activePane) activePane.classList.add('active');
+      activateDetailTab(tabId);
 
       // 切换 Tab 时，若当前视口已经滚过了 Tab 吸附位置，贴心回正到 Tab 开头
       const heroCard = document.querySelector('.hex-hero-card');
@@ -1810,11 +1850,66 @@
           desc: `爻变位置：第 ${changedIndices.join('、')} 爻动。阴阳交感，格局移转。`
         };
         resSymbol.innerText = target.symbol;
-        resText.innerText = `火风鼎 之 ${target.name} (第 ${target.id} 卦)`;
+        resText.innerText = `火风鼎 之 ${target.name}`;
         resDesc.innerText = `动爻 [${changedIndices.map(p => ['初','二','三','四','五','上'][p-1] + '爻').join('、')}] 发生阴阳逆转。${target.desc}`;
         resLink.style.display = 'inline-flex';
         resLink.innerText = `研读变卦 ${target.name} 详情 ➔`;
       }
+    }
+
+    /**
+     * 吸顶态切换：非吸顶时托盘完全透明（只用底线划界），吸顶后必须变成不透明实底，
+     * 否则正文会从标签文字下方透出来互相叠字。
+     * 用 IntersectionObserver 盯住托盘前一个 1px 哨兵，而非监听 scroll：
+     * 滚动事件在移动端每一帧都触发，会让这层纯样式变化拖慢滚动。
+     */
+    function initStickyTabDeck() {
+      const deck = document.querySelector('.view-tab-deck');
+      if (!deck || !deck.parentElement) return;
+
+      const sentinel = document.createElement('div');
+      sentinel.setAttribute('aria-hidden', 'true');
+      sentinel.style.cssText = 'height:1px;margin-bottom:-1px;pointer-events:none;';
+      deck.parentElement.insertBefore(sentinel, deck);
+
+      let observer;
+      let appliedOffset = null;
+      const observeStuck = () => {
+        // 吸顶线位置读自身 sticky top 值，不写死——避免与 CSS 的两处 65px 分叉。
+        const offset = parseFloat(getComputedStyle(deck).top) || 0;
+        // 值未变则不重建（与生产 gua-detail-client.ts 同构）
+        if (observer && offset === appliedOffset) return;
+        appliedOffset = offset;
+
+        observer?.disconnect();
+        observer = new IntersectionObserver(
+          ([entry]) => deck.classList.toggle('is-stuck', !entry.isIntersecting),
+          { rootMargin: `-${offset}px 0px 0px 0px`, threshold: 0 }
+        );
+        observer.observe(sentinel);
+      };
+      observeStuck();
+      // 字体就绪后顶部导航会重新折行，高度改变——而字体加载并不触发 resize，
+      // 必须单独对齐（与原型的 proto-navbar 高度飘移同理）。
+      if (document.fonts?.ready) document.fonts.ready.then(observeStuck);
+      window.addEventListener('load', observeStuck);
+      window.addEventListener('resize', observeStuck, { passive: true });
+    }
+
+    /** 左右方向键在 Tab 之间移动（WAI-ARIA Tabs 模式，与生产实现同构） */
+    function initTablistKeyboard() {
+      const tablist = document.querySelector('.view-tab-deck-inner[role="tablist"]');
+      if (!tablist) return;
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      tablist.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        let i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+        if (i < 0) i = 0;
+        i = e.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+        tabs[i].focus();
+        switchDetailTab(tabs[i].id.replace('btn-tab-', ''));
+        e.preventDefault();
+      });
     }
 
     (function init() {
@@ -1823,6 +1918,8 @@
         if (saved) switchTheme(saved);
       } catch(e) {}
       renderSandbox();
+      initStickyTabDeck();
+      initTablistKeyboard();
     })();
   </script>
 </body>

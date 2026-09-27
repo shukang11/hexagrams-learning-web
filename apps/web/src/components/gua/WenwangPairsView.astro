@@ -163,12 +163,15 @@ const { pairs, dataMap, bitsMap } = Astro.props;
     gap: 10px;
     position: relative;
     transition: border-color 0.2s, box-shadow 0.2s, opacity 0.3s;
-    scroll-margin-top: 260px; /* 吸顶避让 */
+    /* 吸顶避让：/gua 页有两个吸顶层（顶栏 + 卦序歌伴读栏），两层高度都随视口变，
+       故叠两个真源变量而非手算常量。原为写死的 260px，实测误差 57 / 66 / 180px。 */
+    scroll-margin-top: calc(var(--sa-navbar-height) + var(--sa-guaxuge-height) + var(--sa-space-3));
   }
 
   .pair-card-box:hover {
     border-color: var(--theme-accent);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--sa-shadow-hover);
+    transform: translateY(-1.5px);
   }
 
   .pair-header {
@@ -229,12 +232,14 @@ const { pairs, dataMap, bitsMap } = Astro.props;
     background: var(--theme-surface-subtle);
     text-decoration: none;
     color: inherit;
-    transition: background 0.15s, transform 0.15s;
+    transition: background 0.15s, box-shadow 0.15s;
   }
 
+  /* 与原型 .sub-hex-card 同源：hover 只换底色（灰 → 淡金）+ 1px 内描边，不上浮。
+     上浮是 web 迁移时自行添加的，未见设计依据；底色变化才是原型给的选中反馈。 */
   .single-gua-subcard:hover {
-    background: var(--theme-surface-raised, rgba(255, 255, 255, 0.05));
-    transform: translateY(-2px);
+    background: var(--theme-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--sa-accent-border, var(--sa-border-subtle));
   }
 
   .gua-head-row {
