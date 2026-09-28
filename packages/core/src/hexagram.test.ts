@@ -9,6 +9,10 @@ import {
   lineTitle,
   linePosName,
   isLineDangWei,
+  isYangLine,
+  isYinLine,
+  isMovingLine,
+  changedLineValue,
   hexagramSymbol
 } from "./hexagram";
 import type { LinePos, LineValue } from "./types";
@@ -97,6 +101,62 @@ describe("爻位名与当位（linePosName / isLineDangWei）", () => {
     for (const pos of ALL_POS) {
       expect(isLineDangWei(9, pos)).toBe(isLineDangWei(7, pos));
       expect(isLineDangWei(6, pos)).toBe(isLineDangWei(8, pos));
+    }
+  });
+});
+
+describe("爻值语义（isYangLine / isYinLine / isMovingLine / changedLineValue）", () => {
+  const ALL_VALUES: LineValue[] = [6, 7, 8, 9];
+
+  test("阴阳判定全量：7/9 为阳，6/8 为阴，且每个值恰属一方", () => {
+    expect(ALL_VALUES.map(isYangLine)).toEqual([false, true, false, true]);
+    expect(ALL_VALUES.map(isYinLine)).toEqual([true, false, true, false]);
+    for (const value of ALL_VALUES) {
+      expect(isYangLine(value), `爻值 ${value} 阴阳判定互斥性失败`).toBe(!isYinLine(value));
+    }
+  });
+
+  test("老少不影响阴阳：6 同 8、9 同 7（与 lineTitle / isLineDangWei 同一口径）", () => {
+    expect(isYangLine(9)).toBe(isYangLine(7));
+    expect(isYinLine(6)).toBe(isYinLine(8));
+  });
+
+  test("动爻判定：只有 6 / 9 动（老变少不变）", () => {
+    expect(ALL_VALUES.map(isMovingLine)).toEqual([true, false, false, true]);
+  });
+
+  test("阴阳与动不动正交：老阳与少阳同为阳但只有老阳动", () => {
+    expect(isYangLine(7) && isYangLine(9)).toBe(true);
+    expect(isMovingLine(7)).toBe(false);
+    expect(isMovingLine(9)).toBe(true);
+  });
+
+  test("变卦爻值：老阳 9→7、老阴 6→8，静爻原样返回", () => {
+    expect(ALL_VALUES.map(changedLineValue)).toEqual([7, 7, 8, 8]);
+  });
+
+  test("变卦只由动爻驱动：动爻阴阳翻转，静爻原样", () => {
+    for (const value of ALL_VALUES) {
+      const changed = changedLineValue(value);
+      if (isMovingLine(value)) {
+        // 动爻：阴阳必须翻转
+        expect(isYangLine(changed), `动爻 ${value} 变卦后阴阳未翻转`).toBe(!isYangLine(value));
+      } else {
+        // 静爻：原值返回（不是「翻转后看上去一样」，而是确实没动）
+        expect(changed, `静爻 ${value} 不应改变`).toBe(value);
+      }
+    }
+  });
+
+  test("changedLineValue 与 changedHexagramId 口径一致（爻值翻转 = bits 翻转）", () => {
+    // 逐爻两两组合，覆盖「有动爻 / 无动爻」两种情形。
+    for (const value of ALL_VALUES) {
+      const lines: LineValue[] = [value, 7, 8, 7, 8, value];
+      const byValue = lines.map(changedLineValue);
+      const moving = [1, 6].filter((pos) => isMovingLine(lines[pos - 1]!)) as LinePos[];
+      expect(linesToHexagramId(byValue)).toBe(
+        changedHexagramId(lines, moving),
+      );
     }
   });
 });

@@ -12,6 +12,42 @@ function trigramIndex(bits3: number[]): number {
   return bits3[0]! * 4 + bits3[1]! * 2 + bits3[2]!;
 }
 
+/**
+ * 爻值 → 阴阳。只分阴阳，不看老少（6/8 皆为阴，7/9 皆为阳）。
+ *
+ * 这两条判定此前在 `HexagramFigure.astro`、`scripts/start/hexagram-pair-preview.ts`、
+ * `scripts/start/coin-cast.ts`、`scripts/result/index.ts` 各写了一遍
+ * （`value === 7 || value === 9`），任何一处改动都要同步四处。收敛到此处为唯一真源。
+ */
+export function isYangLine(value: LineValue): boolean {
+  return YANG_VALUES.has(value);
+}
+
+/** 爻值是否属阴（6 老阴 / 8 少阴）。与 `isYangLine` 互补且全量覆盖 6/7/8/9。 */
+export function isYinLine(value: LineValue): boolean {
+  return YIN_VALUES.has(value);
+}
+
+/**
+ * 爻是否为动爻（老阳 9 / 老阴 6）。
+ * 爻题（`lineTitle`）讲阴阳、本函数讲动不动，二者正交：老阳与少阳同为「九」但只有前者动。
+ */
+export function isMovingLine(value: LineValue): boolean {
+  return value === 6 || value === 9;
+}
+
+/**
+ * 变卦爻值：动爻翻转（老阳 9→少阳 7、老阴 6→少阴 8），静爻保持原值。
+ *
+ * 注意与 `applyChanges`（按爻位翻转 bits）的分工：本函数按**爻值**翻转，
+ * 供渲染「变卦排盘」时逐爻取形用；不涉及卦序换算。
+ */
+export function changedLineValue(value: LineValue): LineValue {
+  if (value === 9) return 8;
+  if (value === 6) return 7;
+  return value;
+}
+
 export function assertLineValues(lines: LineValue[]): void {
   if (lines.length !== 6) {
     throw new Error("六爻必须恰好 6 条");
