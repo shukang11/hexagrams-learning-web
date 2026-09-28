@@ -1,0 +1,453 @@
+/* ==========================================================================
+   /result 页样式 —— 由 pages/result.astro 的 <style> 块机械搬移而来（原第 134–573 行）。
+
+   加载方式：页面 frontmatter `import "../styles/result.css"`（全局、非 scoped）。
+   ⚠️ 本文件是全局作用域：绝不可写 `:global(...)`，否则整条规则被浏览器静默丢弃
+      （Astro 只在 .astro 的 <style> 块内剥离 :global()）。由 css-contract.test.ts 守护。
+   ========================================================================== */
+  .result-page-wrap {
+    padding-block: var(--sa-space-5) var(--sa-space-8);
+  }
+
+  /* 正常态容器（显隐由脚本切 hidden 属性控制） */
+  .result-panel[hidden] {
+    display: none;
+  }
+
+  /* 加载态 */
+  .loading-state {
+    text-align: center;
+    padding: var(--sa-space-8) var(--sa-space-4);
+    color: var(--sa-muted);
+  }
+  .loading-state .spinner {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto var(--sa-space-5);
+    border: 3px solid var(--sa-border-subtle);
+    border-top-color: var(--sa-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* 空态 / 错误态面板（脚本注入） */
+  .result-notice {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    text-align: center;
+  }
+  .result-notice p {
+    margin: 0 0 var(--sa-space-5);
+    color: var(--sa-text);
+    font-size: var(--sa-text-copy);
+  }
+  .result-notice--error p {
+    color: var(--sa-danger);
+  }
+
+  /* 问事横幅 */
+  .query-summary-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-4);
+    padding: var(--sa-space-5) var(--sa-space-6);
+    margin-bottom: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+  }
+  .query-left-meta {
+    min-width: 0;
+  }
+  .query-tag {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-accent);
+    font-weight: 700;
+    letter-spacing: var(--sa-tracking-loose);
+  }
+  .query-title {
+    margin: var(--sa-space-1) 0 0;
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    font-weight: 700;
+    color: var(--sa-text);
+    overflow-wrap: anywhere;
+  }
+  .query-time {
+    margin: var(--sa-space-1) 0 0;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+  }
+  .tools {
+    flex-shrink: 0;
+  }
+
+  /* 本变卦对照 */
+  .gua-compare-deck {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--sa-space-5);
+    align-items: start;
+    margin-bottom: var(--sa-space-6);
+  }
+  .compare-arrow {
+    align-self: center;
+    font-size: 1.5rem;
+    color: var(--sa-accent);
+  }
+
+  .gua-box-card {
+    position: relative;
+    padding: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+    box-shadow: var(--sa-shadow-card);
+    min-width: 0;
+  }
+  .gua-box-card.primary {
+    border-color: var(--sa-accent);
+  }
+  /* 变卦卡显式声明：它是一个**语义标记**（与本卦 .primary 成对），
+     样式上保持中性（不加强调边），但不允许“无定义”——
+     否则 css-contract 会因 class 无定义而报错（此前的通过是侥幸：
+     它曾被 global.css 的 `.btn.secondary` 内联类“顺带”定义，
+     那个规则与卡片毫无关系。见 .agents/notes/implemented/2026-09-27-unused-asset-cleanup.md）。 */
+  .gua-box-card.secondary {
+    border-color: var(--sa-line);
+  }
+  .card-corner-tag {
+    display: inline-block;
+    margin-bottom: var(--sa-space-3);
+    padding: 2px var(--sa-space-2);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-sm);
+  }
+  .gua-name-title {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--sa-text);
+  }
+  .gua-nature-desc {
+    margin: var(--sa-space-2) 0 var(--sa-space-5);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+  }
+
+  /* 六爻排盘：爻位名 + 卦形 + 动爻标记，三列对齐不折行（DESIGN.md §8.1） */
+  .compare-yao-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+    margin-bottom: var(--sa-space-5);
+  }
+  .yao-strip-item {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr 2.5rem;
+    align-items: center;
+    gap: var(--sa-space-3);
+  }
+  .yao-pos-tag {
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .yao-graphic {
+    height: var(--sa-yao-height);
+    border-radius: var(--sa-yao-radius);
+    background: var(--sa-text);
+  }
+  .yao-graphic.is-broken {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sa-yao-split);
+    background: transparent;
+  }
+  .yao-graphic.is-broken span {
+    background: var(--sa-text);
+    border-radius: var(--sa-yao-radius);
+  }
+  .yao-strip-item.is-moving .yao-graphic,
+  .yao-strip-item.is-moving .yao-graphic.is-broken span {
+    background: var(--sa-accent);
+  }
+  .yao-motion-tag {
+    font-size: var(--sa-text-meta);
+    font-weight: 700;
+    color: var(--sa-accent);
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* 卦辞 / 大象 */
+  .gua-text-block {
+    margin: 0;
+    padding-top: var(--sa-space-4);
+    border-top: 1px solid var(--sa-line);
+  }
+  .gua-text-block dt {
+    margin-bottom: var(--sa-space-1);
+    font-size: var(--sa-text-meta);
+    font-weight: 700;
+    color: var(--sa-muted);
+  }
+  .gua-text-block dd {
+    margin: 0 0 var(--sa-space-4);
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-copy);
+    line-height: 1.7;
+    color: var(--sa-text);
+    overflow-wrap: anywhere;
+  }
+  .gua-text-block dd:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 断卦规则条 */
+  .rule-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-4) var(--sa-space-5);
+    margin-bottom: var(--sa-space-4);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+  }
+  .rule-bar__text {
+    margin: 0;
+    font-size: var(--sa-text-label);
+    color: var(--sa-muted);
+  }
+  .rule-bar__text strong {
+    color: var(--sa-text);
+  }
+  .rule-bar__toggle {
+    min-height: var(--sa-tap-target);
+    padding: var(--sa-space-2) var(--sa-space-4);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+    background: transparent;
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-sm);
+    cursor: pointer;
+  }
+  .rule-bar__toggle:hover {
+    color: var(--sa-accent);
+    border-color: var(--sa-accent);
+  }
+  .rule-table {
+    padding: var(--sa-space-4) var(--sa-space-5);
+    margin-bottom: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+  }
+  .rule-table ul {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: var(--sa-text-label);
+    line-height: 1.8;
+    color: var(--sa-muted);
+  }
+  .rule-table__note {
+    margin: var(--sa-space-3) 0 0;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text-faint);
+  }
+
+  /* 动爻爻辞 */
+  .yaoci-section {
+    margin-bottom: var(--sa-space-6);
+  }
+  .yaoci-list {
+    display: grid;
+    gap: var(--sa-space-4);
+  }
+  .yaoci-card {
+    padding: var(--sa-space-5);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-line);
+    border-left: 3px solid var(--sa-accent);
+    border-radius: var(--sa-radius-md);
+  }
+  .yaoci-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-3);
+  }
+  .yaoci-tag {
+    font-size: var(--sa-text-meta);
+    font-weight: 700;
+    color: var(--sa-accent);
+    white-space: nowrap;
+  }
+  .yaoci-text {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-copy);
+    line-height: 1.7;
+    color: var(--sa-text);
+    overflow-wrap: anywhere;
+  }
+  .yaoci-empty {
+    padding: var(--sa-space-5);
+    text-align: center;
+    font-size: var(--sa-text-label);
+    color: var(--sa-muted);
+    background: var(--sa-surface-subtle);
+    border: 1px dashed var(--sa-line);
+    border-radius: var(--sa-radius-md);
+  }
+
+  /* AI 提示词导出站 */
+  .ai-prompt-station {
+    padding: var(--sa-space-6);
+    margin-bottom: var(--sa-space-6);
+    background: var(--sa-surface-subtle);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-lg);
+  }
+  .prompt-station-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-3);
+    margin-bottom: var(--sa-space-4);
+  }
+  .prompt-station-title {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    font-weight: 700;
+    color: var(--sa-text);
+  }
+  .format-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-4);
+  }
+  .format-picker label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sa-space-1);
+    min-height: var(--sa-tap-target);
+    font-size: var(--sa-text-label);
+    color: var(--sa-text);
+    cursor: pointer;
+  }
+  .prompt-box {
+    margin: 0;
+    padding: var(--sa-space-4);
+    max-height: 240px;
+    overflow: auto;
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-meta);
+    line-height: 1.6;
+    color: var(--sa-text);
+    background: var(--sa-bg);
+    border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius-md);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prompt-actions {
+    margin-top: var(--sa-space-4);
+  }
+
+  /* 深入单卦 */
+  .knowledge-path-link-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sa-space-5);
+    padding: var(--sa-space-6);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-accent);
+    border-radius: var(--sa-radius-lg);
+  }
+  .knowledge-path-link-bar h2 {
+    margin: 0 0 var(--sa-space-2);
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    color: var(--sa-accent);
+  }
+  .knowledge-path-link-bar p {
+    margin: 0;
+    font-size: var(--sa-text-meta);
+    color: var(--sa-muted);
+  }
+
+  /* 提示条（对齐 /history 的 toast 交互） */
+  .toast-msg {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 200;
+    padding: var(--sa-space-3) var(--sa-space-5);
+    font-size: var(--sa-text-label);
+    color: var(--theme-btn-text);
+    background: var(--sa-accent);
+    border-radius: var(--sa-radius-md);
+    opacity: 0;
+    transform: translateX(-50%) translateY(100px);
+    transition: transform 200ms var(--sa-ease-spring-soft, ease-out), opacity 200ms ease-out;
+    pointer-events: none;
+  }
+  .toast-msg.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 平板：对照结构转纵排（§9.1 641–900 收窄） */
+  @media (max-width: 900px) {
+    .gua-compare-deck {
+      grid-template-columns: 1fr;
+    }
+    .compare-arrow {
+      justify-self: center;
+      transform: rotate(90deg);
+    }
+  }
+
+  /* 移动：工具条与导出操作撑满（§9.2） */
+  @media (max-width: 640px) {
+    .query-summary-banner,
+    .ai-prompt-station,
+    .knowledge-path-link-bar {
+      padding: var(--sa-space-4);
+    }
+    .gua-box-card {
+      padding: var(--sa-space-4);
+    }
+    .tools,
+    .prompt-actions {
+      width: 100%;
+    }
+    .tools > *,
+    .prompt-actions > * {
+      flex: 1;
+    }
+  }

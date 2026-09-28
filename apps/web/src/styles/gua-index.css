@@ -1,0 +1,425 @@
+/* ==========================================================================
+   /gua（64 卦速查）页样式 —— 由 pages/gua/index.astro 的 <style> 块机械搬移而来
+   （原第 494–910 行）。
+
+   加载方式：页面 frontmatter `import "../../styles/gua-index.css"`（全局、非 scoped）。
+   ⚠️ 本文件是全局作用域：绝不可写 `:global(...)`，否则整条规则被浏览器静默丢弃
+      （Astro 只在 .astro 的 <style> 块内剥离 :global()）。由 css-contract.test.ts 守护。
+   ⚠️ 本文件被 css-contract.test.ts 的 KNOWN_NO_SHIFT 豁免清单按**文件路径**引用
+      （.lens-tab-btn / .filter-chip / .advanced-toggle-label）；文件改名或迁址必须同步更新该清单。
+   ========================================================================== */
+  .gua-index-container {
+    margin-block: 20px 60px;
+  }
+
+  .page-header-block {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .main-heading {
+    font-family: var(--sa-font-serif, serif);
+    font-size: 1.75rem;
+    font-weight: bold;
+    color: var(--theme-text);
+    margin: 0 0 6px;
+  }
+
+  .sub-description {
+    font-size: 0.9rem;
+    color: var(--theme-text-muted);
+    margin: 0;
+  }
+
+  /* 世爻图例：色块与 HexagramFigure 的 .figure-line.is-shi 同源，均取 --theme-accent */
+  .figure-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 0.78rem;
+    color: var(--theme-text-faint);
+  }
+
+  .legend-swatch {
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--theme-accent);
+    flex-shrink: 0;
+  }
+
+  .figure-legend .legend-em {
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  .control-console-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+
+  .search-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--theme-text-faint);
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  .lens-search-input {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px 0 40px;
+    border-radius: 8px;
+    border: 1px solid var(--theme-line);
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .lens-search-input:focus {
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 2px var(--theme-accent-soft);
+  }
+
+  .advanced-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: var(--theme-text-muted);
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .advanced-toggle-label:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-text);
+  }
+
+  .advanced-toggle-label input[type="checkbox"] {
+    accent-color: var(--theme-accent);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .advanced-toggle-label:has(input:checked),
+  .advanced-toggle-label.checked {
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  /* 第一行大类视图 Tab */
+  .lens-tab-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid var(--theme-line);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+  }
+
+  .lens-tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  .lens-tab-btn:hover {
+    color: var(--theme-text);
+    border-color: var(--theme-accent);
+  }
+
+  .lens-tab-btn.active {
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+    font-weight: 700;
+  }
+
+  .tab-badge {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    background: var(--theme-surface);
+    border-radius: 4px;
+    color: var(--theme-text-faint);
+  }
+
+  /* 一级大类 Tab 文案：不折行，保证横向滚动而非换行挤压 */
+  .tab-title {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .lens-tab-btn.active .tab-badge {
+    background: var(--theme-accent);
+    color: var(--theme-btn-text);
+  }
+
+  /* 第二行专属二级控制条 */
+  .lens-sub-controls-bar {
+    min-height: 38px;
+    margin-bottom: 20px;
+  }
+
+  .sub-controls-pane {
+    display: none;
+  }
+
+  .sub-controls-pane.active {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .chips-flex-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sub-ctrl-label {
+    font-size: 0.78rem;
+    color: var(--theme-text-faint);
+  }
+
+  .filter-chip {
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-family: inherit;
+    transition: all 0.15s ease;
+    outline: none;
+  }
+
+  /* 与原型 .sub-chip 同源：hover 同 active，三件套（边框 + 字色 + 淡金底）。 */
+  .filter-chip:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+
+  .filter-chip.active {
+    background: var(--theme-accent);
+    color: var(--theme-btn-text);
+    border-color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  /* 视图显隐 */
+  .lens-view-section {
+    display: none;
+  }
+
+  .lens-view-section.active {
+    display: block;
+  }
+
+  /* 平铺搜索结果网格 */
+  .flat-search-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    padding: 10px 0 40px;
+  }
+
+  .flat-search-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .flat-search-card:hover {
+    border-color: var(--theme-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--sa-shadow-hover);
+  }
+
+  /* 卡片左侧卦形列：固定不缩，避免小屏下六爻被压扁 */
+  .flat-card-figure {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
+  }
+
+  .flat-card-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .flat-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .flat-card-no {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .flat-card-palace {
+    font-size: 0.75rem;
+    color: var(--theme-text-faint);
+  }
+
+  .flat-card-badge {
+    font-size: 0.7rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+
+  .flat-card-badge.xiaoxi {
+    background: rgba(184, 115, 51, 0.15);
+    color: var(--theme-accent);
+  }
+
+  .flat-card-badge.chun {
+    background: var(--sa-relation-chun-bg);
+    color: var(--sa-relation-chun);
+  }
+
+  .flat-card-badge.youhun {
+    background: var(--sa-relation-youhun-bg);
+    color: var(--sa-relation-youhun);
+  }
+
+  .flat-card-badge.guihun {
+    background: var(--sa-relation-guihun-bg);
+    color: var(--sa-relation-guihun);
+  }
+
+  .flat-card-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--theme-text);
+    margin-bottom: 2px;
+  }
+
+  .flat-card-name {
+    font-size: 0.85rem;
+    color: var(--theme-text-muted);
+    font-weight: normal;
+  }
+
+  .flat-card-nature {
+    font-size: 0.78rem;
+    color: var(--theme-text-muted);
+    margin-bottom: 4px;
+  }
+
+  .flat-card-keys {
+    font-size: 0.74rem;
+    color: var(--theme-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--theme-surface-subtle);
+    border: 1px dashed var(--theme-line);
+    border-radius: 12px;
+    margin: 20px 0;
+  }
+
+  .search-empty-icon {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  .search-empty-title {
+    font-size: 1rem;
+    color: var(--theme-text);
+    margin-bottom: 8px;
+  }
+
+  .search-empty-hint {
+    font-size: 0.82rem;
+    color: var(--theme-text-faint);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 900px) {
+    .control-console-box {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .advanced-toggle-label {
+      min-height: var(--sa-tap-target, 44px);
+      justify-content: center;
+    }
+  }

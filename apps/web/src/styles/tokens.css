@@ -296,7 +296,7 @@ html[data-theme="light"] {
 
   --theme-bg: #f5f1e7;
   --theme-surface: #fffaf0;
-  --theme-surface-raised: #ffffff;
+  --theme-surface-raised: var(--sa-surface-elevated); /* #fffdf9 近白暖宣纸，对齐原型页内映射 */
   --theme-surface-subtle: #ece5d7;
   --theme-line: #d8c8ad;
   --theme-line-focus: #8c3f21;

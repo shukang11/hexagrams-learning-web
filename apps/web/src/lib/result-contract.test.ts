@@ -63,12 +63,27 @@ describe("/result 数据契约", () => {
   });
 
   it("页面脚本不存在 alert / 内联 handler / 原型死链，且本地留档状态符合契约", () => {
-    const src = readFileSync(join(import.meta.dir, "..", "pages", "result.astro"), "utf8");
-    // 抠掉注释与文档头部再判，避免说明文字误报
-    const code = src.replace(/^---[\s\S]*?---/m, "").replace(/\/[\*][\s\S]*?\*\//g, "");
-    expect(code).not.toContain("alert(");
-    expect(code).not.toMatch(/\son(?:click|change)=/);
-    expect(code).not.toMatch(/href="[^"]*\.html"/);
+    // 2026-09-27：页面 <script> 已抽到 scripts/result/index.ts（result.astro 924 → 139 行，
+    // 只剩模板与一行 import）。故本断言改为扫描**两处**：
+    //   - 页面模板本身（内联 handler / 原型死链仍可能写在 markup 上）
+    //   - 抽离后的脚本模块（alert / saveHistory 契约的真实所在）
+    // 只扫页面会变成真空绿灯（脚本搬走后页面里已无 saveHistory 任何痕迹）。
+    const pageSrc = readFileSync(join(import.meta.dir, "..", "pages", "result.astro"), "utf8");
+    const scriptSrc = readFileSync(join(import.meta.dir, "..", "scripts", "result", "index.ts"), "utf8");
+    // 抠掉注释与文档头部再判，避免说明文字误报。
+    // 注意：行注释（//）**故意不在此处剥除** —— saveHistory 契约正依赖「行注释中的代码仍保留」
+    // 来区分「暂停态」与「启用态」，见下方。
+    const strip = (s: string) => s.replace(/^---[\s\S]*?---/m, "").replace(/\/[\*][\s\S]*?\*\//g, "");
+    const pageCode = strip(pageSrc);
+    const scriptCode = strip(scriptSrc);
+
+    // alert / 内联 handler：两处都不得出现
+    expect(pageCode).not.toContain("alert(");
+    expect(scriptCode).not.toContain("alert(");
+    expect(pageCode).not.toMatch(/\son(?:click|change)=/);
+    expect(scriptCode).not.toMatch(/\son(?:click|change)=/);
+    // 原型死链只可能出现在模板 markup 上
+    expect(pageCode).not.toMatch(/href="[^"]*\.html"/);
 
     // ---- 本地留档契约 ----
     // 历史上这里只能接受“传 CastingResult 而非对象字面量”一种形态：
@@ -79,6 +94,7 @@ describe("/result 数据契约", () => {
     // 故改为断言「两种合法状态互斥且必然居其一」：
     //   ⏸️ 暂停态：调用被行注释封存，且必须带暂停标记（防静默恢复）
     //   ✅ 启用态：调用真实生效，且必须是 CastingResult 形态
+    const code = scriptCode;
     const paused = code.includes("本地留档：⏸️ 暂停中");
     // 剥掉行注释后再看调用是否真的生效
     const codeNoLineComments = code.replace(/^\s*\/\/.*$/gm, "");

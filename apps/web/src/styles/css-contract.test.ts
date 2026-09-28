@@ -446,9 +446,12 @@ describe("生产端 CSS 契约（DESIGN.md §1.2 / §2.3 / §3.1）", () => {
     // 故这些是真无害，不是漏网。
     const KNOWN_NO_SHIFT: { file: string; selector: string }[] = [
       { file: "src/components/Layout.astro", selector: ".theme-toggle-btn" }, // 两标签等宽，Δ=0
-      { file: "src/pages/gua/index.astro", selector: ".lens-tab-btn" },
-      { file: "src/pages/gua/index.astro", selector: ".filter-chip" },
-      { file: "src/pages/gua/index.astro", selector: ".advanced-toggle-label" }, // 所在 row 的唯一子元素
+      // 2026-09-27：/gua 页 <style> 已抽到 styles/gua-index.css（见
+      // .agents/notes/implemented/2026-09-27-gua-index-split.md），故这三条随之迁址。
+      // ⚠️ 该文件再次改名/迁址时必须同步改这里，否则豁免静默失效。
+      { file: "src/styles/gua-index.css", selector: ".lens-tab-btn" },
+      { file: "src/styles/gua-index.css", selector: ".filter-chip" },
+      { file: "src/styles/gua-index.css", selector: ".advanced-toggle-label" }, // 所在 row 的唯一子元素
       { file: "src/components/gua/GuaxugeBanner.astro", selector: ".song-chunk" },
       // 以下所在组件全站未被任何页面引用（87 个构建产物中均无），不存在可位移的运行时 DOM
       { file: "src/components/wiki/interactive/HexagramView.astro", selector: ".marker-dot" },

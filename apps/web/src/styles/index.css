@@ -1,0 +1,326 @@
+/* ==========================================================================
+   首页（/）样式 —— 由 pages/index.astro 的 <style> 块机械搬移而来（原第 150–470 行）。
+
+   加载方式：页面 frontmatter `import "../styles/index.css"`（全局、非 scoped）。
+   ⚠️ 本文件是全局作用域：绝不可写 `:global(...)`，否则整条规则被浏览器静默丢弃
+      （Astro 只在 .astro 的 <style> 块内剥离 :global()）。由 css-contract.test.ts 守护。
+   ========================================================================== */
+/* 主题变量真源已收敛至 apps/web/src/styles/tokens.css（对齐 DESIGN.md §1.3 双主题唯一性）。
+   页内不再重复定义 --theme-* 变量块，避免与 tokens.css 双源漂移。 */
+
+    /* 首页主容器 */
+    .home-hero-viewport {
+      padding-block: var(--sa-space-8) var(--sa-space-9);
+    }
+
+    /* 顶部文人宏观题眉与标语 */
+    .hero-header-center {
+      text-align: center;
+      margin-bottom: var(--sa-space-7);
+    }
+    .hero-subbadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-full);
+      font-size: var(--sa-font-sm);
+      color: var(--theme-accent);
+      letter-spacing: 0.08em;
+      margin-bottom: var(--sa-space-3);
+    }
+    .hero-main-title {
+      font-family: var(--sa-font-serif);
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: var(--sa-leading-display);
+      font-weight: 700;
+      color: var(--theme-text);
+      letter-spacing: 0.04em;
+      margin: 0 0 var(--sa-space-3);
+    }
+    .hero-subtitle {
+      font-size: 1.05rem;
+      color: var(--theme-text-muted);
+      max-width: 660px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+
+    /* 核心策问输入与起卦意图工作台 */
+    .query-console-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-6);
+      margin-bottom: var(--sa-space-7);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    @media (max-width: 640px) {
+      .query-console-card {
+        padding: var(--sa-space-5) var(--sa-space-4);
+      }
+    }
+
+    .query-input-row {
+      position: relative;
+      margin-bottom: var(--sa-space-4);
+    }
+    .query-main-input {
+      width: 100%;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      color: var(--theme-text);
+      font-family: var(--sa-font-sans);
+      outline: none;
+      transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                  box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      box-sizing: border-box;
+    }
+    .query-main-input:focus {
+      border-color: var(--theme-line-focus);
+      box-shadow: 0 0 0 3px var(--theme-accent-soft);
+    }
+    .query-main-input::placeholder {
+      color: var(--theme-text-muted);
+      opacity: 0.8;
+    }
+
+    /* 常见情境快捷意图标签 */
+    .intent-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: var(--sa-space-5);
+    }
+    .intent-label {
+      font-size: 0.85rem;
+      color: var(--theme-text-muted);
+      margin-right: 4px;
+    }
+    .intent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-full);
+      font-size: 0.82rem;
+      color: var(--theme-text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .intent-chip:hover {
+      border-color: var(--theme-accent);
+      color: var(--theme-text);
+      background: var(--theme-surface-raised);
+    }
+
+    /* 主操作按钮组 */
+    .cta-actions-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-3);
+      flex-wrap: wrap;
+    }
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: var(--theme-btn-gradient);
+      color: var(--theme-btn-text);
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      border-radius: var(--sa-radius-md);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+      border: none;
+      cursor: pointer;
+      box-shadow: var(--theme-accent-glow);
+    }
+    .btn-hero-primary:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 22px;
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text);
+      font-size: 1rem;
+      text-decoration: none;
+      border-radius: var(--sa-radius-md);
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .btn-hero-secondary:hover {
+      border-color: var(--theme-accent);
+      color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+
+    /* 今日日课观象卡片 (Daily Zen Card) */
+    .daily-zen-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-5) var(--sa-space-6);
+      margin-bottom: var(--sa-space-7);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sa-space-5);
+      flex-wrap: wrap;
+    }
+    .daily-zen-left {
+      flex: 1;
+      min-width: 280px;
+    }
+    .daily-badge-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--theme-accent);
+      letter-spacing: 0.05em;
+      margin-bottom: var(--sa-space-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .daily-gua-headline {
+      font-family: var(--sa-font-serif);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin: 0 0 var(--sa-space-2);
+    }
+    .daily-gua-text {
+      font-size: 0.92rem;
+      color: var(--theme-text-muted);
+      line-height: var(--sa-leading-copy);
+      margin-bottom: var(--sa-space-2);
+    }
+    .daily-quote-pill {
+      font-family: var(--sa-font-serif);
+      font-size: 0.9rem;
+      color: var(--theme-accent);
+      font-style: italic;
+    }
+
+    .daily-zen-right {
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-4);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      background: var(--theme-surface-subtle);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      text-decoration: none;
+      color: inherit;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .daily-zen-right:hover {
+      border-color: var(--theme-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .daily-hex-symbol {
+      font-size: 3rem;
+      color: var(--theme-accent);
+      line-height: 1;
+    }
+    .daily-link-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 三大路径分流专区 (The 3 Reader Paths) */
+    .section-intro-header {
+      margin-bottom: var(--sa-space-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .section-intro-title {
+      font-family: var(--sa-font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin: 0;
+    }
+    .section-intro-sub {
+      font-size: 0.85rem;
+      color: var(--theme-text-muted);
+    }
+
+    .paths-cards-deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--sa-space-4);
+      margin-bottom: var(--sa-space-8);
+    }
+    .path-hub-card {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-5);
+      text-decoration: none;
+      color: var(--theme-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    }
+    .path-hub-card:hover {
+      border-color: var(--theme-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .path-card-top {
+      margin-bottom: var(--sa-space-4);
+    }
+    .path-code-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--theme-accent);
+      margin-bottom: var(--sa-space-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .path-card-title {
+      font-family: var(--sa-font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--theme-text);
+      margin: 0 0 var(--sa-space-2);
+    }
+    .path-card-summary {
+      font-size: 0.88rem;
+      color: var(--theme-text-muted);
+      line-height: var(--sa-leading-copy);
+    }
+    .path-card-foot {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--theme-accent);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-top: 1px solid var(--theme-line);
+      padding-top: var(--sa-space-3);
+    }
