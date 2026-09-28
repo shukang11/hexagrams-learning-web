@@ -7,6 +7,8 @@
   import {
     buildPromptTemplate,
     buildJsonTemplate,
+    changedLineValue,
+    isYangLine,
     sharePayloadToCastingResult,
     lineTitle,
     type CastingResult,
@@ -17,6 +19,8 @@
   } from "@hlw/core";
   import { fetchHexagramDetail, extractDaxiang } from "../../lib/hexagram-detail";
   import { copyText } from "../../lib/copy";
+  import { buttonHtml } from "../../lib/dom-atoms";
+  import { showToast } from "../../lib/toast";
   import { getQuestionFromSearch, parseShareFromLocation, startHrefForSource } from "../../lib/url";
   // ⏸️ saveHistory 导入已随本地留档一同暂停（2026-09-27，因 /history 屏蔽）。
   // 恢复留档时需同时恢复下面这行 import：
@@ -31,13 +35,8 @@
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
 
-  function showToast(text: string) {
-    const toastEl = $("toast");
-    if (!toastEl) return;
-    toastEl.textContent = text;
-    toastEl.classList.add("show");
-    setTimeout(() => toastEl.classList.remove("show"), 2500);
-  }
+  // showToast 已上移至 lib/toast.ts（原为本页私有，与 /history 各存一份）。
+  // 本页只负责「什么时候提示什么」，不再管「怎么显示」。
 
   /** 渲染一列六爻：自上而下（上爻在前），动爻以 accent 强调 + 文字标记（§6 不只靠颜色）。 */
   function renderYaoList(container: HTMLElement | null, lines: LineValue[], changing: readonly LinePos[]) {
@@ -46,7 +45,7 @@
     for (let i = 5; i >= 0; i--) {
       const value = lines[i]!;
       const position = (i + 1) as LinePos;
-      const isYang = value === 7 || value === 9;
+      const isYang = isYangLine(value);
       const isMoving = changing.includes(position);
 
       const row = document.createElement("div");
@@ -73,9 +72,9 @@
     }
   }
 
-  /** 变卦爻值：老阳(9)→少阳(7)，老阴(6)→少阴(8)，即动爻翻转。 */
+  /** 变卦爻值：老阳(9)→少阳(7)，老阴(6)→少阴(8)，即动爻翻转。判定与翻转均走 core。 */
   function changedLinesOf(lines: LineValue[]): LineValue[] {
-    return lines.map((v): LineValue => (v === 6 ? 7 : v === 9 ? 8 : v));
+    return lines.map(changedLineValue);
   }
 
   function renderYaoCi(result: CastingResult, detail: HexagramDetail | null) {
@@ -297,7 +296,7 @@
     if (!payload) {
       renderNotice(
         `<p>未检测到有效的卦象参数，或该分享链接已失效。</p>
-         <a class="sa-btn sa-btn--primary" href="/start">前往起卦</a>`,
+         ${buttonHtml("前往起卦", { href: "/start", variant: "primary" })}`,
         "empty",
       );
       return;
@@ -340,7 +339,7 @@
       console.error("加载卦象结果失败", err);
       renderNotice(
         `<p>卦象数据解析失败，可能是链接参数损坏或网络中断。</p>
-         <a class="sa-btn sa-btn--primary" href="/start">前往起卦</a>`,
+         ${buttonHtml("前往起卦", { href: "/start", variant: "primary" })}`,
         "error",
       );
     }

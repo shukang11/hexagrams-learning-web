@@ -15,6 +15,7 @@
  */
 import Layout from "../components/Layout.astro";
 import Button from "../components/Button.astro";
+import Toast from "../components/Toast.astro";
 import "../styles/result.css";
 ---
 
@@ -129,7 +130,7 @@ import "../styles/result.css";
     </div>
   </div>
 
-  <div id="toast" class="toast-msg" role="status" aria-live="polite"></div>
+  <Toast />
 </Layout>
 
 

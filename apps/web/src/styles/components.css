@@ -459,6 +459,39 @@ button.sa-card:hover {
   background: color-mix(in srgb, var(--sa-accent) 8%, var(--sa-surface));
 }
 
+/* ==========================================================================
+   提示条 .toast-msg（瞬时反馈，配合 lib/toast.ts + components/Toast.astro）
+
+   由来：原为 /result 页私有样式，注释自述「对齐 /history 的 toast 交互」——
+   两页各存一份逐字相同的实现。/history 归档后上移至组件层，避免其恢复时
+   第二份拷贝复活。类名保持 toast-msg 不改，本次是纯搬家，零 markup 改动。
+
+   放在 components.css 而非 global/ 分片：本文件已被 00-imports.css 全站引入，
+   且它是「组件层」而 toast 正是组件。原先它位于 result.css（页面层、加载更晚），
+   上移到更早的层不影响级联——全库只有这一处定义 .toast-msg。
+   ========================================================================== */
+.toast-msg {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 200;
+  padding: var(--sa-space-3) var(--sa-space-5);
+  font-size: var(--sa-text-label);
+  color: var(--theme-btn-text);
+  background: var(--sa-accent);
+  border-radius: var(--sa-radius-md);
+  opacity: 0;
+  transform: translateX(-50%) translateY(100px);
+  transition: transform var(--sa-motion-duration-normal) var(--sa-ease-spring-soft, ease-out),
+              opacity var(--sa-motion-duration-normal) ease-out;
+  pointer-events: none;
+}
+
+.toast-msg.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 @media (max-width: 640px) {
   .sa-card {
     padding: var(--sa-space-4);

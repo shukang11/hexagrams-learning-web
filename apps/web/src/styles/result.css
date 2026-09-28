@@ -400,26 +400,8 @@
     color: var(--sa-muted);
   }
 
-  /* 提示条（对齐 /history 的 toast 交互） */
-  .toast-msg {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    z-index: 200;
-    padding: var(--sa-space-3) var(--sa-space-5);
-    font-size: var(--sa-text-label);
-    color: var(--theme-btn-text);
-    background: var(--sa-accent);
-    border-radius: var(--sa-radius-md);
-    opacity: 0;
-    transform: translateX(-50%) translateY(100px);
-    transition: transform 200ms var(--sa-ease-spring-soft, ease-out), opacity 200ms ease-out;
-    pointer-events: none;
-  }
-  .toast-msg.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+  /* 提示条（.toast-msg）已上移至 styles/components.css —— 它是跨页复用组件（Toast.astro）
+     的样式，不再属本页专有。由 lib/toast.ts 切换 .show 类。 */
 
   /* 平板：对照结构转纵排（§9.1 641–900 收窄） */
   @media (max-width: 900px) {

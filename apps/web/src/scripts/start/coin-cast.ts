@@ -1,6 +1,6 @@
 // 铜钱摇卦模式（三钱法）：摇掷 / 撤销 / 一键成卦 / 空格键。
 // 从 pages/start.astro 抽出，含铜钱翻面的拟物动画与成卦画板的逐爻推进。
-import { getTrigramMeta, linePosName, lineTitle, trigramNameOf, type LinePos, type LineValue } from "@hlw/core";
+import { getTrigramMeta, isMovingLine, isYangLine, linePosName, lineTitle, trigramNameOf, type LinePos, type LineValue } from "@hlw/core";
 import { byId } from "./dom";
 import { goToResult } from "./session";
 
@@ -69,8 +69,10 @@ export function initCoinCast(): void {
 
       if (lineVal !== undefined) {
         row.classList.add("filled");
-        const isYang = lineVal === 7 || lineVal === 9;
-        const isMoving = lineVal === 6 || lineVal === 9;
+        // 阴阳 / 动不动判定统一走 core（原先此处各自写 `lineVal === 7 || lineVal === 9`，
+        // 与 /result、/start 预览、HexagramFigure 共四处重复）。
+        const isYang = isYangLine(lineVal);
+        const isMoving = isMovingLine(lineVal);
         const shapeHtml = isYang
           ? `<div class="mini-yao-line yang ${isMoving ? "moving" : ""}"><div class="seg"></div></div>`
           : `<div class="mini-yao-line yin ${isMoving ? "moving" : ""}"><div class="seg"></div><div class="gap"></div><div class="seg"></div></div>`;

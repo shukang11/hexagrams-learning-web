@@ -1,7 +1,9 @@
 ---
+import { buttonClass, type ButtonSize, type ButtonVariant } from "../lib/dom-atoms";
+
 interface Props {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
-  size?: "sm" | "md" | "lg";
+  variant?: ButtonVariant;
+  size?: ButtonSize;
   href?: string;
   type?: "button" | "submit" | "reset";
   id?: string;
@@ -20,9 +22,9 @@ const {
   ...rest
 } = Astro.props;
 
-const classes = ["sa-btn", `sa-btn--${variant}`, size !== "md" ? `sa-btn--${size}` : "", className]
-  .filter(Boolean)
-  .join(" ");
+// 类名构造走 lib/dom-atoms.ts：运行时脚本需用 innerHTML 注入同形态按钮，
+// 两边必须同一份变体→类名映射。
+const classes = [buttonClass(variant, size), className].filter(Boolean).join(" ");
 ---
 
 {

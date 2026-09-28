@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { decodeShare, sharePayloadToCastingResult, linesToHexagramId, idToBaseLines } from "@hlw/core";
+import { decodeShare, sharePayloadToCastingResult, linesToHexagramId, idToBaseLines, changedLineValue } from "@hlw/core";
 import { extractDaxiang } from "./hexagram-detail";
 import { makeHistorySignature } from "./storage";
 import { readFileSync } from "node:fs";
@@ -26,7 +26,7 @@ describe("/result 数据契约", () => {
     expect(result.changingLines).toEqual([5]);
 
     // 变卦：动爻翻转后必须等于核心算出的 changedHexagramId
-    const flipped = result.lines.map((v) => (v === 6 ? 7 : v === 9 ? 8 : v));
+    const flipped = result.lines.map(changedLineValue);
     const flippedId = linesToHexagramId(flipped as never);
     expect(flippedId).toBe(result.changedHexagramId);
     // 并与数据包里的静卦爻值逐位一致（页面用它渲染变卦排盘）
@@ -70,18 +70,25 @@ describe("/result 数据契约", () => {
     // 只扫页面会变成真空绿灯（脚本搬走后页面里已无 saveHistory 任何痕迹）。
     const pageSrc = readFileSync(join(import.meta.dir, "..", "pages", "result.astro"), "utf8");
     const scriptSrc = readFileSync(join(import.meta.dir, "..", "scripts", "result", "index.ts"), "utf8");
+    // 2026-09-27（第二批）：showToast 已上移到 lib/toast.ts，本条断言必须一并扫它。
+    // 否则「把 alert 写进 showToast」这个原本被拦下的注入点，会因为搬家而脱离扫描面
+    // ——正是本仓库反复记过的「真空绿灯」。
+    const toastSrc = readFileSync(join(import.meta.dir, "toast.ts"), "utf8");
     // 抠掉注释与文档头部再判，避免说明文字误报。
     // 注意：行注释（//）**故意不在此处剥除** —— saveHistory 契约正依赖「行注释中的代码仍保留」
     // 来区分「暂停态」与「启用态」，见下方。
     const strip = (s: string) => s.replace(/^---[\s\S]*?---/m, "").replace(/\/[\*][\s\S]*?\*\//g, "");
     const pageCode = strip(pageSrc);
     const scriptCode = strip(scriptSrc);
+    const toastCode = strip(toastSrc);
 
-    // alert / 内联 handler：两处都不得出现
+    // alert / 内联 handler：三处都不得出现
     expect(pageCode).not.toContain("alert(");
     expect(scriptCode).not.toContain("alert(");
+    expect(toastCode).not.toContain("alert(");
     expect(pageCode).not.toMatch(/\son(?:click|change)=/);
     expect(scriptCode).not.toMatch(/\son(?:click|change)=/);
+    expect(toastCode).not.toMatch(/\son(?:click|change)=/);
     // 原型死链只可能出现在模板 markup 上
     expect(pageCode).not.toMatch(/href="[^"]*\.html"/);
 

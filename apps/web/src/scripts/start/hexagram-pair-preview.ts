@@ -1,7 +1,8 @@
 // 起卦台预览器：本卦/变卦对照画的唯一渲染实现。
 // 原先 updateManualPreview、renderHexagramPair、clearHexagramPair 三处各自拼一遍
 // 「六爻上下翻转 + 动爻高亮 + 变卦取其反」的 HTML，任何一处改动都要改三遍。
-import { linePosName, type LinePos, type LineValue } from "@hlw/core";
+import { changedLineValue, isYangLine, linePosName, type LinePos, type LineValue } from "@hlw/core";
+import { badgeHtml } from "../../lib/dom-atoms";
 import { byId } from "./dom";
 
 /** 一盘卦象（本卦为真源，变卦由 core 计算后传入）。 */
@@ -14,16 +15,9 @@ export interface HexagramPair {
 
 /** 变爻是否只靠颜色区分：这里同时给出文字标签，避免「只看颜色」。 */
 function yaoLineHtml(value: LineValue, moving: boolean): string {
-  const isYang = value === 7 || value === 9;
+  const isYang = isYangLine(value);
   const seg = isYang ? '<div class="seg"></div>' : '<div class="seg"></div><div class="gap"></div><div class="seg"></div>';
   return `<div class="mini-yao-line ${isYang ? "yang" : "yin"} ${moving ? "moving" : ""}">${seg}</div>`;
-}
-
-/** 变卦六爻：老阳(9)变阴、老阴(6)变阳，其余保持。 */
-function changedValue(value: LineValue): LineValue {
-  if (value === 9) return 8;
-  if (value === 6) return 7;
-  return value;
 }
 
 /**
@@ -55,7 +49,7 @@ export function renderHexagramPair(
     const value = pair.lines[i]!;
     const moving = pair.changingLines.includes((i + 1) as LinePos);
     pLinesHtml += yaoLineHtml(value, moving);
-    cLinesHtml += yaoLineHtml(changedValue(value), false);
+    cLinesHtml += yaoLineHtml(changedLineValue(value), false);
   }
   if (primaryDiagram) primaryDiagram.innerHTML = pLinesHtml;
   if (changedDiagram) changedDiagram.innerHTML = cLinesHtml;
@@ -77,7 +71,7 @@ function applyMovingState(
     if (changedWrap) changedWrap.style.opacity = "0.35";
     if (arrowEl) arrowEl.style.opacity = "0.35";
     if (movingInfo) {
-      movingInfo.innerHTML = `<span class="sa-badge sa-badge--secondary">六爻皆静（无动爻，纯看本卦卦辞与彖传）</span>`;
+      movingInfo.innerHTML = badgeHtml("六爻皆静（无动爻，纯看本卦卦辞与彖传）", "secondary");
     }
     return;
   }
@@ -85,7 +79,7 @@ function applyMovingState(
   if (arrowEl) arrowEl.style.opacity = "1";
   const posStr = changingLines.map(linePosName).join("、");
   if (movingInfo) {
-    movingInfo.innerHTML = `<span class="sa-badge sa-badge--moving">有 ${changingLines.length} 个动爻 (${posStr})</span>`;
+    movingInfo.innerHTML = badgeHtml(`有 ${changingLines.length} 个动爻 (${posStr})`, "moving");
   }
 }
 

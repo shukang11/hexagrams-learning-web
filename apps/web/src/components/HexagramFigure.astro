@@ -1,4 +1,6 @@
 ---
+import { isYangLine, type LineValue } from "@hlw/core";
+
 interface Props {
   lines: number[]; // 6 条二进制或爻值 (从初爻[0]到上爻[5])
   size?: "sm" | "md" | "lg";
@@ -11,8 +13,12 @@ const { lines, size = "md", class: className = "", shi } = Astro.props;
 
 // 解析成布尔值数组 (true: 阳, false: 阴)
 // 爻值：6=老阴, 7=少阳, 8=少阴, 9=老阳；二进制：1=阳, 0=阴
-const YANG_VALUES = new Set([1, 7, 9]);
-const boolLines = lines.map((val) => YANG_VALUES.has(val));
+//
+// 本组件是「卦形渲染的唯一出口」，但它对入参比其余调用方更宽容：
+// 调用方既有传爻值（idToBaseLines）的，也有直接传 bits 的。
+// 阴阳判定本身走 core 的 isYangLine（唯一真源），兼容性只在这里归一：
+// 二进制 1 → 7（少阳）、0 → 8（少阴），再交 core 判定。
+const boolLines = lines.map((val) => isYangLine((val === 1 ? 7 : val === 0 ? 8 : val) as LineValue));
 
 // 自上而下展示，所以上爻在前 [5, 4, 3, 2, 1, 0]。
 // 保留爻位以标记世爻，不直接把布尔数组反转。
