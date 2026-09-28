@@ -43,10 +43,10 @@ Status: proposed — 本文件是**索引**，逐项背景见各自主 note 与�
 
 | # | 项 | 位置 | 说明 |
 |---|----|------|------|
-| C1 | 遗留死代码 | `pages/gua/index.astro` 的 `<script is:inline>` | 重构（commit `4c324fb` 服务端预渲染搜索卡）后遗留：`.pair-card-box`、`.song-chunk`、`.palace-block-section`、`.matrix-cell`、`#pairs-grid-container` 等选择器对应的 markup 已不存在。**不会崩**（都用了 `?.` 或对空 NodeList 做 forEach），故门禁收窄后不再拦。可删 |
-| C2 | `global.css` 中已无 markup 使用的遗留类 | `.container`／`.page-header`／`.hero`／`.grid`／`.split` 等 | 需先全仓库确认零引用 |
+| C2 | `global.css` 中已无 markup 使用的遗留类 | 现位于 `styles/global/*.css` 分片 | **✅ 已清理**（2026-09-27，owner 裁决 B）：删除了 `.card`/`.btn`/`.hero`/`.grid`/`.field-grid`/`.result-box`/`.page-header`/`.brand`/`.nav`/`.kpi`/`.notice`/`.list-clean`/`.cta-row`/`.meta-grid`/`.pill`/`.history-list`/`.toast`/`.format-preview`/`.hexagram-mount`/`.moving-*`/`.tabs-nav` 等已被 `sa-*` 取代的老类名；**保留** `.sr-only`（通用无障碍工具类）与 `.split`/`.section-title`/`.muted`/`.format-picker`/`.tab-btn`/`.tab-panel`/`.hexagram-figure`（均在用）。详见 [unused-asset-cleanup](../implemented/2026-09-27-unused-asset-cleanup.md) |
+| C1 | 遗留死代码 | ✅ **已核实并修正**（2026-09-27）：`pages/gua/index.astro` 的脚本已抽到 `scripts/gua-index/index.ts`。原条目提到的 `.pair-card-box` / `.song-chunk` / `.palace-block-section` / `.matrix-cell` / `#pairs-grid-container` **今日仍在用**（文王筛选、卦序歌伴读、八宫筛选、方阵高亮、搜索复位），**不是**死代码。真死变量为 `songBanner` / `activeSongPairs`（赋值但从不读取），待清 |
 | C3 | 未使用的 `lib/markdown.ts` 客户端可达性 | `lib/markdown.ts` | 目前只被构建期使用，从未被页面 import。若确认无客户端需求，可在注释里写明「构建期专用」 |
-| C4 | `dist/_astro` 里的孤立 chunk | 构建产物 | 存在一个 302KB 的 `index.*.js` 无任何 HTML 引用（疑似历史构建残留）。确认是否 Astro 的既有行为，非本轮引入 |
+| C4 | `dist/_astro` 里的孤立 chunk | 构建产物 | ✅ **已核实：不是尸骸**（2026-09-27）。`index.vV2u-1QM.js`（302KB）是 `castByTime` 中 `await import("lunar-typescript")` 的**懒加载产物**（产物中形如 `import("./index.vV2u-1QM.js")`），仅在用户选「时间起卦」时按需加载；`dimensions.*.js` / `url.*.js` 是共享 chunk。均**不可删**。详见 [unused-asset-cleanup](../implemented/2026-09-27-unused-asset-cleanup.md) |
 
 ### D. 已知未修、明确记录
 

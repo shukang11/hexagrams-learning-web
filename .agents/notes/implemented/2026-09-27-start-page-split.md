@@ -110,7 +110,21 @@ Status: implemented — 脚本与样式均为机械搬家；`bun test` 224 通�
 - `pages/gua/index.astro`（803 行）：其 `<script is:inline>` 是自足的 Tab + 筛选 + 搜索状态机，
   可抽到 `scripts/gua-index-client.ts`，但**必须先去掉 `is:inline`** 才能 `import`，
   是个行为可感知的改动（打包方式变化），需单独评审。
+  → **已完成**（2026-09-27）：拆为 `styles/gua-index.css`（415 行）+
+  `scripts/gua-index/index.ts`（228 行），页面 911 → 298 行；`is:inline` 已去掉，
+  并同步改用 `readyState` 守卫；`KNOWN_NO_SHIFT` 三条豁免已迁址。
+  详见 [2026-09-27-gua-index-split.md](./2026-09-27-gua-index-split.md)。
 - `pages/result.astro`（843 行）、`pages/history.astro`（559 行）、`pages/index.astro`（487 行）。
+  → **`result.astro` 已完成**（2026-09-27）：拆为 `styles/result.css`（438 行）+
+  `scripts/result/index.ts`（347 行），页面 924 → 139 行；同步扩展了按路径读文件的
+  `result-contract.test.ts`。详见 [2026-09-27-result-page-split.md](./2026-09-27-result-page-split.md)。
+  → **`index.astro` 已完成**（2026-09-27）：拆为 `styles/index.css`（319 行）+
+  `scripts/home/index.ts`（60 行），页面 515 → 155 行；新增 `lib/home-contract.test.ts`。
+  详见 [2026-09-27-index-page-split.md](./2026-09-27-index-page-split.md)。
+  `history.astro` 已归档下线，不动。
 - `styles/gua-detail.css`（1365 行）是全库最大单文件，且 `styles/` 目前是
   「全局令牌 + 单页样式」混杂，建议在页面拆分收尾时统一命名/归属约定（如 `styles/pages/*.css`），
   否则复杂度只是从 `.astro` 搬到了散落的样式文件。
+  → **已完成**（2026-09-27）：归属约定已写入 `apps/web/AGENTS.md`（`styles/` 分五类）；
+  `gua-detail.css` 拆为 12 片 + 聚合入口（1398 → 28 行），入口路径不变、零调用方改动。
+  详见 [2026-09-27-gua-detail-css-split.md](./2026-09-27-gua-detail-css-split.md)。
