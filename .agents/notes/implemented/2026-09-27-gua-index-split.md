@@ -133,8 +133,11 @@ src/styles/gua-index.css:168  .lens-tab-btn.active → font-weight: 700
    DOM 查询结果与 `currentLens` / `activeSongPairs` 状态耦合，属**行为可感知的逻辑重构**，
    超出「结构整理」范围；如需拆分应独立立项。
 4. **顺手删掉 `songBanner` / `activeSongPairs` 两处死变量** —— **未做**。
-   它们确实是「赋值但从不读取」的死代码，但删除属行为可感知改动（虽无实际影响），
-   本轮目标是纯结构整理。已在本笔记登记，留作后续清理项。
+   `songBanner`（L52）确实是「查询但从不读取」的纯噪音，删它零风险；但 `activeSongPairs`（L42/165/190）
+   **不是同一回事**：它是「当前聚焦哪几句诗」这个状态的**第三份、无人读的副本**（另两份是局部变量
+   `targetPairs` 与 DOM class `.song-focused`），删它等于**裁决状态真源**，而非删除无用语句。
+   两者已拆开登记（C1b / B4，见 [followups-style-contract](../proposed/2026-09-26-followups-style-contract.md)），
+   本轮目标是纯结构整理，均未动手。
 5. **改名为 `initGuaIndexClient`** —— 否决。与 `initStartPage` / `initHomePage` 的
    `init<Page>Page` 命名保持一致。
 
@@ -149,7 +152,8 @@ src/styles/gua-index.css:168  .lens-tab-btn.active → font-weight: 700
   **它们都在用，不可删。** 详见 [unused-asset-cleanup](./2026-09-27-unused-asset-cleanup.md)。
 - `styles/global.css`（621 行）/ `styles/start.css`（483 行）可按 `gua-detail.css` 的分片法整理。
   → **已完成**（2026-09-27）：分别拆为 `styles/global/`（14 片）与 `styles/pages/start/`（9 片）。
-- 死代码清理候选：`scripts/gua-index/index.ts` 的 `songBanner` / `activeSongPairs`。
+- 死代码清理候选：`scripts/gua-index/index.ts` 的 `songBanner`（C1b，纯噪音，零风险可删）
+  与 `activeSongPairs`（**B4，状态真源未定，勿随手删**——删它前需先裁决真源）。
 - 独立问题（非本轮引入）：`dist/_astro/index.vV2u-1QM.js`（302KB, lunar-typescript）无任何 HTML 引用。
   → **更正（2026-09-27）**：它不是尸骸，而是 `castByTime` 中 `await import("lunar-typescript")`
   的**懒加载产物**，仅在用户选「时间起卦」时按需加载。**不可删。**

@@ -38,13 +38,23 @@ Status: proposed — 本文件是**索引**，逐项背景见各自主 note 与�
 | B1 | `.btn` 主按钮由墨黑底改为 accent 渐变 | DESIGN.md §8 要求 accent 渐变 + 白字，本轮已改 | 若 owner 认为深色主按钮是刻意选择，应回退并把 §8 改掉。影响 `/`、`/result`、`/start` 等所有主按钮 |
 | B2 | 补的 `.chain-*`／`.banner-right`／`.flat-card-figure` 等版式属**新增设计** | 本轮按 markup 现状补齐 | 需与 `docs/topics/` 对应 topic 的意图对齐；若只是「看起来还行」，等于把临时方案写进契约 |
 | B3 | `--sa-space-xs/sm/...` 与 `--sa-space-N` 双名并存 | 同一档位两个名字，原型与生产端都有 | 建议收敛到 `--sa-space-N`／`--sa-text-*`。纯整洁问题，但改动面覆盖原型+生产端全部页面，收益低于风险，故主动推迟 |
+| B4 | `activeSongPairs` 状态真源未定 | `scripts/gua-index/index.ts:42,165,190`：写入两处、读取零处；但「当前聚焦哪几句诗」这个状态另有**两份**真实实现——局部变量 `targetPairs` 与 DOM class `.song-focused`。它是**没人读的第三份副本**。连续三次被推迟（`gua-index-split` → `unused-asset-cleanup` → 本文件）不是因为懒，而是因为删它等于**裁决一个状态真源**，不是删除无用语句 | 见下方「B4 裁决选项」。**两条旁证说明「半成品接口」不能靠读代码排除**：`applySearch()` 的无输入分支还原卡片时**未**考虑聚焦伴读；`clearSongFocus()` 仅在文王筛选中被调用。这既像疏忽也像待办 |
+
+**B4 裁决选项**
+
+- **方案 A（默认，暂缓）**：删 `activeSongPairs`，宣告真源 = DOM class。代价：将来要「跨视图恢复聚焦」时得重新引入该状态。
+- **方案 B（触发式）**：收敛为 `setSongFocus(pairs \| null)` 单一入口，由它统一派生 `songIndicator` 文案 / `has-focus-song` / `.song-focused`，使状态成为真源。代价：真的行为可感知重构，需对应 UI 需求撑着。
+
+**触发条件**：当「搜索 / 切 Tab 时聚焦伴读应当怎样」被提出并发问时，改走方案 B；在那之前 A 是对的默认，**不要随手删**。 |
 
 ### C. 纯机械、可随时做（低风险）
 
 | # | 项 | 位置 | 说明 |
 |---|----|------|------|
 | C2 | `global.css` 中已无 markup 使用的遗留类 | 现位于 `styles/global/*.css` 分片 | **✅ 已清理**（2026-09-27，owner 裁决 B）：删除了 `.card`/`.btn`/`.hero`/`.grid`/`.field-grid`/`.result-box`/`.page-header`/`.brand`/`.nav`/`.kpi`/`.notice`/`.list-clean`/`.cta-row`/`.meta-grid`/`.pill`/`.history-list`/`.toast`/`.format-preview`/`.hexagram-mount`/`.moving-*`/`.tabs-nav` 等已被 `sa-*` 取代的老类名；**保留** `.sr-only`（通用无障碍工具类）与 `.split`/`.section-title`/`.muted`/`.format-picker`/`.tab-btn`/`.tab-panel`/`.hexagram-figure`（均在用）。详见 [unused-asset-cleanup](../implemented/2026-09-27-unused-asset-cleanup.md) |
-| C1 | 遗留死代码 | ✅ **已核实并修正**（2026-09-27）：`pages/gua/index.astro` 的脚本已抽到 `scripts/gua-index/index.ts`。原条目提到的 `.pair-card-box` / `.song-chunk` / `.palace-block-section` / `.matrix-cell` / `#pairs-grid-container` **今日仍在用**（文王筛选、卦序歌伴读、八宫筛选、方阵高亮、搜索复位），**不是**死代码。真死变量为 `songBanner` / `activeSongPairs`（赋值但从不读取），待清 |
+| C1a | 遗留死代码 | ✅ **已核实并修正**（2026-09-27）：`pages/gua/index.astro` 的脚本已抽到 `scripts/gua-index/index.ts`。原条目提到的 `.pair-card-box` / `.song-chunk` / `.palace-block-section` / `.matrix-cell` / `#pairs-grid-container` **今日仍在用**（文王筛选、卦序歌伴读、八宫筛选、方阵高亮、搜索复位），**不是**死代码。详见下方 C1b / C1c。 |
+| C1b | `songBanner` 死变量 | `scripts/gua-index/index.ts:52` | `document.getElementById("guaxuge-banner")` 查了从不读，是**纯噪音**（无读者的 DOM 查询，唯一成本是让人误以为 `#guaxuge-banner` 的显隐由本脚本控制）。删它零风险，常驻 C 组。 |
+| C1c | `activeSongPairs`「死变量」 | `scripts/gua-index/index.ts:42,165,190` | ⚠️ **已重新分类：不属 C 组，移入 B 组见 B4**。它不是「无用语句」，而是**状态真源未定**——写入两处、读取零处，删它需要判断而非机械操作。 |
 | C3 | 未使用的 `lib/markdown.ts` 客户端可达性 | `lib/markdown.ts` | 目前只被构建期使用，从未被页面 import。若确认无客户端需求，可在注释里写明「构建期专用」 |
 | C4 | `dist/_astro` 里的孤立 chunk | 构建产物 | ✅ **已核实：不是尸骸**（2026-09-27）。`index.vV2u-1QM.js`（302KB）是 `castByTime` 中 `await import("lunar-typescript")` 的**懒加载产物**（产物中形如 `import("./index.vV2u-1QM.js")`），仅在用户选「时间起卦」时按需加载；`dimensions.*.js` / `url.*.js` 是共享 chunk。均**不可删**。详见 [unused-asset-cleanup](../implemented/2026-09-27-unused-asset-cleanup.md) |
 
@@ -59,5 +69,5 @@ Status: proposed — 本文件是**索引**，逐项背景见各自主 note 与�
 
 1. **A4 + A1 + A2**（人最少的成本换最大信心）：先把 `/start` 四模式点通，再扫双主题与窄屏。
 2. **B1**（有视觉影响面）：若 owner 否掉 accent 渐变，越早回退越好。
-3. **C1 + C2**（纯机械）：随手清理，无风险。
-4. **B2 + B3 + D1**：需要设计判断，放到有对应 topic 任务时一并处理。
+3. **C1b + C2**（纯机械）：随手清理，无风险。
+4. **B2 + B3 + B4 + D1**：需要设计或真源判断，放到有对应 topic／UI 需求时一并处理。

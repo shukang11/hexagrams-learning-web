@@ -111,6 +111,8 @@ src/pages/result.astro  .secondary
   - `packages/core/src/dimensions.ts`（488 行）：领域内聚，拆分收益有限，暂不动。
   - `components/wiki/interactive/YaoSandboxView.astro`（475 行）：**在用**，可拆样式/脚本
     （⚠️ 其 `KNOWN_NO_SHIFT` 豁免按路径登记，需同步）。
-  - `scripts/gua-index/index.ts` 的 `songBanner` / `activeSongPairs` 死变量（赋值但不读）。
+  - `scripts/gua-index/index.ts` 的 `songBanner` 死变量（赋值但不读；纯噪音，零风险可删）。
+  - 同文件 `activeSongPairs`：**不要再当作死变量直接删**。它是状态真源未定项，
+    已移入 [followups-style-contract](../proposed/2026-09-26-followups-style-contract.md) B4 等待裁决。
 - 建议的新门禁方向：把本次的"产物标记令牌 vs CSS 定义"比对固化为断言，
   以便**自动发现**死样式，而不是每次靠人工审计脚本。
