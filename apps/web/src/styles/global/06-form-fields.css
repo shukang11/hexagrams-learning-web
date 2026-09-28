@@ -1,0 +1,36 @@
+/* ==========================================================================
+   06-form-fields.css —— 表单基础元素（label / input / select / textarea）
+   ========================================================================== */
+
+/* 2026-09-27：本文件原有的 .btn / .btn:hover / .btn:active / .btn.secondary /
+   .btn.secondary:hover / .btn:disabled / .field-grid / .result-box / .meta-grid /
+   .pill 规则已删除（源码无令牌产出、产物无 markup）。
+
+   现行替身：
+     .btn           → .sa-btn / .sa-btn--primary|secondary|ghost|danger（components.css，
+                       由 components/Button.astro 输出）
+     .field-grid    → 各页自有字段栅格
+     .result-box    → .sa-card
+     .meta-grid     → 各页自有栅格
+     .pill          → 各页自有胶囊类
+
+   保留：以下表单元素基础样式仍被页面直接使用（裸元素选择器，无类名依赖）。 */
+
+label {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  margin-top: 0.28rem;
+  min-height: 44px;
+  padding: 0.56rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--sa-surface-elevated);
+  color: var(--text);
+  font: inherit;
+}

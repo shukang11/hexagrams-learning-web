@@ -1,0 +1,97 @@
+/* ==========================================================================
+   06-ladder.css —— 排爻阶梯（ladder-*）
+   由 styles/start.css 原第 303–393 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* Ladder Slots */
+/* 卡底操作区：margin-top:auto 把操作钉在卡片底部，跨模式高度一致 */
+.ladder-footer {
+  margin-top: auto;
+  padding-top: var(--sa-space-4);
+}
+
+.ladder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--sa-line);
+  padding-bottom: var(--sa-space-3);
+  margin-bottom: var(--sa-space-4);
+}
+
+.ladder-header h3 {
+  margin: 0;
+  font-size: var(--sa-text-copy);
+}
+
+.ladder-hint {
+  font-size: var(--sa-text-meta);
+  color: var(--sa-muted);
+}
+
+.ladder-slots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sa-space-2);
+  margin-bottom: var(--sa-space-6);
+}
+
+.ladder-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-3);
+  padding: var(--sa-space-2) var(--sa-space-3);
+  border-radius: var(--sa-radius-sm);
+  background: var(--theme-bg);
+  border: 1px solid transparent;
+  transition: all var(--sa-motion-duration-fast);
+}
+
+.ladder-row.current {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--sa-accent) 10%, transparent);
+}
+
+.ladder-row.filled {
+  border-color: var(--sa-line);
+}
+
+.pos-label {
+  font-size: var(--sa-text-meta);
+  font-weight: 600;
+  width: 32px;
+  color: var(--sa-muted);
+}
+
+.ladder-row.current .pos-label {
+  color: var(--theme-accent);
+}
+
+.line-display {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-3);
+}
+
+.slot-empty {
+  font-size: var(--sa-text-meta);
+  color: var(--sa-muted);
+}
+
+.line-math {
+  font-size: 0.75rem;
+  color: var(--sa-muted);
+  font-family: var(--sa-font-mono);
+}
+
+.line-status-label {
+  font-size: var(--sa-text-meta);
+  font-weight: 600;
+}
+
+.full-w {
+  width: 100%;
+}
+

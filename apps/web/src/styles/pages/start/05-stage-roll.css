@@ -1,0 +1,74 @@
+/* ==========================================================================
+   05-stage-roll.css —— 阶段头、摇卦结果、操作区、隐藏面板
+   由 styles/start.css 原第 235–302 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* Roll Results */
+.roll-result-box {
+  text-align: center;
+  padding: var(--sa-space-3);
+  background: var(--theme-bg);
+  border-radius: var(--sa-radius-md);
+  margin-bottom: var(--sa-space-6);
+}
+
+.roll-summary {
+  font-weight: 700;
+  font-size: var(--sa-text-label);
+  color: var(--theme-accent);
+  margin-bottom: 4px;
+}
+
+.roll-line-desc {
+  font-size: var(--sa-text-meta);
+  color: var(--sa-muted);
+}
+
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-4); /* §8.2 标准呼吸间距，杜绝紧贴误触 */
+  align-items: center;
+  justify-content: center;
+}
+
+/* 起卦面板：显隐由 hidden 属性驱动；显式声明 display 防止被后续规则覆盖后 hidden 失效 */
+.cast-panel {
+  display: block;
+}
+
+.cast-panel[hidden] {
+  display: none;
+}
+
+/* 双栏内的卡片：内部纵向排布，使底部操作区能落到卡底对齐 */
+.coin-stage-card,
+.manual-matrix-card,
+.lines-ladder-card,
+.manual-preview-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 按钮内的图标槽位：与文字同基线，不撑高行盒 */
+.btn-sparkle {
+  font-size: 1.05em;
+  line-height: 1;
+}
+
+.toss-btn {
+  flex: 1 1 100%;
+}
+
+.kbd-hint {
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.75;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+

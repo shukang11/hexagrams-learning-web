@@ -90,25 +90,37 @@ describe("版心契约（DESIGN.md §2.2）", () => {
     ).toEqual([]);
   });
 
-  it("宽度与水平留白只有一份真源：.sa-container 定义在 global.css 且只引用 token", () => {
-    const globalCss = read(join(stylesDir, "global.css"));
+  it("宽度与水平留白只有一份真源：.sa-container 定义在 global 样式且只引用 token", () => {
+    // 2026-09-27：global.css 已按分片拆为 styles/global/*（见
+    // .agents/notes/implemented/2026-09-27-global-start-css-split.md）。
+    // `.sa-container` 现住在 styles/global/03-container.css。
+    // 本断言不改为“扫整个 styles/”——那会退化为“任何地方定义都算数”，
+    // 失去“唯一定义处”的约束力。故精确指向版心所在分片，并额外断言：
+    // (a) 该分片仍是唯一声明处；(b) 分片内容确实被入口引入。
+    const containerFile = join(stylesDir, "global", "03-container.css");
+    const containerCss = read(containerFile);
 
-    expect(globalCss).toMatch(/\.sa-container\s*\{/);
-    expect(globalCss).toMatch(/\.sa-container--prose\s*\{/);
+    expect(containerCss).toMatch(/\.sa-container\s*\{/);
+    expect(containerCss).toMatch(/\.sa-container--prose\s*\{/);
 
     // .sa-container 块内不得出现裸 px 数值（否则 token 就不是真源了）
-    const block = globalCss.slice(globalCss.indexOf(".sa-container {"), globalCss.indexOf(".sa-container--prose {"));
+    const block = containerCss.slice(containerCss.indexOf(".sa-container {"), containerCss.indexOf(".sa-container--prose {"));
     expect(block, `.sa-container 内出现裸数值，应改用 token：\n${block}`).not.toMatch(/\d+px/);
     expect(block).toContain("max-width: var(--sa-container-max-width)");
     expect(block).toContain("padding-inline: var(--sa-container-gutter)");
+
+    // 该分片必须真的被聚合入口引入（防“分片存在但没人引用”的静默失效）
+    const globalEntry = read(join(stylesDir, "global.css"));
+    expect(globalEntry, "styles/global.css 未引入版心分片").toContain('@import "./global/03-container.css";');
 
     // 唯一定义处：页面与其它样式文件不得再定义 .sa-container
     const otherDefs = [join(srcDir, "components"), pagesDir]
       .flatMap(walk)
       .filter((f) => [".astro", ".css"].includes(extname(f)))
-      .filter((f) => /\.sa-container\s*(,|\{)/.test(read(f)))
+      .filter((f) => /\.[^\w]*sa-container\s*(,|\{)/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, "")))
+      .filter((f) => resolve(f) !== resolve(containerFile))
       .map(rel);
-    expect(otherDefs, `以下文件重复定义了 .sa-container（真源应仅在 styles/global.css）：\n${otherDefs.join("\n")}`).toEqual([]);
+    expect(otherDefs, `以下文件重复定义了 .sa-container（真源应仅在 styles/global/03-container.css）：\n${otherDefs.join("\n")}`).toEqual([]);
   });
 
   it("tokens.css 声明的两档宽度与唯一 gutter 都存在", () => {

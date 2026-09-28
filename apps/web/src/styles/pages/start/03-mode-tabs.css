@@ -1,0 +1,79 @@
+/* ==========================================================================
+   03-mode-tabs.css —— 四模式选择卡（cast-tabs）+ 主栅格 + 断点
+   由 styles/start.css 原第 100–172 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* Tabs Nav（模式选择卡）。
+ * 类名一律带 cast- 前缀：本文件不受 Astro scoped 保护，而 .tab-btn 在 global.css（下划线式
+ * 标签页）与 gua-detail.css（/gua/[slug] 吸顶 TAB）中同名同义不同形。三份定义同时生效时只能
+ * 靠打包顺序定胜负——那是隐形耦合，任一侧新增规则或调整 import 顺序就会静默改错页面。
+ * 改用页面专属类名后，本页样式不再与全局 .tab-btn 竞争。 */
+.cast-tabs-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sa-space-3);
+  margin-bottom: var(--sa-space-6);
+}
+
+.cast-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-3);
+  padding: var(--sa-space-4);
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius-lg);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--sa-motion-duration-normal);
+}
+
+.cast-tab-btn.active {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--sa-accent) 10%, transparent);
+  box-shadow: var(--sa-shadow-card);
+}
+
+.cast-tab-icon {
+  font-size: 2rem;
+}
+
+.cast-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cast-tab-text strong {
+  font-size: var(--sa-text-copy);
+  color: var(--sa-text);
+}
+
+.cast-tab-text small {
+  font-size: var(--sa-text-meta);
+  color: var(--sa-muted);
+}
+
+/* Main Cast Grid */
+.cast-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--sa-space-6);
+}
+
+@media (max-width: 900px) {
+  .cast-tabs-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cast-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cast-tabs-nav {
+    grid-template-columns: 1fr;
+  }
+}
+

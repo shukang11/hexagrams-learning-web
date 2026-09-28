@@ -1,0 +1,33 @@
+/* ==========================================================================
+   gua-detail / 01-base.css —— 文件头与 token 映射说明
+   由 styles/gua-detail.css 原第 1–27 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ==========================================================================
+     单卦详解页 — 1:1 对齐 prototypes/gua-detail.html 的排版比率与 token 体系。
+     仅使用 apps/web/src/styles/tokens.css 中真实存在的 --theme-* / --sa-* 变量。
+     原型 token → 本站点 token 映射：
+       --theme-border          → --theme-line
+       --theme-primary         → --theme-accent
+       --theme-surface-sunken  → --theme-surface-subtle
+       --theme-surface-quote   → --theme-surface-subtle
+       --theme-surface-hover   → --theme-surface-raised
+       --theme-font-serif      → --sa-font-serif
+       --theme-accent-bg/text/border → --theme-accent-soft / --theme-accent
+       --theme-error / -bg     → --theme-active / --theme-active-soft
+     ========================================================================== */
+
+  .gua-detail-page {
+    padding-block: 24px 80px;
+    color: var(--theme-text);
+    font-family: var(--sa-font-serif);
+  }
+
+  /* 正文可读行长限制：宽屏下长段卦辞/彖传不被拉得过宽 */
+  .gua-detail-page p,
+  .gua-detail-page blockquote,
+  .gua-detail-page li {
+    max-width: 72ch;
+  }
+

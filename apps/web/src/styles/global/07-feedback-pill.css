@@ -1,0 +1,25 @@
+/* ==========================================================================
+   07-feedback-pill.css —— 无障碍工具类
+   ========================================================================== */
+
+/* 2026-09-27：本文件原有的 .history-list / .history-list a / .history-list a:hover /
+   .toast 规则已删除（源码无令牌产出、产物无 markup）。
+
+   背景：.history-list 随 /history 页屏蔽而失去唯一消费者
+   （见 .agents/notes/implemented/2026-09-27-history-page-shelved.md）；
+   .toast 的现行实现是 /result 页自己的 .toast-msg（见 styles/result.css）。
+
+   保留 .sr-only：这是**通用无障碍工具类**（屏幕阅读器专用隐藏），
+   属公共 API 而非历史业务类名，owner 裁定保留，供后续组件复用。 */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

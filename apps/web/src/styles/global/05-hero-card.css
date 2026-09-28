@@ -1,0 +1,39 @@
+/* ==========================================================================
+   05-hero-card.css —— 通用版式基础（main / .section-title / .split / .muted）
+   ========================================================================== */
+
+/* 2026-09-27：本文件原有的 .hero / .hero h2 / .hero p / .hero .kpi / .kpi /
+   .card / .card h3,h4 / .card-link / .card-link:hover / .notice /
+   .list-clean / .list-clean li / .cta-row / .grid 规则已删除
+   （源码无令牌产出、产物无 markup）。
+
+   现行替身：
+     .card            → .sa-card（components.css 原子层，由 components/Card.astro 输出）
+     .grid / .cta-row → 各页自有栅格类（/ 的 .paths-cards-deck、/gua 的 .quad-grid 等）
+     .hero*           → 各页自有 hero 类（/ 的 .hero-header-center、
+                        /gua/[slug] 的 .hex-hero-card）
+     .kpi / .notice / .list-clean / .card-link → 无替身（历史首页版式）
+
+   以下四条仍被页面直接使用，保留。 */
+
+main {
+  padding: 2rem 0 3rem;
+}
+
+.section-title {
+  margin: 1.6rem 0 0.75rem;
+  font-family: var(--sa-font-serif);
+  font-size: var(--sa-text-heading);
+  font-weight: 700;
+  line-height: var(--sa-leading-heading);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 1rem;
+}
+
+.muted {
+  color: var(--muted);
+}

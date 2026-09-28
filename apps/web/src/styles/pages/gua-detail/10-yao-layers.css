@@ -1,0 +1,135 @@
+/* ==========================================================================
+   gua-detail / 10-yao-layers.css —— 六爻层析
+   由 styles/gua-detail.css 原第 1115–1243 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 2. 六爻层析（原型 .line-card） ---------- */
+  .yao-cards-stack {
+    display: flex;
+    flex-direction: column;
+  }
+  .yao-article-card {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-5) var(--sa-space-6);
+    margin-bottom: var(--sa-space-4);
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .yao-article-card:hover {
+    border-color: var(--theme-accent);
+  }
+  /* 阳爻 / 阴爻：以左侧色条区分爻性（阳用强调金，阴用次墨） */
+  .yao-article-card.yang-card {
+    border-left: 4px solid var(--theme-accent);
+  }
+  .yao-article-card.yin-card {
+    border-left: 4px solid var(--theme-line);
+  }
+  .yao-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sa-space-4);
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .yao-title-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .yao-glyph-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 40px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+  .yao-glyph-chip .bar {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--theme-accent);
+  }
+  .yao-glyph-chip.yang .bar.full {
+    width: 100%;
+  }
+  .yao-glyph-chip.yin .bar.split {
+    flex: 1;
+  }
+  .yao-titles {
+    min-width: 0;
+  }
+  .yao-name-text {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--theme-text);
+    line-height: 1.3;
+  }
+  .yao-pos-name {
+    font-size: 0.78rem;
+    color: var(--theme-text-muted);
+  }
+  .yao-meta-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pill-yao-type,
+  .pill-pos-stat {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: var(--sa-radius-full);
+    background: var(--theme-surface-raised);
+    color: var(--theme-text-muted);
+    white-space: nowrap;
+  }
+  .yao-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .yao-ci-container {
+    background: transparent;
+    padding: 0;
+    border: none;
+  }
+  .yao-ci-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+  .yao-ci-text {
+    display: inline;
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.7;
+    color: var(--theme-accent);
+  }
+  .yao-xiaoxiang-container {
+    background: var(--theme-surface-subtle);
+    border-left: 2px solid var(--theme-accent);
+    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+    padding: 6px 12px;
+  }
+  .xiaoxiang-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--theme-text-muted);
+    margin-right: 6px;
+  }
+  .xiaoxiang-text {
+    display: inline;
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    color: var(--theme-text);
+  }
+

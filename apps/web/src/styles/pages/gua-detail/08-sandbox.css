@@ -1,0 +1,249 @@
+/* ==========================================================================
+   gua-detail / 08-sandbox.css —— 爻变沙盒
+   由 styles/gua-detail.css 原第 747–989 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 1.2 爻变沙盒（原型 .sandbox-layout 320px / 1fr） ---------- */
+  .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    font-family: var(--sa-font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    background: transparent;
+    border: 1px solid var(--theme-line);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .btn-reset:hover {
+    color: var(--theme-accent);
+    border-color: var(--theme-accent);
+  }
+
+  .sandbox-container {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: var(--sa-space-5);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .sandbox-container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sandbox-interactive-ladder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+  }
+  .sandbox-ladder-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.72rem;
+    color: var(--theme-text-muted);
+    margin-bottom: 4px;
+  }
+  .active-changes-count {
+    color: var(--theme-accent);
+    font-weight: 600;
+  }
+
+  .sandbox-lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+  }
+  .sandbox-line-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sa-space-3);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    user-select: none;
+  }
+  .sandbox-line-item:hover {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+  .sandbox-line-item.is-changed {
+    border-color: var(--theme-active);
+    background: var(--theme-active-soft);
+  }
+  .line-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pos-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--theme-text-muted);
+    white-space: nowrap;
+  }
+  .name-tag {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--theme-text);
+    white-space: nowrap;
+  }
+  .change-indicator {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+    background: transparent;
+  }
+  .change-indicator.active {
+    color: var(--theme-active);
+    border-color: var(--theme-active);
+    background: var(--theme-active-soft);
+  }
+  .line-visual-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 84px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+  .yao-bar-yang {
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--theme-accent);
+  }
+  .yao-bar-yin {
+    display: none;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+  }
+  .line-visual-wrap.is-yin .yao-bar-yang {
+    display: none;
+  }
+  .line-visual-wrap.is-yin .yao-bar-yin {
+    display: flex;
+  }
+  .yao-bar-yin span {
+    flex: 1;
+    border-radius: 2px;
+    background: var(--theme-accent);
+  }
+  .sandbox-line-item.is-changed .yao-bar-yang,
+  .sandbox-line-item.is-changed .yao-bar-yin span {
+    background: var(--theme-active);
+  }
+
+  .sandbox-tips {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--theme-text-muted);
+    background: var(--theme-surface-subtle);
+    border: 1px dashed var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    padding: 10px 12px;
+  }
+
+  /* 右侧变卦预览（原型 .sandbox-target-preview） */
+  .sandbox-result-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: 20px;
+  }
+  .sb-result-badge {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-full);
+    padding: 2px 10px;
+    margin-bottom: 12px;
+  }
+  .sb-result-badge.changed {
+    color: var(--theme-active);
+    border-color: var(--theme-active);
+    background: var(--theme-active-soft);
+  }
+  .sb-gua-display {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-4);
+    margin-bottom: 12px;
+  }
+  .sb-unicode {
+    font-size: 3.2rem;
+    line-height: 1;
+    color: var(--theme-accent);
+  }
+  .sb-gua-info {
+    min-width: 0;
+  }
+  /* 卦名行：卡内只展示卦名（序号由页面面包屑与本卡所在详情页自身隐含） */
+  .sb-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sb-name {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--theme-text);
+  }
+  .sb-trigrams {
+    font-size: 0.8rem;
+    color: var(--theme-accent);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .sb-summary {
+    margin: 0 0 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--theme-text-muted);
+  }
+  .sb-actions {
+    margin-top: auto;
+  }
+  .sb-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--theme-accent);
+    text-decoration: none;
+  }
+  .sb-link-btn:hover:not(.disabled) {
+    text-decoration: underline;
+  }
+  .sb-link-btn.disabled {
+    color: var(--theme-text-faint);
+    pointer-events: none;
+  }
+

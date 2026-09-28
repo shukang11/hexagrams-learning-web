@@ -1,0 +1,48 @@
+/* ==========================================================================
+   01-base.css —— 文件头与页面骨架（容器/标题/描述）
+   由 styles/start.css 原第 1–42 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* 起卦台（/start）页面样式。
+ *
+ * 从 pages/start.astro 的 <style> 块机械抽出（选择器与声明逐字未改，仅去掉缩进）。
+ * 铜钱拟物块另见 styles/start-coins.css。
+ *
+ * 注意：本文件不再受 Astro scoped <style> 保护。页面内所有类名均带 cast- 前缀，
+ * 与全局 .tab-btn（global.css 下划线式）及 /gua/[slug] 的 .tab-btn（gua-detail.css）互不干扰。
+ * 历史上三者同名同义不同形，只能靠打包顺序定胜负；2026-09-27 已改为页面专属类名。
+ * 加载方式沿用 styles/gua-detail.css 先例：页面 frontmatter import（全局、非 scoped）。
+ *
+ * ⚠️ 禁止在本文件写 `:global(...)`：`:global()` 是 Astro 编译期语法，
+ * 只在 .astro 的 <style> 块内被剥离。导出为独立 .css 资产后 Astro 原样透传，
+ * 产物中出现 `:global(.x){...}` 属非法选择器，整条规则被浏览器静默丢弃。
+ * 本文件本就是全局作用域，JS 注入的 DOM（.mini-yao-line / .diagram-figure 等）
+ * 直接写裸类名即可。由 css-contract.test.ts 守护。
+ * 背景：.agents/notes/implemented/2026-09-27-start-page-split.md
+ */
+
+.start-container {
+  padding-block: var(--sa-space-4) var(--sa-space-8);
+}
+
+.start-header {
+  text-align: center;
+  margin-bottom: var(--sa-space-6);
+}
+
+.start-title {
+  font-size: var(--sa-text-display);
+  font-weight: 700;
+  margin: var(--sa-space-3) 0 var(--sa-space-2);
+  letter-spacing: -0.02em;
+}
+
+.start-desc {
+  color: var(--sa-muted);
+  font-size: var(--sa-text-label);
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+

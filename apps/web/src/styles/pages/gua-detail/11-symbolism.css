@@ -1,0 +1,152 @@
+/* ==========================================================================
+   gua-detail / 11-symbolism.css —— 万物类象 / 断卦要诀
+   由 styles/gua-detail.css 原第 1244–1389 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 3. 万物类象 / 断卦要诀（原型 .data-field-* List 版式） ---------- */
+  .symbolism-category-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-4);
+  }
+  .sym-card {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-5) var(--sa-space-6);
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .sym-card:hover {
+    border-color: var(--theme-accent);
+  }
+  .sym-cat-badge {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    margin-bottom: 12px;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .sym-content {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--theme-text);
+  }
+
+  .divination-two-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sa-space-4);
+  }
+  @media (max-width: 900px) {
+    .divination-two-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+  .divination-panel {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-5) var(--sa-space-6);
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .divination-panel:hover {
+    border-color: var(--theme-accent);
+  }
+  /* 两大占断面板同属“要义/要诀”一族，不再额外区分底色，保持 List 阅读一致性 */
+  .essence-panel,
+  .notes-panel {
+    background: var(--theme-surface);
+  }
+  .panel-subhead {
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+  .panel-list {
+    margin: 0;
+    padding-left: 20px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .panel-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--theme-text);
+  }
+  .panel-list .bullet {
+    color: var(--theme-accent);
+    flex-shrink: 0;
+  }
+
+  .misc-examples-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sa-space-4);
+  }
+  @media (max-width: 900px) {
+    .misc-examples-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .misc-card,
+  .example-card {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-5) var(--sa-space-6);
+  }
+  .misc-head,
+  .example-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .misc-head {
+    color: var(--theme-active);
+  }
+  .example-head {
+    color: var(--theme-accent);
+  }
+  .misc-icon,
+  .example-icon {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .misc-title,
+  .example-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .misc-list,
+  .example-list {
+    margin: 0;
+    padding-left: 20px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .misc-list li,
+  .example-list li {
+    font-size: 0.925rem;
+    line-height: 1.8;
+    color: var(--theme-text);
+  }
+

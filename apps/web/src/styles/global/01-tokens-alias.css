@@ -1,0 +1,40 @@
+/* ==========================================================================
+   01-tokens-alias.css —— :root 兼容别名 + 吸顶栈高度回退
+   由 styles/global.css 原第 3–37 行机械切分而来（顺序即级联顺序）。
+   属 styles/global/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+:root {
+  /* 兼容别名：历史页面消费的短名 --bg/--text/--accent 等。
+     统一映射回 --sa-* 真源，不产生新的设计自由度。 */
+  --bg: var(--sa-bg);
+  --bg-soft: var(--sa-bg-soft);
+  --surface: var(--sa-surface);
+  --text: var(--sa-text);
+  --muted: var(--sa-muted);
+  --accent: var(--sa-accent);
+  --accent-soft: var(--sa-accent-soft);
+  --line: var(--sa-line);
+  --ok: var(--sa-ok);
+  --warn: var(--sa-warn);
+  --danger: var(--sa-danger);
+  --shadow: var(--sa-shadow-card);
+  --radius-xl: var(--sa-radius-xl);
+  --radius-lg: var(--sa-radius-lg);
+  --radius-md: var(--sa-radius-md);
+  --font-body: var(--sa-font-sans);
+
+  /* ---- 吸顶栈真源（由 JS 实测写入，见 components/Layout.astro 与 gua/GuaxugeBanner.astro） ----
+     吸顶元素的高度由内容与视口共同决定，CSS 里写死数值必然随断点/字体而漂移。
+     下面两个值仅作为 JS 不可用时的静态回退，消费方（吸顶元素的 top / scroll-margin-top）
+     一律通过变量取值。契约由 css-contract.test.ts 守护。 */
+  --sa-navbar-height: 71px;   /* 全局顶栏（Layout.astro 内亦有声明，此处为其回退基准） */
+  --sa-guaxuge-height: 132px; /* /gua 页卦序歌伴读栏（第二个吸顶层） */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+

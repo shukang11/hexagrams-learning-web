@@ -1,0 +1,35 @@
+/* ==========================================================================
+   08-format-and-badge.css —— 导出格式选择器（.format-picker）
+   ========================================================================== */
+
+/* 2026-09-27：本文件原有的 .format-preview / .hexagram-mount / .moving-lines-group /
+   .moving-badge-list / .moving-badge / .moving-badge.is-empty / .moving-source 规则已删除
+   （源码无令牌产出、产物无 markup）。
+
+   注：/result 页的提示词预览现行实现是 .prompt-box（styles/result.css），
+   卦象挂载点则由各组件自行声明容器，动爻标识改用文字双码而非徽章。
+
+   保留 .format-picker：/result 的导出格式单选组仍在使用。 */
+
+.format-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.format-picker label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.format-picker:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}

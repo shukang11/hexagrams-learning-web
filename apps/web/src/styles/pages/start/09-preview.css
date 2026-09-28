@@ -1,0 +1,48 @@
+/* ==========================================================================
+   09-preview.css —— 本变预览卡
+   由 styles/start.css 原第 518–559 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* Preview Card */
+.preview-hexagram-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: var(--sa-space-6) var(--sa-space-2);
+  background: var(--theme-bg);
+  border-radius: var(--sa-radius-md);
+  margin-bottom: var(--sa-space-4);
+}
+
+.preview-diagram-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sa-space-3);
+}
+
+.diagram-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: var(--sa-space-3);
+  background: var(--sa-surface);
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius-sm);
+}
+
+.diagram-name {
+  font-size: var(--sa-text-label);
+  font-weight: 700;
+}
+
+.diagram-arrow {
+  font-size: 1.5rem;
+  color: var(--theme-accent);
+}
+
+.preview-moving-info {
+  text-align: center;
+  margin-bottom: var(--sa-space-6);
+}

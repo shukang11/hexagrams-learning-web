@@ -1,0 +1,33 @@
+/* ==========================================================================
+   12-responsive.css —— 全站响应式（900 / 640）与动效降级
+   ========================================================================== */
+
+/* 2026-09-27：原 @media 块内的 .brand / .hero h2 / .nav / .nav a 覆写规则已删除
+   （对应基础类已废弃，见 04-header-nav.css / 05-hero-card.css 的说明）。
+   顶栏与首页 hero 的响应式现由各自组件/页面的 scoped <style> 承担。 */
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  main {
+    padding-top: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

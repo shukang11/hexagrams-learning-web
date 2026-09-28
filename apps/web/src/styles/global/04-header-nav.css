@@ -1,0 +1,17 @@
+/* ==========================================================================
+   04-header-nav.css —— 旧顶栏类（已全部废弃）
+   ========================================================================== */
+
+/* 2026-09-27：本文件原有的 .page-header / .brand / .brand h1 / .nav / .nav a /
+   .nav a:hover 六条规则已全部删除。
+
+   理由（产物双重验证，见 .agents/notes/implemented/2026-09-27-unused-asset-cleanup.md）：
+     - 这些类名在源码中**无任何 class 令牌产出**（独立 token 判定，非子串匹配）；
+     - 构建产物 HTML 中不存在对应 class。
+
+   现行替身（components/Layout.astro 实际使用）：
+     .page-header → .app-navbar（吸顶、毛玻璃、底边线，见 Layout.astro 的 scoped <style>）
+     .brand       → .app-brand / .brand-title
+     .nav / .nav a → .app-nav-links（胶囊式导航项，见 Layout.astro 的 scoped <style>）
+   即：顶栏样式已随组件内聚到 Layout.astro，本文件不再持有任何顶栏规则。
+   -------------------------------------------------------------------------- */

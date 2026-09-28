@@ -1,0 +1,63 @@
+/* ==========================================================================
+   02-question-card.css —— 问事输入卡与清除按钮
+   由 styles/start.css 原第 43–99 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* Question Card */
+.question-card {
+  margin-bottom: var(--sa-space-6);
+}
+
+.question-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sa-space-2);
+}
+
+.question-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--sa-text-label);
+  font-weight: 600;
+}
+
+.question-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.question-input {
+  width: 100%;
+  padding: var(--sa-space-3) var(--sa-space-8) var(--sa-space-3) var(--sa-space-4);
+  background: var(--sa-surface, rgba(0,0,0,0.2));
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius-md);
+  color: var(--sa-text);
+  font-size: var(--sa-text-copy);
+  transition: all var(--sa-motion-duration-fast);
+}
+
+.question-input:focus {
+  outline: none;
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-accent) 18%, transparent);
+}
+
+.clear-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--sa-muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.clear-btn:hover {
+  color: var(--sa-text);
+}
+

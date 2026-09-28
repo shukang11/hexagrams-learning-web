@@ -1,0 +1,280 @@
+/* ==========================================================================
+   gua-detail / 03-hero.css —— HERO 全景卡 + 象数柱 + 属性胶囊 + 经文区
+   由 styles/gua-detail.css 原第 94–367 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 1. HERO 全景卡（原型 .hex-hero-card） ---------- */
+  .hero-panoramic-card {
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--theme-card-radius);
+    padding: var(--sa-space-7);
+    margin-bottom: var(--sa-space-7);
+    box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.25);
+  }
+
+  .hero-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sa-space-6);
+    flex-wrap: wrap;
+  }
+  .hero-titles {
+    flex: 1 1 260px;
+    min-width: 0;
+  }
+
+  .hero-tag-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-2);
+    margin-bottom: 10px;
+  }
+  .gua-pinyin-tag {
+    font-family: var(--sa-font-mono);
+    font-size: 0.85rem;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.15em;
+  }
+  .xiaoxi-badge {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--theme-text-muted);
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
+  /* 八宫宿位徽章（归魂/游魂/世系阶位） */
+  .palace-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    border: 1px solid var(--theme-line);
+    border-radius: 4px;
+    padding: 3px 10px;
+  }
+
+  .hero-main-title {
+    margin: 4px 0 10px;
+    font-family: var(--sa-font-serif);
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--theme-text);
+  }
+  .hero-subtext {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--theme-text-muted);
+    line-height: var(--sa-leading-copy);
+  }
+
+  /* 左侧象数柱：只放纯爻画 Mini-Ladder（自上爻至初爻，阳连阴断）。
+     不带底衬面板：卦画自身即视觉重心，再包一层卡片会与 hero 卡叠成“卡片套卡片”。 */
+  .hex-hero-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-4) var(--sa-space-3);
+    flex: 0 0 auto;
+  }
+  .mini-ladder {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 56px;
+  }
+  .mini-yao {
+    display: flex;
+    gap: 6px;
+    height: 7px;
+  }
+  .mini-yao .bar {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--theme-accent);
+  }
+  .mini-yao.yang .bar {
+    width: 100%;
+  }
+  .mini-yao.yin .bar {
+    width: calc(50% - 3px);
+  }
+
+  /* 象数与义理属性胶囊条（点击胶囊或问号打开教学抽屉） */
+  .hex-meta-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--sa-space-2);
+    margin-top: var(--sa-space-3);
+  }
+  .meta-pill {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px; /* DESIGN.md §6/§9.2 触控目标 */
+    padding: 8px 10px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .meta-pill:hover,
+  .meta-pill:focus-visible {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+  .meta-pill:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
+  }
+  .meta-pill-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .meta-pill-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--theme-text-muted);
+  }
+  .meta-help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--theme-text-faint);
+  }
+  .meta-help-icon--more {
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .meta-pill:hover .meta-help-icon,
+  .meta-pill:focus-visible .meta-help-icon {
+    color: var(--theme-accent);
+  }
+  .meta-pill-val {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--theme-text);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .meta-pill-sub {
+    font-size: 0.74rem;
+    color: var(--theme-text-muted);
+    line-height: 1.4;
+  }
+  .meta-pill--more {
+    border-style: dashed;
+  }
+
+  /* 经文区：卦辞大字 / 大象传引言 / 彖传折叠 */
+  .hero-core-texts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-3);
+    margin-top: var(--sa-space-5);
+  }
+  .hex-ci-quote {
+    background: var(--theme-surface-subtle);
+    border-left: 3px solid var(--theme-accent);
+    border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+    padding: var(--sa-space-4) var(--sa-space-5);
+  }
+  .hex-ci-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    margin-bottom: 6px;
+  }
+  .hex-ci-text {
+    margin: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.75;
+    color: var(--theme-text);
+  }
+  .hex-xiang-box {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--theme-text);
+  }
+  .hex-xiang-label {
+    color: var(--theme-accent);
+  }
+  /* 大象传释文：与「【大象传】」标签同排起排，用高对比主文字色承载正文 */
+  .hex-xiang-text {
+    margin-left: var(--sa-space-1);
+    color: var(--theme-text);
+  }
+  .hex-tuan-details {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    overflow: hidden;
+  }
+  .hex-tuan-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sa-space-3);
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+  }
+  .hex-tuan-summary::-webkit-details-marker {
+    display: none;
+  }
+  .hex-tuan-summary:hover {
+    color: var(--theme-text);
+  }
+  .hex-tuan-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--theme-accent);
+  }
+  .hex-tuan-summary .chevron {
+    flex-shrink: 0;
+    transition: transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .hex-tuan-details[open] .hex-tuan-summary .chevron {
+    transform: rotate(180deg);
+  }
+  .hex-tuan-body {
+    padding: 12px 16px;
+    border-top: 1px dashed var(--theme-line);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--theme-text);
+  }
+

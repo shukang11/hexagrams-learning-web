@@ -1,0 +1,37 @@
+/* ==========================================================================
+   07-mini-yao.css —— 六爻迷你爻线（JS 注入）
+   由 styles/start.css 原第 394–424 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* Mini Yao Line —— 六爻由 JS innerHTML 注入，故选择器必须是全局裸类名：
+   本文件已是全局作用域（frontmatter import，非 scoped <style>），
+   此处写 `:global()` 不会被 Astro 剥离，反而会原样进入产物成为非法选择器、整条规则被浏览器丢弃。 */
+.mini-yao-line {
+  display: flex;
+  width: 80px;
+  height: 8px;
+  gap: 6px;
+  align-items: center;
+}
+
+.mini-yao-line .seg {
+  flex: 1;
+  height: 100%;
+  background: var(--sa-text);
+  border-radius: 2px;
+}
+
+.mini-yao-line .gap {
+  width: 12px;
+  height: 100%;
+}
+
+/* 动爻仅靠强调色区分（不只是颜色——画板与预览旁另有「老阳/老阴/动爻」文字标签），
+   不叠加任何 box-shadow / 光晕：爻线仅 8px 高、行距 5px，任何投影都会溢出到邻爻，
+   并把阴爻中缝框成矩形，产生“奇怪的阴影”。与 HexagramFigure 的 .figure-line.is-shi
+   以及 prototypes/gua-index.html 的世爻策略一致。 */
+.mini-yao-line.moving .seg {
+  background: var(--sa-accent);
+}
+

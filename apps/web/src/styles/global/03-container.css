@@ -1,0 +1,22 @@
+/* ==========================================================================
+   03-container.css —— 版心容器（唯一真源）
+   由 styles/global.css 原第 77–92 行机械切分而来（顺序即级联顺序）。
+   属 styles/global/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* 版心容器（DESIGN.md §2.2）—— 全站宽度与水平留白的唯一真源。
+   两档：wide（默认，--sa-container-max-width）/ prose（阅读列与单列工作台）。
+   顶栏、底栏、知识库骨架与所有页面主容器一律复用本类；
+   页面 <style> 不得自行声明 max-width（≥900px）或水平 padding。
+   契约由 styles/container-contract.test.ts 守护。 */
+.sa-container {
+  width: 100%;
+  max-width: var(--sa-container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--sa-container-gutter);
+}
+
+.sa-container--prose {
+  max-width: var(--sa-container-max-width-prose);
+}
+

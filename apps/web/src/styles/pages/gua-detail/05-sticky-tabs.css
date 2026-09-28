@@ -1,0 +1,150 @@
+/* ==========================================================================
+   gua-detail / 05-sticky-tabs.css —— 吸顶 TAB 系统
+   由 styles/gua-detail.css 原第 476–619 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 2. 吸顶 TAB（原型 .view-tab-deck / .view-tab-item） ----------
+     配色语义：下划线式标签页（下划线由 global.css 的 .tab-btn 定义，此处沿用其契约）。
+     为何不用「胶囊 + 淡背景」：
+      页面底色 --theme-bg 与托盘色 --theme-surface-subtle 在浅色下对比仅 1.11
+      （#f5f1e7 vs #ece5d7），选中态的 accent-soft(8%) 叠上去又只剩 1.12 ——
+     三层米色叠在一起，谁也没能突出谁，且吸顶时看不出浮层边界。
+     下划线式不依赖色差，改用「线」这一维度划分层次，浅/暗两主题表现一致。 */
+  .detail-sticky-tabs {
+    position: sticky;
+    /* 吸附在导航下方，高度由 --sa-navbar-height 真源提供（见 Layout.astro）。
+       原为写死的 57px，但实测导航在 ≥901px / ≤900px / ≤640px 三个档位
+       实际高度是 71 / 140 / 192px，写死会让 TAB 栏被导航遮住 14 / 83 / 135px。
+       scroll-margin-top 同步预留，避免 scrollIntoView 时标题被导航盖住。 */
+    top: var(--sa-navbar-height);
+    scroll-margin-top: var(--sa-navbar-height);
+    z-index: 90;
+    margin-bottom: var(--sa-space-6);
+    /* 未吸顶时完全透明，只用通栏底线划界；不透明色色差既无效又会被藏住浮层性质。 */
+    background: transparent;
+    border-bottom: 1px solid var(--theme-line);
+    transition: background var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  /* 吸顶后必须变成不透明实底，否则正文会从标签文字下方透出来互相叠字。
+     实底 + 一道向下投影：实底保证可读，投影才是真正划开浮层边界的手段。
+     靠填色划边界在本调色盘上行不通——表面色与页面底色对比仅 1.09〜1.11
+     （纸色系刻意低对比），所以这层阴影是「挣来的」，不是装饰。 */
+  .detail-sticky-tabs.is-stuck {
+    background: var(--theme-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--sa-shadow-card);
+  }
+  .tabs-inner {
+    display: flex;
+    gap: var(--sa-space-2);
+    padding: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs-inner::-webkit-scrollbar {
+    display: none;
+  }
+  /* 限定在本页吸顶 TAB 内：.tab-btn 在 global.css（全局下划线式）与
+     start.css（曾为卡片式）中同名。不限定父级时三份定义会在同一个页面互相覆写，
+     胜负取决于打包顺序——隐形耦合。限定后本文件只管本页 TAB。 */
+  .detail-sticky-tabs .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 */
+    padding: var(--sa-space-2) var(--sa-space-4);
+    font-family: var(--sa-font-sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    background: transparent;
+    /* 下划线式：无边框、无圆角、无阴影，选中态只靠「字色 + 一条线」双通道 */
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    /* 下划线需与托盘通栏底重合成一条线，而非悬浮其上方 1px（global.css 同法） */
+    margin-bottom: -1px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .detail-sticky-tabs .tab-btn:hover {
+    /* 浅色下「提亮背景」不可见（surface-raised 白 vs 托盘米黄仅 1.23），
+       改用「字色加深」这一主通道，深浅主题都成立（DESIGN.md §1.2）。 */
+    color: var(--theme-text);
+  }
+  .detail-sticky-tabs .tab-btn.active,
+  .detail-sticky-tabs .tab-btn[aria-selected="true"] {
+    color: var(--theme-accent);
+    background: transparent;
+    /* 2px 下划线是形状变化，满足 §6「状态不只靠颜色」 */
+    border-bottom-color: var(--theme-accent);
+    /* 字重不变：中文下加粗会改变元素宽度并推动邻居（css-contract 守护） */
+  }
+  /* 图标限定在本页吸顶 TAB 内。
+     原本写裸 .tab-icon，而 /gua 页（gua/index.astro）也用 .tab-icon 但样式定义在
+     自己的 <style> 里——本文件是全局非 scoped 资产，会把 0.95rem 漏过去压住对方。
+     限定父级后，这个类名不再跨页生效。 */
+  .detail-sticky-tabs .tab-icon {
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+  /* Tab 文字标签。过去这个类在 [slug].astro 里无任何定义，靠 start.css 的 .tab-text
+     遮住（页级样式漏成全局）——限定父级并补上声明，消除隐形依赖。 */
+  .detail-sticky-tabs .tab-text {
+    line-height: var(--sa-leading-label);
+  }
+  /* 维度序号：以圆环形状 + 数字双通道标序，不只靠颜色（DESIGN.md §6）
+     下划线式 TAB 上，序号环不再用 surface-raised 实底：那会变成一颗浮在纸上的白珠，
+     与「无底、只用线」的托盘语汇相冲。改为描边圆环，底色透明。 */
+  .detail-sticky-tabs .tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-full);
+    background: transparent;
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  /* 选中：环变实心 accent + 白字，形状与颜色双通道（不只靠颜色） */
+  .detail-sticky-tabs .tab-btn.active .tab-num,
+  .detail-sticky-tabs .tab-btn[aria-selected="true"] .tab-num {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent);
+    color: var(--theme-btn-text);
+  }
+  /* 限定父级：/gua 页也用 .tab-badge，本文件不得跨页覆盖 */
+  .detail-sticky-tabs .tab-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+  }
+  .detail-sticky-tabs .tab-btn.active .tab-badge,
+  .detail-sticky-tabs .tab-btn[aria-selected="true"] .tab-badge {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+    background: transparent;
+  }
+
+  /* .tab-panel 的显隐契约由 global.css 统一提供：
+       .tab-panel { display: block } / .tab-panel[hidden] { display: none }
+     本文件不再用 .active 类覆写——两种真相同时存在时，初始 HTML 的 hidden
+     会与 .active 类矛盾（首屏两个面板都带 hidden，第三个却带 .active），
+     而 global.css 的 [hidden] 规则会被 .tab-panel.active 的优先级盖掉。 */
+

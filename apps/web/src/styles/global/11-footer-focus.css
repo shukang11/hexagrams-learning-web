@@ -1,0 +1,19 @@
+/* ==========================================================================
+   11-footer-focus.css —— 页脚与全局焦点环
+   由 styles/global.css 原第 627–639 行机械切分而来（顺序即级联顺序）。
+   属 styles/global/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+footer {
+  border-top: 1px solid var(--theme-line);
+  padding: 1rem 0 1.6rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+

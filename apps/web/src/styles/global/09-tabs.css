@@ -1,0 +1,47 @@
+/* ==========================================================================
+   09-tabs.css —— Tabs 标签页（.tab-btn / .tab-panel）
+   ========================================================================== */
+
+/* 2026-09-27：本文件原有的 .tabs-nav 规则已删除
+   （源码无令牌产出：页面均自带 .sa-* 或页面专属 tab 容器类）。
+
+   保留 .tab-btn / .tab-panel：二者是**跨页共用**的标签页契约，
+   被 /gua/[slug] 等页面消费（下划线式；/gua/[slug] 的吸顶变体在
+   styles/pages/gua-detail/05-sticky-tabs.css 内以父级限定覆写）。
+   .tab-panel 的 [hidden] 显隐契约同样由本文件提供。 */
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+              border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+
+.tab-btn:hover {
+  color: var(--text);
+}
+
+.tab-btn[aria-selected="true"] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.tab-panel {
+  display: block;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}

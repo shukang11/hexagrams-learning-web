@@ -1,0 +1,36 @@
+/* ==========================================================================
+   13-motion-viewtransitions.css —— View Transitions 计时与 keyframes
+   由 styles/global.css 原第 686–715 行机械切分而来（顺序即级联顺序）。
+   属 styles/global/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* View Transitions 计时（契约见 DESIGN.md §8.3）。
+   顶栏与页脚声明了 view-transition-name，保持跨页稳定不重播；
+   其余内容走默认 root 淡入。 */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--sa-motion-duration-normal);
+  animation-timing-function: var(--sa-ease-spring-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

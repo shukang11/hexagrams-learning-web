@@ -1,0 +1,45 @@
+/* ==========================================================================
+   02-reset-base.css —— reset、body、纸质纹理、a/img 基础
+   由 styles/global.css 原第 38–76 行机械切分而来（顺序即级联顺序）。
+   属 styles/global/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sa-font-sans);
+  line-height: var(--sa-leading-copy);
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 纸质微纹理：以固定伪元素叠加，避免大面积纯色平铺的「塑料感」。
+   契约见 DESIGN.md §8.4。pointer-events: none 保证不拦截交互。 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--sa-paper-grain);
+  background-repeat: repeat;
+  opacity: var(--sa-paper-grain-opacity, 0.025);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+

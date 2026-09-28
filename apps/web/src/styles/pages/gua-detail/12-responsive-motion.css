@@ -1,0 +1,46 @@
+/* ==========================================================================
+   gua-detail / 12-responsive-motion.css —— 移动端收紧 + 动效节流
+   由 styles/gua-detail.css 原第 1390–1429 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 移动端收紧 ---------- */
+  @media (max-width: 640px) {
+    .gua-detail-page {
+      padding-block: 16px 64px;
+    }
+    .hero-panoramic-card,
+    .detail-section {
+      padding: var(--sa-space-5) var(--sa-space-4);
+    }
+    .hero-main-title {
+      font-size: 1.55rem;
+    }
+    .hex-hero-left {
+      width: 100%;
+    }
+    .mini-ladder {
+      width: 100%;
+      max-width: 180px;
+    }
+    .section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+
+  /* 动效节流 */
+  @media (prefers-reduced-motion: reduce) {
+    .rel-quad-card,
+    .chain-card,
+    .detail-sticky-tabs .tab-btn,
+    .sandbox-line-item {
+      transition: none;
+    }
+    .rel-quad-card:hover,
+    .chain-card:hover {
+      transform: none;
+    }
+  }
+

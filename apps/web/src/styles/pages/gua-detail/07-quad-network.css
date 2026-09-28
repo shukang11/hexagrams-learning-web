@@ -1,0 +1,81 @@
+/* ==========================================================================
+   gua-detail / 07-quad-network.css —— 四维卦变网络
+   由 styles/gua-detail.css 原第 672–746 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 1.1 四维卦变网络（原型 .quad-grid / .quad-card） ---------- */
+  .relation-quad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--sa-space-5);
+  }
+  .rel-quad-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-4) var(--sa-space-5);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .rel-quad-card:hover:not(.disabled):not(.current) {
+    border-color: var(--theme-accent);
+    transform: translateY(-2px);
+  }
+  .rel-quad-card.current {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+  .rel-quad-card.disabled {
+    opacity: 0.6;
+  }
+  /* 卡头一行：左关系徽章、右卦画。卦画是卡片视觉重心，置于右上方并显著放大。 */
+  .rel-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sa-space-3);
+    margin-bottom: 6px;
+  }
+  .rel-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--theme-text-muted);
+  }
+  .rel-badge.highlight {
+    color: var(--theme-accent);
+  }
+  .rel-symbol {
+    font-size: 3rem;
+    line-height: 0.9;
+    color: var(--theme-accent);
+    flex-shrink: 0;
+  }
+  .rel-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--theme-text);
+    margin: 2px 0 8px;
+  }
+  .rel-tag {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
+  .rel-desc {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--theme-text-muted);
+    line-height: 1.55;
+    flex-grow: 1;
+  }
+

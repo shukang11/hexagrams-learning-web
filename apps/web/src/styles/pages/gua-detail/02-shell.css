@@ -1,0 +1,72 @@
+/* ==========================================================================
+   gua-detail / 02-shell.css —— 页面骨架 + 顶部导航条 + 正文行长
+   由 styles/gua-detail.css 原第 28–93 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 顶部导航条 ---------- */
+  .top-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sa-space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--sa-space-lg);
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--theme-line);
+  }
+  .nav-left {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    font-size: var(--sa-font-sm);
+    color: var(--theme-text-muted);
+    min-width: 0;
+  }
+  .nav-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--theme-text-muted);
+    text-decoration: none;
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+    white-space: nowrap;
+  }
+  .nav-back-link:hover {
+    color: var(--theme-accent);
+  }
+  .nav-sep {
+    color: var(--theme-text-faint);
+  }
+  .nav-curr {
+    color: var(--theme-text);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-pagination {
+    display: flex;
+    gap: var(--sa-space-2);
+  }
+  .nav-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+                background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .nav-pager-btn:hover {
+    color: var(--theme-accent);
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   04-number-inputs.css —— 数字/时间起卦输入
+   由 styles/start.css 原第 173–234 行机械切分而来（顺序即级联顺序）。
+   属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+/* 数字/时间起卦输入 */
+.number-inputs {
+  display: flex;
+  gap: var(--sa-space-4);
+  margin-bottom: var(--sa-space-6);
+}
+.number-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.number-field-label {
+  font-size: var(--sa-text-meta);
+  color: var(--sa-muted);
+}
+.number-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sa-space-3);
+  background: var(--sa-surface, rgba(0, 0, 0, 0.2));
+  border: 1px solid var(--sa-line);
+  border-radius: var(--sa-radius-md);
+  color: var(--sa-text);
+  font-size: 1.25rem;
+  text-align: center;
+}
+.number-input:focus {
+  outline: none;
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sa-accent) 18%, transparent);
+}
+@media (max-width: 560px) {
+  .number-inputs {
+    flex-direction: column;
+  }
+}
+
+.stage-header {
+  display: flex;
+  flex-wrap: wrap; /* 窄屏下把长标签降到下一行，避免把标题挤成两行 */
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sa-space-2);
+  border-bottom: 1px solid var(--sa-line);
+  padding-bottom: var(--sa-space-3);
+  margin-bottom: var(--sa-space-6);
+}
+
+.stage-step-tag {
+  font-weight: 700;
+  color: var(--theme-accent);
+  font-size: var(--sa-text-copy);
+  white-space: nowrap;
+}
+
+.stage-target-tag {
+  font-size: var(--sa-text-meta);
+  color: var(--sa-muted);
+  min-width: 0;
+}
+

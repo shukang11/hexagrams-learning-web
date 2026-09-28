@@ -1,0 +1,114 @@
+/* ==========================================================================
+   gua-detail / 04-teaching-drawer.css —— 研习教学抽屉（原生 dialog）
+   由 styles/gua-detail.css 原第 368–475 行机械切分而来（顺序即级联顺序）。
+   本文件属 styles/pages/gua-detail/ 的一部分，由 index.css 按序聚合，请勿单独 import。
+   ========================================================================== */
+
+  /* ---------- 研习教学抽屉（原生 <dialog>） ---------- */
+  .teaching-drawer {
+    border: none;
+    border-radius: var(--sa-radius-lg) 0 0 var(--sa-radius-lg);
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.35);
+    width: min(440px, 92vw);
+    height: 100vh;
+    max-height: 100vh;
+    position: fixed;
+    top: 0;
+    right: 0;
+    margin: 0 0 0 auto;
+    padding: 0;
+    overflow-y: auto;
+    z-index: 1000;
+  }
+  .teaching-drawer::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+  }
+  .drawer-content {
+    padding: var(--sa-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-4);
+  }
+  .drawer-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sa-space-3);
+    padding-bottom: var(--sa-space-3);
+    border-bottom: 1px solid var(--theme-line);
+  }
+  .drawer-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--theme-surface-raised);
+    color: var(--theme-accent);
+    border: 1px solid var(--theme-line);
+  }
+  .drawer-badge[hidden] {
+    display: none;
+  }
+  .drawer-title {
+    margin: 6px 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .drawer-close-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text-muted);
+    border-radius: var(--sa-radius-full);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .drawer-close-btn:hover {
+    color: var(--theme-text);
+    border-color: var(--theme-accent);
+  }
+  .drawer-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .drawer-block[hidden] {
+    display: none;
+  }
+  .drawer-sec-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+  }
+  .drawer-box {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.85;
+    color: var(--theme-text);
+  }
+  .drawer-cite {
+    color: var(--theme-text-muted);
+    font-style: italic;
+  }
+  .drawer-links {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .drawer-links a {
+    color: var(--theme-accent);
+  }
+
