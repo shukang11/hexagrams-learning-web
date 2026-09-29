@@ -270,7 +270,8 @@
   /* 平铺搜索结果网格 */
   .flat-search-grid {
     display: none;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    /* min(...) 防止窄于 260px 的机型（如 320px 屏）被列宽下限擑出横向滚动 */
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
     gap: 16px;
     padding: 10px 0 40px;
   }
@@ -421,5 +422,37 @@
     .advanced-toggle-label {
       min-height: var(--sa-tap-target, 44px);
       justify-content: center;
+    }
+  }
+
+  /* 移动端：TAB 只留图标 + 标题，去装饰徽章以消除横向溢出（DESIGN.md §9.2 不出横向滚动）。
+     搜索框的 min-width 同步放开：280px 在 375px 屏上会把控制台擑到溢出。 */
+  @media (max-width: 640px) {
+    .search-input-wrapper {
+      min-width: 0;
+    }
+    .tab-badge {
+      display: none;
+    }
+    .lens-tab-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: var(--sa-tap-target, 44px); /* §9.2 触控下限 */
+    }
+    .lens-tab-row {
+      gap: 6px;
+    }
+    /* 页头长句与世爻图例在窄屏精简（§9.2 全文可读、不擑破） */
+    .main-heading {
+      font-size: 1.4rem;
+    }
+    .sub-description {
+      font-size: 0.85rem;
+    }
+    .figure-legend {
+      line-height: 1.5;
+    }
+    .figure-legend .legend-detail {
+      display: none;
     }
   }

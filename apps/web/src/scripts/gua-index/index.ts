@@ -147,7 +147,9 @@ export function initGuaIndexPage(): void {
       chip.classList.add("active");
       const tri = chip.getAttribute("data-matrix-filter");
 
-      const cells = document.querySelectorAll(".matrix-cell");
+      // 表格与列表共用同一套高亮逻辑：两者都在元素上带 data-upper / data-lower，
+      // 小屏只切换显示形态，不另写分支（避免两份筛选真源）。
+      const cells = document.querySelectorAll(".matrix-cell, .mm-item");
       cells.forEach((c) => {
         if (tri === "all") {
           c.classList.remove("focused-axis");

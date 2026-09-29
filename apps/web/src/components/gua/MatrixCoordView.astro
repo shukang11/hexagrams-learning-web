@@ -89,6 +89,57 @@ const { matrix, bitsMap } = Astro.props;
   </table>
 </div>
 
+<!--
+  小屏（≤640px）文字等价物：DESIGN.md §9.2 规定「依赖空间关系的可视化（坐标）在窄屏
+  隐藏并补文字等价物，不允许缩小到看不清」。8×8 方阵在 375px 下需横向滚动 500px+，
+  且行表头一滚就丢失参照 —— 坐标关系实际不可读，故改为按「外卦（行）」分组的纵向列表。
+  数据与表格同源（同一个 matrix 入参），不另立真源。
+-->
+<div class="matrix-mobile-list" id="matrix-mobile-list">
+  {
+    TRIGRAM_NAMES.map((upperTri, rIdx) => (
+      <section class="mm-group" data-mm-upper={upperTri}>
+        <h3 class="mm-group-head">
+          <span class="mm-group-tri">{upperTri}</span>
+          <span class="mm-group-nature">{getTrigramMeta(upperTri)?.nature}</span>
+          <span class="mm-group-role">为外卦（悔）</span>
+        </h3>
+        <ul class="mm-items">
+          {TRIGRAM_NAMES.map((lowerTri, cIdx) => {
+            const cell = matrix[rIdx][cIdx];
+            if (!cell) return null;
+            const bits = bitsMap.get(cell.id) || [1, 1, 1, 1, 1, 1];
+            return (
+              <li class="mm-item" data-upper={upperTri} data-lower={lowerTri}>
+                <a href={`/gua/${cell.slug}`} class="mm-link">
+                  <span class="mm-fig">
+                    <HexagramFigure
+                      lines={bits.map((v) => (v === 1 ? 7 : 8))}
+                      size="sm"
+                      shi={cell.shi}
+                    />
+                  </span>
+                  <span class="mm-info">
+                    <span class="mm-title">
+                      <span class="mm-no">#{cell.id}</span>
+                      {cell.fullName}
+                      <span class="mm-name">({cell.name})</span>
+                    </span>
+                    <span class="mm-meta">
+                      内卦{lowerTri}（{getTrigramMeta(lowerTri)?.nature}）· 世{cell.shi}应{cell.ying} · {cell.palace}
+                    </span>
+                  </span>
+                  <span class="mm-arrow" aria-hidden="true">›</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
 <style>
   .matrix-table-wrap {
     overflow-x: auto;
@@ -103,6 +154,8 @@ const { matrix, bitsMap } = Astro.props;
     width: 100%;
     border-collapse: separate;
     border-spacing: 6px;
+    /* 设计宽度：8 列 × 最小可读格 + 行表头。
+       仅宽屏使用（≤640px 整个表格被 .matrix-mobile-list 取代，见文件末尾）。 */
     min-width: 800px;
   }
 
@@ -247,5 +300,136 @@ const { matrix, bitsMap } = Astro.props;
 
   :global(.show-advanced) .cell-adv-info {
     display: flex;
+  }
+
+  /* ==========================================================================
+     小屏文字等价物：矩阵列表（≤640px 显示，宽度下与表格互斥）
+     ========================================================================== */
+  .matrix-mobile-list {
+    display: none;
+    margin-bottom: 40px;
+  }
+
+  .mm-group {
+    margin-bottom: 20px;
+  }
+
+  .mm-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--theme-line);
+    font-size: 1rem;
+    color: var(--theme-text);
+  }
+
+  .mm-group-tri {
+    font-family: var(--sa-font-serif, serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .mm-group-nature {
+    font-size: 0.9rem;
+  }
+
+  .mm-group-role {
+    font-size: 0.78rem;
+    color: var(--theme-text-faint);
+    font-weight: normal;
+  }
+
+  .mm-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mm-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    min-height: var(--sa-tap-target, 44px); /* §9.2 触控下限 */
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .mm-link:active {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+
+  /* 经卦高亮轴筛选复用到列表项：与表格 .matrix-cell.focused-axis 同一语义 */
+  .mm-item.focused-axis .mm-link {
+    background: var(--theme-accent-soft);
+    border-color: var(--sa-accent-border, color-mix(in srgb, var(--sa-accent) 45%, transparent));
+  }
+
+  .mm-fig {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .mm-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mm-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--theme-text);
+  }
+
+  .mm-no {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    margin-right: 4px;
+  }
+
+  .mm-name {
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--theme-text-muted);
+  }
+
+  .mm-meta {
+    font-size: 0.78rem;
+    color: var(--theme-text-muted);
+  }
+
+  .mm-arrow {
+    flex-shrink: 0;
+    color: var(--theme-text-faint);
+    font-size: 1.1rem;
+  }
+
+  /* 窄屏切换：坐标可视化换成文字等价物（DESIGN.md §9.2） */
+  @media (max-width: 640px) {
+    .matrix-table-wrap {
+      display: none;
+    }
+    .matrix-mobile-list {
+      display: block;
+    }
+    .cell-fullname {
+      white-space: normal;
+    }
   }
 </style>

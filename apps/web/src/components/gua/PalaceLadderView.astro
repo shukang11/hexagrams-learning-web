@@ -297,9 +297,16 @@ const { dataMap, bitsMap } = Astro.props;
     }
   }
 
+  /* ≤640px：已降为 2 列，不再需要横向滚动。
+     去掉 overflow-x 后滚动条不再常驻（原先虽已适配宽度，但仍留一条无用的可滚动区域）。
+     同时取消卡片的 min-width：2 列布局由容器决定宽度，写死 105px 会在 320px 机型上溢出。 */
   @media (max-width: 640px) {
     .palace-ladder-track {
       grid-template-columns: repeat(2, 1fr);
+      overflow-x: visible;
+    }
+    .palace-step-card {
+      min-width: 0;
     }
   }
 </style>
