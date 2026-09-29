@@ -129,3 +129,16 @@
     }
   }
 
+  /* 移动端与极窄屏卡片紧凑排布（DESIGN.md §9.1 ≤640px / §9.2 ≤560px） */
+  @media (max-width: 640px) {
+    .xugua-chain-box {
+      padding: var(--sa-space-4);
+      margin-bottom: var(--sa-space-4);
+    }
+  }
+  @media (max-width: 560px) {
+    .chain-card {
+      padding: 10px 12px;
+    }
+  }
+

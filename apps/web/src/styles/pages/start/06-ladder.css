@@ -95,3 +95,32 @@
   width: 100%;
 }
 
+/* 移动端全屏幕尺寸适配（DESIGN.md §9.1 ≤640px）：
+   在 360px 极限窄屏下锁定各爻行高，防止文字或算式被挤压换行导致阶梯画板塌缩走样。 */
+@media (max-width: 640px) {
+  .ladder-row {
+    gap: var(--sa-space-2);
+    padding: var(--sa-space-2);
+  }
+
+  .ladder-row .pos-label {
+    width: 28px;
+    font-size: 0.75rem;
+  }
+
+  .line-display {
+    gap: var(--sa-space-2);
+    min-width: 0;
+  }
+
+  .line-status-label {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .line-math {
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+}
+

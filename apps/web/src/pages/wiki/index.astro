@@ -225,4 +225,29 @@ const entries = [
       gap: var(--sa-space-xs);
     }
   }
+
+  /* 移动端紧凑化与触控适配（DESIGN.md §9.1 ≤640px） */
+  @media (max-width: 640px) {
+    .cover-hero {
+      margin-bottom: var(--sa-space-lg);
+    }
+    .entry-list {
+      margin-bottom: var(--sa-space-xl);
+      gap: var(--sa-space-xs);
+    }
+    .entry {
+      padding: var(--sa-space-2) 0 var(--sa-space-2) var(--sa-space-3);
+      min-height: var(--sa-tap-target);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ladder {
+      margin-bottom: var(--sa-space-xl);
+    }
+    .ladder-row {
+      padding: var(--sa-space-3) var(--sa-space-2);
+      min-height: var(--sa-tap-target);
+    }
+  }
 </style>

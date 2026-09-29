@@ -112,3 +112,10 @@
     color: var(--theme-accent);
   }
 
+  /* 极窄屏抽屉内容内边距自适应（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .drawer-content {
+      padding: var(--sa-space-3);
+    }
+  }
+

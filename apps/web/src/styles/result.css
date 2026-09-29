@@ -403,26 +403,72 @@
   /* 提示条（.toast-msg）已上移至 styles/components.css —— 它是跨页复用组件（Toast.astro）
      的样式，不再属本页专有。由 lib/toast.ts 切换 .show 类。 */
 
-  /* 平板：对照结构转纵排（§9.1 641–900 收窄） */
+  /* ==========================================================================
+     响应式与多屏幕尺寸适配（DESIGN.md §9）
+     断点严格锁定：900px (平板) / 640px (移动端) / 560px (极窄微调)
+     ========================================================================== */
+
+  /* 平板中屏适配（641px–900px）：
+     双卦对照看板转垂直流向，演变箭头顺时针旋转 90 度指向未来变卦 */
   @media (max-width: 900px) {
     .gua-compare-deck {
       grid-template-columns: 1fr;
+      gap: var(--sa-space-4);
     }
     .compare-arrow {
       justify-self: center;
       transform: rotate(90deg);
+      line-height: 1;
+      padding-block: var(--sa-space-2);
     }
   }
 
-  /* 移动：工具条与导出操作撑满（§9.2） */
+  /* 移动端全屏幕适配（≤640px，覆盖主流 360px–430px 设备）：
+     1. 卡片内边距统一步进至 16px，释放内部空间；
+     2. 六爻标签槽紧凑化，为爻画留足宽度；
+     3. 触控热区强制 ≥44×44px（DESIGN.md §9.4）；
+     4. 操作按钮撑满宽度，指引直观。 */
   @media (max-width: 640px) {
+    .result-page-wrap {
+      padding-block: var(--sa-space-4) var(--sa-space-6);
+    }
     .query-summary-banner,
+    .gua-box-card,
+    .rule-bar,
+    .rule-table,
+    .yaoci-card,
+    .yaoci-empty,
     .ai-prompt-station,
     .knowledge-path-link-bar {
       padding: var(--sa-space-4);
     }
-    .gua-box-card {
-      padding: var(--sa-space-4);
+    .result-notice {
+      padding: var(--sa-space-5) var(--sa-space-4);
+    }
+    .yao-strip-item {
+      grid-template-columns: 3rem 1fr 2.25rem;
+      gap: var(--sa-space-2);
+    }
+    .rule-bar__toggle {
+      width: 100%;
+      text-align: center;
+    }
+    .knowledge-path-link-bar > .sa-btn {
+      width: 100%;
+      justify-content: center;
+      min-height: var(--sa-tap-target, 44px);
+    }
+    .prompt-station-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--sa-space-3);
+    }
+    .format-picker {
+      gap: var(--sa-space-2) var(--sa-space-3);
+    }
+    .prompt-box {
+      max-height: 200px;
+      padding: var(--sa-space-3);
     }
     .tools,
     .prompt-actions {
@@ -430,6 +476,22 @@
     }
     .tools > *,
     .prompt-actions > * {
-      flex: 1;
+      flex: 1 1 0%;
+      min-height: var(--sa-tap-target, 44px);
+      justify-content: center;
+    }
+  }
+
+  /* 极窄移动端微调（≤560px，覆盖 360px 极限窄屏）：
+     操作按钮组转单列纵排，彻底杜绝按钮内长文本折断挤压（DESIGN.md §9.2） */
+  @media (max-width: 560px) {
+    .tools,
+    .prompt-actions {
+      flex-direction: column;
+      gap: var(--sa-space-2);
+    }
+    .tools > *,
+    .prompt-actions > * {
+      width: 100%;
     }
   }

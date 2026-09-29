@@ -133,3 +133,19 @@
     color: var(--theme-text);
   }
 
+  /* 移动端与极窄屏逐爻卡片内边距收敛（DESIGN.md §9.1 ≤640px / §9.2 ≤560px） */
+  @media (max-width: 640px) {
+    .yao-article-card {
+      padding: var(--sa-space-4);
+      margin-bottom: var(--sa-space-3);
+    }
+  }
+  @media (max-width: 560px) {
+    .yao-article-card {
+      padding: var(--sa-space-3);
+    }
+    .yao-header {
+      gap: var(--sa-space-2);
+    }
+  }
+

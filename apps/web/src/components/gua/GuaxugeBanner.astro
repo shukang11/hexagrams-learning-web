@@ -64,6 +64,12 @@ import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
   function syncGuaxugeHeight(): void {
     const el = document.querySelector(".guaxuge-banner");
     if (!el) return;
+    // 移动端（≤640px）伴读栏转为普通文档流不再吸顶，吸顶遮挡高度为 0px，
+    // 避免下方卡片的 scroll-margin-top 产生虚假巨大避让空白
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      document.documentElement.style.setProperty("--sa-guaxuge-height", "0px");
+      return;
+    }
     const h = el.getBoundingClientRect().height;
     if (h > 0) document.documentElement.style.setProperty("--sa-guaxuge-height", `${h}px`);
   }
@@ -204,6 +210,36 @@ import { GUAXUGE_CHUNKS } from "../../lib/gua-index-data";
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
+    }
+  }
+
+  /* 移动端适配（DESIGN.md §9.1 ≤640px）：
+     1. 彻底解除 sticky 吸顶，避免双层吸顶吞噬半个手机屏幕，释放宝贵垂直视野；
+     2. 诗句条目增大触控内边距与 min-height，提高大拇指点击命中率，防止误触邻项。 */
+  @media (max-width: 640px) {
+    .guaxuge-banner {
+      position: static;
+      top: auto;
+      box-shadow: none;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .guaxuge-header {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .guaxuge-tip {
+      width: 100%;
+    }
+    .song-chunk {
+      padding: 5px 8px;
+      min-height: 32px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+    }
+    .song-chunks-list {
+      gap: 6px 4px;
     }
   }
 </style>

@@ -140,8 +140,10 @@ const { groups, currentSlug, isCover = false } = Astro.props;
   }
 
   .tree-link {
-    display: block;
-    padding: 7px 10px 7px var(--sa-space-md);
+    display: flex;
+    align-items: center;
+    min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 触控热区下限 */
+    padding: 6px 10px 6px var(--sa-space-md);
     /* 左侧竖线即「可点」与「当前」的唯一表达，不套卡片 */
     border-left: 2px solid transparent;
     color: var(--theme-text-muted);

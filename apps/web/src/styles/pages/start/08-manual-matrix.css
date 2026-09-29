@@ -47,13 +47,38 @@
   }
 }
 
+/* ⚠️ 此处的定位与收拢声明不可删，它们是「不出横向滚动」的必要条件。
+
+   全局 global/06-form-fields.css 对裸 `input` 统一给了 `width: 100%` 与 `min-height: 44px`。
+   而本组件靠绝对定位隐藏原生 radio，元素自身的 `width: 100%` 会令其 shrink-to-fit
+   解析为**视口宽**（实测 360px）；又因 `.manual-opt` 未建立包含块（position: static），
+   绝对定位的 offsetParent 一路逃逸到 body。两者相乘：每个 radio 右边界被推到 415~549px，
+   24 个 opacity:0 的 radio 静默把 document.scrollWidth 撑至 549px，
+   在 ≤640px 设备上产生真实横向滚动条（违反 DESIGN.md §9.4「不出横向滚动」）。
+
+   视觉上完全不可见 —— bun test / bun run check 全绿，只有真实浏览器几何可测。
+   2026-09-29 实测（headless Edge CDP @360px）：改前 docScrollW=549，改后=360。 */
 .manual-opt {
+  /* 建立包含块：给内部绝对定位的 radio 一个就近参照，阻止其逃逸到 body。 */
+  position: relative;
   cursor: pointer;
 }
 
+/* 收拢为 1px 宽 + 裁剪绘制：原生 radio 仅需保留可聚焦、可读屏、可被 :checked 选中，
+   不必占满容器宽度。刻意**不覆写 min-height**：全局 44px 触控下限应当保留
+   （它不影响横向溢出，只贡献纵向热区）。高度由全局规则决定，宽度由本规则锁定为 1px。 */
 .manual-opt input {
   position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   opacity: 0;
+  clip-path: inset(50%);
 }
 
 .opt-box {
@@ -95,5 +120,17 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--sa-space-4); /* §8.2 */
+}
+
+@media (max-width: 640px) {
+  .manual-actions {
+    justify-content: stretch;
+    gap: var(--sa-space-2);
+  }
+
+  .manual-actions > .sa-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 

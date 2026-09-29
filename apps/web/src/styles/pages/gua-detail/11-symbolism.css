@@ -150,3 +150,21 @@
     color: var(--theme-text);
   }
 
+  /* 移动端与极窄屏类象卡片收敛（DESIGN.md §9.1 ≤640px / §9.2 ≤560px） */
+  @media (max-width: 640px) {
+    .sym-card,
+    .divination-panel,
+    .misc-card,
+    .example-card {
+      padding: var(--sa-space-4);
+    }
+  }
+  @media (max-width: 560px) {
+    .sym-card,
+    .divination-panel,
+    .misc-card,
+    .example-card {
+      padding: var(--sa-space-3);
+    }
+  }
+

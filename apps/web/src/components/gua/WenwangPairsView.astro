@@ -148,7 +148,8 @@ const { pairs, dataMap, bitsMap } = Astro.props;
 <style>
   .pairs-grid-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+    /* Intrinsic Grid 自适应列宽：大屏双列/多列，容器狭窄时自然折行，下限受 min(100%, 380px) 保护 */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
     gap: 16px;
     margin-bottom: 40px;
   }
@@ -381,16 +382,30 @@ const { pairs, dataMap, bitsMap } = Astro.props;
     transform: translateY(-2px);
   }
 
-  @media (max-width: 560px) {
+  /* 移动端全屏幕适配（DESIGN.md §9.1 ≤640px）：
+     1. 卡片转单列 1fr，内边距适度收紧；
+     2. 左右双卦转上下垂直瀑布流，各占全宽舒展展示；
+     3. 卡片头允许换行，彻底杜绝 360px 窄屏对偶标签溢出。 */
+  @media (max-width: 640px) {
     .pairs-grid-container {
       grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .pair-card-box {
+      padding: 12px 14px;
+    }
+    .pair-header {
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .pair-body-columns {
       flex-direction: column;
+      gap: 8px;
     }
     .pair-divider {
       width: 100%;
       height: 1px;
+      margin: 2px 0;
     }
   }
 </style>

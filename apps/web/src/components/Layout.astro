@@ -324,9 +324,21 @@ const navItems = [
     .app-nav-links {
       order: 3;
       width: 100%;
-      justify-content: center;
+      justify-content: flex-start;
       padding-top: var(--sa-space-2);
       border-top: 1px dashed var(--theme-line);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; /* 移动端隐藏横向滚动条，保持单行精致滑轨 */
+    }
+    .app-nav-links::-webkit-scrollbar {
+      display: none;
+    }
+    .app-nav-links a {
+      flex-shrink: 0; /* 严禁挤压换行，防止顶栏膨胀成多行吞噬屏幕 */
+      padding: 6px 10px;
+      font-size: var(--sa-text-meta);
     }
   }
 </style>

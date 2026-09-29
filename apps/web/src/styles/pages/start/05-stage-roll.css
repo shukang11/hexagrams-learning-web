@@ -33,6 +33,20 @@
   justify-content: center;
 }
 
+@media (max-width: 640px) {
+  .stage-actions {
+    gap: var(--sa-space-2);
+  }
+  .stage-actions .sa-btn:not(.toss-btn) {
+    flex: 1 1 calc(50% - var(--sa-space-2));
+    justify-content: center;
+    font-size: var(--sa-text-meta);
+  }
+  .kbd-hint {
+    display: none; /* 移动触控屏隐藏键盘按键提示，消除横向挤压 */
+  }
+}
+
 /* 起卦面板：显隐由 hidden 属性驱动；显式声明 display 防止被后续规则覆盖后 hidden 失效 */
 .cast-panel {
   display: block;

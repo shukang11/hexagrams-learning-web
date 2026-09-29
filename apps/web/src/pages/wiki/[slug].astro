@@ -85,6 +85,14 @@ if (article.ext === "mdx") {
       {article.summary && <p class="doc-lead">{article.summary}</p>}
     </header>
 
+    {article.sections && article.sections.length > 0 && (
+      <nav class="section-bar" aria-label="本文目录">
+        {article.sections.map((section) => (
+          <a href={`#${section.id}`}>{section.title}</a>
+        ))}
+      </nav>
+    )}
+
     {article.ext === "mdx" && MdxContent ? (
       <article class="doc-body doc-body--mdx">
         <MdxContent components={interactiveComponents} />
@@ -152,7 +160,9 @@ if (article.ext === "mdx") {
   .doc-crumb {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--sa-space-sm);
+    row-gap: var(--sa-space-xs);
     font-size: var(--sa-font-xs);
     color: var(--theme-text-faint);
     margin-bottom: var(--sa-space-md);
@@ -238,6 +248,13 @@ if (article.ext === "mdx") {
   .section-bar a:hover {
     color: var(--theme-accent);
     background: var(--theme-accent-soft);
+  }
+
+  /* 桌面端隐藏正文行内目录条（已有右侧 WikiToc），在窄屏/移动端展示供快速跳读小节 */
+  @media (min-width: 901px) {
+    .section-bar {
+      display: none;
+    }
   }
 
   .doc-body {
@@ -521,5 +538,43 @@ if (article.ext === "mdx") {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* 移动端排版优化（DESIGN.md §9.1 ≤640px） */
+  @media (max-width: 640px) {
+    .doc-body :global(blockquote) {
+      padding: var(--sa-space-sm) var(--sa-space-md);
+      margin: var(--sa-space-md) 0;
+    }
+    .doc-body :global(th),
+    .doc-body :global(td) {
+      padding: 8px 10px;
+    }
+    .doc-body :global(h2) {
+      margin-top: var(--sa-space-xl);
+    }
+    .doc-body :global(h3) {
+      margin-top: var(--sa-space-lg);
+    }
+    .doc-footer {
+      margin-top: var(--sa-space-5);
+      padding-top: var(--sa-space-lg);
+    }
+  }
+
+  /* 极窄屏底部上一站/下一站转单列纵排，防标题截断与误触（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .nav-prev-next {
+      flex-direction: column;
+      gap: var(--sa-space-sm);
+    }
+    .nav-button {
+      width: 100%;
+      min-height: var(--sa-tap-target);
+      padding: var(--sa-space-sm) var(--sa-space-md);
+    }
+    .nav-button--next {
+      text-align: left;
+    }
   }
 </style>

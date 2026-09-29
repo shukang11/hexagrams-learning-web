@@ -18,7 +18,9 @@
 .question-label {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sa-space-1);
   font-size: var(--sa-text-label);
   font-weight: 600;
 }
@@ -49,12 +51,20 @@
 .clear-btn {
   position: absolute;
   right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   color: var(--sa-muted);
   font-size: 1.25rem;
   cursor: pointer;
   line-height: 1;
+  /* 触控热区 ≥44×44（DESIGN.md §9.4）；视觉上 × 仍是 1.25rem 小字，
+     热区靠透明内边距张开，故需把 right 从 12px 回退 12px 以保持图标原位。 */
+  min-width: var(--sa-tap-target, 44px);
+  min-height: var(--sa-tap-target, 44px);
+  right: 0;
 }
 
 .clear-btn:hover {

@@ -35,3 +35,19 @@
   background: var(--sa-accent);
 }
 
+/* 移动端全屏幕尺寸适配（DESIGN.md §9.1 ≤640px）：
+   将迷你爻线微调至 56px，为行内爻题与算式让出 24px 宽裕安全空间，
+   保证在 360px–400px 视口下整齐舒展不溢出。 */
+@media (max-width: 640px) {
+  .mini-yao-line {
+    width: 56px;
+    height: 7px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .mini-yao-line .gap {
+    width: 8px;
+  }
+}
+

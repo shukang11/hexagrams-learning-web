@@ -26,6 +26,7 @@
   .nav-back-link {
     display: inline-flex;
     align-items: center;
+    min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 触控目标 */
     gap: 6px;
     color: var(--theme-text-muted);
     text-decoration: none;
@@ -52,7 +53,9 @@
   .nav-pager-btn {
     display: inline-flex;
     align-items: center;
-    padding: 5px 12px;
+    justify-content: center;
+    min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 触控目标 */
+    padding: 6px 12px;
     font-size: var(--sa-font-xs);
     color: var(--theme-text-muted);
     background: var(--theme-surface-subtle);
@@ -68,5 +71,18 @@
     color: var(--theme-accent);
     border-color: var(--theme-accent);
     background: var(--theme-surface-raised);
+  }
+
+  /* 极窄屏分页按钮通栏双列（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .nav-left {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .nav-pagination {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
   }
 

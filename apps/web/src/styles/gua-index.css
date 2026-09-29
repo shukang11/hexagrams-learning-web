@@ -425,11 +425,37 @@
     }
   }
 
-  /* 移动端：TAB 只留图标 + 标题，去装饰徽章以消除横向溢出（DESIGN.md §9.2 不出横向滚动）。
-     搜索框的 min-width 同步放开：280px 在 375px 屏上会把控制台擑到溢出。 */
+  /* 移动端全屏幕适配（DESIGN.md §9.1 ≤640px）：
+     1. 搜索框达到 44px 触控目标；
+     2. 进阶开关允许换行，杜绝 360px 窄屏溢出；
+     3. TAB 隐藏装饰徽章，内边距收敛，平分单行；
+     4. 二级过滤芯片增大触控热区（≥32px）；
+     5. 搜索平铺卡片与容器呼吸节奏紧凑化。 */
   @media (max-width: 640px) {
+    .gua-index-container {
+      margin-block: 16px 40px;
+    }
+    .page-header-block {
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+    .control-console-box {
+      padding: 10px 12px;
+      gap: 10px;
+    }
     .search-input-wrapper {
       min-width: 0;
+    }
+    .lens-search-input {
+      height: var(--sa-tap-target, 44px);
+    }
+    .advanced-toggle-label {
+      white-space: normal;
+      text-align: center;
+      line-height: 1.3;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      min-height: var(--sa-tap-target, 44px);
     }
     .tab-badge {
       display: none;
@@ -437,10 +463,26 @@
     .lens-tab-btn {
       flex: 1 1 auto;
       justify-content: center;
+      padding: 8px 10px;
+      font-size: 0.82rem;
       min-height: var(--sa-tap-target, 44px); /* §9.2 触控下限 */
     }
     .lens-tab-row {
       gap: 6px;
+    }
+    .filter-chip {
+      padding: 6px 10px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .flat-search-grid {
+      gap: 12px;
+      padding: 8px 0 32px;
+    }
+    .flat-search-card {
+      padding: 12px 14px;
+      gap: 12px;
     }
     /* 页头长句与世爻图例在窄屏精简（§9.2 全文可读、不擑破） */
     .main-heading {

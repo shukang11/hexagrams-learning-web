@@ -142,6 +142,13 @@
     background: transparent;
   }
 
+  /* 移动端吸顶 TAB 紧凑排布（DESIGN.md §9.1 ≤640px） */
+  @media (max-width: 640px) {
+    .detail-sticky-tabs .tab-btn {
+      padding: var(--sa-space-2) var(--sa-space-3);
+    }
+  }
+
   /* .tab-panel 的显隐契约由 global.css 统一提供：
        .tab-panel { display: block } / .tab-panel[hidden] { display: none }
      本文件不再用 .active 类覆写——两种真相同时存在时，初始 HTML 的 hidden

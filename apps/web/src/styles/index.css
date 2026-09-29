@@ -33,7 +33,7 @@
     }
     .hero-main-title {
       font-family: var(--sa-font-serif);
-      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-size: clamp(1.65rem, 5.5vw, 3rem);
       line-height: var(--sa-leading-display);
       font-weight: 700;
       color: var(--theme-text);
@@ -269,7 +269,7 @@
 
     .paths-cards-deck {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
       gap: var(--sa-space-4);
       margin-bottom: var(--sa-space-8);
     }
@@ -323,4 +323,68 @@
       gap: 4px;
       border-top: 1px solid var(--theme-line);
       padding-top: var(--sa-space-3);
+    }
+
+    /* ==========================================================================
+       移动端全屏幕适配（DESIGN.md §9.1 ≤640px / §9.2 ≤560px）
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .home-hero-viewport {
+        padding-block: var(--sa-space-4) var(--sa-space-7);
+      }
+      .hero-header-center {
+        margin-bottom: var(--sa-space-5);
+      }
+      .hero-subtitle {
+        font-size: 0.95rem;
+      }
+      .query-console-card {
+        padding: var(--sa-space-4);
+        margin-bottom: var(--sa-space-5);
+      }
+      .query-main-input {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+      .intent-chip {
+        min-height: 34px;
+        padding: 4px 10px;
+      }
+      .daily-zen-card {
+        flex-direction: column;
+        align-items: stretch;
+        padding: var(--sa-space-4);
+        gap: var(--sa-space-4);
+        margin-bottom: var(--sa-space-5);
+      }
+      .daily-zen-left {
+        min-width: 0;
+        width: 100%;
+      }
+      .daily-zen-right {
+        justify-content: center;
+      }
+      .section-intro-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .path-hub-card {
+        padding: var(--sa-space-4);
+      }
+    }
+
+    /* 极窄屏主行动按钮单列纵排，彻底防误触（DESIGN.md §9.2 ≤560px） */
+    @media (max-width: 560px) {
+      .cta-actions-row {
+        flex-direction: column;
+        gap: var(--sa-space-2);
+      }
+      .btn-hero-primary,
+      .btn-hero-secondary {
+        width: 100%;
+        min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 触控目标 */
+        justify-content: center;
+        padding: 12px 16px;
+      }
     }

@@ -207,7 +207,7 @@
   .hex-ci-text {
     margin: 0;
     font-family: var(--sa-font-serif);
-    font-size: 1.3rem;
+    font-size: clamp(1.15rem, 4vw, 1.3rem);
     font-weight: 600;
     line-height: 1.75;
     color: var(--theme-text);
@@ -276,5 +276,20 @@
     font-size: 0.9rem;
     line-height: 1.8;
     color: var(--theme-text);
+  }
+
+  /* 极窄屏紧凑化适配（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .hex-ci-quote {
+      padding: var(--sa-space-3) var(--sa-space-4);
+    }
+    .meta-pill {
+      padding: 6px 8px;
+    }
+    .hex-xiang-box,
+    .hex-tuan-summary,
+    .hex-tuan-body {
+      padding: 8px 12px;
+    }
   }
 

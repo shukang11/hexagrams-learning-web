@@ -536,5 +536,23 @@ const posNameAt = (idx: number) => linePosName((idx + 1) as LinePos);
   .view-detail-link:hover {
     text-decoration: underline;
   }
+
+  /* 极窄屏紧凑化与爻画空间保障（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .yao-sandbox-wrapper {
+      padding: var(--sa-space-3);
+      margin: var(--sa-space-4) 0;
+    }
+    .action-tip {
+      display: none; /* 释放横向空间，确保爻画条形充分展开 */
+    }
+    .symbol-display {
+      font-size: clamp(2.4rem, 10vw, 3.2rem);
+    }
+    .view-detail-link {
+      min-height: var(--sa-tap-target);
+      padding: 6px 0;
+    }
+  }
 </style>
 

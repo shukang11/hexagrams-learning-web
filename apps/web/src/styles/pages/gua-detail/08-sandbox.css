@@ -9,7 +9,8 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
+    min-height: 36px;
+    padding: 4px 12px;
     font-family: var(--sa-font-sans);
     font-size: 0.75rem;
     font-weight: 600;
@@ -67,6 +68,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sa-space-3);
+    min-height: var(--sa-tap-target); /* DESIGN.md §6 / §9.2 触控热区下限 */
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: var(--sa-radius-sm);
@@ -245,5 +247,25 @@
   .sb-link-btn.disabled {
     color: var(--theme-text-faint);
     pointer-events: none;
+  }
+
+  /* 移动端与极窄屏沙盒微调（DESIGN.md §9.1 ≤640px / §9.2 ≤560px） */
+  @media (max-width: 640px) {
+    .sandbox-container {
+      gap: var(--sa-space-3);
+    }
+  }
+  @media (max-width: 560px) {
+    .sandbox-result-card {
+      padding: var(--sa-space-3);
+    }
+    .sb-unicode {
+      font-size: clamp(2.4rem, 10vw, 3.2rem);
+    }
+    .sb-link-btn {
+      min-height: var(--sa-tap-target);
+      display: inline-flex;
+      align-items: center;
+    }
   }
 

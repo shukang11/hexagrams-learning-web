@@ -79,3 +79,15 @@
     flex-grow: 1;
   }
 
+  /* 移动端与极窄屏网格自适应（DESIGN.md §9.1 ≤640px / §9.2 ≤560px） */
+  @media (max-width: 640px) {
+    .relation-quad-grid {
+      gap: var(--sa-space-3);
+    }
+  }
+  @media (max-width: 560px) {
+    .rel-quad-card {
+      padding: var(--sa-space-3) var(--sa-space-4);
+    }
+  }
+

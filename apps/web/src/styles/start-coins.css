@@ -84,3 +84,38 @@
   letter-spacing: 1px;
 }
 
+/* 移动端响应式适配（DESIGN.md §9.1 ≤640px）：
+   在 360px 视口下卡片内部可用宽度约 288px，将铜钱由 90px 弹性收拢为 72px、
+   间距由 32px 缩至 12px，总宽 72*3 + 12*2 = 240px，留出 48px 从容安全边距，
+   坚决杜绝小屏横向溢出破局（§9.4 不出横向滚动）。 */
+@media (max-width: 640px) {
+  .coins-plate {
+    gap: var(--sa-space-3);
+    padding: var(--sa-space-5) var(--sa-space-2);
+    min-height: 140px;
+  }
+
+  .coin-item {
+    width: 72px;
+    height: 72px;
+  }
+
+  .coin-hole {
+    width: 18px;
+    height: 18px;
+  }
+
+  .coin-char {
+    font-size: 0.7rem;
+  }
+
+  .coin-char.top { top: 4px; }
+  .coin-char.bottom { bottom: 4px; }
+  .coin-char.left { left: 5px; }
+  .coin-char.right { right: 5px; }
+
+  .manchu-mark {
+    font-size: 0.58rem;
+  }
+}
+

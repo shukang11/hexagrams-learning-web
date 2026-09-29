@@ -326,4 +326,16 @@ const finalChangedTitle = changedTitle || (cGua ? cGua.name : "变卦");
     color: var(--theme-accent);
     margin-top: 2px;
   }
+
+  /* 极窄屏紧凑化适配（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .interactive-compare-card {
+      padding: var(--sa-space-3);
+      margin: var(--sa-space-4) 0;
+    }
+    .gua-side {
+      width: 100%;
+      max-width: 260px;
+    }
+  }
 </style>
