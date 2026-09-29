@@ -6,6 +6,9 @@
  *
  * 不引入 markdown 依赖（保持静态优先与边缘兼容，见 docs/topics/knowledge-model/content-standards.md）。
  * 未支持的语法按纯文本转义输出，不静默丢弃。
+ *
+ * ⚠️ 构建期专用：只被 `/wiki/[slug].astro` 的 SSG 前端调用，不进客户端 bundle。
+ * 不要在浏览器脚本里 import 本模块（会拖入整表解析逻辑）。
  */
 import { slugify } from "./wiki-content";
 

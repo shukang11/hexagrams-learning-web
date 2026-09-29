@@ -49,7 +49,7 @@ export function initGuaIndexPage(): void {
   const searchResultsView = document.getElementById("view-search-results");
   const subControlsBar = document.querySelector(".lens-sub-controls-bar");
   const pairsContainer = root; // 上面已取，复用避免二次查询（两者指同一元素）
-  const songBanner = document.getElementById("guaxuge-banner");
+  // 注：`#guaxuge-banner` 的显隐由 GuaxugeBanner.astro 自行控制，本脚本不读取它。
   const songChunks = document.querySelectorAll(".song-chunk");
   const songIndicator = document.getElementById("song-active-indicator");
 

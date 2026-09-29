@@ -36,7 +36,7 @@ nav:
 
 - [ ] 内容全量上线：`03_推演系统/` 等 MD 渲染成页面（目前未被 web 消费）
 - [ ] 全文搜索（候选 Pagefind）——前置是内容全量上线，属独立里程碑，不作为 MVP
-- [ ] MDX 交互式推演支持：引入 `@astrojs/mdx` 实现双轨内容体系，支持免 import 嵌入卦象/对比/推演互动组件（提案见 [MDX 交互式推演内容支持](../../../.agents/notes/proposed/2026-09-22-mdx-interactive-content.md)）
+- [x] MDX 交互式推演支持：`@astrojs/mdx` 双轨内容体系落地，免 import 嵌入卦象/对比/沙盒组件（`HexagramView` / `HexagramCompareView` / `YaoSandboxView`），两篇试点 `.mdx` 上线（见 [2026-09-22-mdx-dual-track-phase-plan](../../../.agents/notes/implemented/2026-09-22-mdx-dual-track-phase-plan.md)）
 
 ## 后续批次（明确延后）
 
@@ -51,6 +51,7 @@ nav:
 
 | 日期 | 变更 |
 |------|------|
+| 2026-09-28 | 样式契约轮次收尾：`/result` 整体重建、五行/关系语义色新增双主题 token、`link-contract`/`css-contract` 补运行时健全性门禁（共 240 pass）；MDX 双轨制四阶段全部落地，笔记迁入 `implemented/` |
 | 2026-09-21 | 知识内容分两层：知识库（`/wiki`，左树 + 封面 + 正文）与路线引导（`/learn`，精选子集）；`/learn/[slug]` 迁至 `/wiki/[slug]`，学习路径 topic 按两层重写 |
 | 2026-09-21 | `01_基础概念/` 8 篇知识篇目补齐 frontmatter 并清除 Obsidian `[[]]`，全部上线 `/wiki`；基线白名单从 97 项降至 90 项 |
 | 2026-09-21 | 展示树与物理目录解耦：分组归属改由 frontmatter 的 `tree`（可多个，缺省 `cluster`）声明；分组表退化为「有哪些组」；内容扫全库、按 `kind` 选渲染器；新增「线上篇目无归属 / `tree` 键不存在」两类 gate |
