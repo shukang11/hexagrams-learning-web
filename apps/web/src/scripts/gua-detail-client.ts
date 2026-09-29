@@ -1,6 +1,14 @@
 // @ts-nocheck
 import { linePosName, type LinePos } from "@hlw/core";
 export function initGuaDetailClient(config) {
+  // 幂等守卫：本函数被页面在首屏与 astro:page-load 各调一次（View Transitions 兑底），
+  // 而它内含 11 处 addEventListener。无守卫会重复绑定 —— 点一下 Tab / 沙盒 / 抽屉触发两遍，
+  // 表现为“切换后又被切回”之类难查的双触发。以页面根容器 .gua-detail-page 的标记为界
+  // （该容器在 /gua/[slug] 模板根上，换 body 后标记不存在，跨页导航进来能正常重跑）。
+  const root = document.querySelector(".gua-detail-page");
+  if (!root || root.dataset.guaDetailBound === "1") return;
+  root.dataset.guaDetailBound = "1";
+
   const {
     lookupMapJson,
     initialBitsJson,

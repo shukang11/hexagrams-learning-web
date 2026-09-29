@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { join, extname, relative } from "node:path";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { join, extname, relative, dirname } from "node:path";
 import { describe, expect, it } from "bun:test";
 
 /**
@@ -19,6 +19,15 @@ const srcDir = join(import.meta.dir);
 const webRoot = join(srcDir, "..");
 const pagesDir = join(srcDir, "pages");
 const publicDir = join(webRoot, "public");
+
+/**
+ * 剔除 JS/TS 中的块注释与行注释，供「必须存在某调用」类断言使用。
+ * 必要性：模块文件头常以注释解释某约定的来由（例如为何要挂 astro:page-load），
+ * 若直接对原文 includes 关键字，注释文字会让断言永远为真。
+ */
+function stripComments(code: string): string {
+  return code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+}
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -428,6 +437,92 @@ describe("页面脚本运行时健全性", () => {
     expect(
       offenders,
       `DOM 查询结果从未被读取（死变量噪音，误导后人以为它在控制该元素）：\n${offenders.join("\n")}`,
+    ).toEqual([]);
+  });
+
+  it("每个发起交互的页面模块都挂 astro:page-load 兜底（View Transitions 防漏）", () => {
+    // 背景：全站启用 <ClientRouter />（components/Layout.astro）。跨页软导航时
+    // Astro 只替换 <body> 并派发 astro:page-load，**不会重新求值页面模块**。
+    // 因此只在模块顶层调一次 init() 的页面，用户从站内其它页「点链接进来」时
+    // 所有监听器都不存在 —— 页面不报错、构建与测试全绿，只是点什么都不反应。
+    //
+    // 本缺陷已实际发生过四次：/start（铜钱等四模式失效）、/result（永远停在加载态）、
+    // /（首页开始起卦无响应）、/gua/[slug]（沙盒/吸顶 Tab/教学抽屉失效）。
+    // 此前仅有 /gua 由 gua-index-contract.test.ts 单页守护，其余三页是盲区。
+    //
+    // 判定：扫描 pages/ 下各页 <script> 直接引用的 scripts/ 模块，以及这些模块自身的
+    // 依赖闭包；只要该模块向 DOM 绑定了监听器，就必须直接或间接挂上 astro:page-load。
+    const pagesRoot = join(srcDir, "pages");
+    const scriptsRoot = join(srcDir, "scripts");
+    const offenders: string[] = [];
+
+    /** 收集一个模块及其相对 import 的传递闭包（只限 src/ 内相对路径）。 */
+    const moduleClosure = (entry: string): string[] => {
+      const seen = new Set<string>();
+      const stack = [entry];
+      while (stack.length) {
+        const file = stack.pop()!;
+        // 目录、不存在、已访问：一律跳过（import 路径可能指向文件夹或资源文件）
+        if (seen.has(file) || !existsSync(file) || !statSync(file).isFile()) continue;
+        seen.add(file);
+        const src = readFileSync(file, "utf8");
+        for (const m of src.matchAll(/from\s*["'](\.\.?\/[^"']+)["']/g)) {
+          const base = join(dirname(file), m[1]!);
+          for (const cand of [`${base}.ts`, `${base}.tsx`, join(base, "index.ts")]) {
+            if (existsSync(cand) && statSync(cand).isFile() && !seen.has(cand)) stack.push(cand);
+          }
+        }
+      }
+      return [...seen];
+    };
+
+    for (const page of walk(pagesRoot).filter((f) => f.endsWith(".astro"))) {
+      const raw = readFileSync(page, "utf8");
+      const relPage = relative(webRoot, page).replace(/\\/g, "/");
+      for (const block of raw.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+        const js = block[1]!;
+        // 两种写法都要认：`import { x } from "..."` 与副作用导入 `import "..."`
+        //（/result 用的正是后者，只匹配 from 会漏掉整页）。
+        const entries = [
+          ...js.matchAll(/from\s*["']([^"']*scripts\/[^"']+)["']/g),
+          ...js.matchAll(/import\s*["']([^"']*scripts\/[^"']+)["']/g),
+        ]
+          .map((m) => {
+            const rel = m[1]!.replace(/^.*?scripts\//, "scripts/");
+            const base = join(srcDir, rel);
+            // 页面写 `scripts/home/index`（目录形式）时，入口实际落在 index.ts
+            for (const cand of [base, `${base}.ts`, join(base, "index.ts")]) {
+              if (existsSync(cand) && statSync(cand).isFile()) return cand;
+            }
+            return base;
+          });
+        for (const entry of entries) {
+          const closure = moduleClosure(entry);
+          if (closure.length === 0) continue;
+          const sources = closure.map((f) => stripComments(readFileSync(f, "utf8")));
+          // 是否直接绑了交互监听器（忽略 window/document 的全局监听，它们不依赖本页 DOM）
+          const bindsDom = sources.some((s) =>
+            /\.addEventListener\(/.test(s) || /getElementById\(/.test(s),
+          );
+          if (!bindsDom) continue;
+          // 兑底可以写在被引模块里，也可以直接写在页面的 <script> 里。
+          // ⚠️ 必须在**剔注释后**匹配实际调用：不能只 includes 字符串，否则文件头
+          // 「为何要挂 astro:page-load」的说明文字会让本断言永远为真（已踩过这条）。
+          const HOOK = /addEventListener\(\s*["']astro:page-load["']/;
+          const hasHook = HOOK.test(stripComments(js)) || sources.some((s) => HOOK.test(s));
+          if (!hasHook) {
+            const line = raw.slice(0, block.index!).split("\n").length;
+            offenders.push(
+              `${relPage}:${line}  引用了 ${relative(webRoot, entry).replace(/\\/g, "/")}，但未挂 astro:page-load 兜底`,
+            );
+          }
+        }
+      }
+    }
+
+    expect(
+      offenders,
+      `页面交互模块缺少 astro:page-load 兜底（从站内其它页软导航进来后交互全部静默失效）：\n${offenders.join("\n")}`,
     ).toEqual([]);
   });
 });

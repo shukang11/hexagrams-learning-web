@@ -292,6 +292,13 @@
     const statusEl = $("result-status");
     const panelEl = $("result-panel");
 
+    // 幂等守卫：View Transitions 下 astro:page-load 会在首次加载后再次触发，
+    // 而本函数会绑定 setupEvents() 的监听器 —— 无守卫则复制/下载/重卦按钮被重复绑定。
+    // 以页面根容器上的标记为准（换 body 后标记不存在，跨页导航进来能正常重跑）。
+    const root = document.querySelector<HTMLElement>(".result-page-wrap");
+    if (!root || root.dataset.resultBound === "1") return;
+    root.dataset.resultBound = "1";
+
     const payload: SharePayload | null = parseShareFromLocation(window.location.search);
     if (!payload) {
       renderNotice(
@@ -350,3 +357,9 @@
   } else {
     init();
   }
+
+  // View Transitions 兑底：全站启用 <ClientRouter />（components/Layout.astro），
+  // 从站内其它页点链接进入 /result 时 Astro 只替换 <body> 并派发 astro:page-load，
+  // **不会重新求值本模块**；漏挂 = 整页永远停在「正在推演卦象…」加载态。
+  // 幂等：init 以页面根容器 .result-page-wrap 上的 data-result-bound 为界。
+  document.addEventListener("astro:page-load", init);

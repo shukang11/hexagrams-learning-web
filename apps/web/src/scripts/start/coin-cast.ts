@@ -197,9 +197,15 @@ export function initCoinCast(): void {
     if (rollLineDesc) rollLineDesc.textContent = "点击上方按钮，摇掷出本卦初爻";
   });
 
-  // 空格键摇掷（仅铜钱模式、且未聚焦输入控件时）
+  // 空格键摇掷（仅铜钱模式、且未聚焦输入控件时）。
+  // ⚠️ 本监听器挂在 document 上，而 document 跨 View Transitions 不重建：
+  // 每次重入 /start 都会再绑一个，旧的不会消失。故必须以「闭包捕获的 coinsPlate
+  // 是否仍在当前文档中」判定自身是否已随上一次导航作废，否则旧监听器会与新的一起响应
+  // 空格键，导致一次按键摇两爻。
   document.addEventListener("keydown", (e) => {
     if (e.code !== "Space" || e.repeat) return;
+    // 上一次导航遗留的监听器：其捕获的铜钱台已被替换出文档，直接作废。
+    if (!coinsPlate || !coinsPlate.isConnected) return;
     const active = document.activeElement;
     const inInput =
       !!active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || (active as HTMLElement).isContentEditable);

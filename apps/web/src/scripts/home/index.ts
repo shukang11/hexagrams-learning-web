@@ -38,6 +38,15 @@ function goToStartWithQuestion(): void {
 
 /** 绑定首页交互；由页面 `<script>` 显式调用（见文件头说明）。 */
 export function initHomePage(): void {
+  // 幂等 + View Transitions 兑底。
+  // 全站启用 <ClientRouter />（components/Layout.astro）：从站内其它页点链接回到 /
+  // 时 Astro 只替换 <body> 并派发 astro:page-load，**不会重新求值本模块**；
+  // 漏挂 = 首页的「开始起卦」与示例问句全部无响应（页面不报错）。
+  // 幂等以页面根容器标记为界，避免首次加载与 page-load 重复绑定。
+  const root = document.querySelector<HTMLElement>(".home-hero-viewport");
+  if (!root || root.dataset.homeBound === "1") return;
+  root.dataset.homeBound = "1";
+
   const startBtn = document.getElementById("btn-home-start");
   if (startBtn) {
     startBtn.addEventListener("click", goToStartWithQuestion);
@@ -60,3 +69,6 @@ export function initHomePage(): void {
     });
   });
 }
+
+// View Transitions：跨页导航回到 / 后模块不会重新求值，必须在此重绑（幂等，见 initHomePage 头部说明）。
+document.addEventListener("astro:page-load", initHomePage);

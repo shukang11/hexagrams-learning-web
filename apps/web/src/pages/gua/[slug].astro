@@ -254,15 +254,23 @@ const parsedSymbolism = (hexagram.symbolism || []).map((item) => {
   <script>
     import { initGuaDetailClient } from "../../scripts/gua-detail-client";
 
-    const cfgEl = document.getElementById("gua-detail-config");
-    if (cfgEl) {
+    // 挂 astro:page-load：全站启用了 <ClientRouter />（components/Layout.astro），
+    // 从 /gua 列表页点进单卦、或在单卦间跳转时，Astro 只替换 <body> 并派发 astro:page-load，
+    // **不会重新求值本模块**；漏挂 = 沙盒推演/吸顶 Tab/教学抽屉全部静默失效。
+    // 幂等由 initGuaDetailClient 内部的 data-bound 守卫保证（同一页面根只会绑一次）。
+    const bootGuaDetail = () => {
+      const cfgEl = document.getElementById("gua-detail-config");
+      if (!cfgEl) return;
       try {
         const config = JSON.parse(cfgEl.textContent || "{}");
         initGuaDetailClient(config);
       } catch (err) {
         console.error("Failed to init gua detail client:", err);
       }
-    }
+    };
+
+    bootGuaDetail();
+    document.addEventListener("astro:page-load", bootGuaDetail);
   </script>
 
   <!-- 数据载荷配置（JSON 安全注入，解耦 is:inline） -->
