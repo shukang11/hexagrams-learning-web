@@ -39,7 +39,20 @@ export function initGuaIndexPage(): void {
   root.dataset.guaIndexBound = "1";
 
   let currentLens = "wenwang";
-  let activeSongPairs = null;
+  // 「当前聚焦哪几句卦序歌」的状态真源是 DOM：.song-chunk.active + .pair-card-box.song-focused
+  // + .has-focus-song（由 clearSongFocus() 统一清除）。2026-09-29 裁决（见下），不再另存副本。
+  //
+  // 背景：此处原有一个 `let activeSongPairs = null`，写入 2 处（点击诗句、clearSongFocus）、
+  // 读取 0 处。它曾被连续推迟三次（gua-index-split → unused-asset-cleanup → followups-style-contract
+  // 的 B4），因为「删掉一个状态变量」看起来是在裁决状态真源而非删无用语句。
+  // 本次裁决依据（均已核实）：
+  //   1. 全仓库无任何 reflective 读路径（无 window[...] / eval / 序列化）；
+  //   2. docs/ 与 docs/topics/ 无任何「切 Tab 或搜索时保留伴读聚焦」的规格要求；
+  //   3. 构建产物里该赋值**已被 minifier 整段消除**（压缩后直接从 classList.add 到 songIndicator 赋值，
+  //      中间无任何变量写入）—— 打包器已独立证明它无读者。
+  // 因此删除它行为变化为零。将来若要把「跨视图恢复聚焦」做成真需求，
+  // 应走 followups B4 的方案 B：新增 setSongFocus(pairs | null) 单一入口并让状态成为真源，
+  // 而不是恢复一个没人读的裸变量。
 
   const tabBtns = document.querySelectorAll(".lens-tab-btn");
   const subPanes = document.querySelectorAll(".sub-controls-pane");
@@ -162,7 +175,6 @@ export function initGuaIndexPage(): void {
 
       songChunks.forEach((c) => c.classList.remove("active"));
       chunk.classList.add("active");
-      activeSongPairs = targetPairs;
 
       if (songIndicator) {
         songIndicator.textContent = `聚焦伴读：${chunk.textContent} (第 ${targetPairs[0]} ~ ${targetPairs[targetPairs.length - 1]} 对)`;
@@ -187,7 +199,6 @@ export function initGuaIndexPage(): void {
     songChunks.forEach((c) => c.classList.remove("active"));
     pairsContainer?.classList.remove("has-focus-song");
     document.querySelectorAll(".pair-card-box").forEach((b) => b.classList.remove("song-focused"));
-    activeSongPairs = null;
     if (songIndicator) {
       songIndicator.textContent = "当前浏览：全景 32 对";
     }

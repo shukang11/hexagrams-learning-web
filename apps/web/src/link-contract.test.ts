@@ -393,15 +393,20 @@ describe("页面脚本运行时健全性", () => {
     ).toEqual([]);
   });
 
-  it("DOM 查询结果被赋值后至少被读取一次（防「查了不读」的死变量噪音）", () => {
-    // 来源：`scripts/gua-index/index.ts` 的 `const songBanner = document.getElementById("guaxuge-banner")`
-    // —— 该 id 确实存在，所以「id 可达」门禁放行；但变量从未被读，是纯噪音：
-    // 它让人误以为 `#guaxuge-banner` 的显隐由本脚本控制，而真实控制方是
-    // GuaxugeBanner.astro 自己。
+  it("声明的变量在赋值后至少被读取一次（防「写了不读」的死变量噪音）", () => {
+    // 两类来源：
+    //   1. `const songBanner = document.getElementById("guaxuge-banner")`
+    //      —— id 确实存在，所以「id 可达」门禁放行；但变量从未被读，是纯噪音：
+    //      它让人误以为 `#guaxuge-banner` 的显隐由本脚本控制，而真实控制方是
+    //      GuaxugeBanner.astro 自己。
+    //   2. `let activeSongPairs = null`（写入 2 处、读取 0 处）
+    //      —— 曾被连续推迟三次，因为「删掉一个状态变量」看起来是在裁决状态真源。
+    //      最终由 minifier 自证无读者（产物里赋值被整段消除）后才删除。
+    //      若这类只写不读的声明能当场被拦下，就不必靠人反复裁决。
     //
-    // 判据：`const X = <DOM 查询>` 之后，X 在**同一块作用域内**只出现过一次（即只有声明处），
-    // 且不是导出/解构/被作为对象属性传递。只匹配 DOM 查询，避免把合法的
-    // 「仅为副作用而调用」或复杂度高的解构误伤。
+    // 判据：声明后的剩余代码里是否还有对该标识符的**标识符用法**（排除属性访问 `.name`）。
+    // 保守起见只扫本地声明的 const/let/var，且要求赋值右侧是「同一语句内可静态看完」的简单形式，
+    // 避免把「声明后由另一段逻辑间接受影响」的合法写法误伤。
     const DOM_QUERY = /(?:getElementById|querySelector|querySelectorAll|getElementsByClassName|getElementsByTagName|closest)\s*[(<]/;
     const offenders: string[] = [];
 
@@ -409,15 +414,36 @@ describe("页面脚本运行时健全性", () => {
       // 逐条 `const|let|var NAME = ...;`（允许换行，按分号收口；DOM 查询通常单语句）
       for (const m of js.matchAll(/(?:^|\n)\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*([^;\n]*)/g)) {
         const name = m[1]!;
-        const init = m[2]!;
-        if (!DOM_QUERY.test(init)) continue;
+        const init = m[2]!.trim();
+        // 只关心：DOM 查询结果，或裸初始化（null / undefined / 字面量）——
+        // 后者正是 activeSongPairs 的形态（`let x = null` 后续只赋值不读）。
+        // 函数声明、对象/数组解构、含逗号的复杂表达式一律跳过（易误伤）。
+        const isDomQuery = DOM_QUERY.test(init);
+        const isBareInit = /^(null|undefined|true|false|0|1|""|'')$/.test(init);
+        if (!isDomQuery && !isBareInit) continue;
+        if (/[,{}`]/.test(init) && !isDomQuery) continue;
         const declStart = m.index! + m[0]!.indexOf(name);
         const rest = js.slice(declStart + name.length);
-        // 后续是否还有对该标识符的**标识符用法**（排除对象字面量 key 与属性访问 `.name`）
-        const used = new RegExp(`(?<![\\w.$])${name.replace(/\$/g, "\\$")}(?![\\w$])`).test(rest);
-        if (used) continue;
+        // 后续是否还有对该标识符的**读取**。
+        // 关键：纯赋值（`x = ...` / `x += ...` / `x++`）不算读取 —— 否则
+        // `let x = null; ... x = pairs;`（只写不读）会被误判为已使用。
+        // 做法：逐个找出标识符出现处，排除「后面直接跟 = 但不跟 ==/===」与 ++/-- 赋值形态。
+        const idRe = new RegExp(`(?<![\\w.$])${name.replace(/\$/g, "\\$")}(?![\\w$])`, "g");
+        let read = false;
+        for (const hit of rest.matchAll(idRe)) {
+          const after = rest.slice(hit.index! + name.length);
+          const afterTrim = after.replace(/^\s+/, "");
+          // `x = ...`（排除 `x == ...`）与 `x++` / `x--` / `x += ...` 属写入，不是读取
+          if (/^=(?!=)/.test(afterTrim)) continue;
+          if (/^(\+\+|--)/.test(afterTrim)) continue;
+          // `x += / -= / *= / /= ...` 以及 `x ||= ...` 等复合赋值也属写入
+          if (/^[-+*/%&|^]?=(?!=)/.test(afterTrim)) continue;
+          read = true;
+          break;
+        }
+        if (read) continue;
         const line = firstLine + js.slice(0, declStart).split("\n").length - 1;
-        offenders.push(`${relFile}:${line}  ${name} = ${init.trim()}  ← 赋值后从未读取`);
+        offenders.push(`${relFile}:${line}  ${name} = ${init}  ← 声明后从未读取`);
       }
     };
 
@@ -436,7 +462,7 @@ describe("页面脚本运行时健全性", () => {
 
     expect(
       offenders,
-      `DOM 查询结果从未被读取（死变量噪音，误导后人以为它在控制该元素）：\n${offenders.join("\n")}`,
+      `变量声明后从未被读取（死变量噪音，误导后人以为它在控制某状态）：\n${offenders.join("\n")}`,
     ).toEqual([]);
   });
 

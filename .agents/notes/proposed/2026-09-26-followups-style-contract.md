@@ -38,14 +38,14 @@ Status: proposed — 本文件是**索引**，逐项背景见各自主 note 与�
 | B1 | `.btn` 主按钮由墨黑底改为 accent 渐变 | DESIGN.md §8 要求 accent 渐变 + 白字，本轮已改 | 若 owner 认为深色主按钮是刻意选择，应回退并把 §8 改掉。影响 `/`、`/result`、`/start` 等所有主按钮 |
 | B2 | 补的 `.chain-*`／`.banner-right`／`.flat-card-figure` 等版式属**新增设计** | 本轮按 markup 现状补齐 | 需与 `docs/topics/` 对应 topic 的意图对齐；若只是「看起来还行」，等于把临时方案写进契约 |
 | B3 | `--sa-space-xs/sm/...` 与 `--sa-space-N` 双名并存 | 同一档位两个名字，原型与生产端都有 | 建议收敛到 `--sa-space-N`／`--sa-text-*`。纯整洁问题，但改动面覆盖原型+生产端全部页面，收益低于风险，故主动推迟 |
-| B4 | `activeSongPairs` 状态真源未定 | `scripts/gua-index/index.ts:42,165,190`：写入两处、读取零处；但「当前聚焦哪几句诗」这个状态另有**两份**真实实现——局部变量 `targetPairs` 与 DOM class `.song-focused`。它是**没人读的第三份副本**。连续三次被推迟（`gua-index-split` → `unused-asset-cleanup` → 本文件）不是因为懒，而是因为删它等于**裁决一个状态真源**，不是删除无用语句 | 见下方「B4 裁决选项」。**两条旁证说明「半成品接口」不能靠读代码排除**：`applySearch()` 的无输入分支还原卡片时**未**考虑聚焦伴读；`clearSongFocus()` 仅在文王筛选中被调用。这既像疏忽也像待办 |
+| B4 | `activeSongPairs` 状态真源未定 | `scripts/gua-index/index.ts:42,165,190`：写入两处、读取零处；但「当前聚焦哪几句诗」这个状态另有**两份**真实实现——局部变量 `targetPairs` 与 DOM class `.song-focused`。它是**没人读的第三份副本**。连续三次被推迟（`gua-index-split` → `unused-asset-cleanup` → 本文件）不是因为懒，而是因为删它等于**裁决一个状态真源**，不是删除无用语句 | ✅ **已关闭（2026-09-29）——按方案 A 删除**。三条核实证据：① 全仓库无 reflective 读路径（无 `window[...]`/`eval`/序列化）；② `docs/` 与 `docs/topics/` 无任何「切 Tab 或搜索时保留伴读聚焦」的规格要求，故方案 B 的触发条件未成立；③ **minifier 自证无读者**——构建产物中该赋值被整段消除（压缩后直接从 `classList.add("active")` 到 `songIndicator` 赋值，中间无任何变量写入）。因此删除行为变化为零。真源固定为 DOM（`.song-chunk.active` + `.pair-card-box.song-focused` + `.has-focus-song`）。并新增门禁「声明的变量在赋值后至少被读取一次」防同类回潮 |
 
-**B4 裁决选项**
+**B4 裁决选项**（✅ 已按方案 A 收尾，保留供追溯）
 
-- **方案 A（默认，暂缓）**：删 `activeSongPairs`，宣告真源 = DOM class。代价：将来要「跨视图恢复聚焦」时得重新引入该状态。
+- **方案 A（已采纳）**：删 `activeSongPairs`，宣告真源 = DOM class。代价：将来要「跨视图恢复聚焦」时得重新引入该状态。
 - **方案 B（触发式）**：收敛为 `setSongFocus(pairs \| null)` 单一入口，由它统一派生 `songIndicator` 文案 / `has-focus-song` / `.song-focused`，使状态成为真源。代价：真的行为可感知重构，需对应 UI 需求撑着。
 
-**触发条件**：当「搜索 / 切 Tab 时聚焦伴读应当怎样」被提出并发问时，改走方案 B；在那之前 A 是对的默认，**不要随手删**。 |
+**触发条件**：当「搜索 / 切 Tab 时聚焦伴读应当怎样」被提出并发问时，改走方案 B。截至 2026-09-29 未出现该需求，故按方案 A 关闭。 |
 
 ### C. 纯机械、可随时做（低风险）
 
