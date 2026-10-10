@@ -313,6 +313,11 @@
     display: flex;
     flex-shrink: 0;
     justify-content: center;
+    align-items: center;
+  }
+
+  .flat-card-figure .hexagram-figure {
+    flex-shrink: 0;
   }
 
   .flat-card-info {

@@ -129,15 +129,46 @@ function blankInterpolations(source: string): string {
   return out;
 }
 
+/** next-themes / 变体枚举等：出现在 cn() 比较式里，不是 DOM class。 */
+const NON_DOM_CLASS_TOKENS = new Set(["light", "zen-dark", "default", "prompt", "text", "json"]);
+
 /** 从模板/脚本中提取被使用的 class 名。 */
-function usedClasses(source: string): Set<string> {
+function usedClasses(source: string, file = ""): Set<string> {
   const found = new Set<string>();
   const add = (value: string) => {
-    for (const token of value.split(/\s+/)) if (/^-?[_a-zA-Z][\w-]*$/.test(token)) found.add(token);
+    for (const token of value.split(/\s+/)) {
+      if (!/^-?[_a-zA-Z][\w-]*$/.test(token)) continue;
+      // `foo--${bar}` 插值挖空后的残片，不是真实 class 名
+      if (token.endsWith("--")) continue;
+      found.add(token);
+    }
   };
   const blanked = blankInterpolations(source);
+  const isTsx = file.endsWith(".tsx");
+  const isShadcnUi = /[/\\]components[/\\]ui[/\\]/.test(file);
 
   for (const m of blanked.matchAll(/class="([^"]*)"/g)) add(m[1]);
+  if (isTsx && !isShadcnUi) {
+    for (const m of blanked.matchAll(/className="([^"]*)"/g)) add(m[1]);
+    for (const m of blanked.matchAll(/className='([^']*)'/g)) add(m[1]);
+    for (const m of blanked.matchAll(/className=\{`([^`]+)`\}/g)) {
+      add(m[1].replace(/\$\{[^}]+\}/g, " "));
+    }
+    for (const m of blanked.matchAll(/className=\{"([^"]+)"\}/g)) add(m[1]);
+    for (const m of blanked.matchAll(/className=\{'([^']+)'\}/g)) add(m[1]);
+    for (const m of blanked.matchAll(/className=\{cn\(([\s\S]*?)\)\}/g)) {
+      const inner = m[1];
+      for (const lit of inner.matchAll(/"([^"]+)"/g)) {
+        if (!NON_DOM_CLASS_TOKENS.has(lit[1])) add(lit[1]);
+      }
+      for (const lit of inner.matchAll(/'([^']+)'/g)) {
+        if (!NON_DOM_CLASS_TOKENS.has(lit[1])) add(lit[1]);
+      }
+      for (const lit of inner.matchAll(/`([^`]+)`/g)) {
+        add(lit[1].replace(/\$\{[^}]+\}/g, " "));
+      }
+    }
+  }
   for (const m of source.matchAll(/class:list=\{\[([\s\S]*?)\]\}/g)) {
     for (const lit of m[1].matchAll(/"([^"]*)"/g)) add(lit[1]);
   }
@@ -151,7 +182,7 @@ function usedClasses(source: string): Set<string> {
 
 const usedByFile = new Map<string, Set<string>>();
 for (const file of templateFiles) {
-  const used = usedClasses(readFileSync(file, "utf8"));
+  const used = usedClasses(readFileSync(file, "utf8"), file);
   if (used.size) usedByFile.set(file, used);
 }
 
@@ -218,6 +249,21 @@ describe("生产端 CSS 契约（DESIGN.md §1.2 / §2.3 / §3.1）", () => {
       });
     }
     expect(offenders, `未定义且无 fallback 的 token：\n${offenders.join("\n")}`).toEqual([]);
+  });
+
+  it("卦象图 .hexagram-figure 不得使用 width:min(100%,…)（flex 列内会坍缩为 0 宽爻段）", () => {
+    const paths = [
+      join(srcDir, "styles", "hexagram-figure.css"),
+      join(srcDir, "styles", "global", "10-hexagram-figure.css"),
+    ];
+    const offenders: string[] = [];
+    for (const p of paths) {
+      const css = readFileSync(p, "utf8");
+      if (/\.hexagram-figure[\s\S]*?width:\s*min\s*\(\s*100%/m.test(css)) {
+        offenders.push(rel(p));
+      }
+    }
+    expect(offenders, offenders.join("\n")).toEqual([]);
   });
 
   it("不存在「使用了但没有 CSS 定义」的 class（js- 前缀 JS 钩子与已知缺口除外）", () => {

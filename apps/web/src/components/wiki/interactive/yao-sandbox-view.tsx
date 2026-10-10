@@ -3,6 +3,7 @@
 import { linePosName, type LinePos } from "@hlw/core";
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
+import { HexagramFigure } from "@/components/hexagram-figure";
 import { buildHexagramLookupMap } from "@/lib/gua-detail-helper";
 
 interface YaoSandboxViewProps {
@@ -10,22 +11,40 @@ interface YaoSandboxViewProps {
   caption?: string;
 }
 
+const LINE_ORDER = [5, 4, 3, 2, 1, 0] as const;
+
+function parseInitialBits(initialLines: string): boolean[] {
+  return initialLines.split("").map((c) => c === "1");
+}
+
 export function YaoSandboxView({
   initialLines = "111111",
-  caption = "点击任意爻位翻转阴阳，观察卦象演化"
+  caption = "点击任意爻位翻转阴阳，观察卦象演化",
 }: YaoSandboxViewProps) {
   const lookup = useMemo(() => buildHexagramLookupMap(), []);
-  const [bits, setBits] = useState(() => initialLines.split("").map((c) => c === "1"));
+  const initialBits = useMemo(() => parseInitialBits(initialLines), [initialLines]);
+  const [bits, setBits] = useState(() => parseInitialBits(initialLines));
 
   const key = bits.map((b) => (b ? "1" : "0")).join("");
   const gua = lookup[key];
-  const changes = bits.filter((b, i) => b !== (initialLines[i] === "1")).length;
+  const lineValues = bits.map((b) => (b ? 7 : 8)) as (7 | 8)[];
+
+  const changedPositions = useMemo(() => {
+    const out: number[] = [];
+    bits.forEach((b, i) => {
+      if (b !== initialBits[i]) out.push(i);
+    });
+    return out;
+  }, [bits, initialBits]);
+
+  const changes = changedPositions.length;
+  const isAtInitial = changes === 0;
 
   const toggle = useCallback((idx: number) => {
     setBits((prev) => prev.map((b, i) => (i === idx ? !b : b)));
   }, []);
 
-  const reset = () => setBits(initialLines.split("").map((c) => c === "1"));
+  const reset = () => setBits(parseInitialBits(initialLines));
 
   return (
     <div className="yao-sandbox-wrapper">
@@ -34,31 +53,87 @@ export function YaoSandboxView({
           <span className="sandbox-badge">六爻推演沙盒</span>
           <span className="sandbox-caption">{caption}</span>
         </div>
-        <button type="button" className="btn-reset" onClick={reset}>一键复位</button>
+        <button type="button" className="btn-reset" onClick={reset}>
+          一键复位
+        </button>
       </div>
+
       <div className="sandbox-body">
         <div className="sandbox-ladder">
-          {[5, 4, 3, 2, 1, 0].map((idx) => (
-            <button
-              key={idx}
-              type="button"
-              className="yao-row-btn"
-              onClick={() => toggle(idx)}
-            >
-              <span className="pos-name">{linePosName((idx + 1) as LinePos)}</span>
-              <span>{bits[idx] ? "阳" : "阴"}</span>
-            </button>
-          ))}
+          <div className="ladder-header">
+            <span className="ladder-hint">爻位阶梯</span>
+            <span className="ladder-polarity">点击行内翻转阴阳</span>
+          </div>
+          <div className="ladder-items">
+            {LINE_ORDER.map((idx) => {
+              const isYang = bits[idx]!;
+              const isChanged = bits[idx] !== initialBits[idx];
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  className={[
+                    "yao-row-btn",
+                    isYang ? "is-yang" : "is-yin",
+                    isChanged ? "is-changed" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onClick={() => toggle(idx)}
+                  aria-pressed={isYang}
+                  aria-label={`${linePosName((idx + 1) as LinePos)}，当前${isYang ? "阳" : "阴"}${isChanged ? "，相对初卦已动" : ""}`}
+                >
+                  <div className="yao-meta">
+                    <span className="pos-name">{linePosName((idx + 1) as LinePos)}</span>
+                    <span className="state-tag">{isYang ? "阳" : "阴"}</span>
+                  </div>
+                  <div className="line-visual" aria-hidden="true">
+                    <span className="bar bar-yang" />
+                    <span className="bar bar-yin">
+                      <span />
+                      <span />
+                    </span>
+                  </div>
+                  <span className="action-tip">{isChanged ? "已动" : "点击翻转"}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div className="sandbox-result">
-          <span>{changes === 0 ? "本卦状态" : `${changes} 处动变`}</span>
-          {gua && (
+
+        <div className="sandbox-result" aria-live="polite" aria-atomic="true">
+          <div className="result-top">
+            <span className={`status-indicator${isAtInitial ? "" : " is-changed"}`}>
+              {isAtInitial ? "本卦状态" : "动变推演中"}
+            </span>
+            {!isAtInitial && <span className="active-count">{changes} 爻已动</span>}
+          </div>
+
+          {gua ? (
             <>
-              <div className="symbol-display">{gua.symbol}</div>
-              <h4>{gua.name}卦</h4>
-              <p>{gua.nature}</p>
-              <Link href={`/gua/${gua.slug}/`}>查看该卦全解</Link>
+              <div className="result-card">
+                <div className="sandbox-result-figure">
+                  <HexagramFigure lines={lineValues} size="md" />
+                </div>
+                <div className="info-content">
+                  <div className="name-row">
+                    <span className="gua-id">#{String(gua.id).padStart(2, "0")}</span>
+                    <h4 className="gua-name">{gua.name}</h4>
+                  </div>
+                  <p className="trigrams-label">
+                    {gua.upperTrigram}上 · {gua.lowerTrigram}下
+                  </p>
+                  <p className="nature-desc">{gua.nature}</p>
+                </div>
+              </div>
+              <div className="result-footer">
+                <Link href={`/gua/${gua.slug}/`} className="view-detail-link">
+                  查看该卦全解 →
+                </Link>
+              </div>
             </>
+          ) : (
+            <p className="nature-desc">当前爻组合未对应六十四卦，请继续调整。</p>
           )}
         </div>
       </div>

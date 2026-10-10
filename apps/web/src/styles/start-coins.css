@@ -61,9 +61,11 @@
 .coin-hole {
   width: 22px;
   height: 22px;
-  background: var(--theme-bg);
-  border: 2px solid #6b4d13;
+  background: #1a1005;
+  border: 2px solid #4a3510;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
   position: absolute;
+  z-index: 1;
 }
 
 .coin-char {
@@ -78,10 +80,8 @@
 .coin-char.left { left: 8px; }
 .coin-char.right { right: 8px; }
 
-.manchu-mark {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 1px;
+.coin-inner.back .coin-char {
+  z-index: 2;
 }
 
 /* 移动端响应式适配（DESIGN.md §9.1 ≤640px）：
@@ -114,8 +114,5 @@
   .coin-char.left { left: 5px; }
   .coin-char.right { right: 5px; }
 
-  .manchu-mark {
-    font-size: 0.58rem;
-  }
 }
 

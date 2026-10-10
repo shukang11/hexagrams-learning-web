@@ -5,6 +5,7 @@ import { buildGroupView, groupsOf } from "@/lib/wiki-catalog";
 import { WikiMarkdown } from "@/components/wiki/wiki-markdown";
 import { MovingLinesWikiArticle, YinYangWikiArticle } from "@/components/wiki/wiki-mdx-articles";
 import "@/styles/wiki-doc.css";
+import "@/styles/wiki-interactive.css";
 
 export function generateStaticParams() {
   return listWikiArticles().map((a) => ({ slug: a.slug }));

@@ -102,6 +102,15 @@
   justify-content: space-between;
   gap: var(--sa-space-4);
 }
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15em;
+}
+.footer-dot {
+  opacity: 0.65;
+}
 .footer-links {
   display: flex;
   gap: var(--sa-space-4);

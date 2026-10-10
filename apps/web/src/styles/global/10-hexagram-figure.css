@@ -17,7 +17,17 @@
   --hf-tag-color: var(--accent);
   display: grid;
   gap: var(--hf-row-gap);
-  width: min(100%, var(--hf-width));
+  width: var(--hf-width);
+  max-width: 100%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.hexagram-figure-slot {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .hexagram-figure--sm {
@@ -60,5 +70,37 @@
    （--hf-segment-height）、行距窄，任何投影都会溢出到邻爻，
    并把阴爻中缝框成矩形，产生“奇怪的阴影”。与 .hexagram-figure 的
    .figure-line.is-shi 以及 pages/start 的 .mini-yao-line.moving 策略一致。 */
+
+.figure-line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--hf-segment-height);
+  min-height: var(--hf-segment-height);
+}
+
+.figure-line .seg {
+  height: 100%;
+  background: var(--hf-line-color, var(--theme-text, var(--sa-text)));
+  border-radius: 2px;
+}
+
+.figure-line.is-yang .seg {
+  flex: 1;
+}
+
+.figure-line.is-yin .seg {
+  flex: 1;
+}
+
+.figure-line.is-yin .gap {
+  flex: 0 0 var(--hf-yin-gap);
+  width: var(--hf-yin-gap);
+  height: 100%;
+}
+
+.figure-line.is-shi .seg {
+  background: var(--theme-accent, var(--sa-accent));
+}
 
 

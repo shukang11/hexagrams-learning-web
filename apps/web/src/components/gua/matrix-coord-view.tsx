@@ -59,7 +59,7 @@ export function MatrixCoordView({ matrix, bitsMap, matrixFilter }: MatrixCoordVi
                     >
                       <Link href={`/gua/${cell.slug}/`} className="cell-link-card">
                         <div className="cell-top-bar">
-                          <span className="cell-id">#{cell.id}</span>
+                          <span className="cell-id">#{String(cell.id).padStart(2, "0")}</span>
                           <span className="cell-name">{cell.name}</span>
                         </div>
                         <div className="cell-fig-wrap">

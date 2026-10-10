@@ -169,8 +169,8 @@
 
   .pairs-grid-container {
     display: grid;
-    /* Intrinsic Grid 自适应列宽：大屏双列/多列，容器狭窄时自然折行，下限受 min(100%, 380px) 保护 */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    /* 与 prototypes/gua-index.html .pairs-grid 同源：列宽下限 420px */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
     gap: 16px;
     margin-bottom: 40px;
   }
@@ -184,7 +184,12 @@
     flex-direction: column;
     gap: 10px;
     position: relative;
-    transition: border-color 0.2s, box-shadow 0.2s, opacity 0.3s;
+    box-shadow: var(--sa-shadow-card);
+    transition:
+      border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      transform var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      opacity 0.3s;
     /* 吸顶避让：/gua 页有两个吸顶层（顶栏 + 卦序歌伴读栏），两层高度都随视口变，
        故叠两个真源变量而非手算常量。原为写死的 260px，实测误差 57 / 66 / 180px。 */
     scroll-margin-top: calc(var(--sa-navbar-height) + var(--sa-guaxuge-height) + var(--sa-space-3));
@@ -203,7 +208,7 @@
     font-size: 0.76rem;
     color: var(--theme-text-faint);
     padding-bottom: 6px;
-    border-bottom: 1px dashed var(--theme-line);
+    border-bottom: 1px dashed var(--theme-line-subtle);
   }
 
   .pair-idx-badge {
@@ -289,14 +294,20 @@
   }
 
   .gua-seq-id {
-    font-size: 0.72rem;
-    color: var(--theme-text-faint);
+    font-size: 0.7rem;
+    font-family: var(--sa-font-mono);
+    font-weight: 700;
+    color: var(--theme-accent);
   }
 
   .gua-figure-row {
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+
+  .gua-figure-row .hexagram-figure {
+    flex-shrink: 0;
   }
 
   .gua-nature-badges {
@@ -566,9 +577,10 @@
 
   /* 卦形列：与下方文字列同一中心轴 */
   .step-figure-center {
+    width: 100%;
     display: flex;
     justify-content: center;
-    width: 100%;
+    flex-shrink: 0;
   }
 
   .step-text-center {
@@ -671,8 +683,9 @@
     background: var(--theme-surface);
     border: 1px solid var(--theme-line);
     border-radius: var(--theme-card-radius, 12px);
-    padding: 16px;
+    padding: 20px;
     margin-bottom: 50px;
+    box-shadow: var(--sa-shadow-card);
   }
 
   .gua-matrix-table {
@@ -729,8 +742,8 @@
   .tri-symbol {
     font-family: var(--sa-font-serif, serif);
     font-size: 1.1rem;
-    font-weight: bold;
-    color: var(--theme-text);
+    font-weight: 700;
+    color: var(--theme-accent);
   }
 
   .tri-nature {
@@ -739,18 +752,25 @@
   }
 
   .matrix-cell {
-    background: var(--theme-surface-subtle);
+    background: var(--theme-surface);
     border: 1px solid var(--theme-line);
-    border-radius: 6px;
-    padding: 6px;
+    border-radius: 8px;
+    padding: 8px 6px;
     text-align: center;
-    transition: all 0.15s ease;
+    box-shadow: var(--sa-shadow-card);
+    transition:
+      border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      transform var(--sa-motion-duration-fast) var(--sa-motion-ease);
   }
 
-  /* 与原型 .matrix-compass-table td:hover 同源：只换淡金底，不缩放、不加阴影。 */
+  /* 与八宫 .palace-step-card 同源：强调边 + 淡金底 + 轻上浮；不破坏格间距。 */
   .matrix-cell:hover {
     border-color: var(--theme-accent);
     background: var(--theme-accent-soft);
+    box-shadow: var(--sa-shadow-hover);
+    transform: translateY(-2px);
   }
 
   .matrix-cell.focused-axis {
@@ -761,7 +781,7 @@
   .cell-link-card {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 4px;
     text-decoration: none;
     color: inherit;
@@ -770,23 +790,32 @@
   .cell-top-bar {
     width: 100%;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
     font-size: 0.7rem;
   }
 
   .cell-id {
-    color: var(--theme-text-faint);
+    font-family: var(--sa-font-mono, monospace);
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--theme-accent);
   }
 
   .cell-name {
     font-family: var(--sa-font-serif, serif);
-    font-size: 0.95rem;
-    font-weight: bold;
+    font-size: 0.92rem;
+    font-weight: 700;
     color: var(--theme-text);
+    line-height: 1.2;
   }
 
   .cell-fig-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
     transform: scale(0.9);
   }
 
@@ -882,17 +911,22 @@
     gap: 12px;
     padding: 10px 12px;
     min-height: var(--sa-tap-target, 44px); /* §9.2 触控下限 */
-    background: var(--theme-surface-subtle);
+    background: var(--theme-surface);
     border: 1px solid var(--theme-line);
     border-radius: 8px;
+    box-shadow: var(--sa-shadow-card);
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition:
+      border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
   }
 
   .mm-link:active {
     border-color: var(--theme-accent);
     background: var(--theme-accent-soft);
+    box-shadow: var(--sa-shadow-hover);
   }
 
   /* 经卦高亮轴筛选复用到列表项：与表格 .matrix-cell.focused-axis 同一语义 */
@@ -905,6 +939,8 @@
     flex-shrink: 0;
     display: flex;
     justify-content: center;
+    min-width: var(--hf-width, 168px);
+    max-width: 100%;
   }
 
   .mm-info {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buildGroupView } from "@/lib/wiki-catalog";
 import { listWikiArticles } from "@/lib/wiki-content";
 import "@/styles/wiki-doc.css";
+import "@/styles/wiki-interactive.css";
 
 export default function WikiIndexPage() {
   const groups = buildGroupView(listWikiArticles());

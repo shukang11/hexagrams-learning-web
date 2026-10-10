@@ -40,8 +40,10 @@ function CoinFaceView({ face }: { face: CoinFace }) {
     );
   }
   return (
-    <div className="coin-inner back">
-      <span className="manchu-mark">满文背</span>
+    <div className="coin-inner back" aria-label="满文背">
+      <span className="coin-char top">满</span>
+      <span className="coin-char left">文</span>
+      <span className="coin-char right">背</span>
       <div className="coin-hole" />
     </div>
   );

@@ -1,25 +1,675 @@
-.doc-body :where(.md-note) {
-  font-size: 0.85em;
-  color: var(--theme-accent);
-  border-bottom: 1px dotted var(--theme-accent);
-  cursor: help;
+
+/* Wiki 两栏布局（Next：wiki-article-layout / wiki-sidebar） */
+.wiki-article-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--sa-space-2xl);
+  align-items: start;
+  padding-block: var(--sa-space-5);
 }
 
-.doc-body :where(.md-mermaid) {
-  margin: var(--sa-space-md) 0 var(--sa-space-xl);
-  padding: var(--sa-space-md) var(--sa-space-lg);
-  border: 1px dashed var(--theme-line);
-  border-radius: var(--sa-radius-md);
-  background: var(--theme-surface-subtle);
+.wiki-sidebar {
+  position: sticky;
+  top: calc(var(--sa-navbar-height) + var(--sa-space-2));
+  max-height: calc(100vh - var(--sa-navbar-height) - var(--sa-space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  font-family: var(--sa-font-sans);
+  font-size: var(--sa-font-sm);
+}
+
+.wiki-sidebar > div + div {
+  border-top: 1px dashed var(--theme-line);
+  margin-top: var(--sa-space-xs);
+  padding-top: var(--sa-space-xs);
+}
+
+.wiki-sidebar strong {
+  display: block;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--theme-text-muted);
-  font-family: var(--sa-font-mono);
-  font-size: var(--sa-text-meta);
-  line-height: 1.6;
-  overflow-x: auto;
 }
 
-.doc-body :where(.md-table-wrap) {
-  max-width: 480px;
-  margin-inline: auto;
-  overflow-x: auto;
+.wiki-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--sa-space-xs);
 }
+
+.wiki-sidebar li {
+  margin: 0;
+}
+
+.wiki-sidebar a {
+  display: flex;
+  align-items: center;
+  min-height: var(--sa-tap-target);
+  padding: 6px 10px 6px var(--sa-space-md);
+  border-left: 2px solid transparent;
+  color: var(--theme-text-muted);
+  text-decoration: none;
+  line-height: 1.45;
+  transition:
+    border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+    color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+    background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+
+.wiki-sidebar a:hover {
+  border-left-color: var(--theme-accent);
+  color: var(--theme-text);
+  background: var(--theme-surface-subtle);
+}
+
+.wiki-sidebar a.active {
+  border-left-color: var(--theme-accent);
+  color: var(--theme-accent);
+  font-weight: 600;
+  background: var(--theme-accent-soft);
+}
+
+.wiki-article-main {
+  min-width: 0;
+}
+
+.wiki-article-main > h1 {
+  font-family: var(--sa-font-serif);
+  font-size: var(--sa-text-display);
+  font-weight: 700;
+  margin: 0 0 var(--sa-space-sm);
+  line-height: var(--sa-leading-display);
+  letter-spacing: 0.02em;
+  color: var(--theme-text);
+}
+
+.doc-summary {
+  font-size: var(--sa-text-copy);
+  color: var(--theme-text-muted);
+  line-height: var(--sa-leading-copy);
+  margin: 0 0 var(--sa-space-lg);
+}
+
+.doc-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sa-space-md);
+  margin-top: var(--sa-space-7);
+  padding-top: var(--sa-space-xl);
+  border-top: 1px solid var(--theme-line);
+}
+
+.doc-pager a {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sa-space-md) var(--sa-space-lg);
+  background: var(--theme-surface-subtle);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--sa-radius-md);
+  text-decoration: none;
+  font-size: var(--sa-font-sm);
+  font-weight: 600;
+  color: var(--theme-accent);
+  transition:
+    border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+    background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+
+.doc-pager a:hover {
+  border-color: var(--theme-accent);
+  background: var(--theme-surface-raised);
+}
+
+.doc-pager a:last-child:not(:only-child) {
+  text-align: right;
+  align-items: flex-end;
+}
+
+/* Wiki 索引 */
+.wiki-index-page {
+  padding-block: var(--sa-space-5);
+}
+
+.wiki-index-page > h1 {
+  font-size: clamp(1.6rem, 3.6vw, 2.2rem);
+  font-weight: 800;
+  margin: 0 0 var(--sa-space-sm);
+  letter-spacing: -0.01em;
+  color: var(--theme-text);
+}
+
+.wiki-index-page > p {
+  margin: 0 0 var(--sa-space-2xl);
+  max-width: 62ch;
+  font-size: var(--sa-font-md);
+  color: var(--theme-text-muted);
+  line-height: var(--sa-leading-copy);
+}
+
+.wiki-group-block {
+  margin-bottom: var(--sa-space-xl);
+  padding-top: var(--sa-space-md);
+  border-top: 1px solid var(--theme-line);
+}
+
+.wiki-group-block h2 {
+  font-size: var(--sa-font-sm);
+  font-weight: 700;
+  color: var(--theme-text);
+  margin: 0 0 var(--sa-space-sm);
+}
+
+.wiki-group-block ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sa-space-xs);
+}
+
+.wiki-group-block a {
+  display: block;
+  border-left: 3px solid var(--theme-line-focus);
+  padding: var(--sa-space-sm) 0 var(--sa-space-sm) var(--sa-space-md);
+  text-decoration: none;
+  color: var(--theme-text);
+  font-weight: 600;
+  transition:
+    border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+    background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+
+.wiki-group-block a:hover {
+  border-left-color: var(--theme-accent);
+  background: var(--theme-surface-subtle);
+}
+
+.hexagram-compare-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sa-space-4);
+  margin: var(--sa-space-6) 0;
+  padding: var(--sa-space-4);
+  background: var(--theme-surface-subtle);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--sa-radius-md);
+}
+
+.hexagram-compare-wrap .compare-note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--theme-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .wiki-article-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sa-space-5);
+  }
+
+  .wiki-sidebar {
+    position: static;
+    max-height: none;
+    border-bottom: 1px dashed var(--theme-line);
+    padding-bottom: var(--sa-space-3);
+  }
+}
+
+@media (max-width: 560px) {
+  .doc-pager {
+    flex-direction: column;
+    gap: var(--sa-space-sm);
+  }
+
+  .doc-pager a {
+    width: 100%;
+    min-height: var(--sa-tap-target);
+    text-align: left;
+  }
+}
+
+
+  .read-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--theme-accent);
+    box-shadow: 0 0 8px var(--theme-accent);
+    z-index: 999;
+    transition: width 0.1s ease-out;
+  }
+
+  .doc-crumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sa-space-sm);
+    row-gap: var(--sa-space-xs);
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-faint);
+    margin-bottom: var(--sa-space-md);
+  }
+  .doc-crumb a {
+    color: var(--theme-text-muted);
+    text-decoration: none;
+  }
+  .doc-crumb a:hover {
+    color: var(--theme-accent);
+  }
+  .doc-crumb .sep {
+    color: var(--theme-text-faint);
+  }
+
+  /* 分组通关目标：写在分组首篇顶部（文案来自目录声明的 goal） */
+  .doc-goal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sa-space-sm);
+    border-left: 3px solid var(--theme-line-focus);
+    background: var(--theme-accent-soft);
+    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+    padding: var(--sa-space-sm) var(--sa-space-md);
+    margin-bottom: var(--sa-space-lg);
+    font-size: 0.83rem;
+    color: var(--theme-text-muted);
+    line-height: 1.65;
+  }
+  .doc-goal strong {
+    color: var(--theme-accent);
+    white-space: nowrap;
+  }
+
+  .doc-header {
+    margin-bottom: var(--sa-space-md);
+  }
+
+  .doc-title {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-display);
+    font-weight: 700;
+    margin: 0 0 var(--sa-space-sm);
+    line-height: var(--sa-leading-display);
+    letter-spacing: 0.02em;
+    color: var(--theme-text);
+  }
+
+  .doc-lead {
+    font-size: var(--sa-text-copy);
+    color: var(--theme-text-muted);
+    line-height: var(--sa-leading-copy);
+    margin: 0;
+  }
+
+  /* 本文目录：位于正文区内部，不占左栏（左栏归知识库左树） */
+  .section-bar {
+    display: flex;
+    gap: var(--sa-space-xs);
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 1px solid var(--theme-line);
+    border-bottom: 1px solid var(--theme-line);
+    padding: var(--sa-space-sm) 0;
+    margin-bottom: var(--sa-space-xl);
+  }
+  .section-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .section-bar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: var(--sa-radius-full);
+    font-size: var(--sa-font-xs);
+    color: var(--theme-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .section-bar a:hover {
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+  }
+
+  /* 桌面端隐藏正文行内目录条（已有右侧 WikiToc），在窄屏/移动端展示供快速跳读小节 */
+  @media (min-width: 901px) {
+    .section-bar {
+      display: none;
+    }
+  }
+
+  .doc-body {
+    max-width: 100%;
+  }
+
+  /* MDX 分支：正文由交互组件拼装，用 flow-root 隔离外边距折叠 */
+  .doc-body--mdx {
+    display: flow-root;
+  }
+
+  /* Markdown 渲染产物样式（作用于 set:html 注入内容，需 :global） */
+  /* 隐藏正文首个重复的 H1（如果内容创作者在正文顶部手写了 # 标题） */
+  .doc-body h1:first-child {
+    display: none;
+  }
+
+  /* 篇首首个 blockquote 样式化为典雅卷首题记（Epigraph），去粗重背景与粗边 */
+  .doc-body blockquote:first-child,
+  .doc-body h1:first-child + blockquote {
+    background: transparent;
+    border-left: 2px solid var(--theme-accent);
+    padding: var(--sa-space-xs) 0 var(--sa-space-xs) var(--sa-space-md);
+    margin: 0 0 var(--sa-space-xl);
+    border-radius: 0;
+  }
+  .doc-body blockquote:first-child p,
+  .doc-body h1:first-child + blockquote p {
+    font-family: var(--sa-font-serif);
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.02em;
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  /* 消除紧贴在标题前的冗余分割线 */
+  .doc-body hr + h2,
+  .doc-body hr + h3 {
+    margin-top: var(--sa-space-xl);
+  }
+  .doc-body hr {
+    border: none;
+    border-top: 1px dashed var(--theme-line);
+    margin: var(--sa-space-2xl) 0;
+    opacity: 0.6;
+  }
+
+  .doc-body h2 {
+    font-family: var(--sa-font-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    margin: var(--sa-space-2xl) 0 var(--sa-space-md);
+    padding-bottom: var(--sa-space-xs);
+    border-bottom: 1px solid var(--theme-line);
+    color: var(--theme-text);
+    /* 锚点跳转时避开吸顶导航，消费真源而非写死 80px */
+    scroll-margin-top: calc(var(--sa-navbar-height) + var(--sa-space-2));
+  }
+  .doc-body h3 {
+    font-family: var(--sa-font-serif);
+    font-size: var(--sa-text-heading);
+    font-weight: 700;
+    margin: var(--sa-space-xl) 0 var(--sa-space-sm);
+    color: var(--theme-text);
+    scroll-margin-top: calc(var(--sa-navbar-height) + var(--sa-space-2));
+  }
+  /* 基础文本段落样式：统一采用语义化 --sa-text-copy 与主文字色 --theme-text */
+  .doc-body p {
+    color: var(--theme-text);
+    line-height: var(--sa-leading-copy);
+    margin: 0 0 var(--sa-space-md);
+    font-size: var(--sa-text-copy);
+    max-width: 78ch;
+  }
+  .doc-body ul,
+  .doc-body ol,
+  .doc-body blockquote {
+    max-width: 78ch;
+  }
+  .doc-body ul,
+  .doc-body ol {
+    color: var(--theme-text);
+    line-height: var(--sa-leading-copy);
+    padding-left: 24px;
+    margin: 0 0 var(--sa-space-md);
+    font-size: var(--sa-text-copy);
+  }
+  .doc-body li {
+    margin-bottom: 8px;
+  }
+  .doc-body strong {
+    color: var(--theme-text);
+    font-weight: 600;
+  }
+  .doc-body a {
+    color: var(--theme-accent);
+    text-decoration: none;
+    border-bottom: 1px solid var(--theme-accent-soft);
+  }
+  .doc-body a:hover {
+    border-bottom-color: var(--theme-accent);
+  }
+  .doc-body code {
+    font-family: var(--sa-font-mono);
+    font-size: 0.88em;
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    padding: 2px 6px;
+    color: var(--theme-accent);
+  }
+  .doc-body pre {
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    padding: var(--sa-space-md);
+    overflow-x: auto;
+    margin: 0 0 var(--sa-space-md);
+  }
+  .doc-body pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--theme-text);
+    line-height: 1.6;
+    white-space: pre;
+  }
+  /* 篇首第一段题记引用（去卡片感，呈现典雅卷首语） */
+  .doc-body > blockquote:first-child,
+  .doc-body > p:first-child > blockquote,
+  .doc-body > *:first-child blockquote {
+    border-left: none;
+    background: transparent;
+    padding: var(--sa-space-xs) 0 var(--sa-space-sm) var(--sa-space-md);
+    margin: 0 0 var(--sa-space-xl);
+    font-size: 1.15rem;
+    font-style: normal;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.04em;
+    border-left: 2px solid var(--theme-accent);
+    border-radius: 0;
+  }
+  .doc-body > blockquote:first-child p,
+  .doc-body > *:first-child blockquote p {
+    color: var(--theme-text-muted);
+    font-size: inherit;
+    margin: 0;
+  }
+
+  /* 正文通用提示块 / 警示块 */
+  .doc-body blockquote {
+    font-family: var(--sa-font-sans);
+    border-left: 3px solid var(--theme-accent);
+    background: var(--theme-accent-soft);
+    margin: var(--sa-space-lg) 0;
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    color: var(--theme-text);
+    font-size: var(--sa-text-copy);
+    line-height: var(--sa-leading-copy);
+    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
+  }
+  .doc-body blockquote p {
+    margin: 0 0 var(--sa-space-xs);
+  }
+  .doc-body blockquote p:last-child {
+    margin-bottom: 0;
+  }
+  .doc-body hr {
+    border: none;
+    border-top: 1px dashed var(--theme-line);
+    margin: var(--sa-space-2xl) 0;
+  }
+  /* 紧邻标题前的 hr 自动折叠，避免分割线堆叠 */
+  .doc-body hr + h2,
+  .doc-body hr + h3 {
+    margin-top: var(--sa-space-xl);
+  }
+
+  /* Wiki 正文表：对齐 prototypes/wiki.html `.doc-table`（轻线框、无阴影、首列强调） */
+  .doc-body .md-table-wrap {
+    width: 100%;
+    max-width: 78ch;
+    margin: var(--sa-space-md) 0 var(--sa-space-xl);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .doc-body table,
+  .doc-body .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sa-text-label);
+    text-align: left;
+    margin: 0;
+  }
+  .doc-body th,
+  .doc-body td {
+    padding: var(--sa-space-sm) var(--sa-space-3);
+    border: 1px solid var(--theme-line);
+    color: var(--theme-text);
+    line-height: var(--sa-leading-label);
+  }
+  .doc-body th {
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-sans);
+    font-weight: 600;
+  }
+  .doc-body td:first-child {
+    color: var(--theme-accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  /* 行内旁注（登记于 content-standards.md） */
+  .doc-body .md-note {
+    font-size: 0.85em;
+    color: var(--theme-accent);
+    border-bottom: 1px dotted var(--theme-accent);
+    cursor: help;
+  }
+
+  /* Mermaid 图表块（由 lib/markdown.ts 产出）：渲染前的代码占位形态，
+     客户端渲染完成后由 mermaid 接管内部 SVG。 */
+  .doc-body .md-mermaid {
+    margin: var(--sa-space-md) 0 var(--sa-space-xl);
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    border: 1px dashed var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    background: var(--theme-surface-subtle);
+    color: var(--theme-text-muted);
+    font-family: var(--sa-font-mono);
+    font-size: var(--sa-text-meta);
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .doc-footer {
+    max-width: 100%;
+    margin-top: var(--sa-space-7);
+    border-top: 1px solid var(--theme-line);
+    padding-top: var(--sa-space-xl);
+  }
+
+  .nav-prev-next {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sa-space-md);
+  }
+
+  .nav-button {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--sa-space-md) var(--sa-space-lg);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    text-decoration: none;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      background var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+
+  .nav-button:hover {
+    border-color: var(--theme-accent);
+    background: var(--theme-surface-raised);
+  }
+
+  .nav-button--next {
+    text-align: right;
+  }
+
+  .nav-label {
+    font-size: 0.72rem;
+    color: var(--theme-text-faint);
+  }
+
+  .nav-text {
+    font-size: var(--sa-font-sm);
+    font-weight: 600;
+    color: var(--theme-accent);
+    margin-top: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 移动端排版优化（DESIGN.md §9.1 ≤640px） */
+  @media (max-width: 640px) {
+    .doc-body blockquote {
+      padding: var(--sa-space-sm) var(--sa-space-md);
+      margin: var(--sa-space-md) 0;
+    }
+    .doc-body th,
+    .doc-body td {
+      padding: var(--sa-space-sm) var(--sa-space-2);
+    }
+    .doc-body h2 {
+      margin-top: var(--sa-space-xl);
+    }
+    .doc-body h3 {
+      margin-top: var(--sa-space-lg);
+    }
+    .doc-footer {
+      margin-top: var(--sa-space-5);
+      padding-top: var(--sa-space-lg);
+    }
+  }
+
+  /* 极窄屏底部上一站/下一站转单列纵排，防标题截断与误触（DESIGN.md §9.2 ≤560px） */
+  @media (max-width: 560px) {
+    .nav-prev-next {
+      flex-direction: column;
+      gap: var(--sa-space-sm);
+    }
+    .nav-button {
+      width: 100%;
+      min-height: var(--sa-tap-target);
+      padding: var(--sa-space-sm) var(--sa-space-md);
+    }
+    .nav-button--next {
+      text-align: left;
+    }
+  }
+

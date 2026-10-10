@@ -73,10 +73,10 @@ export function ResultPageView() {
             </p>
           </div>
           <div className="sa-btn-group tools">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyShareLink()}>
+            <button type="button" className="sa-btn sa-btn--secondary sa-btn--sm" onClick={() => void copyShareLink()}>
               复制复现链接
             </button>
-            <Link href={recastHref} className="btn btn-secondary btn-sm">
+            <Link href={recastHref} className="sa-btn sa-btn--secondary sa-btn--sm">
               重新起卦
             </Link>
           </div>
@@ -193,10 +193,10 @@ export function ResultPageView() {
           </header>
           <pre className="prompt-box" tabIndex={0}>{outputText}</pre>
           <div className="sa-btn-group prompt-actions">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void copyOutput()}>
+            <button type="button" className="sa-btn sa-btn--primary sa-btn--sm" onClick={() => void copyOutput()}>
               复制当前格式
             </button>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={downloadOutput}>
+            <button type="button" className="sa-btn sa-btn--secondary sa-btn--sm" onClick={downloadOutput}>
               下载为文件
             </button>
           </div>
@@ -209,7 +209,7 @@ export function ResultPageView() {
               继续探究{primary.name}的卦德、卦变与五行生克，以及它在错综互卦网络中的坐标。
             </p>
           </div>
-          <Link href={`/gua/${primary.slug}/`} className="btn btn-secondary">
+          <Link href={`/gua/${primary.slug}/`} className="sa-btn sa-btn--secondary">
             进入单卦详解
           </Link>
         </section>

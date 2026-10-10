@@ -33,6 +33,25 @@ describe("/gua 页交互契约（Next）", () => {
     expect(client).not.toMatch(/dataset\.guaIndexBound/);
   });
 
+  it("卦象宿主容器在视图组件中均有宽度契约（防 flex 列内爻画 0 宽）", () => {
+    const hosts = [
+      join(webRoot, "components", "gua", "matrix-coord-view.tsx"),
+      join(webRoot, "components", "gua", "palace-ladder-view.tsx"),
+      join(webRoot, "components", "gua", "gua-index-client.tsx"),
+    ];
+    const patterns: Record<string, RegExp> = {
+      "matrix-coord-view.tsx": /cell-fig-wrap/,
+      "palace-ladder-view.tsx": /step-figure-center/,
+      "gua-index-client.tsx": /flat-card-figure/,
+    };
+    for (const file of hosts) {
+      const name = file.split(/[/\\]/).pop()!;
+      const src = readFileSync(file, "utf8");
+      expect(src).toMatch(patterns[name]!);
+      expect(src).toMatch(/HexagramFigure/);
+    }
+  });
+
   it("透镜筛选纯函数与历史 DOM 行为一致", () => {
     expect(pairMatchesWenwangFilter(15, 1, 2, "upper")).toBe(true);
     expect(pairMatchesWenwangFilter(16, 1, 2, "lower")).toBe(true);
