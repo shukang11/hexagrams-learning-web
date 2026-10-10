@@ -113,6 +113,26 @@
     line-height: 1.7;
     color: var(--theme-accent);
   }
+  /* 爻辞行内标注 `（note：…）`：与正文旁注同一角色，不抢经文本身的视觉权重 */
+  .yao-ci-note {
+    margin: 6px 0 0;
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: var(--theme-text-muted);
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .yao-note-tag {
+    flex: none;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    border: 1px solid var(--theme-accent);
+    border-radius: var(--sa-radius-sm);
+    padding: 0 4px;
+    line-height: 1.4;
+  }
   .yao-xiaoxiang-container {
     background: var(--theme-surface-subtle);
     border-left: 2px solid var(--theme-accent);

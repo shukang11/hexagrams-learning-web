@@ -10,7 +10,7 @@ nav:
 ## MVP：起卦闭环 + AI 友好
 
 - [x] bun workspace + monorepo 骨架（`apps/web`、`packages/core`、`packages/data`、`apps/cli`）
-- [x] Astro 静态站：`/`、`/start`、`/result`、`/gua`、`/gua/[slug]`、`/wiki` 页面
+- [x] 静态 Web：`/`、`/start`、`/result`、`/gua`、`/gua/[slug]`、`/wiki`（现为 Next.js `output: export`，见 [architecture](../../architecture.md)）
 - [x] 64 卦基础数据随代码发布（基础 + 样本详情补全，`sample-json` 模式）
 - [x] 起卦闭环可用：本卦 / 动爻 / 变卦 + 原文展示
 - [x] 文本模板（一键复制给 AI）
@@ -36,7 +36,7 @@ nav:
 
 - [ ] 内容全量上线：`03_推演系统/` 等 MD 渲染成页面（目前未被 web 消费）
 - [ ] 全文搜索（候选 Pagefind）——前置是内容全量上线，属独立里程碑，不作为 MVP
-- [x] MDX 交互式推演支持：`@astrojs/mdx` 双轨内容体系落地，免 import 嵌入卦象/对比/沙盒组件（`HexagramView` / `HexagramCompareView` / `YaoSandboxView`），两篇试点 `.mdx` 上线（见 [2026-09-22-mdx-dual-track-phase-plan](../../../.agents/notes/implemented/2026-09-22-mdx-dual-track-phase-plan.md)）
+- [x] MDX 交互式推演支持：Wiki 双轨内容（`@next/mdx` + 交互组件 `HexagramView` / `HexagramCompareView` / `YaoSandboxView`），试点 `.mdx` 上线（历史方案见 [2026-09-22-mdx-dual-track-phase-plan](../../../.agents/notes/implemented/2026-09-22-mdx-dual-track-phase-plan.md)）
 
 ## 后续批次（明确延后）
 

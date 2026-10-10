@@ -39,7 +39,7 @@ nav:
 |------|-----------|--------|
 | **物理目录** | 只为写作者服务 | `gua/` 下的实际结构 |
 | **组归属**（这篇在树的哪几组） | frontmatter 的 `tree`（缺省 = `cluster`） | 内容文件 |
-| **组定义**（有哪些组、组名、顺序、通关目标） | 分组表 `TREE_GROUPS` | `apps/web/src/lib/wiki-catalog.ts` |
+| **组定义**（有哪些组、组名、顺序、通关目标） | 分组表 `TREE_GROUPS` | `packages/web-shared/src/wiki-catalog.ts` |
 
 - **站点一行代码都不读物理目录**：内容聚合扫描 `gua/` 全库，用 `kind` 决定由哪个渲染器承载（`KINDS_WITH_DEDICATED_PAGE` 之外的 `kind` 都由 `/wiki/[slug]` 渲染）。移动或重命名目录不影响站点任何行为。
 - **组归属写在内容自己身上**：`tree` 可写标量或行内数组（`tree: [philosophy, reference]`），缺省回落到 `[cluster]`。主干篇目一个字段都不用多写；跨组才显式声明。

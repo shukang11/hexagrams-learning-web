@@ -1,0 +1,34 @@
+{
+  "name": "@hlw/web-shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./url": "./src/url.ts",
+    "./copy": "./src/copy.ts",
+    "./toast": "./src/toast.ts",
+    "./dom-atoms": "./src/dom-atoms.ts",
+    "./utils": "./src/utils.ts",
+    "./storage": "./src/storage.ts",
+    "./history-db": "./src/history-db.ts",
+    "./gua-detail-helper": "./src/gua-detail-helper.ts",
+    "./gua-teaching": "./src/gua-teaching.ts",
+    "./gua-pinyin": "./src/gua-pinyin.ts",
+    "./gua-index-data": "./src/gua-index-data.ts",
+    "./hexagram-relations": "./src/hexagram-relations.ts",
+    "./hexagram-detail": "./src/hexagram-detail.ts",
+    "./wiki-content": "./src/wiki-content.ts",
+    "./wiki-catalog": "./src/wiki-catalog.ts",
+    "./markdown": "./src/markdown.ts",
+    "./remark-inline-note": "./src/remark-inline-note.ts"
+  },
+  "dependencies": {
+    "@hlw/core": "workspace:*",
+    "@hlw/data": "workspace:*",
+    "clsx": "^2.1.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.0",
+    "unist-util-visit": "^5.1.0"
+  }
+}

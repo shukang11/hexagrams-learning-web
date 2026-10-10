@@ -9,7 +9,7 @@ nav:
 
 阅读对象：任何要新增页面、组件或修改样式的开发者与 AI。原则是**先判定语义角色，再选样式**——视觉决策交给本文件与 token，执行阶段不做自由发挥。
 
-token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。本文件定义语义与规则；两者冲突时以本文件为准，并同步修正 CSS。
+token 的最终实现在 `apps/web/src/styles/tokens.css` 与 `apps/web/src/app/globals.css`（`:root` / `data-theme` 变量，并经 Tailwind `@theme` 桥接 shadcn）。本文件定义语义与规则；两者冲突时以本文件为准，并同步修正 CSS。
 
 ## 0. 设计原则（按优先级排序）
 
@@ -275,7 +275,7 @@ token 的最终实现在 `apps/web/src/styles/global.css`（:root 变量）。�
 | 配对矩阵 `.sa-match-item` | 两列等高网格 + SVG 连接线；匹配项带 ✓ 角标而非只换颜色 | `prototypes/components.html` |
 | 卦变推演 `.sa-transform-side` | 原卦 / 操作 / 变卦 三段等宽等高；卦符统一 `.sa-transform-glyph` 字号档 | `prototypes/components.html` |
 
-上述答题组件目前仅存于原型，尚未进入 `apps/web`；实现时按本节与 §9 的契约重建，不逐像素复制原型。
+上述答题组件目前仅存于原型，尚未进入生产站；实现时按本节与 §9 的契约重建，不逐像素复制原型。
 
 新组件不得另起一套视觉语言；样式与上述组件对齐，或直接复用。
 

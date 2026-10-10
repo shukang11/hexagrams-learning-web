@@ -6,7 +6,7 @@ import { describe, expect, it } from "bun:test";
  * 生产端 CSS 契约门禁 —— 把 DESIGN.md §1.2 / §2.3 / §3.1 与 apps/web/AGENTS.md 的
  * 样式约定，从「散文规则」固化为机器可校验的断言。
  *
- * 为什么需要它：apps/web 此前发生过三类静默失效，`bun test` 与 `bun run check` 全绿，
+ * 为什么需要它：历史 Astro 站曾发生过三类静默失效，`bun test` 与 `bun run check` 全绿，
  * 却在浏览器里成片失效（详见 .agents/notes/proposed/2026-09-25-web-style-contract-gap.md）：
  *
  *   1. **类名无定义**：Card/Button/Badge 输出 `sa-card`/`sa-btn--primary`/`sa-badge--moving`，
@@ -42,7 +42,13 @@ const allFiles = walk(srcDir);
 const styleFiles = allFiles.filter(
   (f) => [".astro", ".css"].includes(extname(f)) && !f.endsWith(".test.ts"),
 );
-const templateFiles = allFiles.filter((f) => [".astro", ".ts"].includes(extname(f)) && !f.endsWith(".test.ts"));
+const templateFiles = allFiles.filter((f) => {
+  if (![".astro", ".ts", ".tsx"].includes(extname(f)) || f.endsWith(".test.ts")) return false;
+  // 脚本通过 querySelector 操纵 legacy 片段内的类名，样式随片段或页级 CSS 提供，不在 TS 里定义。
+  if (f.includes("/scripts/") || f.includes("\\scripts\\")) return false;
+  if (f.endsWith("markdown.ts") || f.endsWith("remark-inline-note.ts")) return false;
+  return true;
+});
 
 const rel = (p: string) => p.replace(srcDir, "src").replace(/\\/g, "/");
 
@@ -445,18 +451,14 @@ describe("生产端 CSS 契约（DESIGN.md §1.2 / §2.3 / §3.1）", () => {
     // 加粗直接改变元素宽度 81.88→82.86px，并因整组居中而推动全体 0.49px），
     // 故这些是真无害，不是漏网。
     const KNOWN_NO_SHIFT: { file: string; selector: string }[] = [
-      { file: "src/components/Layout.astro", selector: ".theme-toggle-btn" }, // 两标签等宽，Δ=0
+      { file: "src/styles/site-shell.css", selector: ".theme-toggle-btn" }, // 两标签等宽，Δ=0
       // 2026-09-27：/gua 页 <style> 已抽到 styles/gua-index.css（见
       // .agents/notes/implemented/2026-09-27-gua-index-split.md），故这三条随之迁址。
       // ⚠️ 该文件再次改名/迁址时必须同步改这里，否则豁免静默失效。
       { file: "src/styles/gua-index.css", selector: ".lens-tab-btn" },
       { file: "src/styles/gua-index.css", selector: ".filter-chip" },
       { file: "src/styles/gua-index.css", selector: ".advanced-toggle-label" }, // 所在 row 的唯一子元素
-      { file: "src/components/gua/GuaxugeBanner.astro", selector: ".song-chunk" },
-      // 以下所在组件全站未被任何页面引用（87 个构建产物中均无），不存在可位移的运行时 DOM
-      { file: "src/components/wiki/interactive/HexagramView.astro", selector: ".marker-dot" },
-      { file: "src/components/wiki/interactive/YaoSandboxView.astro", selector: ".yao-row-btn" },
-      { file: "src/components/wiki/interactive/YaoSandboxView.astro", selector: ".active-count" },
+      { file: "src/styles/gua-index-views.css", selector: ".song-chunk" },
     ];
     const isExempt = (file: string, selector: string): boolean =>
       KNOWN_NO_SHIFT.some((e) => rel(file) === e.file && selector.startsWith(e.selector));

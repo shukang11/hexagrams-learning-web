@@ -212,6 +212,26 @@
     line-height: 1.75;
     color: var(--theme-text);
   }
+  /* 行内经文标注 `（note：…）`：与正文旁注同一角色，仅在单卦页出现 */
+  .hex-ci-note {
+    margin: var(--sa-space-2) 0 0;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    color: var(--theme-text-muted);
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+  }
+  .hex-ci-note-tag {
+    flex: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--theme-accent);
+    border: 1px solid var(--theme-accent);
+    border-radius: var(--sa-radius-sm);
+    padding: 0 4px;
+    line-height: 1.4;
+  }
   .hex-xiang-box {
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);

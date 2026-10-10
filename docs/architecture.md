@@ -16,11 +16,12 @@ nav:
 ## 2. 组成
 
 ```text
-apps/web        Astro 静态站（唯一发布目标：Cloudflare Pages）
+apps/web  Next.js 静态站（`output: export`，唯一生产 Web：Cloudflare Pages）
   ├─ pages/     / /start /result /gua /gua/[slug] /wiki /wiki/[slug] 等
   ├─ components/ 卦象 SVG、动爻徽章、结果操作区、对比面板
-  └─ lib/       storage(本地记录，IndexedDB + 导出/导入备份) · history-db(IDB 封装) · url(分享编码) · copy · hexagram html/style
+  └─ lib/       Next 专属 model + 契约测试；业务逻辑见 `@hlw/web-shared`
 
+packages/web-shared  站点共享逻辑（存储、URL、卦详解析、Wiki 聚合；无 React）
 packages/core   核心六爻逻辑库（纯 TS，可依赖底层）
   ├─ casting    起卦（random/manual）、变卦计算
   ├─ hexagram   卦象换算

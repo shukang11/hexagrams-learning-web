@@ -63,13 +63,15 @@ describe("/result 数据契约", () => {
   });
 
   it("页面脚本不存在 alert / 内联 handler / 原型死链，且本地留档状态符合契约", () => {
-    // 2026-09-27：页面 <script> 已抽到 scripts/result/index.ts（result.astro 924 → 139 行，
-    // 只剩模板与一行 import）。故本断言改为扫描**两处**：
-    //   - 页面模板本身（内联 handler / 原型死链仍可能写在 markup 上）
-    //   - 抽离后的脚本模块（alert / saveHistory 契约的真实所在）
-    // 只扫页面会变成真空绿灯（脚本搬走后页面里已无 saveHistory 任何痕迹）。
-    const pageSrc = readFileSync(join(import.meta.dir, "..", "pages", "result.astro"), "utf8");
-    const scriptSrc = readFileSync(join(import.meta.dir, "..", "scripts", "result", "index.ts"), "utf8");
+    const pageSrc = readFileSync(join(import.meta.dir, "..", "components", "result", "result-page.tsx"), "utf8");
+    const scriptSrc = readFileSync(join(import.meta.dir, "..", "hooks", "use-result-page.ts"), "utf8");
+    expect(pageSrc).not.toMatch(/initResultPage/);
+    expect(pageSrc).toMatch(/useResultPage/);
+    expect(pageSrc).toMatch(/CompareYaoList/);
+    expect(scriptSrc).not.toMatch(/getElementById/);
+
+    // 结果页控制器在 hooks/use-result-page.ts（自 scripts/result 迁入）。
+    // 扫描页面模板与 hook 模块（alert / saveHistory 契约的真实所在）。
     // 2026-09-27（第二批）：showToast 已上移到 lib/toast.ts，本条断言必须一并扫它。
     // 否则「把 alert 写进 showToast」这个原本被拦下的注入点，会因为搬家而脱离扫描面
     // ——正是本仓库反复记过的「真空绿灯」。

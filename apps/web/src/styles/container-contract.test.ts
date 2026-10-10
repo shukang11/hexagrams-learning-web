@@ -23,7 +23,7 @@ import { describe, expect, it } from "bun:test";
 
 const srcDir = join(import.meta.dir, "..");
 const webRoot = join(srcDir, "..");
-const pagesDir = join(srcDir, "pages");
+const pagesDir = join(srcDir, "app");
 const stylesDir = join(srcDir, "styles");
 
 function walk(dir: string): string[] {
@@ -38,7 +38,7 @@ function walk(dir: string): string[] {
 }
 
 const rel = (file: string) => relative(webRoot, file).replace(/\\/g, "/");
-const pageFiles = walk(pagesDir).filter((f) => extname(f) === ".astro" && !f.endsWith(".test.ts"));
+const pageFiles = walk(pagesDir).filter((f) => f.endsWith("page.tsx") && !f.endsWith(".test.ts"));
 const read = (file: string) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 
 /**
@@ -73,12 +73,28 @@ describe("版心契约（DESIGN.md §2.2）", () => {
   it("每个页面都显式消费 .sa-container，或由其布局骨架组件提供（新页面不得漏掉版心容器）", () => {
     // 壳层自身的 sa-container 属于导航/页脚，不能算作页面内容的版心 ——
     // 否则「所有页面都 import Layout」会让本条断言退化为恒定通过。
-    const SHELL_ONLY_PROVIDER = "apps/web/src/components/Layout.astro";
+    const SHELL_ONLY_PROVIDER = "apps/web/src/app/layout.tsx";
+
+    const resolveImport = (fromFile: string, spec: string): string | null => {
+      if (spec.startsWith("@/")) {
+        const base = join(srcDir, spec.slice(2));
+        for (const cand of [`${base}.tsx`, join(base, "index.tsx")]) {
+          if (existsSync(cand)) return cand;
+        }
+        return null;
+      }
+      const relPath = resolve(join(fromFile, ".."), spec);
+      for (const cand of [`${relPath}.tsx`, relPath, join(relPath, "index.tsx")]) {
+        if (existsSync(cand)) return cand;
+      }
+      return null;
+    };
 
     const providersOf = (file: string): string[] =>
-      [...read(file).matchAll(/import\s+[\w{},\s*]+\s+from\s+["']([^"']+\.astro)["']/g)]
-        .map((m) => resolve(join(file, ".."), m[1]!))
-        .filter((f) => existsSync(f) && rel(f) !== SHELL_ONLY_PROVIDER && /\bsa-container\b/.test(read(f)));
+      [...read(file).matchAll(/import\s+[\w{},\s*]+\s+from\s+["']([^"']+)["']/g)]
+        .map((m) => resolveImport(file, m[1]!))
+        .filter((f): f is string => Boolean(f))
+        .filter((f) => rel(f) !== SHELL_ONLY_PROVIDER && /\bsa-container\b/.test(read(f)));
 
     const offenders = pageFiles
       .filter((f) => !/\bsa-container\b/.test(read(f)))
@@ -110,13 +126,16 @@ describe("版心契约（DESIGN.md §2.2）", () => {
     expect(block).toContain("padding-inline: var(--sa-container-gutter)");
 
     // 该分片必须真的被聚合入口引入（防“分片存在但没人引用”的静默失效）
-    const globalEntry = read(join(stylesDir, "global.css"));
-    expect(globalEntry, "styles/global.css 未引入版心分片").toContain('@import "./global/03-container.css";');
+    const globalEntry = read(join(srcDir, "app", "globals.css"));
+    expect(
+      globalEntry,
+      "app/globals.css 应定义 .sa-container 或引入版心分片",
+    ).toMatch(/\.sa-container\s*\{|@import.*03-container\.css/);
 
     // 唯一定义处：页面与其它样式文件不得再定义 .sa-container
     const otherDefs = [join(srcDir, "components"), pagesDir]
       .flatMap(walk)
-      .filter((f) => [".astro", ".css"].includes(extname(f)))
+      .filter((f) => [".astro", ".css", ".tsx"].includes(extname(f)))
       .filter((f) => /\.[^\w]*sa-container\s*(,|\{)/.test(read(f).replace(/\/\*[\s\S]*?\*\//g, "")))
       .filter((f) => resolve(f) !== resolve(containerFile))
       .map(rel);
@@ -131,7 +150,7 @@ describe("版心契约（DESIGN.md §2.2）", () => {
   });
 
   it("壳层（Layout）与知识库骨架复用同一容器类，不另写宽度", () => {
-    for (const file of [join(srcDir, "components", "Layout.astro"), join(srcDir, "components", "wiki", "WikiShell.astro")]) {
+    for (const file of [join(srcDir, "components", "site-header.tsx"), join(srcDir, "app", "wiki", "page.tsx")]) {
       const src = read(file);
       expect(src, `${rel(file)} 未复用 .sa-container`).toMatch(/\bsa-container\b/);
       // 壳层允许有 max-width 吗？不允许——否则又是第二份真源。

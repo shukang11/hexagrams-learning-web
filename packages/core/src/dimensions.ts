@@ -4,7 +4,7 @@
  * 契约：docs/topics/knowledge-model/hexagram-dimensions.md
  *
  * 本模块只产出「事实 + 短标签」，不产出面向用户的教学长文案（文案属消费方职责，
- * 见 apps/web/src/lib/gua-teaching.ts）。所有推导均为纯函数，无外部依赖。
+ * 见 `@hlw/web-shared` 的 `gua-teaching.ts`）。所有推导均为纯函数，无外部依赖。
  */
 import { TRIGRAM_BY_BITS, bitsToId, idToBits } from "./hexagram";
 

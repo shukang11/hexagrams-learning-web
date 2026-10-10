@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+@import "../styles/global/03-container.css";
+@import "../styles/site-shell.css";
+@import "../styles/hexagram-figure.css";
+
+@theme inline {
+  --color-background: var(--theme-bg);
+  --color-foreground: var(--theme-text);
+  --color-card: var(--theme-surface);
+  --color-card-foreground: var(--theme-text);
+  --color-popover: var(--theme-surface-raised);
+  --color-popover-foreground: var(--theme-text);
+  --color-primary: var(--theme-accent);
+  --color-primary-foreground: var(--sa-on-accent);
+  --color-secondary: var(--theme-surface-subtle);
+  --color-secondary-foreground: var(--theme-text);
+  --color-muted: var(--theme-surface-subtle);
+  --color-muted-foreground: var(--theme-text-muted);
+  --color-accent: var(--theme-accent-soft);
+  --color-accent-foreground: var(--theme-accent);
+  --color-destructive: var(--theme-danger);
+  --color-border: var(--theme-line);
+  --color-input: var(--theme-line);
+  --color-ring: var(--theme-line-focus);
+  --radius-sm: var(--sa-radius-sm);
+  --radius-md: var(--sa-radius-md);
+  --radius-lg: var(--sa-radius-lg);
+  --font-sans: var(--sa-font-sans);
+  --font-serif: var(--sa-font-serif);
+}
+
+body {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: var(--sa-font-sans);
+  font-size: var(--sa-text-copy, 1.02rem);
+  line-height: var(--sa-leading-copy, 1.8);
+}
+
+h1,
+h2,
+h3,
+blockquote {
+  font-family: var(--sa-font-serif);
+}
+
+:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}

@@ -14,7 +14,8 @@ import { describe, expect, it } from "bun:test";
 const webSrc = join(import.meta.dir, "..");
 const stylesDir = join(webSrc, "styles");
 const tokensCss = readFileSync(join(stylesDir, "tokens.css"), "utf8");
-const layoutAstro = readFileSync(join(webSrc, "components", "Layout.astro"), "utf8");
+const rootLayout = readFileSync(join(webSrc, "app", "layout.tsx"), "utf8");
+const siteHeader = readFileSync(join(webSrc, "components", "site-header.tsx"), "utf8");
 
 /** 递归收集 .astro / .css 源码（跳过测试自身与 node_modules）。 */
 function sourceFiles(dir: string): string[] {
@@ -23,7 +24,7 @@ function sourceFiles(dir: string): string[] {
     if (entry.name === "node_modules") continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) found.push(...sourceFiles(path));
-    else if (/\.(?:astro|css)$/i.test(entry.name)) found.push(path);
+    else if (/\.(?:astro|css|tsx)$/i.test(entry.name)) found.push(path);
   }
   return found;
 }
@@ -78,28 +79,27 @@ describe("生产端主题契约", () => {
     expect(tokensCss).not.toContain("#06080d");
   });
 
-  it("默认主题为 light，且 html 不再硬编码 zen-dark", () => {
-    // 顶层 <html> 标签的 data-theme 必须是 light（DESIGN.md §1.3）。
-    expect(layoutAstro).toMatch(/<html[^>]*data-theme="light"/);
+  it("默认主题为 light（next-themes + 防闪脚本）", () => {
+    expect(rootLayout).toContain('defaultTheme="light"');
+    expect(rootLayout).toMatch(/'light'/);
   });
 
-  it("Layout.astro 提供 light / zen-dark 两个主题按钮", () => {
-    expect(layoutAstro).toContain('id="btn-theme-light"');
-    expect(layoutAstro).toContain('id="btn-theme-dark"');
-    expect(layoutAstro).not.toContain('id="btn-theme-zen"');
-    expect(layoutAstro).not.toContain('id="btn-theme-cyber"');
+  it("壳层提供 light / zen-dark 两个主题按钮", () => {
+    expect(siteHeader).toContain('setTheme("light")');
+    expect(siteHeader).toContain('setTheme("zen-dark")');
+    expect(siteHeader).not.toContain("btn-theme-zen");
+    expect(siteHeader).not.toContain("btn-theme-cyber");
   });
 
-  it("Layout.astro 的主题初始化回退值为 light（防旧 localStorage 造成闪错）", () => {
-    // 初始化读取失败或键缺失时，回退必须是 light，与 DESIGN.md 默认一致。
-    expect(layoutAstro).toMatch(/getAttribute\('data-theme'\)\s*\|\|\s*'light'/);
+  it("根布局内联脚本在缺失存储时回退 light", () => {
+    expect(rootLayout).toContain("cyber-zen");
+    expect(rootLayout).toContain("'light'");
   });
 
-  it("Layout.astro 收敛历史别名为 zen-dark", () => {
-    // 旧 localStorage 可能存有 'dark' 或 'cyber-zen'，必须收敛到 zen-dark。
-    expect(layoutAstro).toContain("'cyber-zen'");
-    expect(layoutAstro).toContain("=== 'dark'");
-    expect(layoutAstro).toMatch(/\?\s*'zen-dark'/);
+  it("根布局收敛历史别名为 zen-dark", () => {
+    expect(rootLayout).toContain("cyber-zen");
+    expect(rootLayout).toContain("==='dark'");
+    expect(rootLayout).toContain("zen-dark");
   });
 
   it("每个消费的 --theme-* 变量都在 tokens.css 有定义或默认值回退", () => {

@@ -1,0 +1,25 @@
+.doc-body :where(.md-note) {
+  font-size: 0.85em;
+  color: var(--theme-accent);
+  border-bottom: 1px dotted var(--theme-accent);
+  cursor: help;
+}
+
+.doc-body :where(.md-mermaid) {
+  margin: var(--sa-space-md) 0 var(--sa-space-xl);
+  padding: var(--sa-space-md) var(--sa-space-lg);
+  border: 1px dashed var(--theme-line);
+  border-radius: var(--sa-radius-md);
+  background: var(--theme-surface-subtle);
+  color: var(--theme-text-muted);
+  font-family: var(--sa-font-mono);
+  font-size: var(--sa-text-meta);
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.doc-body :where(.md-table-wrap) {
+  max-width: 480px;
+  margin-inline: auto;
+  overflow-x: auto;
+}

@@ -8,6 +8,19 @@
    ⚠️ 本文件被 css-contract.test.ts 的 KNOWN_NO_SHIFT 豁免清单按**文件路径**引用
       （.lens-tab-btn / .filter-chip / .advanced-toggle-label）；文件改名或迁址必须同步更新该清单。
    ========================================================================== */
+  .has-focus-song .pair-card-box {
+    opacity: 0.25;
+    filter: grayscale(40%);
+  }
+
+  .has-focus-song .pair-card-box.song-focused {
+    opacity: 1 !important;
+    filter: none !important;
+    border-color: var(--theme-accent) !important;
+    box-shadow: 0 0 20px var(--theme-accent-soft) !important;
+    transform: translateY(-2px);
+  }
+
   .gua-index-container {
     margin-block: 20px 60px;
   }

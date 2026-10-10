@@ -1,0 +1,64 @@
+/* ==========================================================================
+   10-hexagram-figure.css —— 卦象图 .hexagram-figure（.yao-line* 已于 2026-09-27 删除）
+   由 styles/global.css 原第 523–626 行机械切分而来（顺序即级联顺序）。
+   属 styles/global/ 的一部分，由聚合入口按序 @import，请勿单独引入。
+   ========================================================================== */
+
+.hexagram-figure {
+  --hf-width: 240px;
+  --hf-row-gap: 7px;
+  --hf-segment-height: 11px;
+  --hf-yin-gap: 15px;
+  --hf-position-width: 36px;
+  --hf-line-min-width: 112px;
+  --hf-line-color: var(--sa-text);
+  --hf-moving-start: var(--accent-soft);
+  --hf-moving-end: var(--accent);
+  --hf-tag-color: var(--accent);
+  display: grid;
+  gap: var(--hf-row-gap);
+  width: min(100%, var(--hf-width));
+}
+
+.hexagram-figure--sm {
+  --hf-width: 168px;
+  --hf-row-gap: 5px;
+  --hf-segment-height: 10px;
+  --hf-yin-gap: 10px;
+  --hf-position-width: 34px;
+  --hf-line-min-width: 88px;
+}
+
+.hexagram-figure--md {
+  --hf-width: 240px;
+  --hf-row-gap: 7px;
+  --hf-segment-height: 11px;
+  --hf-yin-gap: 15px;
+  --hf-position-width: 36px;
+  --hf-line-min-width: 112px;
+}
+
+.hexagram-figure--lg {
+  --hf-width: 288px;
+  --hf-row-gap: 8px;
+  --hf-segment-height: 12px;
+  --hf-yin-gap: 16px;
+  --hf-position-width: 40px;
+  --hf-line-min-width: 132px;
+}
+
+/* 2026-09-27：此处原有的 .yao-line / .yao-line__shape / __segment / __gap / __tag /
+   __position 六条规则已删除。
+   理由（已经产物双重验证，见 .agents/notes/implemented/2026-09-27-unused-asset-cleanup.md）：
+     - 这些类的**唯一产出者**是 components/YaoLine.astro；
+     - YaoLine.astro 全仓库**零导入**（无任何文件 import 它）；
+     - 构建产物 HTML 中**不存在** class="yao-line…"（.yao-line* 仅作为死 CSS 出现在产物里）。
+   同时 YaoLine.astro 组件本身已删除。
+
+   保留的设计结论（后续若要重建同类爻线组件，请沿用）：
+   动爻**仅靠强调色区分，不叠加 box-shadow / 光晕**。爻线高度矮
+   （--hf-segment-height）、行距窄，任何投影都会溢出到邻爻，
+   并把阴爻中缝框成矩形，产生“奇怪的阴影”。与 .hexagram-figure 的
+   .figure-line.is-shi 以及 pages/start 的 .mini-yao-line.moving 策略一致。 */
+
+

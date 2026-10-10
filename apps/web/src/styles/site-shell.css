@@ -1,0 +1,115 @@
+/* 自 Layout.astro 抽出的全站壳样式（导航 / 页脚 / 主题切换） */
+.app-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--sa-surface-overlay, var(--theme-surface));
+  border-bottom: 1px solid var(--theme-line);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+.navbar-container {
+  padding-block: var(--sa-space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sa-space-4);
+  flex-wrap: wrap;
+}
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-2);
+  text-decoration: none;
+  color: var(--theme-text);
+}
+.logo-seal {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--theme-accent);
+  border-radius: var(--sa-radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--theme-accent);
+  font-weight: 700;
+  font-family: var(--sa-font-serif);
+  background: var(--theme-surface-subtle);
+}
+.brand-title {
+  font-size: var(--sa-font-lg);
+  font-weight: 700;
+  color: var(--theme-text);
+  font-family: var(--sa-font-serif);
+  letter-spacing: 0.04em;
+}
+.app-nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--sa-space-2);
+  flex-wrap: wrap;
+}
+.app-nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sa-tap-target);
+  text-decoration: none;
+  color: var(--theme-text-muted);
+  font-size: var(--sa-font-sm);
+  padding: 6px 12px;
+  border-radius: var(--sa-radius-md);
+}
+.app-nav-links a:hover,
+.app-nav-links a.active {
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+.theme-toggle-group {
+  display: inline-flex;
+  background: var(--theme-surface-subtle);
+  padding: 3px;
+  border-radius: var(--sa-radius-full);
+  border: 1px solid var(--theme-line);
+}
+.theme-toggle-btn {
+  min-height: var(--sa-tap-target);
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  border-radius: var(--sa-radius-full);
+  font-size: var(--sa-font-xs);
+  color: var(--theme-text-muted);
+  cursor: pointer;
+}
+.theme-toggle-btn.active {
+  background: var(--theme-surface);
+  color: var(--theme-accent);
+  box-shadow: var(--sa-shadow-sm);
+}
+.app-main-viewport {
+  min-height: 60vh;
+}
+.app-footer {
+  border-top: 1px solid var(--theme-line);
+  margin-top: var(--sa-space-8);
+  padding-block: var(--sa-space-6);
+  color: var(--theme-text-muted);
+  font-size: var(--sa-font-sm);
+}
+.footer-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sa-space-4);
+}
+.footer-links {
+  display: flex;
+  gap: var(--sa-space-4);
+}
+.footer-links a {
+  color: var(--theme-text-muted);
+  text-decoration: none;
+}
+.footer-links a:hover {
+  color: var(--theme-accent);
+}
