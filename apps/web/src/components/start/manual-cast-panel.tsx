@@ -1,12 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { LinePos, LineValue } from "@hlw/core";
+import { isMovingLine, type LinePos, type LineValue } from "@hlw/core";
 import { SaCard } from "@/components/sa-primitives";
-import {
-  HexagramPairPreviewView,
-  lineStatusText,
-} from "@/components/start/hexagram-pair-preview-view";
+import { HexagramPairPreviewView } from "@/components/start/hexagram-pair-preview-view";
 import {
   DEFAULT_MANUAL_LINES,
   hexagramPairFromLines,
@@ -16,6 +13,21 @@ import { goToResult } from "@/lib/start-cast-navigation";
 
 const MANUAL_VALUES: LineValue[] = [7, 8, 9, 6];
 const ROW_ORDER: LinePos[] = [6, 5, 4, 3, 2, 1];
+
+const MANUAL_OPTION_META: Record<
+  LineValue,
+  {
+    icon: string;
+    name: string;
+    coin: string;
+    tone: "yang" | "yin" | "moving-yang" | "moving-yin";
+  }
+> = {
+  7: { icon: "⚊", name: "少阳", coin: "单背 (—)", tone: "yang" },
+  8: { icon: "⚋", name: "少阴", coin: "双背 (--)", tone: "yin" },
+  9: { icon: "○", name: "老阳", coin: "三背 (○)", tone: "moving-yang" },
+  6: { icon: "✕", name: "老阴", coin: "三字 (✕)", tone: "moving-yin" },
+};
 
 function posLabel(pos: LinePos): string {
   if (pos === 1) return "初爻";
@@ -47,47 +59,71 @@ export function ManualCastPanel({ question }: { question: string }) {
   const reset = () => setLines([...DEFAULT_MANUAL_LINES]);
 
   return (
-    <div className="cast-grid">
+    <div className="cast-grid cast-grid--manual">
       <SaCard variant="glow" className="manual-matrix-card">
-        <div className="stage-header">
+        <div className="stage-header manual-stage-header">
           <span className="stage-step-tag">六爻指定</span>
-          <span className="stage-target-tag">点击对应爻位的状态（老变少不变）</span>
+          <span className="stage-target-tag">点击对应爻位（老变少不变）</span>
         </div>
 
-        <div className="manual-rows" id="manual-rows-container">
-          {ROW_ORDER.map((pos) => (
-            <div key={pos} className="manual-row" data-pos={pos}>
-              <div className="manual-pos-title">
-                <span className="pos-badge">{posLabel(pos)}</span>
-                <span className="pos-status-text" id={`manual-text-${pos}`}>
-                  {lineStatusText(lines[pos - 1]!)}
-                </span>
+        <div className="manual-matrix" id="manual-rows-container">
+          <div className="manual-matrix-row manual-matrix-head">
+            <span className="manual-matrix-corner">爻位</span>
+            {MANUAL_VALUES.map((optValue) => {
+              const meta = MANUAL_OPTION_META[optValue];
+              return (
+                <div key={`head-${optValue}`} className={`manual-matrix-head-cell ${meta.tone}`}>
+                  <span className="head-primary">
+                    <span className="head-icon">{meta.icon}</span>
+                    <span className="head-name">{meta.name}</span>
+                    <span className="head-num">{optValue}</span>
+                  </span>
+                  <span className="head-coin">{meta.coin}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {ROW_ORDER.map((pos) => {
+            const value = lines[pos - 1]!;
+            const moving = isMovingLine(value);
+            return (
+              <div
+                key={pos}
+                className={`manual-matrix-row manual-matrix-body-row${moving ? " has-moving" : ""}`}
+                data-pos={pos}
+              >
+                <span className="manual-pos-label">{posLabel(pos)}</span>
+                <div
+                  className="manual-matrix-cells"
+                  role="radiogroup"
+                  aria-label={posLabel(pos)}
+                >
+                  {MANUAL_VALUES.map((optValue) => {
+                    const meta = MANUAL_OPTION_META[optValue];
+                    const checked = value === optValue;
+                    return (
+                      <label
+                        key={optValue}
+                        className={`manual-yao-btn ${meta.tone}${checked ? " active" : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name={`manual-line-${pos}`}
+                          value={optValue}
+                          checked={checked}
+                          aria-label={`${meta.name} ${optValue}，${meta.coin}`}
+                          onChange={() => setLine(pos, optValue)}
+                        />
+                        <span className="yao-icon" aria-hidden="true">{meta.icon}</span>
+                        <span className="yao-num" aria-hidden="true">{optValue}</span>
+                      </label>
+                    );
+                  })}
+                </div>
               </div>
-              <div className="manual-options-group" role="radiogroup" aria-label={posLabel(pos)}>
-                {MANUAL_VALUES.map((value) => (
-                  <label key={value} className="manual-opt">
-                    <input
-                      type="radio"
-                      name={`manual-line-${pos}`}
-                      value={value}
-                      checked={lines[pos - 1] === value}
-                      onChange={() => setLine(pos, value)}
-                    />
-                    <span
-                      className={`opt-box ${value === 7 ? "yang" : value === 8 ? "yin" : value === 9 ? "moving-yang" : "moving-yin"}`}
-                    >
-                      <strong>
-                        {value === 7 ? "少阳 7" : value === 8 ? "少阴 8" : value === 9 ? "老阳 9 (动)" : "老阴 6 (动)"}
-                      </strong>
-                      <small>
-                        {value === 7 ? "单背 (—)" : value === 8 ? "双背 (--)" : value === 9 ? "三背 (○)" : "三字 (✕)"}
-                      </small>
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="manual-actions">

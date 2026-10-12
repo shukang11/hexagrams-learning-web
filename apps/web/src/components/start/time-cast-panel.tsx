@@ -57,19 +57,10 @@ export function TimeCastPanel({ active, question }: { active: boolean; question:
 
   const pair = castResult ? hexagramPairFromLines(castResult.lines) : null;
 
-  const buttonLabel =
-    timeState === "loading"
-      ? "⏱️ 正在读取此刻时空…"
-      : timeState === "ready"
-        ? "⏱️ 成卦 · 查看卦象详解 →"
-        : "↻ 重新读取此刻时空";
-
   const handleComplete = () => {
     if (timeState === "ready" && castResult) {
       goToResult(castResult.lines, "time", question);
-      return;
     }
-    loadTime();
   };
 
   return (
@@ -83,6 +74,9 @@ export function TimeCastPanel({ active, question }: { active: boolean; question:
         <div className="roll-result-box">
           <div className="roll-summary" id="time-now-label">{nowLabel}</div>
           <div className="roll-line-desc" id="time-formula">{formula}</div>
+          <p className="time-lock-hint" id="time-lock-hint">
+            卦象不会随系统时间自动更新；时辰若已变，请点「按此刻重新起卦」。
+          </p>
         </div>
 
         <div className="stage-actions">
@@ -90,10 +84,24 @@ export function TimeCastPanel({ active, question }: { active: boolean; question:
             type="button"
             id="btn-time-complete"
             className="sa-btn sa-btn--primary sa-btn--lg toss-btn"
-            disabled={timeState === "loading"}
+            disabled={timeState !== "ready"}
             onClick={handleComplete}
           >
-            {buttonLabel}
+            {timeState === "loading"
+              ? "⏱️ 正在读取此刻时空…"
+              : timeState === "error"
+                ? "成卦 · 需先成功读取时空"
+                : "⏱️ 成卦 · 查看卦象详解 →"}
+          </button>
+          <button
+            type="button"
+            id="btn-time-refresh"
+            className="sa-btn sa-btn--secondary"
+            disabled={timeState === "loading"}
+            title="按当前时刻重新计算卦象"
+            onClick={loadTime}
+          >
+            ↻ 按此刻重新起卦
           </button>
         </div>
       </SaCard>

@@ -25,6 +25,13 @@
   color: var(--sa-muted);
 }
 
+.time-lock-hint {
+  margin: var(--sa-space-3) 0 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--sa-muted);
+}
+
 .stage-actions {
   display: flex;
   flex-wrap: wrap;

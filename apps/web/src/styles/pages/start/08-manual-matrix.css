@@ -4,70 +4,148 @@
    属 styles/pages/start/ 的一部分，由聚合入口按序 @import，请勿单独引入。
    ========================================================================== */
 
-/* Manual Matrix Mode */
-.manual-rows {
+.manual-matrix-card .stage-header.manual-stage-header {
+  margin-bottom: var(--sa-space-2);
+  padding-bottom: var(--sa-space-2);
+}
+
+.manual-matrix {
+  --manual-matrix-cols: 2.35rem repeat(4, minmax(0, 1fr));
   display: flex;
   flex-direction: column;
-  gap: var(--sa-space-3);
-  margin-bottom: var(--sa-space-6);
+  gap: 2px;
+  margin-bottom: var(--sa-space-3);
 }
 
-.manual-row {
-  padding: var(--sa-space-3);
-  background: var(--theme-bg);
-  border-radius: var(--sa-radius-md);
-  border: 1px solid var(--sa-line);
+.manual-matrix-row {
+  display: grid;
+  grid-template-columns: var(--manual-matrix-cols);
+  column-gap: 6px;
+  align-items: stretch;
 }
 
-.manual-pos-title {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--sa-space-2);
-  font-size: var(--sa-text-meta);
+.manual-matrix-head {
+  padding-bottom: var(--sa-space-2);
+  margin-bottom: var(--sa-space-1);
+  border-bottom: 1px solid color-mix(in srgb, var(--sa-line) 65%, transparent);
 }
 
-.pos-badge {
-  font-weight: 700;
-  color: var(--theme-accent);
-}
-
-.pos-status-text {
+.manual-matrix-corner {
+  align-self: end;
+  padding-bottom: 2px;
+  font-size: 0.65rem;
+  font-weight: 600;
   color: var(--sa-muted);
 }
 
-.manual-options-group {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--sa-space-2);
+.manual-matrix-head-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0 2px 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.manual-matrix-head-cell .head-primary {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  line-height: 1.2;
+}
+
+.manual-matrix-head-cell .head-icon {
+  font-size: 0.95rem;
+}
+
+.manual-matrix-head-cell .head-name {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--sa-text);
+}
+
+.manual-matrix-head-cell .head-num {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--sa-muted);
+}
+
+.manual-matrix-head-cell .head-coin {
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: var(--sa-muted);
+  white-space: nowrap;
+}
+
+.manual-matrix-head-cell.moving-yang .head-name,
+.manual-matrix-head-cell.moving-yin .head-name {
+  color: var(--sa-accent);
+}
+
+.manual-matrix-cells {
+  display: contents;
+}
+
+.manual-matrix-body-row {
+  padding: 3px 0;
+  border-radius: var(--sa-radius-sm);
+}
+
+.manual-matrix-body-row.has-moving {
+  background: color-mix(in srgb, var(--sa-accent) 4%, transparent);
+}
+
+.manual-pos-label {
+  display: flex;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--theme-accent);
+  line-height: 1.2;
+}
+
+.manual-matrix-body-row.has-moving .manual-pos-label {
+  color: var(--sa-accent);
 }
 
 @media (max-width: 640px) {
-  .manual-options-group {
-    grid-template-columns: repeat(2, 1fr);
+  .manual-matrix {
+    --manual-matrix-cols: 2rem repeat(4, minmax(0, 1fr));
+    column-gap: 4px;
+  }
+
+  .manual-matrix-head-cell .head-coin {
+    white-space: normal;
+    font-size: 0.58rem;
   }
 }
 
 /* ⚠️ 此处的定位与收拢声明不可删，它们是「不出横向滚动」的必要条件。
-
-   全局 global/06-form-fields.css 对裸 `input` 统一给了 `width: 100%` 与 `min-height: 44px`。
-   而本组件靠绝对定位隐藏原生 radio，元素自身的 `width: 100%` 会令其 shrink-to-fit
-   解析为**视口宽**（实测 360px）；又因 `.manual-opt` 未建立包含块（position: static），
-   绝对定位的 offsetParent 一路逃逸到 body。两者相乘：每个 radio 右边界被推到 415~549px，
-   24 个 opacity:0 的 radio 静默把 document.scrollWidth 撑至 549px，
-   在 ≤640px 设备上产生真实横向滚动条（违反 DESIGN.md §9.4「不出横向滚动」）。
-
-   视觉上完全不可见 —— bun test / bun run check 全绿，只有真实浏览器几何可测。
-   2026-09-29 实测（headless Edge CDP @360px）：改前 docScrollW=549，改后=360。 */
-.manual-opt {
-  /* 建立包含块：给内部绝对定位的 radio 一个就近参照，阻止其逃逸到 body。 */
+   见原注释（global/06-form-fields.css 与裸 input width:100% 的交互）。 */
+.manual-yao-btn {
   position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 4px;
+  border-radius: var(--sa-radius-sm);
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--sa-muted) 6%, var(--sa-surface));
   cursor: pointer;
+  transition:
+    background var(--sa-motion-duration-fast),
+    box-shadow var(--sa-motion-duration-fast);
 }
 
-/* 收拢为 1px 宽 + 裁剪绘制：原生 radio 仅需保留可聚焦、可读屏、可被 :checked 选中，
-   不必占满容器宽度。刻意**不覆写 min-height**：全局 44px 触控下限应当保留
-   （它不影响横向溢出，只贡献纵向热区）。高度由全局规则决定，宽度由本规则锁定为 1px。 */
-.manual-opt input {
+.manual-yao-btn input {
   position: absolute;
   left: 0;
   top: 0;
@@ -81,37 +159,45 @@
   clip-path: inset(50%);
 }
 
-.opt-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--sa-space-2);
-  border-radius: var(--sa-radius-sm);
-  border: 1px solid var(--sa-line);
-  background: var(--sa-surface);
-  text-align: center;
-  transition: all var(--sa-motion-duration-fast);
+.manual-yao-btn .yao-icon {
+  font-size: 1rem;
+  line-height: 1;
 }
 
-.opt-box strong {
-  font-size: var(--sa-text-meta);
-  color: var(--sa-text);
-}
-
-.opt-box small {
+.manual-yao-btn .yao-num {
   font-size: 0.65rem;
+  font-weight: 700;
   color: var(--sa-muted);
+  line-height: 1;
 }
 
-.manual-opt input:checked + .opt-box {
-  border-color: var(--theme-accent);
-  background: color-mix(in srgb, var(--sa-accent) 10%, transparent);
+.manual-yao-btn:hover {
+  background: color-mix(in srgb, var(--theme-accent) 8%, var(--sa-surface));
 }
 
-.manual-opt input:checked + .opt-box.moving-yang,
-.manual-opt input:checked + .opt-box.moving-yin {
-  border-color: var(--sa-accent);
-  background: rgba(224, 75, 43, 0.1);
+.manual-yao-btn.yang.active {
+  background: color-mix(in srgb, var(--sa-accent) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent) 55%, transparent);
+}
+
+.manual-yao-btn.yang.active .yao-num {
+  color: var(--theme-accent);
+}
+
+.manual-yao-btn.yin.active {
+  background: color-mix(in srgb, var(--sa-muted) 12%, var(--sa-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sa-muted) 35%, transparent);
+}
+
+.manual-yao-btn.moving-yang.active,
+.manual-yao-btn.moving-yin.active {
+  background: rgba(224, 75, 43, 0.14);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sa-accent) 50%, transparent);
+}
+
+.manual-yao-btn.moving-yang.active .yao-num,
+.manual-yao-btn.moving-yin.active .yao-num {
+  color: var(--sa-accent);
 }
 
 .manual-actions {
@@ -119,13 +205,19 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--sa-space-4); /* §8.2 */
+  gap: var(--sa-space-2);
+  margin-top: auto;
+}
+
+.manual-actions .sa-btn {
+  padding-top: var(--sa-space-2);
+  padding-bottom: var(--sa-space-2);
+  font-size: var(--sa-text-meta);
 }
 
 @media (max-width: 640px) {
   .manual-actions {
     justify-content: stretch;
-    gap: var(--sa-space-2);
   }
 
   .manual-actions > .sa-btn {
@@ -134,3 +226,26 @@
   }
 }
 
+.cast-grid--manual .manual-preview-card .preview-hexagram-box {
+  flex: 1;
+  align-items: center;
+  min-height: 12rem;
+  padding: var(--sa-space-4) var(--sa-space-2);
+  background: var(--theme-bg);
+  border: none;
+}
+
+.cast-grid--manual .manual-preview-card .diagram-figure {
+  gap: 5px;
+  padding: var(--sa-space-3);
+  border: none;
+  background: transparent;
+}
+
+.cast-grid--manual .manual-preview-card .diagram-arrow {
+  font-size: 1.5rem;
+}
+
+.cast-grid--manual .manual-preview-card .preview-moving-info {
+  margin-bottom: var(--sa-space-3);
+}

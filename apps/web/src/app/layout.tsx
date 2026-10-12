@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: "周易策问 · Hexagrams Learning",
-  description: "面向新手的易经起卦与学习站点，静态优先，本地隐私优先"
+  description: "易经起卦与研习。"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

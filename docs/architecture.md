@@ -17,7 +17,7 @@ nav:
 
 ```text
 apps/web  Next.js 静态站（`output: export`，唯一生产 Web：Cloudflare Pages）
-  ├─ pages/     / /start /result /gua /gua/[slug] /wiki /wiki/[slug] 等
+  ├─ pages/     / /about /start /result /gua /gua/[slug] /wiki /wiki/[slug] 等
   ├─ components/ 卦象 SVG、动爻徽章、结果操作区、对比面板
   └─ lib/       Next 专属 model + 契约测试；业务逻辑见 `@hlw/web-shared`
 

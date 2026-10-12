@@ -121,6 +121,7 @@ token 的最终实现在 `apps/web/src/styles/tokens.css` 与 `apps/web/src/app/
 | `learn.html` | 学习路径 | `docs/topics/learning-path/reader-paths.md` |
 | `quiz.html` | 研习题库与测验 | `docs/topics/learning-path/00-index.md` |
 | `history.html` | 策问档案（本地） | `docs/topics/overview/00-index.md` |
+| `about.html` | 关于本站（产品口径：为谁 / 三条路径 / 边界） | `docs/topics/overview/00-index.md` |
 | `article.html` | 长文阅读版式 | `docs/topics/learning-path/reader-paths.md` |
 | `components.html` | 设计系统与组件工坊 | 本文件 |
 

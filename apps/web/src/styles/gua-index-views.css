@@ -679,27 +679,40 @@
 /* --- MatrixCoordView.astro --- */
 
   .matrix-table-wrap {
+    /* 以版心宽度为容器，驱动格内卦象与表头同比缩放，避免 8×168px 撑破横向 */
+    container-type: inline-size;
+    container-name: matrix-board;
     overflow-x: auto;
     background: var(--theme-surface);
     border: 1px solid var(--theme-line);
     border-radius: var(--theme-card-radius, 12px);
-    padding: 20px;
+    padding: clamp(12px, 1.5vw, 20px);
     margin-bottom: 50px;
     box-shadow: var(--sa-shadow-card);
   }
 
   .gua-matrix-table {
     width: 100%;
+    min-width: 0;
+    table-layout: fixed;
     border-collapse: separate;
-    border-spacing: 6px;
-    /* 设计宽度：8 列 × 最小可读格 + 行表头。
-       仅宽屏使用（≤640px 整个表格被 .matrix-mobile-list 取代，见文件末尾）。 */
-    min-width: 800px;
+    border-spacing: clamp(3px, 0.45cqi, 6px);
+    /* 仅宽屏使用（≤640px 整个表格被 .matrix-mobile-list 取代，见文件末尾）。 */
+  }
+
+  /* 方阵内卦象：按棋盘容器宽度分配列宽，上限仍对齐 sm 规格 */
+  .matrix-table-wrap .hexagram-figure--sm {
+    --hf-width: min(168px, 10.5cqi);
+    --hf-line-min-width: min(88px, 5.6cqi);
+    --hf-position-width: min(34px, 2.4cqi);
+    --hf-row-gap: clamp(3px, 0.35cqi, 5px);
+    --hf-segment-height: clamp(6px, 0.7cqi, 10px);
+    --hf-yin-gap: clamp(5px, 0.75cqi, 10px);
   }
 
   .matrix-corner-th {
-    width: 100px;
-    height: 60px;
+    width: clamp(56px, 7.5cqi, 100px);
+    height: clamp(44px, 5cqi, 60px);
     background: var(--theme-surface-subtle);
     border: 1px solid var(--theme-line);
     border-radius: 6px;
@@ -755,7 +768,7 @@
     background: var(--theme-surface);
     border: 1px solid var(--theme-line);
     border-radius: 8px;
-    padding: 8px 6px;
+    padding: clamp(4px, 0.55cqi, 8px) clamp(3px, 0.4cqi, 6px);
     text-align: center;
     box-shadow: var(--sa-shadow-card);
     transition:
@@ -816,13 +829,15 @@
     display: flex;
     justify-content: center;
     flex-shrink: 0;
-    transform: scale(0.9);
   }
 
   .cell-fullname {
-    font-size: 0.68rem;
+    font-size: clamp(0.58rem, 0.55cqi, 0.68rem);
     color: var(--theme-text-muted);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   /* 世爻位次与宫位：两条短信息，用强调色/弱色区分主次 */

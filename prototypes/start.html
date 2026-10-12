@@ -695,6 +695,101 @@
       transform: translateY(-1px);
     }
 
+    /* 时间起卦：与 Web cast-grid 对齐的双栏 */
+    .time-cast-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 1.1fr);
+      gap: var(--sa-space-lg);
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .time-cast-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .time-stage-panel {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-lg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--sa-shadow-card);
+    }
+    .time-stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--sa-space-2);
+      border-bottom: 1px solid var(--theme-line);
+      padding-bottom: var(--sa-space-md);
+      margin-bottom: var(--sa-space-md);
+    }
+    .time-stage-tag {
+      font-weight: 700;
+      color: var(--theme-accent);
+      font-size: 0.95rem;
+    }
+    .time-stage-hint {
+      font-size: 0.75rem;
+      color: var(--theme-text-muted);
+    }
+    .time-roll-box {
+      text-align: center;
+      padding: var(--sa-space-md);
+      background: var(--theme-surface-subtle);
+      border-radius: var(--sa-radius-md);
+      margin-bottom: var(--sa-space-md);
+    }
+    .time-roll-summary {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--theme-accent);
+      margin-bottom: 6px;
+    }
+    .time-roll-formula {
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      line-height: 1.5;
+    }
+    .time-lock-hint {
+      margin: var(--sa-space-sm) 0 0;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--theme-text-faint);
+    }
+    .time-stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sa-space-sm);
+      justify-content: center;
+      margin-top: auto;
+    }
+    .time-stage-actions .btn-throw-coins {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+    .time-refresh-btn {
+      flex: 1 1 auto;
+      padding: 10px 16px;
+      background: var(--theme-surface-raised);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      color: var(--theme-text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .time-refresh-btn:hover:not(:disabled) {
+      border-color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+    .time-refresh-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     /* 底部进入决策按钮 */
     .proceed-zone {
       margin-top: var(--sa-space-xl);
@@ -836,62 +931,50 @@
         </div>
       </div>
 
-      <!-- 时间/数字起卦模式（Tab3） -->
+      <!-- 时间起卦模式（Tab3） -->
       <div class="time-mode-wrapper" id="timeModeBox" style="display:none;">
-        <div style="text-align:center; padding: 40px 20px;">
-          <div style="font-size: 3rem; margin-bottom: 16px;">⏱️</div>
-          <h3 style="margin-bottom: 8px;">梅花易数 · 时间起卦</h3>
-          <p style="font-size: 0.9rem; color: var(--theme-text-muted); margin-bottom: 24px; max-width: 500px; margin-left: auto; margin-right: auto;">
-            依当前时辰的年月日数理，自动推演上卦、下卦与动爻。
-            此法传为邵雍所创，以数起卦，简捷而灵验。
-          </p>
-          <div style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; margin-bottom: 20px; max-width: 400px; margin-left: auto; margin-right: auto;">
-            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">当前时空参数</div>
-            <div style="font-size: 0.9rem; color: var(--theme-accent);">丙午年 · 辛卯月 · 癸亥日 · 亥时</div>
-          </div>
-          <button class="btn-throw-coins" onclick="castByTime()" style="max-width: 400px; margin: 0 auto;">
-            ⏱️ 依此刻时辰起卦
-          </button>
-        </div>
-      </div>
-
-      <!-- 时间起卦结果展示（中间状态） -->
-      <div class="time-result-wrapper" id="timeResultBox" style="display:none;">
-        <div style="text-align:center; margin-bottom: 20px;">
-          <div style="font-size: 2rem; margin-bottom: 8px;">☯</div>
-          <h3 style="margin-bottom: 4px;">时辰卦象已成</h3>
-          <p style="font-size: 0.8rem; color: var(--theme-text-muted);">丙午年 辛卯月 癸亥日 亥时 · 梅花易数正法</p>
-        </div>
-
-        <div style="display: flex; justify-content: center; align-items: center; gap: 24px; margin-bottom: 20px;">
-          <div style="text-align: center;">
-            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">本卦</div>
-            <div id="timePrimaryDiagram" style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; border: 1px solid var(--theme-line);">
-              <!-- 卦象将在这里渲染 -->
+        <div class="time-cast-layout">
+          <div class="time-stage-panel">
+            <div class="time-stage-header">
+              <span class="time-stage-tag">时间起卦</span>
+              <span class="time-stage-hint">依当下农历年月日时取数（邵雍梅花正法）</span>
             </div>
-            <div id="timePrimaryName" style="margin-top: 8px; font-weight: 600; color: var(--theme-accent);">火风鼎</div>
-          </div>
-          <div style="font-size: 1.5rem; color: var(--theme-accent);">➔</div>
-          <div style="text-align: center;">
-            <div style="font-size: 0.75rem; color: var(--theme-text-muted); margin-bottom: 8px;">变卦</div>
-            <div id="timeChangedDiagram" style="background: var(--theme-surface-raised); padding: 16px; border-radius: 8px; border: 1px solid var(--theme-line);">
-              <!-- 变卦将在这里渲染 -->
+            <div class="time-roll-box">
+              <div class="time-roll-summary" id="time-now-label">正在读取此刻时空…</div>
+              <div class="time-roll-formula" id="time-formula">依当下农历年月日时取数：年支序＋月＋日 → 上卦；再＋时辰序 → 下卦与动爻。</div>
+              <p class="time-lock-hint" id="time-lock-hint">卦象不会随系统时间自动更新；时辰若已变，请点「按此刻重新起卦」。</p>
             </div>
-            <div id="timeChangedName" style="margin-top: 8px; font-weight: 600; color: var(--theme-active);">天火同人</div>
+            <div class="time-stage-actions">
+              <button type="button" class="btn-throw-coins" id="btn-time-complete" disabled onclick="goToTimeResult()">
+                ⏱️ 成卦 · 查看卦象详解 →
+              </button>
+              <button type="button" class="time-refresh-btn" id="btn-time-refresh" onclick="refreshTimeCast()">
+                ↻ 按此刻重新起卦
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div id="timeMovingInfo" style="text-align: center; margin-bottom: 20px;">
-          <span style="background: var(--theme-active-soft); color: var(--theme-active); padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 600;">有 1 个动爻 (六五)</span>
-        </div>
-
-        <div style="text-align: center;">
-          <button class="btn-throw-coins" onclick="goToTimeResult()" style="max-width: 400px; margin: 0 auto; background: var(--theme-btn-gradient);">
-            查看结果 →
-          </button>
-          <button onclick="resetTimeCast()" style="background: none; border: none; color: var(--theme-text-muted); font-size: 0.85rem; margin-top: 12px; cursor: pointer;">
-            重新起卦
-          </button>
+          <div class="manual-preview-panel">
+            <div class="manual-preview-header">
+              <div class="preview-title">卦象预览</div>
+              <div class="manual-hint" id="time-params" style="margin-top: 4px;">等待起卦</div>
+            </div>
+            <div class="manual-preview-content">
+              <div class="preview-hexagram-pair">
+                <div class="preview-hex">
+                  <div class="preview-label">本卦</div>
+                  <div id="timePreviewPrimary" class="preview-diagram"></div>
+                  <div id="timePreviewPrimaryName" class="preview-name">待起卦</div>
+                </div>
+                <div class="preview-arrow">➔</div>
+                <div class="preview-hex">
+                  <div class="preview-label">变卦</div>
+                  <div id="timePreviewChanged" class="preview-diagram" style="opacity: 0.35;"></div>
+                  <div id="timePreviewChangedName" class="preview-name" style="opacity: 0.35;">待起卦</div>
+                </div>
+              </div>
+              <div id="timeMovingBadge" class="preview-moving-badge">六爻皆静</div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1282,7 +1365,6 @@
       const altar = document.getElementById('coinsAltar');
       const manual = document.getElementById('manualModeBox');
       const timeBox = document.getElementById('timeModeBox');
-      const timeResult = document.getElementById('timeResultBox');
       const numberBox = document.getElementById('numberModeBox');
       const numberResult = document.getElementById('numberResultBox');
 
@@ -1290,7 +1372,6 @@
       altar.style.display = 'none';
       manual.style.display = 'none';
       timeBox.style.display = 'none';
-      timeResult.style.display = 'none';
       numberBox.style.display = 'none';
       numberResult.style.display = 'none';
 
@@ -1307,6 +1388,7 @@
       } else if (mode === 'time') {
         tabs[2].classList.add('active');
         timeBox.style.display = 'block';
+        loadTimeCastPanel();
         const proceedZone = document.getElementById('proceedZone');
         if (proceedZone) proceedZone.style.display = 'none';
       } else if (mode === 'number') {
@@ -1317,25 +1399,67 @@
       }
     }
 
-    // 时间起卦
-    function castByTime() {
-      document.getElementById('timeModeBox').style.display = 'none';
-      document.getElementById('timeResultBox').style.display = 'block';
-      
-      // 渲染卦象
-      renderHexagramLines('timePrimaryDiagram', mockHexagram.primaryLines, []);
-      renderHexagramLines('timeChangedDiagram', mockHexagram.changedLines, []);
-      document.getElementById('timePrimaryName').textContent = mockHexagram.primaryName;
-      document.getElementById('timeChangedName').textContent = mockHexagram.changedName;
+    // 时间起卦（进入 Tab 或点刷新时重算；停留页面不自动更新）
+    function loadTimeCastPanel() {
+      const completeBtn = document.getElementById('btn-time-complete');
+      const refreshBtn = document.getElementById('btn-time-refresh');
+      const nowLabel = document.getElementById('time-now-label');
+      const formula = document.getElementById('time-formula');
+      const params = document.getElementById('time-params');
+
+      completeBtn.disabled = true;
+      refreshBtn.disabled = true;
+      completeBtn.textContent = '⏱️ 正在读取此刻时空…';
+      nowLabel.textContent = '正在读取此刻时空…';
+      formula.textContent = '依当下农历年月日时取数：年支序＋月＋日 → 上卦；再＋时辰序 → 下卦与动爻。';
+      params.textContent = '等待起卦';
+
+      window.setTimeout(() => {
+        const at = new Date();
+        const gregorian = at.toLocaleString('zh-CN', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        nowLabel.textContent = `农历 示例月日 亥时 · 公历 ${gregorian}`;
+        formula.textContent = '（原型）年支序＋月＋日 → 上卦；再＋时辰序 → 下卦与动爻。上卦 3 · 下卦 5 · 动爻 2';
+        params.textContent = '上卦 离 · 下卦 巽';
+
+        const moving = mockHexagram.movingPositions || [];
+        renderHexagramLines('timePreviewPrimary', mockHexagram.primaryLines, moving);
+        renderHexagramLines('timePreviewChanged', mockHexagram.changedLines, []);
+        document.getElementById('timePreviewPrimaryName').textContent = mockHexagram.primaryName;
+        document.getElementById('timePreviewChangedName').textContent = mockHexagram.changedName;
+
+        const changedWrap = document.getElementById('timePreviewChanged');
+        const changedName = document.getElementById('timePreviewChangedName');
+        const hasMoving = moving.length > 0;
+        changedWrap.style.opacity = hasMoving ? '1' : '0.35';
+        changedName.style.opacity = hasMoving ? '1' : '0.35';
+
+        const badge = document.getElementById('timeMovingBadge');
+        if (hasMoving) {
+          badge.textContent = `有 ${moving.length} 个动爻`;
+          badge.classList.add('has-moving');
+        } else {
+          badge.textContent = '六爻皆静（无动爻）';
+          badge.classList.remove('has-moving');
+        }
+
+        completeBtn.disabled = false;
+        refreshBtn.disabled = false;
+        completeBtn.textContent = '⏱️ 成卦 · 查看卦象详解 →';
+      }, 320);
+    }
+
+    function refreshTimeCast() {
+      loadTimeCastPanel();
     }
 
     function goToTimeResult() {
       window.location.href = 'result.html';
-    }
-
-    function resetTimeCast() {
-      document.getElementById('timeResultBox').style.display = 'none';
-      document.getElementById('timeModeBox').style.display = 'block';
     }
 
     // 数字起卦

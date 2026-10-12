@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>关于本站 · 周易策问</title>
+
+  <link rel="stylesheet" href="_tokens.css" />
+  <link rel="spec-anchor-spec" href="/docs/topics/overview/00-index" />
+
+  <style>
+    :root,
+    html[data-theme="light"] {
+      --theme-bg: var(--sa-bg, #f5f1e7);
+      --theme-surface: var(--sa-surface, #fffdf9);
+      --theme-surface-subtle: var(--sa-bg-soft, #ece5d7);
+      --theme-line: var(--sa-line, #ded7c8);
+      --theme-text: var(--sa-text, #1d1a16);
+      --theme-text-muted: var(--sa-muted, #5b5349);
+      --theme-accent: var(--sa-accent, #8c3f21);
+      --theme-accent-soft: rgba(140, 63, 33, 0.08);
+      --theme-card-radius: var(--sa-radius-lg);
+      --theme-btn-gradient: linear-gradient(135deg, #8c3f21 0%, #6e2f17 100%);
+      --theme-btn-text: #ffffff;
+      --theme-ok: var(--sa-ok, #2f6f4f);
+      --theme-danger: var(--sa-danger, #a03030);
+    }
+
+    html[data-theme="zen-dark"],
+    html[data-theme="dark"] {
+      --theme-bg: #121316;
+      --theme-surface: #1a1c22;
+      --theme-surface-subtle: #16181f;
+      --theme-line: rgba(255, 255, 255, 0.08);
+      --theme-text: #eceae5;
+      --theme-text-muted: #8e95a5;
+      --theme-accent: #d4af37;
+      --theme-accent-soft: rgba(212, 175, 55, 0.12);
+      --theme-btn-gradient: linear-gradient(135deg, #d4af37 0%, #aa820a 100%);
+      --theme-btn-text: #121316;
+      --theme-ok: #5cb88a;
+      --theme-danger: #e07070;
+    }
+
+    body {
+      background-color: var(--theme-bg);
+      color: var(--theme-text);
+      font-family: var(--sa-font-sans);
+      line-height: var(--sa-leading-copy);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .theme-toggle-btn.active {
+      background: var(--theme-accent);
+      color: var(--theme-btn-text);
+      font-weight: 600;
+    }
+
+    .proto-status-banner {
+      background: var(--theme-surface-subtle);
+      border-bottom: 1px dashed var(--theme-line);
+      padding: 6px var(--sa-space-5);
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--sa-space-2);
+    }
+    .proto-status-banner a {
+      color: var(--theme-accent);
+      text-decoration: none;
+    }
+
+    /* prose 阅读列：1040px，对齐 DESIGN.md §2.2 */
+    .about-main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: var(--sa-space-7) var(--sa-space-4) var(--sa-space-9);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .about-hero {
+      margin-bottom: var(--sa-space-7);
+    }
+    .about-hero h1 {
+      font-family: var(--sa-font-serif);
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      font-weight: 700;
+      margin: 0 0 var(--sa-space-3);
+      letter-spacing: 0.02em;
+    }
+    .about-lead {
+      font-size: 1.05rem;
+      color: var(--theme-text-muted);
+      margin: 0 0 var(--sa-space-4);
+      max-width: 42em;
+    }
+    .about-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sa-space-2);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .about-pills li {
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--theme-line);
+      color: var(--theme-text-muted);
+      background: var(--theme-surface);
+    }
+
+    .about-section {
+      margin-bottom: var(--sa-space-7);
+    }
+    .about-section h2 {
+      font-family: var(--sa-font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 var(--sa-space-4);
+    }
+    .about-section > p {
+      margin: 0 0 var(--sa-space-4);
+      color: var(--theme-text-muted);
+      font-size: 0.95rem;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sa-space-4);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    @media (max-width: 720px) {
+      .flow-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+    .flow-step {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      padding: var(--sa-space-4);
+      box-shadow: var(--sa-shadow-card);
+    }
+    .flow-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      background: var(--theme-accent-soft);
+      color: var(--theme-accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: var(--sa-space-2);
+    }
+    .flow-step h3 {
+      font-size: 1rem;
+      margin: 0 0 var(--sa-space-2);
+    }
+    .flow-step p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--theme-text-muted);
+    }
+    .flow-note {
+      margin-top: var(--sa-space-4);
+      font-size: 0.88rem;
+      color: var(--theme-text-muted);
+      padding: var(--sa-space-3) var(--sa-space-4);
+      border-left: 3px solid var(--theme-accent);
+      background: var(--theme-accent-soft);
+      border-radius: 0 var(--sa-radius-md) var(--sa-radius-md) 0;
+    }
+
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sa-space-4);
+    }
+    @media (max-width: 640px) {
+      .boundary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .boundary-card {
+      padding: var(--sa-space-5);
+    }
+    .boundary-card h3 {
+      font-size: 0.95rem;
+      margin: 0 0 var(--sa-space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--sa-space-2);
+    }
+    .boundary-card ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.9rem;
+      color: var(--theme-text-muted);
+    }
+    .boundary-card li {
+      margin-bottom: var(--sa-space-2);
+    }
+    .boundary-card--scope h3 {
+      color: var(--theme-ok);
+    }
+    .boundary-card--limits h3 {
+      color: var(--theme-danger);
+    }
+
+    .privacy-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-3);
+    }
+    .privacy-list li {
+      display: flex;
+      gap: var(--sa-space-3);
+      align-items: flex-start;
+      font-size: 0.92rem;
+      color: var(--theme-text-muted);
+    }
+    .privacy-list strong {
+      color: var(--theme-text);
+      font-weight: 600;
+      min-width: 6.5em;
+      flex-shrink: 0;
+    }
+
+    .about-faq {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sa-space-2);
+    }
+    .about-faq details {
+      background: var(--theme-surface);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--sa-radius-md);
+      padding: var(--sa-space-3) var(--sa-space-4);
+    }
+    .about-faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      list-style: none;
+    }
+    .about-faq summary::-webkit-details-marker {
+      display: none;
+    }
+    .about-faq summary::before {
+      content: "＋ ";
+      color: var(--theme-accent);
+      font-weight: 700;
+    }
+    .about-faq details[open] summary::before {
+      content: "－ ";
+    }
+    .about-faq details p {
+      margin: var(--sa-space-3) 0 0;
+      font-size: 0.88rem;
+      color: var(--theme-text-muted);
+    }
+
+    .about-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sa-space-3);
+      align-items: center;
+      padding-top: var(--sa-space-4);
+      border-top: 1px solid var(--theme-line);
+    }
+    .about-cta .sa-btn {
+      text-decoration: none;
+    }
+    .about-cta-meta {
+      font-size: 0.82rem;
+      color: var(--theme-text-muted);
+      margin-left: auto;
+    }
+    .about-cta-meta a {
+      color: var(--theme-accent);
+      text-decoration: none;
+    }
+    .about-cta-meta a:hover {
+      text-decoration: underline;
+    }
+
+    .about-footer-hint {
+      margin-top: var(--sa-space-6);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--theme-text-muted);
+    }
+    .about-footer-hint a {
+      color: var(--theme-accent);
+      text-decoration: none;
+    }
+
+    .about-maintainer a {
+      color: var(--theme-accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .about-maintainer a:hover {
+      text-decoration: underline;
+    }
+
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sa-space-4);
+    }
+    @media (max-width: 800px) {
+      .audience-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .audience-card {
+      padding: var(--sa-space-4);
+    }
+    .audience-card h3 {
+      font-size: 0.95rem;
+      margin: 0 0 var(--sa-space-2);
+      color: var(--theme-text);
+    }
+    .audience-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--theme-text-muted);
+    }
+    .paths-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sa-space-3);
+    }
+    @media (max-width: 720px) {
+      .paths-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .path-link-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: var(--sa-space-4);
+      border: 1px solid var(--theme-line);
+      border-radius: var(--theme-card-radius);
+      background: var(--theme-surface);
+      box-shadow: var(--sa-shadow-card);
+      transition: border-color 0.2s ease;
+    }
+    .path-link-card:hover {
+      border-color: var(--theme-accent);
+    }
+    .path-link-card span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--theme-accent);
+      font-weight: 600;
+      margin-bottom: var(--sa-space-1);
+    }
+    .path-link-card strong {
+      font-size: 0.95rem;
+    }
+    .path-link-card p {
+      margin: var(--sa-space-2) 0 0;
+      font-size: 0.82rem;
+      color: var(--theme-text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="proto-navbar">
+    <div class="proto-navbar-inner">
+      <a href="index.html" class="proto-brand">
+        <div class="logo-seal">易</div>
+        <div class="brand-title">周易策问</div>
+      </a>
+      <ul class="proto-nav-links">
+        <li><a href="index.html">总览首页</a></li>
+        <li><a href="start.html">起卦策问</a></li>
+        <li><a href="result.html">解卦看板</a></li>
+        <li><a href="gua-index.html">64卦速查</a></li>
+        <li><a href="gua-detail.html">单卦详解</a></li>
+        <li><a href="wiki.html">知识文档</a></li>
+        <li><a href="quiz.html">智能题库</a></li>
+        <li><a href="history.html">策问档案</a></li>
+      </ul>
+      <div class="theme-toggle-group" role="radiogroup" aria-label="主题切换">
+        <button class="theme-toggle-btn active" id="btn-theme-light" onclick="switchTheme('light')">☀️ 素宣</button>
+        <button class="theme-toggle-btn" id="btn-theme-dark" onclick="switchTheme('zen-dark')">🌙 玄墨</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="proto-status-banner">
+    <span>ℹ️ <strong>关于本站 · 产品口径原型</strong> · 规格：<a href="/docs/topics/overview/00-index">产品总览</a></span>
+    <span>对齐门户首页叙事 · 正文不写实现细节</span>
+  </div>
+
+  <main class="about-main">
+
+    <header class="about-hero">
+      <h1>关于周易策问</h1>
+      <p class="about-lead">
+        我们想帮「心里有事想问、又不想被晦涩术语吓跑」的人，用易经的仪式感把一件事问清楚——起卦有章法，卦象看得懂，还能把结果整理成一段话，交给 ChatGPT、Claude 等你惯用的 AI 一起参赞。<strong>本站替你起卦、整理、研学；解卦由你在外部完成。</strong>
+      </p>
+      <ul class="about-pills" aria-label="产品特征">
+        <li>仪式起卦</li>
+        <li>一键策问稿</li>
+        <li>问事留在本机</li>
+      </ul>
+    </header>
+
+    <section class="about-section" aria-labelledby="sec-who">
+      <h2 id="sec-who">为谁而做</h2>
+      <p>如果你日常已经在用 AI 想问题，又希望起卦这一步庄重、清楚、能重复——这里按你的节奏设计了三类常见情境。</p>
+      <div class="audience-grid">
+        <div class="sa-card audience-card">
+          <h3>第一次起卦</h3>
+          <p>跟着步骤掷爻或排卦，本卦、动爻、变卦和经文会摆在一起；看不懂术语也能先复制「策问稿」去问 AI。</p>
+        </div>
+        <div class="sa-card audience-card">
+          <h3>想留住这一次卦</h3>
+          <p>策问可以记在档案里，也可以生成分享链接，让对方看到<strong>同一张卦</strong>——不会带上你私下写下的问话原文。</p>
+        </div>
+        <div class="sa-card audience-card">
+          <h3>想往下读易道</h3>
+          <p>从一卦出发，顺着知识文档往八卦、五行、经传里走；64 卦罗盘则适合随时翻看、对照。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="sec-flow">
+      <h2 id="sec-flow">一次策问，怎样走完</h2>
+      <p>我们希望你在<strong>一次起卦 → 一复制 → 一解卦</strong>里就能闭环：过程不绕弯，交给 AI 的内容整齐好读。</p>
+      <ol class="flow-steps">
+        <li class="flow-step">
+          <span class="flow-step-num" aria-hidden="true">1</span>
+          <h3>凝神问事</h3>
+          <p>写下心中所占，用铜钱、手排或时辰起卦。卦成之后，本卦与变卦、动爻位置、相关原文一并呈现。</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-step-num" aria-hidden="true">2</span>
+          <h3>看懂局势</h3>
+          <p>解卦看板用「势能、转机、行动心法」等维度帮你收束信息；需要原文时也在同一屏。</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-step-num" aria-hidden="true">3</span>
+          <h3>请 AI 参赞</h3>
+          <p>一键复制策问稿，粘贴到你熟悉的大模型里继续追问。用哪种写法（便于人读 / 便于机器读）由你在看板里自选。</p>
+        </li>
+      </ol>
+      <p class="flow-note">分享链接只为「复现这一卦」——方便朋友或未来的你对照，<strong>不会泄露你输入框里的私密问话</strong>。</p>
+    </section>
+
+    <section class="about-section" aria-labelledby="sec-paths">
+      <h2 id="sec-paths">三条路，可以并行</h2>
+      <p>有人为事而来，有人为学而来；三条路径在站点里彼此打通，你不必一次走完。</p>
+      <div class="paths-row">
+        <a href="start.html" class="path-link-card">
+          <span>路径 A</span>
+          <strong>遇卦策问</strong>
+          <p>从问事到起卦、看板、策问稿，完成决策闭环。</p>
+        </a>
+        <a href="learn.html" class="path-link-card">
+          <span>路径 B</span>
+          <strong>系统研习</strong>
+          <p>按阶梯读易道，建立概念，而不是死记卦名。</p>
+        </a>
+        <a href="gua-index.html" class="path-link-card">
+          <span>路径 C</span>
+          <strong>64 卦罗盘</strong>
+          <p>速查、对照、深入单卦，工具与阅读随时切换。</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="sec-boundary">
+      <h2 id="sec-boundary">请带着这样的预期使用</h2>
+      <div class="boundary-grid">
+        <div class="sa-card boundary-card boundary-card--scope">
+          <h3>你会得到</h3>
+          <ul>
+            <li>有仪式感的起卦体验，和一张能讲清楚的卦象看板</li>
+            <li>六十四卦详解与可检索的知识文档</li>
+            <li>策问档案留在你的浏览器里，并可自行导出备份</li>
+            <li>无需注册即可使用</li>
+          </ul>
+        </div>
+        <div class="sa-card boundary-card boundary-card--limits">
+          <h3>我们不会</h3>
+          <ul>
+            <li>在站内替你断卦、接大模型或收费订阅</li>
+            <li>把问话原文塞进分享链接，或做账号云同步</li>
+            <li>提供命理、投资、医疗等<strong>专业咨询</strong>——这里是研习与自我观照的助手</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="sec-privacy">
+      <h2 id="sec-privacy">你的问事，留在你手里</h2>
+      <ul class="privacy-list">
+        <li><strong>策问档案</strong><span>记录存在你自己的设备上，不经由我们的服务器保存问事内容。</span></li>
+        <li><strong>备份与迁移</strong><span>可在档案页导出备份文件，换电脑时用导入恢复；未备份则无法自动找回。</span></li>
+        <li><strong>分享</strong><span>链接只用于分享卦象本身，方便他人或日后复现，不包含你的私密措辞。</span></li>
+      </ul>
+    </section>
+
+    <section class="about-section" aria-labelledby="sec-knowledge">
+      <h2 id="sec-knowledge">既是工具，也是学案</h2>
+      <p>
+        卦辞、爻辞与专题文章来自同一套易学知识体系，随站点一起发布，方便你对照阅读。
+        起卦遇到生僻概念，可以立刻跳到知识文档；想系统入门，也可以从学习路径慢慢读。
+      </p>
+    </section>
+
+    <section class="about-section" aria-labelledby="sec-faq">
+      <h2 id="sec-faq">常见疑问</h2>
+      <div class="about-faq">
+        <details>
+          <summary>分享出去，别人能看到我问了什么吗？</summary>
+          <p>看不到。链接只为了还原「这一卦」长什么样，不会附带你在本站写下的占问句子。</p>
+        </details>
+        <details>
+          <summary>复制给 AI 时，两种策问稿该怎么选？</summary>
+          <p>内容是一样的：一种像写给朋友看的说明，一种更偏条目式、方便 AI 抓重点。你在看板里预览满意再复制即可。</p>
+        </details>
+        <details>
+          <summary>手机和电脑上的记录能自动同步吗？</summary>
+          <p>目前不能自动同步。若需要在另一台设备继续翻看，请在原设备先导出备份，再在新设备导入。</p>
+        </details>
+        <details>
+          <summary>为什么站内没有「一键解卦」？</summary>
+          <p>我们专注把起卦与卦象整理做好，把阐释交给你信任的 AI 或你自己的理解——避免黑箱断语，也让你能反复追问、修正。</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="about-cta">
+      <a href="start.html" class="sa-btn sa-btn--primary">凝神起卦</a>
+      <a href="wiki.html" class="sa-btn sa-btn--secondary">浏览知识文档</a>
+      <a href="gua-index.html" class="sa-btn sa-btn--ghost">64 卦速查</a>
+    </div>
+
+    <p class="about-footer-hint">
+      <a href="index.html">← 返回门户首页</a>
+    </p>
+
+  </main>
+
+  <script>
+    function switchTheme(theme) {
+      theme = (theme === "cyber-zen" || theme === "dark") ? "zen-dark" : theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      const btnLight = document.getElementById("btn-theme-light");
+      const btnDark = document.getElementById("btn-theme-dark");
+      const isDark = theme === "zen-dark";
+      if (btnLight) btnLight.classList.toggle("active", !isDark);
+      if (btnDark) btnDark.classList.toggle("active", isDark);
+      try { localStorage.setItem("hlw_prototype_theme", theme); } catch (e) {}
+    }
+    (function init() {
+      try {
+        const saved = localStorage.getItem("hlw_prototype_theme");
+        if (saved) switchTheme(saved);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
