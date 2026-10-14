@@ -33,7 +33,7 @@ Status: implemented — 四个页面模块补齐兜底与幂等守卫，并新�
    还会让页面级状态（如 `/start` 的已摇爻数）在离开后残留。
 
 2. **改用 `is:inline` 脚本，让代码随 `<body>` 一起被重新执行。**
-   否决 —— 这是仓库已经刻意淘汰的旧形态（见 `2026-09-27-start-page-split.md`）：
+   否决 —— 这是仓库已经刻意淘汰的旧形态（见 `2026-09-27-page-and-style-splits.md`）：
    退回非打包、按位置立即执行的语义，失去类型检查与依赖打包，且时序更脆弱。
 
 3. **统一把兜底写在页面的 `<script>` 里，而不是模块内。**
@@ -101,5 +101,5 @@ Status: implemented — 四个页面模块补齐兜底与幂等守卫，并新�
 
 - 同源约定与更早的说明：`scripts/gua-index/index.ts` 文件头 ⚠️ 2/3、
   `lib/gua-index-contract.test.ts`
-- `/start` 页面拆分背景：[2026-09-27-start-page-split.md](./2026-09-27-start-page-split.md)
+- `/start` 页面拆分背景：[2026-09-27-page-and-style-splits.md](./2026-09-27-page-and-style-splits.md)
 - 待人工验收项：[2026-09-26-followups-style-contract.md](../proposed/2026-09-26-followups-style-contract.md)

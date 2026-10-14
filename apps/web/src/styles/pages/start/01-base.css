@@ -19,7 +19,7 @@
  * 产物中出现 `:global(.x){...}` 属非法选择器，整条规则被浏览器静默丢弃。
  * 本文件本就是全局作用域，JS 注入的 DOM（.mini-yao-line / .diagram-figure 等）
  * 直接写裸类名即可。由 css-contract.test.ts 守护。
- * 背景：.agents/notes/implemented/2026-09-27-start-page-split.md
+ * 背景：.agents/notes/implemented/2026-09-27-page-and-style-splits.md
  */
 
 .start-container {

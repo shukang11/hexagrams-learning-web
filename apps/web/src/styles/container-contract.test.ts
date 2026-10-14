@@ -108,7 +108,7 @@ describe("版心契约（DESIGN.md §2.2）", () => {
 
   it("宽度与水平留白只有一份真源：.sa-container 定义在 global 样式且只引用 token", () => {
     // 2026-09-27：global.css 已按分片拆为 styles/global/*（见
-    // .agents/notes/implemented/2026-09-27-global-start-css-split.md）。
+    // .agents/notes/implemented/2026-09-27-page-and-style-splits.md）。
     // `.sa-container` 现住在 styles/global/03-container.css。
     // 本断言不改为“扫整个 styles/”——那会退化为“任何地方定义都算数”，
     // 失去“唯一定义处”的约束力。故精确指向版心所在分片，并额外断言：

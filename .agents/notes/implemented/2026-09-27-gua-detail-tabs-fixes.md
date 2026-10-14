@@ -120,4 +120,4 @@ IntersectionObserver **首次回调异步**的特性上，会把 `is-stuck` 再�
 
 - `components.html` 的 `.sa-tab-item` / `.sa-tab-panel` 是另一套独立命名，无冲突，未动。
 - 无头浏览器自动化仍缺（`playwright` 未安装），本次改动靠产物核对而非真实点击冒烟。
-  这是 Problem B 能潜伏至今的根因，建议后续补上（见 `2026-09-27-start-page-split.md` 的同类教训）。
+  这是 Problem B 能潜伏至今的根因，建议后续补上（见 `2026-09-27-page-and-style-splits.md` 的同类教训）。

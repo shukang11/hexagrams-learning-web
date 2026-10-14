@@ -4,7 +4,7 @@ Status: implemented — 三类重复实现已收敛到 core / lib / components �
 
 ## Problem
 
-页面拆分轮次（见 [start-page-split](./2026-09-27-start-page-split.md) 等五篇）把行为从 markup 里剥了出来，
+页面拆分轮次（见 [页面与样式拆分轮次](./2026-09-27-page-and-style-splits.md)）把行为从 markup 里剥了出来，
 但**只解决了「文件太长」，没解决「同一件事写了几遍」**。拆分收尾后做全库盘点，发现三类跨模块重复：
 
 ### 1. 爻值语义判定散落 5 处（最严重）
@@ -128,7 +128,7 @@ changedLineValue(value)  // 9→8、6→7、静爻原样
 
 - `bun test`：232 → **240 pass / 0 fail**（4499 断言）
 - `bun run --cwd apps/web build`：**86 页通过**
-- 产物复核（**不止看源码**，遵循 [start-page-split](./2026-09-27-start-page-split.md) 的 `:global()` 教训）：
+- 产物复核（**不止看源码**，遵循 [页面与样式拆分轮次](./2026-09-27-page-and-style-splits.md) 的 `:global()` 教训）：
   - `id="toast" class="toast-msg"` 已在 `dist/result/index.html` 渲染
   - `.toast-msg` / `.toast-msg.show` 完整保留在产物 CSS
   - `Badge`/`Button` 产物类名与改前**逐字一致**

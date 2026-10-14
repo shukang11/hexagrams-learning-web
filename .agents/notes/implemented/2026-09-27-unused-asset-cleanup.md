@@ -4,7 +4,7 @@ Status: implemented — `bun test` 232 通过、生产构建 86 页通过；产�
 
 ## Problem
 
-样式拆分系列收尾后（见 [global-start-css-split](./2026-09-27-global-start-css-split.md)），
+样式拆分系列收尾后（见 [页面与样式拆分轮次](./2026-09-27-page-and-style-splits.md)），
 登记在 `followups` C1/C2 的「死代码 / 死样式」需实际清理。
 
 **前置要求**：清理必须建立在**产物证据**上，不能靠源码文本猜测——

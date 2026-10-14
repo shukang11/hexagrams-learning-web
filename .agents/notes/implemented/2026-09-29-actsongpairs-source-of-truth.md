@@ -22,7 +22,7 @@ activeSongPairs = null;                        // 写入 2
 
 所以 `activeSongPairs` 是**没人读的第三份副本**。
 
-它连续三次被推迟处理（`2026-09-27-gua-index-split` → `2026-09-27-unused-asset-cleanup` →
+它连续三次被推迟处理（`2026-09-27-page-and-style-splits` → `2026-09-27-unused-asset-cleanup` →
 `2026-09-26-followups-style-contract` 的 B4），理由不是懒，而是：**删一个「状态变量」看起来
 是在裁决「状态真源是谁」，而不是删一行无用语句**。按 followups 的登记，裁决需要 owner 介入。
 
@@ -81,5 +81,5 @@ followups 原定的触发条件是：「当『搜索 / 切 Tab 时聚焦伴读�
 ## 相关
 
 - 登记与裁决历史：[2026-09-26-followups-style-contract.md](../proposed/2026-09-26-followups-style-contract.md)（B4）
-- 前两次推迟：[2026-09-27-gua-index-split.md](./2026-09-27-gua-index-split.md)、
+- 前两次推迟：[2026-09-27-page-and-style-splits.md](./2026-09-27-page-and-style-splits.md)、
   [2026-09-27-unused-asset-cleanup.md](./2026-09-27-unused-asset-cleanup.md)

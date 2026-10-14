@@ -141,7 +141,7 @@ apps/web-react/
 
 - 根 [AGENTS.md](../../AGENTS.md) · [apps/web-react/AGENTS.md](../../apps/web-react/AGENTS.md)
 - [docs/architecture.md](../../docs/architecture.md)
-- 已实现拆分参考：`.agents/notes/implemented/2026-09-27-gua-detail-css-split.md`、`2026-09-27-result-page-split.md`
+- 已实现拆分参考：`.agents/notes/implemented/2026-09-27-page-and-style-splits.md`
 
 ## 当前进度（手动维护）
 

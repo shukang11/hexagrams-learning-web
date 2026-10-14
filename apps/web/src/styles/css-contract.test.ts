@@ -195,7 +195,7 @@ for (const file of templateFiles) {
  * 背景：.agents/notes/proposed/2026-09-25-web-style-contract-gap.md（已落地修复第 8 条）。
  *
  * 铜钱样式已从 pages/start.astro 的 <style> 抽到 styles/start-coins.css
- * （见 .agents/notes/implemented/2026-09-27-start-page-split.md），
+ * （见 .agents/notes/implemented/2026-09-27-page-and-style-splits.md），
  * 故登记项随之迁址——**该块再次迁址时必须同步改这里**，否则此豁免静默失效。
  */
 const HARDCODED_COLOR_EXEMPT_BLOCKS: { file: string; selector: RegExp }[] = [
@@ -499,7 +499,7 @@ describe("生产端 CSS 契约（DESIGN.md §1.2 / §2.3 / §3.1）", () => {
     const KNOWN_NO_SHIFT: { file: string; selector: string }[] = [
       { file: "src/styles/site-shell.css", selector: ".theme-toggle-btn" }, // 两标签等宽，Δ=0
       // 2026-09-27：/gua 页 <style> 已抽到 styles/gua-index.css（见
-      // .agents/notes/implemented/2026-09-27-gua-index-split.md），故这三条随之迁址。
+      // .agents/notes/implemented/2026-09-27-page-and-style-splits.md），故这三条随之迁址。
       // ⚠️ 该文件再次改名/迁址时必须同步改这里，否则豁免静默失效。
       { file: "src/styles/gua-index.css", selector: ".lens-tab-btn" },
       { file: "src/styles/gua-index.css", selector: ".filter-chip" },
