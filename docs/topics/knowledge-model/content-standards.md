@@ -16,6 +16,8 @@ nav:
 
 **语法白名单（ban 式演进）**：先允许 Markdown 通用语法集（标题 / 段落 / 加粗斜体 / 行内代码 / 列表 / 表格 / 图片 / 站内相对链接），**发现某个语法不适合就在白名单中 ban 掉**，而不是一开始就严格枚举允许集。
 
+> ⚠️ **两条渲染路径能力不同，写作者看不出来**：`.md` 走自研渲染器（`packages/web-shared/src/markdown.ts`，**自带表格分支**）；`.mdx` 走 MDX，默认只认 CommonMark，**表格需 `remark-gfm`**。缺了它，`.mdx` 里的表格会静默降级为「带字面 `|` 的段落」——构建与全部测试都是绿的。另：`.md` 的表格自带 `.md-table-wrap`（承担窄屏横向滚动），`.mdx` 侧靠 `wikiMdxComponents` 给 `table` 补上同一层。2026-10-14 写教学节 3.5（形态：表 + 练）时首次踩到；守卫见 `scripts/wiki-single-source.test.ts`。
+
 ### 专用语法登记制
 
 Markdown 之外的表达能力（图、数式、行内标记）**不预先允许、也不预先禁止**，而是必须**登记**后才能使用。未登记的专用语法视为不可用。
@@ -30,6 +32,7 @@ Markdown 之外的表达能力（图、数式、行内标记）**不预先允许
 | 语法 | 类型 | 渲染方式 | 依赖 | 状态 |
 |------|------|----------|------|------|
 | ASCII 图 | 块级（` ``` `） | 原样 `<pre>`，不解释 | 无 | 已在用 |
+| 答题组件（`<YaoPositionDrill />` 等） | 块级（JSX 标签） | MDX 构建期编译为客户端组件；免 import，由 `wikiMdxComponents` 注入 | 需已在 `apps/web/src/components/wiki/mdx-components.tsx` 登记 | 已在用（`YaoPositionDrill`，教学节 3.5） |
 | `（note：…）` | 行内 | 解析为旁注样式 | 无 | 已在用 |
 | Mermaid | 块级（` ```mermaid `） | 构建期 JS → SVG | 需引入渲染器 | 已登记，未实现 |
 | PlantUML | — | — | — | 预留登记位 |

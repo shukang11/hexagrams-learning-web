@@ -23,6 +23,7 @@ nav:
 | 3 | [lesson-format](./lesson-format.md) | 一篇内部的五段骨架、头部元信息、教案 L0–L3 分层 |
 | 4 | [drills](./drills.md) | 「练」怎么做、题面与答案从哪来、三种载荷 |
 | 5 | [reader-paths](./reader-paths.md) | 读者从哪个入口进来 |
+| 6 | [review](./review.md) | **写完之后怎么审**（机械 / 模型 / 渲染三轮） |
 | 依据 | [.agents/research/tutorial-methodology/](../../../.agents/research/tutorial-methodology/) | **为什么这么设计**（Diátaxis / 教学设计 / 认知科学 / 实践者共识的原始出处） |
 | 口吻 | `.agents/skills/wiki-prose/SKILL.md` | 正文的句法与禁写项 |
 
@@ -94,8 +95,9 @@ nav:
 
 ## 相关链接
 
-- 判定标准与承载形态 [assessment](./assessment.md) — 读者画像、四形态、判定三档、验收物、逐节分诊表、core 能力盘点
-- 练习与载荷 [drills](./drills.md) — 「练」的存在形态、题面与答案、三种载荷
+- 判定标准与承载形态 [assessment](./assessment.md) — 读者画像、五形态、判定三档、验收物、逐节分诊表、core 能力盘点
+- 练习题与载荷 [drills](./drills.md) — 「练」的存在形态、题面与答案、三种载荷
+- 写完之后怎么审 [review](./review.md) — 机械轮 / 模型轮 / 渲染轮的分工与检查项
 - 教程大纲与知识点总表 [syllabus](./syllabus.md) — 教学序的九阶划分与课时粒度知识点清单
 - 课程体例（单篇结构规范）[lesson-format](./lesson-format.md) — 一节课内部的骨架与各段职责
 - 读者路径 [reader-paths](./reader-paths.md) — 三种读者意图如何在两层里落位

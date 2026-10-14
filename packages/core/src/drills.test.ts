@@ -1,0 +1,146 @@
+import { describe, expect, test } from "bun:test";
+import { DRILLS, createYaoDangWeiDrill, drillIds, getDrill, yaoDangWeiDrill } from "./drills";
+import { idToBaseLines, isLineDangWei, isYangPosition } from "./hexagram";
+import type { LinePos, LineValue } from "./types";
+
+const ALL_POS: LinePos[] = [1, 2, 3, 4, 5, 6];
+const ALL_IDS = Array.from({ length: 64 }, (_, i) => i + 1);
+
+describe("爻位位属（isYangPosition）", () => {
+  test("初三五为阳位，二四上为阴位", () => {
+    expect(ALL_POS.map(isYangPosition)).toEqual([true, false, true, false, true, false]);
+  });
+
+  test("阳爻当位的位置恰好是阳位（两套判定指向同一个位集）", () => {
+    const yangPositions = ALL_POS.filter(isYangPosition);
+    expect(yangPositions).toEqual([1, 3, 5]);
+    expect(ALL_POS.filter((pos) => isLineDangWei(7, pos))).toEqual(yangPositions);
+    expect(ALL_POS.filter((pos) => isLineDangWei(8, pos))).toEqual(
+      ALL_POS.filter((pos) => !isYangPosition(pos)),
+    );
+  });
+
+  test("当位 = 爻的阴阳与位属相符（与 isLineDangWei 同一口径）", () => {
+    for (const id of ALL_IDS) {
+      idToBaseLines(id).forEach((value: LineValue, index) => {
+        const pos = (index + 1) as LinePos;
+        const yangLine = value === 7 || value === 9;
+        expect(isLineDangWei(value, pos)).toBe(yangLine === isYangPosition(pos));
+      });
+    }
+  });
+});
+
+describe("爻位当位题组（yao-dangwei）", () => {
+  test("题面是纯数据：卦序与六个爻值，不含文案", () => {
+    const item = yaoDangWeiDrill.itemOf(1);
+    expect(item.prompt).toEqual({ hexagramId: 1, lines: [7, 7, 7, 7, 7, 7] });
+    expect(Object.keys(item.prompt).sort()).toEqual(["hexagramId", "lines"]);
+  });
+
+  test("答案与 core 现算逐位一致（全 64 卦）", () => {
+    for (const id of ALL_IDS) {
+      const item = yaoDangWeiDrill.itemOf(id);
+      const expected = idToBaseLines(id).map((value, index) =>
+        isLineDangWei(value, (index + 1) as LinePos),
+      );
+      expect(item.answer, `卦序 ${id} 的答案与 isLineDangWei 不一致`).toEqual(expected);
+    }
+  });
+
+  test("既济六爻全当位、未济六爻全不当位（两个极端，正文用它作锚点）", () => {
+    expect(yaoDangWeiDrill.itemOf(63).answer).toEqual([true, true, true, true, true, true]);
+    expect(yaoDangWeiDrill.itemOf(64).answer).toEqual([false, false, false, false, false, false]);
+  });
+
+  test("同一卦永远是同一道题（固定题面可复现）", () => {
+    expect(yaoDangWeiDrill.itemOf(63)).toEqual(yaoDangWeiDrill.itemOf(63));
+  });
+
+  test("gen 取注入的随机数，可复现且覆盖 1..64", () => {
+    // rand 定值 → 卦序定值；两端极值分别取到首卦与末卦。
+    expect(yaoDangWeiDrill.gen(() => 0).prompt.hexagramId).toBe(1);
+    expect(yaoDangWeiDrill.gen(() => 0.999999).prompt.hexagramId).toBe(64);
+    // 同一序列两次结果一致
+    const seq = [0.1, 0.5, 0.9, 0.31];
+    const run = (rand: () => number) => seq.map(() => yaoDangWeiDrill.gen(rand).prompt.hexagramId);
+    const makeRand = () => {
+      let i = 0;
+      return () => seq[i++ % seq.length]!;
+    };
+    expect(run(makeRand())).toEqual(run(makeRand()));
+    // 不得越界
+    for (const id of run(makeRand())) {
+      expect(id).toBeGreaterThanOrEqual(1);
+      expect(id).toBeLessThanOrEqual(64);
+    }
+  });
+
+  test("非法卦序直接抛错，不静默返回空题", () => {
+    expect(() => yaoDangWeiDrill.itemOf(0)).toThrow();
+    expect(() => yaoDangWeiDrill.itemOf(65)).toThrow();
+    expect(() => yaoDangWeiDrill.itemOf(1.5)).toThrow();
+  });
+
+  test("check 逐位判定；未作答（null）判错", () => {
+    const item = yaoDangWeiDrill.itemOf(63); // 全当位
+    expect(yaoDangWeiDrill.check(item, [...item.answer])).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(yaoDangWeiDrill.check(item, [true, false, true, true, true, true])).toEqual([
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(yaoDangWeiDrill.check(item, [null, null, null, null, null, null])).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  test("工厂收 core 函数才能工作（不调 core 写不出来）", () => {
+    // 注入假 core，答案随之改变——证明答案确实来自注入的函数，而不是本文件里的第二份规则。
+    const stub = createYaoDangWeiDrill({
+      idToBaseLines: () => [7, 7, 7, 7, 7, 7],
+      isLineDangWei: () => true,
+    });
+    expect(stub.itemOf(64).answer).toEqual([true, true, true, true, true, true]);
+    expect(stub.itemOf(64).prompt.lines).toEqual([7, 7, 7, 7, 7, 7]);
+  });
+});
+
+describe("题组注册表（DRILLS）", () => {
+  test("键与 drill.id 一致（正文引用的是 id）", () => {
+    for (const [key, drill] of Object.entries(DRILLS)) {
+      expect(drill.id).toBe(key);
+    }
+  });
+
+  test("每个注册项都有 id / title / 三个方法", () => {
+    for (const drill of Object.values(DRILLS)) {
+      expect(drill.id.length).toBeGreaterThan(0);
+      expect(drill.title.length).toBeGreaterThan(0);
+      expect(typeof drill.itemOf).toBe("function");
+      expect(typeof drill.gen).toBe("function");
+      expect(typeof drill.check).toBe("function");
+    }
+  });
+
+  test("getDrill 命中注册项；未知 id 返回 undefined", () => {
+    expect(getDrill("yao-dangwei")).toBe(yaoDangWeiDrill);
+    expect(getDrill("no-such-drill")).toBeUndefined();
+    expect(drillIds()).toContain("yao-dangwei");
+  });
+});

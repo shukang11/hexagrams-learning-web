@@ -958,3 +958,236 @@
     }
   }
 
+  /* 爻位当位练习：爻位标定题（交互形态归 DESIGN.md §8 的 `.sa-yaopin-row`）
+     判定标记独立成列，避免与爻线抢宽度造成行高参差；行本身是一张卡，
+     与板底、与邻行都留出边界。 */
+  .sa-drill {
+    margin: var(--sa-space-6) 0;
+    padding: var(--sa-space-4);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-md);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .sa-drill-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+    flex-wrap: wrap;
+    padding-bottom: var(--sa-space-3);
+    margin-bottom: var(--sa-space-4);
+    border-bottom: 1px solid var(--sa-border-subtle);
+  }
+
+  .sa-drill-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--sa-radius-sm);
+    background: var(--theme-accent-soft);
+    color: var(--theme-accent);
+    letter-spacing: 0.05em;
+  }
+
+  .sa-drill-title {
+    font-size: var(--sa-text-meta);
+    color: var(--theme-text-muted);
+  }
+
+  .sa-drill-btn {
+    margin-left: auto;
+    min-height: var(--sa-tap-target);
+    padding: 0 var(--sa-space-3);
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-text);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-sm);
+    cursor: pointer;
+    transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .sa-drill-btn:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+  }
+  .sa-drill-btn:focus-visible {
+    outline: 2px solid var(--sa-line-focus);
+    outline-offset: 2px;
+  }
+  .sa-drill-btn.is-primary {
+    margin-left: 0;
+    background: var(--theme-accent);
+    color: var(--sa-on-accent);
+    border-color: var(--theme-accent);
+  }
+  .sa-drill-btn.is-primary:hover {
+    color: var(--sa-on-accent);
+  }
+
+  .sa-yaopin-board {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+    max-width: 440px;
+    margin: 0 auto var(--sa-space-4);
+    padding: var(--sa-space-4);
+    background: var(--sa-bg-soft);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-lg);
+    box-shadow: inset 0 1px 3px rgba(29, 26, 22, 0.05), var(--sa-shadow-sm);
+  }
+
+  .sa-yaopin-row {
+    display: grid;
+    grid-template-columns: 3.5em 1fr 6.5em;
+    align-items: center;
+    gap: var(--sa-space-3);
+    width: 100%;
+    min-height: var(--sa-tap-target);
+    padding: var(--sa-space-2) var(--sa-space-3);
+    font-family: var(--sa-font-sans);
+    text-align: left;
+    color: var(--sa-text);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-md);
+    box-shadow: var(--sa-shadow-sm);
+    cursor: pointer;
+    transition:
+      border-color var(--sa-motion-duration-fast) var(--sa-motion-ease),
+      box-shadow var(--sa-motion-duration-fast) var(--sa-motion-ease);
+  }
+  .sa-yaopin-row:hover {
+    border-color: var(--theme-accent);
+  }
+  .sa-yaopin-row:focus-visible {
+    outline: 2px solid var(--sa-line-focus);
+    outline-offset: 2px;
+  }
+  .sa-yaopin-row.is-selected {
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 1.5px var(--theme-accent);
+  }
+  .sa-yaopin-row.is-correct {
+    border-color: var(--sa-ok);
+    box-shadow: 0 0 0 1.5px var(--sa-ok);
+  }
+  .sa-yaopin-row.is-wrong {
+    border-color: var(--sa-danger);
+    box-shadow: 0 0 0 1.5px var(--sa-danger);
+  }
+
+  /* 爻画的阴阳切换沿用 `.bar` 系列：默认显阳爻，`is-yin` 时换阴爻。 */
+  .sa-yaopin-row.is-yin .bar-yang {
+    display: none;
+  }
+  .sa-yaopin-row.is-yin .bar-yin {
+    display: flex;
+  }
+
+  .sa-yaopin-pos {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .sa-yaopin-line {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+  }
+
+  .sa-yaopin-polarity {
+    flex: 0 0 auto;
+    min-width: 1.2em;
+    font-size: var(--sa-text-meta);
+    color: var(--theme-text-muted);
+  }
+
+  .sa-yaopin-tag {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .sa-yaopin-row.is-selected .sa-yaopin-tag {
+    color: var(--theme-accent);
+  }
+  .sa-yaopin-row.is-correct .sa-yaopin-tag {
+    color: var(--sa-ok);
+  }
+  .sa-yaopin-row.is-wrong .sa-yaopin-tag {
+    color: var(--sa-danger);
+  }
+
+  .sa-drill-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-3);
+    flex-wrap: wrap;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .sa-drill-summary {
+    font-size: var(--sa-text-meta);
+    color: var(--theme-text-muted);
+  }
+
+  /* 依据表：**选择器必须限定在 .sa-drill 内**。
+     `.doc-body ol`（类+元素，0-1-1）会压过裸类名（0-1-0）的 max-width / margin / padding-left，
+     结果是依据列表比题板（440px 居中）宽出一截且左对齐，看起来散架。
+     同类风险：`.doc-body p` 同样会压过 .sa-drill-missing 的颜色。 */
+  .sa-drill .sa-drill-reasons {
+    max-width: 440px;
+    margin: var(--sa-space-4) auto 0;
+    padding-left: 1.2em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-1);
+  }
+
+  .sa-drill .sa-drill-reason {
+    font-size: var(--sa-text-meta);
+    color: var(--theme-text-muted);
+    line-height: var(--sa-leading-meta);
+    margin-bottom: 0;
+  }
+
+  .sa-drill .sa-drill-verdict {
+    margin-left: var(--sa-space-2);
+    color: var(--theme-accent);
+  }
+
+  .sa-drill .sa-drill-missing {
+    margin: var(--sa-space-4) 0;
+    padding: var(--sa-space-3) var(--sa-space-4);
+    font-size: var(--sa-text-meta);
+    color: var(--sa-danger);
+    background: var(--theme-surface-subtle);
+    border: 1px solid var(--sa-danger);
+    border-radius: var(--sa-radius-md);
+    max-width: none;
+  }
+
+  /* 极窄屏紧凑化（DESIGN.md §9.2 ≤560px）：判定列收窄，保留爻画宽度 */
+  @media (max-width: 560px) {
+    .sa-drill {
+      padding: var(--sa-space-3);
+      margin: var(--sa-space-4) 0;
+    }
+    .sa-yaopin-board {
+      padding: var(--sa-space-3);
+    }
+    .sa-yaopin-row {
+      grid-template-columns: 3em 1fr 5.5em;
+      gap: var(--sa-space-2);
+      padding: var(--sa-space-2);
+    }
+  }
+

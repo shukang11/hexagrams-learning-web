@@ -95,3 +95,40 @@ describe("作者旁注不得进入渲染", () => {
     }
   });
 });
+
+/**
+ * 线上篇目的 `order` 唯一性守卫。
+ *
+ * `order` 是**全局阅读序号**：组内排序与知识页的「上一站 / 下一站」都取它
+ * （`apps/web/src/app/wiki/[slug]/page.tsx` 直接在按 order 排好的序列上取前后篇）。
+ *
+ * 撞号时排序退化为「文件系统遍历顺序」——Windows 与 Linux 会给出不同的前后篇，
+ * 而且是静默的：页面上看不出异样，只有换机器构建才现形。所以钉在测试里，不靠自觉。
+ *
+ * 唯一性只对**线上篇目**成立；64 卦卡不在 `listWikiArticles()` 里
+ * （它们由专用页面承载，见 `KINDS_WITH_DEDICATED_PAGE`），与知识篇目不共享序号空间。
+ */
+describe("线上篇目的 order 不得撞号", () => {
+  it("没有两篇线上篇目共用同一个 order", () => {
+    const byOrder = new Map<number, string[]>();
+    for (const article of listWikiArticles()) {
+      byOrder.set(article.order, [...(byOrder.get(article.order) ?? []), article.slug]);
+    }
+    const collisions = [...byOrder.entries()]
+      .filter(([, slugs]) => slugs.length > 1)
+      .map(([order, slugs]) => `order ${order} 被 ${slugs.length} 篇共用：${slugs.join(", ")}`);
+    expect(
+      collisions,
+      "撞号会让上一站/下一站依赖文件系统顺序（跳平台不一致）。给每篇一个互不相同的 order：\n" +
+        collisions.join("\n"),
+    ).toEqual([]);
+  });
+
+  it("守卫不得空转：线上篇目存在，且 order 都是有效数", () => {
+    const all = listWikiArticles();
+    expect(all.length).toBeGreaterThan(5);
+    for (const article of all) {
+      expect(Number.isFinite(article.order), `${article.slug} 的 order 不是有效数`).toBe(true);
+    }
+  });
+});

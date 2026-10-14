@@ -1,0 +1,98 @@
+/**
+ * 练习（drill）注册表：**题面生成规则 + 答案函数**。
+ *
+ * 练习没有题库文件——内容真源就在这里（见 docs/topics/learning-path/drills.md §2）：
+ * 题面现造、答案现算，所以每造一次题都不一样，背不下来。
+ *
+ * 两条约定（同 docs/topics/learning-path/drills.md）：
+ *
+ * 1. **答案必须由 core 现算**，不得在组件或本文件里另写一份规则。
+ *    落实方式是依赖注入：造题工厂**必须收下 core 函数**才能工作
+ *    （`createYaoDangWeiDrill(core)`），所以「不调 core 就写不出来」是结构性的，不靠自觉。
+ * 2. **题面是纯数据**（卦序 + 爻值），不含排版与文案；
+ *    固定题面直接给卦序即可复现（与分享编码的 `h` 同源，见 drills.md §3.1）。
+ *
+ * 文案（「二位是阴位，此爻为阴爻」这类依据句）属教案 L2 素材，住在渲染层，不在本文件。
+ */
+import type { LinePos, LineValue } from "./types";
+import { idToBaseLines, isLineDangWei } from "./hexagram";
+
+/** 一道题：题面 + 由 core 现算的答案。 */
+export interface DrillItem {
+  /** 题面载荷（纯数据，可序列化；与分享编码的 `h` 同源） */
+  prompt: {
+    hexagramId: number;
+    /** 初爻 → 上爻 */
+    lines: LineValue[];
+  };
+  /** 逐爻位的正确答案：该爻是否当位 */
+  answer: boolean[];
+}
+
+/** 一道题的交卷结果：逐位对错（与 `answer` 同序）。 */
+export type DrillVerdict = boolean[];
+
+export interface Drill {
+  /** 题组标识：正文以 `drill="<id>"` 引用，门禁据此对账 */
+  id: string;
+  /** 题组名（面向作者，不上站） */
+  title: string;
+  /** 按卦造题：固定题面用，同一卦永远同一道题 */
+  itemOf(hexagramId: number): DrillItem;
+  /** 随机造题；注入 `rand` 以便复现 */
+  gen(rand?: () => number): DrillItem;
+  /** 逐位判定读者作答；`null` 表示未作答，一律判错 */
+  check(item: DrillItem, response: readonly (boolean | null)[]): DrillVerdict;
+}
+
+/** 爻位当位题组用到的 core 能力。**故意窄**：这个题组只需要这两件事。 */
+export interface YaoDangWeiCore {
+  idToBaseLines: (id: number) => LineValue[];
+  isLineDangWei: (value: LineValue, pos: LinePos) => boolean;
+}
+
+const HEXAGRAM_COUNT = 64;
+
+/**
+ * 爻位当位题组（对应教学节 3.5）。
+ *
+ * 读者看到一卦六爻，逐爻标定「当位 / 不当位」。答案全部由 core 现算，
+ * 本工厂不持有任何阴阳与位属的对照表。
+ */
+export function createYaoDangWeiDrill(core: YaoDangWeiCore): Drill {
+  const itemOf = (hexagramId: number): DrillItem => {
+    if (!Number.isInteger(hexagramId) || hexagramId < 1 || hexagramId > HEXAGRAM_COUNT) {
+      throw new Error(`卦序必须在 1..${HEXAGRAM_COUNT}，收到 ${hexagramId}`);
+    }
+    const lines = core.idToBaseLines(hexagramId);
+    return {
+      prompt: { hexagramId, lines },
+      answer: lines.map((value, index) => core.isLineDangWei(value, (index + 1) as LinePos)),
+    };
+  };
+
+  return {
+    id: "yao-dangwei",
+    title: "爻位当位",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
+    check: (item, response) =>
+      item.answer.map((expected, index) => response[index] === expected),
+  };
+}
+
+/** 生产实例：注入本包的真源函数。 */
+export const yaoDangWeiDrill: Drill = createYaoDangWeiDrill({ idToBaseLines, isLineDangWei });
+
+/** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
+export const DRILLS: Record<string, Drill> = {
+  [yaoDangWeiDrill.id]: yaoDangWeiDrill,
+};
+
+export function getDrill(id: string): Drill | undefined {
+  return DRILLS[id];
+}
+
+export function drillIds(): string[] {
+  return Object.keys(DRILLS);
+}

@@ -88,11 +88,21 @@ export function linePosName(pos: LinePos): string {
 }
 
 /**
- * 爻位是否当位（得正）：阳爻居初三五（奇位）、阴爻居二四上（偶位）。
+ * 爻位本身的阴阳属性：初三五为阳位（奇位），二四上为阴位（偶位）。
+ *
+ * 与爻自身的阴阳正交：爻位讲「这个位置归谁」，爻讲「来的是谁」，两者相符才叫当位。
+ * 位属单独导出，是因为界面要能说出「二位是阴位」这类依据，而不只是给出对错。
+ */
+export function isYangPosition(pos: LinePos): boolean {
+  return pos % 2 === 1;
+}
+
+/**
+ * 爻位是否当位（得正）：阳爻居阳位、阴爻居阴位。
  * 只分阴阳，不看老少（6/8 皆为阴，7/9 皆为阳）。
  */
 export function isLineDangWei(value: LineValue, pos: LinePos): boolean {
-  return YANG_VALUES.has(value) === (pos % 2 === 1);
+  return isYangLine(value) === isYangPosition(pos);
 }
 
 /**

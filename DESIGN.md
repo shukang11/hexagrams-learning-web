@@ -271,12 +271,20 @@ token 的最终实现在 `apps/web/src/styles/tokens.css` 与 `apps/web/src/app/
 | 表单 `.field-grid input/select` | line 边框、surface 底、44px 触控 | global.css |
 | 答题卡 `.sa-quiz-card` | surface 底、line 边框、radius-md；主题干与选项共用一套状态类 | `prototypes/components.html` |
 | 选项 `.sa-quiz-option` | line 边框、radius-sm、44px 触控；`is-selected/is-correct/is-wrong` 三态同步给键位圆环与尾部文字 | `prototypes/components.html` |
-| 爻位标定 `.sa-yaopin-row` | 每行一张卡：surface 底 + line 边框，与板底和邻行都留边界；判定标记独立成列 | `prototypes/components.html` |
+| 爻位标定 `.sa-yaopin-row` | 每行一张卡：surface 底 + line 边框，与板底和邻行都留边界；判定标记独立成列。**已在生产站实现**，见下方 | `prototypes/components.html` |
 | 排爻板 `.sa-assembler-slot` | 三列网格（位名 / 爻线 / 状态字），整行可点且键盘可达 | `prototypes/components.html` |
 | 配对矩阵 `.sa-match-item` | 两列等高网格 + SVG 连接线；匹配项带 ✓ 角标而非只换颜色 | `prototypes/components.html` |
 | 卦变推演 `.sa-transform-side` | 原卦 / 操作 / 变卦 三段等宽等高；卦符统一 `.sa-transform-glyph` 字号档 | `prototypes/components.html` |
 
-上述答题组件目前仅存于原型，尚未进入生产站；实现时按本节与 §9 的契约重建，不逐像素复制原型。
+上述答题组件除**爻位标定**外仍仅存于原型，尚未进入生产站；实现时按本节与 §9 的契约重建，不逐像素复制原型。
+
+**爻位标定的生产落地**（2026-10-14，本站第一个 drill，教学节 3.5）：
+
+- 实现：`apps/web/src/components/wiki/interactive/yao-position-drill-view.tsx`，样式在 `styles/wiki-interactive.css`。
+- **语义与原型不同**：原型是**单选**（`role="radiogroup"`，选出一个爻位）；生产实现是**逐行独立标定**（每行一个 `aria-pressed` 开关）——「哪几爻当位」本来就是多选。视觉契约（每行一张卡、判定标记独立成列）两边一致。
+- 类名：做题外壳 `.sa-drill` / `.sa-drill-bar` / `.sa-drill-btn` / `.sa-drill-foot` / `.sa-drill-summary` / `.sa-drill-reasons` / `.sa-drill-reason` / `.sa-drill-verdict`；题板与行沿用 `.sa-yaopin-board` / `.sa-yaopin-row` / `.sa-yaopin-pos` / `.sa-yaopin-line` / `.sa-yaopin-tag`；爻画复用 `.line-visual` / `.bar`。
+- **出题内容不归本节**：题面与答案来自 `packages/core/src/drills.ts` 的题组注册表，约定见 [drills](docs/topics/learning-path/drills.md)。
+- 端到端断言在 `tests/smoke/lesson-drill.test.ts`（水合失败时静态 HTML 完好，只有真浏览器里点一下才看得出来）。
 
 新组件不得另起一套视觉语言；样式与上述组件对齐，或直接复用。
 
