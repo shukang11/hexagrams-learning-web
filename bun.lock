@@ -7,7 +7,7 @@
     },
     "apps/cli": {
       "name": "@hlw/cli",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@hlw/core": "workspace:*",
         "@hlw/data": "workspace:*",
@@ -18,7 +18,7 @@
     },
     "apps/web": {
       "name": "@hlw/web",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@hlw/core": "workspace:*",
         "@hlw/data": "workspace:*",
@@ -63,21 +63,21 @@
     },
     "packages/core": {
       "name": "@hlw/core",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "lunar-typescript": "^1.8.6",
       },
     },
     "packages/data": {
       "name": "@hlw/data",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@hlw/core": "workspace:*",
       },
     },
     "packages/web-shared": {
       "name": "@hlw/web-shared",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@hlw/core": "workspace:*",
         "@hlw/data": "workspace:*",

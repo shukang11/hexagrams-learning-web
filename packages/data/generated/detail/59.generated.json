@@ -1,6 +1,6 @@
 {
   "id": 59,
-  "slug": "huan",
+  "slug": "59-huan",
   "name": "涣",
   "upperTrigram": "巽",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "团队离散后重建秩序，多见涣象"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -2,12 +2,12 @@
 
 Status: implemented — `bun test` 226 通过、生产构建 87 页通过；产物 CSS/JS 已逐项核对。
 
-## 背景
+## Problem
 
 源自一次预览标注：作者对单卦详解页吸顶 TAB 及其所在背景的配色不满。
 核对后发现这不是审美问题，而是**三层米色互相抵消**的可量化缺陷，并顺藤摸出两个既有 Bug。
 
-## Problem A：吸顶 TAB 的配色层次全部失效（原型 + 生产同病）
+### Problem A：吸顶 TAB 的配色层次全部失效（原型 + 生产同病）
 
 页面底 `--theme-bg` 与 TAB 托盘 `--theme-surface-subtle` 实测对比度：
 
@@ -21,14 +21,14 @@ Status: implemented — `bun test` 226 通过、生产构建 87 页通过；产�
 
 即：**页面 / 托盘 / 选中底三层都是同一族低对比米色**，谁都突出不了谁，吸顶时也看不出浮层边界。
 
-## Problem B：`data-tab` / `data-target` 不一致，生产 Tab 点了不切换
+### Problem B：`data-tab` / `data-target` 不一致，生产 Tab 点了不切换
 
 `gua-detail-client.ts` 读 `btn.getAttribute("data-tab")`，而 `[slug].astro` 写的是 **`data-target`**。
 `if (!targetId) return;` 直接返回 —— **生产环境点击任意 Tab 完全无反应**。
 
 原型正常（用 `onclick` + `id`），且切 Tab 无自动化冒烟，故潜伏至今。
 
-## Problem C：`.tab-btn` 三处同名，胜负靠打包顺序
+### Problem C：`.tab-btn` 三处同名，胜负靠打包顺序
 
 | 文件 | 形态 | 作用域 |
 |---|---|---|

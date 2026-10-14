@@ -1,7 +1,6 @@
 # Agent Note: gua/index.astro 拆分（911 行 → 298 行，去掉 is:inline）
 
-Status: implemented — `bun test` **232** 通过（新增 3 条 /gua 契约）、生产构建 86 页通过；
-源码/产物双层验证 + 门禁反向验证均通过。
+Status: implemented — `bun test` **232** 通过（新增 3 条 /gua 契约）、生产构建 86 页通过；源码/产物双层验证 + 门禁反向验证均通过。
 
 ## Problem
 

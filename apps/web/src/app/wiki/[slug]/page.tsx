@@ -3,9 +3,46 @@ import { notFound } from "next/navigation";
 import { listWikiArticles } from "@/lib/wiki-content";
 import { buildGroupView, groupsOf } from "@/lib/wiki-catalog";
 import { WikiMarkdown } from "@/components/wiki/wiki-markdown";
-import { MovingLinesWikiArticle, YinYangWikiArticle } from "@/components/wiki/wiki-mdx-articles";
+import { WikiMdx } from "@/components/wiki/wiki-mdx";
 import "@/styles/wiki-doc.css";
 import "@/styles/wiki-interactive.css";
+
+/** 难度枚举 → 显示标记（见 docs/topics/learning-path/lesson-format.md）。 */
+const DIFFICULTY_LABEL: Record<string, string> = {
+  intro: "● 入门",
+  advanced: "◐ 进阶",
+  applied: "○ 应用",
+};
+
+/** 头部元信息条：所属阶 · 预计用时 · 难度。值缺失时整项不显示。 */
+function LessonMeta({
+  minutes,
+  difficulty,
+  groupTitle,
+}: {
+  minutes?: number;
+  difficulty?: string;
+  groupTitle?: string;
+}) {
+  const items = [
+    groupTitle,
+    minutes ? `${minutes} 分钟` : null,
+    difficulty ? (DIFFICULTY_LABEL[difficulty] ?? difficulty) : null,
+  ].filter((x): x is string => Boolean(x));
+
+  if (items.length === 0) return null;
+
+  return (
+    <p className="doc-meta">
+      {items.map((item, i) => (
+        <span key={item}>
+          {i > 0 && <span className="doc-meta-sep">·</span>}
+          {item}
+        </span>
+      ))}
+    </p>
+  );
+}
 
 export function generateStaticParams() {
   return listWikiArticles().map((a) => ({ slug: a.slug }));
@@ -23,14 +60,10 @@ export default async function WikiArticlePage({ params }: { params: Promise<{ sl
   const prev = idx > 0 ? all[idx - 1] : null;
   const next = idx < all.length - 1 ? all[idx + 1] : null;
 
-  const mdxBody =
-    article.ext === "mdx"
-      ? slug === "yin-yang"
-        ? <YinYangWikiArticle />
-        : slug === "moving-lines-evolution"
-          ? <MovingLinesWikiArticle />
-          : <WikiMarkdown content={article.body} />
-      : null;
+  // 正文真源只有一个：`gua/` 的 Markdown / MDX。
+  // `.mdx` 在构建期由服务端编译（免 import 组件映射），`.md` 走轻量渲染器。
+  // 不再按 slug 硬编码预渲染组件——那会让正文出现第二份真源。
+  const body = article.ext === "mdx" ? <WikiMdx content={article.body} /> : <WikiMarkdown content={article.body} />;
 
   return (
     <div className="sa-container wiki-article-layout">
@@ -54,8 +87,13 @@ export default async function WikiArticlePage({ params }: { params: Promise<{ sl
           {groups.length > 0 && <span> / {groups.map((g) => g.title).join(" · ")}</span>}
         </nav>
         <h1>{article.title}</h1>
+        <LessonMeta
+          minutes={article.estimatedMinutes}
+          difficulty={article.difficulty}
+          groupTitle={groups[0]?.title}
+        />
         {article.summary && <p className="doc-summary">{article.summary}</p>}
-        {article.ext === "md" ? <WikiMarkdown content={article.body} /> : mdxBody}
+        {body}
         <nav className="doc-pager">
           {prev && <Link href={`/wiki/${prev.slug}/`}>← {prev.title}</Link>}
           {next && <Link href={`/wiki/${next.slug}/`}>{next.title} →</Link>}

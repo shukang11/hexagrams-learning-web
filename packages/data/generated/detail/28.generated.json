@@ -1,6 +1,6 @@
 {
   "id": 28,
-  "slug": "daguo",
+  "slug": "28-daguo",
   "name": "大过",
   "upperTrigram": "兑",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目压力过大时，需先稳结构"
-  ]
+  ],
+  "cluster": "symbol"
 }

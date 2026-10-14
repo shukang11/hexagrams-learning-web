@@ -1,6 +1,6 @@
 {
   "id": 35,
-  "slug": "jin",
+  "slug": "35-jin",
   "name": "晋",
   "upperTrigram": "离",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "产品曝光增加、口碑上升，多见晋象"
-  ]
+  ],
+  "cluster": "symbol"
 }

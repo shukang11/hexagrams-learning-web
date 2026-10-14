@@ -11,6 +11,7 @@ const ALLOWED_LIB_TESTS = new Set([
   "lib-test-scope.test.ts",
   "result-contract.test.ts",
   "start-contract.test.ts",
+  "wiki-interactive-contract.test.ts",
 ]);
 
 describe("apps/web lib 测试范围", () => {

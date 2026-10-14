@@ -12,6 +12,22 @@ nav:
 解决：知识库与路线引导的划分与路由契约；知识页的左树 + 正文布局契约；知识库封面（导读）页契约；起卦结果 ↔ 单卦页 ↔ 知识库的打通契约。
 不解决：产品定位与用户叙事（见 [overview](../overview/)）；知识节点的建模——簇、依赖、frontmatter 字段（见 [knowledge-model](../knowledge-model/)）；速查表的数据结构（见 [cheat-sheets](../knowledge-model/cheat-sheets.md)）；应用系统与沉淀（后续批次，见 [roadmap](../overview/roadmap.md)）。
 
+## 教学规格读序
+
+写或改教学内容（写课、写表、写练习、改大纲）时，按此顺序读：
+
+| 顺序 | 文档 | 它回答什么 |
+|------|------|-----------|
+| 1 | [assessment](./assessment.md) | 读者是谁；这一节该写成什么形态、判定哪一档、学完拿到什么 |
+| 2 | [syllabus](./syllabus.md) | 有几节、按什么顺序、现在缺什么、落在哪个文件 |
+| 3 | [lesson-format](./lesson-format.md) | 一篇内部的五段骨架、头部元信息、教案 L0–L3 分层 |
+| 4 | [drills](./drills.md) | 「练」怎么做、题面与答案从哪来、三种载荷 |
+| 5 | [reader-paths](./reader-paths.md) | 读者从哪个入口进来 |
+| 依据 | [.agents/research/tutorial-methodology/](../../../.agents/research/tutorial-methodology/) | **为什么这么设计**（Diátaxis / 教学设计 / 认知科学 / 实践者共识的原始出处） |
+| 口吻 | `.agents/skills/wiki-prose/SKILL.md` | 正文的句法与禁写项 |
+
+> 第 1 与第 2 项是两份不同的东西：**assessment 决定“长什么样”，syllabus 决定“有几节、在哪”**。形态与判定档只在 assessment 有家，章节与现状只在 syllabus 有家，两边不互相复述。
+
 ## 行为契约
 
 ### 两层划分
@@ -57,7 +73,7 @@ nav:
 - 正文真源是 `gua/**/*.md`，本层只渲染、不持有内容副本。
 - 本文目录（章节导航）位于正文区内部，**不再占左栏**——左栏归左树。
 - 尾部「前置知识 / 相关阅读」由 `dependsOn` / `relatedTo` 聚合派生，不手写死链。
-- 分组的「通关目标」写在**该分组首篇知识页的顶部**，文案由路线引导提供。
+- 分组目标文案写在目录声明 `TREE_GROUPS.goal`；知识页不挂通关横幅，判断写进正文。
 
 ### 响应式
 
@@ -78,6 +94,10 @@ nav:
 
 ## 相关链接
 
+- 判定标准与承载形态 [assessment](./assessment.md) — 读者画像、四形态、判定三档、验收物、逐节分诊表、core 能力盘点
+- 练习与载荷 [drills](./drills.md) — 「练」的存在形态、题面与答案、三种载荷
+- 教程大纲与知识点总表 [syllabus](./syllabus.md) — 教学序的九阶划分与课时粒度知识点清单
+- 课程体例（单篇结构规范）[lesson-format](./lesson-format.md) — 一节课内部的骨架与各段职责
 - 读者路径 [reader-paths](./reader-paths.md) — 三种读者意图如何在两层里落位
 - 知识关系数据模型 [knowledge-model](../knowledge-model/) — 簇 / 依赖 / 速查 / 内容规范
 - 产品总览 [overview](../overview/) — 出发点与用户故事

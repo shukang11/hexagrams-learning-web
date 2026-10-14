@@ -24,8 +24,9 @@ export function HexagramView({
     if (typeof rawLines === "string") lineNumbers = rawLines.split("").map((c) => (c === "1" ? 1 : 0));
     else lineNumbers = rawLines;
   } else if (id) {
-    const bits = idToBits(Number(id));
-    if (bits) lineNumbers = bits;
+    // idToBits 对越界/非整数会抛错，先自行校验（见 packages/core/src/hexagram.ts）。
+    const n = Number(id);
+    if (Number.isInteger(n) && n >= 1 && n <= 64) lineNumbers = idToBits(n);
   }
   const lookupMap = buildHexagramLookupMap();
   const key = lineNumbers.map((b) => (b ? "1" : "0")).join("");

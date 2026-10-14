@@ -1,6 +1,6 @@
 {
   "id": 44,
-  "slug": "gou",
+  "slug": "44-gou",
   "name": "姤",
   "upperTrigram": "乾",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "外部资源突然介入项目，需立规"
-  ]
+  ],
+  "cluster": "symbol"
 }

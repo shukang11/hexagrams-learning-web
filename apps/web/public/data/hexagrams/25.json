@@ -1,6 +1,6 @@
 {
   "id": 25,
-  "slug": "wangwu",
+  "slug": "25-wangwu",
   "name": "无妄",
   "upperTrigram": "乾",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "顺势而行、少折腾，多见无妄象"
-  ]
+  ],
+  "cluster": "symbol"
 }

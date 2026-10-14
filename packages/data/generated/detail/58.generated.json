@@ -1,6 +1,6 @@
 {
   "id": 58,
-  "slug": "dui",
+  "slug": "58-dui",
   "name": "兑",
   "upperTrigram": "兑",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "需要谈判达成共识，多见兑象"
-  ]
+  ],
+  "cluster": "symbol"
 }

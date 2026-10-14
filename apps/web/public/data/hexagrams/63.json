@@ -1,6 +1,6 @@
 {
   "id": 63,
-  "slug": "jiji",
+  "slug": "63-jiji",
   "name": "既济",
   "upperTrigram": "坎",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目收官期更要重视风险控制"
-  ]
+  ],
+  "cluster": "symbol"
 }

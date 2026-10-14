@@ -1,6 +1,6 @@
 {
   "id": 30,
-  "slug": "li",
+  "slug": "30-li",
   "name": "离",
   "upperTrigram": "离",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "宣传发布或考试面试，多见离象"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -1,6 +1,6 @@
 {
   "id": 15,
-  "slug": "qian15",
+  "slug": "15-qian",
   "name": "谦",
   "upperTrigram": "坤",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "低调推进却成大事，多见谦象"
-  ]
+  ],
+  "cluster": "symbol"
 }

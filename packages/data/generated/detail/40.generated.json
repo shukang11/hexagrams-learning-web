@@ -1,6 +1,6 @@
 {
   "id": 40,
-  "slug": "xie",
+  "slug": "40-xie",
   "name": "解",
   "upperTrigram": "震",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "风险解除后，宜稳步恢复"
-  ]
+  ],
+  "cluster": "symbol"
 }

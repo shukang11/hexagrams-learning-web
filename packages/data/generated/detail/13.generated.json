@@ -1,6 +1,6 @@
 {
   "id": 13,
-  "slug": "tongren",
+  "slug": "13-tongren",
   "name": "同人",
   "upperTrigram": "乾",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "跨团队协作时，先立共同目标"
-  ]
+  ],
+  "cluster": "symbol"
 }

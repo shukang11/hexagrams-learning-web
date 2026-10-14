@@ -1,6 +1,6 @@
 {
   "id": 21,
-  "slug": "shike",
+  "slug": "21-shike",
   "name": "噬嗑",
   "upperTrigram": "离",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "纠偏整顿期，宜果断处理"
-  ]
+  ],
+  "cluster": "symbol"
 }

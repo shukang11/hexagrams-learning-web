@@ -85,6 +85,21 @@
   color: var(--theme-text);
 }
 
+.doc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sa-space-xs);
+  font-size: var(--sa-font-sm);
+  color: var(--theme-text-muted);
+  margin: 0 0 var(--sa-space-md);
+}
+
+.doc-meta-sep {
+  margin: 0 var(--sa-space-xs);
+  color: var(--theme-text-faint);
+}
+
 .doc-summary {
   font-size: var(--sa-text-copy);
   color: var(--theme-text-muted);
@@ -267,25 +282,6 @@
   }
   .doc-crumb .sep {
     color: var(--theme-text-faint);
-  }
-
-  /* 分组通关目标：写在分组首篇顶部（文案来自目录声明的 goal） */
-  .doc-goal {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sa-space-sm);
-    border-left: 3px solid var(--theme-line-focus);
-    background: var(--theme-accent-soft);
-    border-radius: 0 var(--sa-radius-sm) var(--sa-radius-sm) 0;
-    padding: var(--sa-space-sm) var(--sa-space-md);
-    margin-bottom: var(--sa-space-lg);
-    font-size: 0.83rem;
-    color: var(--theme-text-muted);
-    line-height: 1.65;
-  }
-  .doc-goal strong {
-    color: var(--theme-accent);
-    white-space: nowrap;
   }
 
   .doc-header {

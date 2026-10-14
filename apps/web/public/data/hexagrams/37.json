@@ -1,6 +1,6 @@
 {
   "id": 37,
-  "slug": "jiaren",
+  "slug": "37-jiaren",
   "name": "家人",
   "upperTrigram": "巽",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "团队内控与规章建设期，多见家人象"
-  ]
+  ],
+  "cluster": "symbol"
 }

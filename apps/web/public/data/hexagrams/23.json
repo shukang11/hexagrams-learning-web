@@ -1,6 +1,6 @@
 {
   "id": 23,
-  "slug": "bo",
+  "slug": "23-bo",
   "name": "剥",
   "upperTrigram": "艮",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "资源不断流失，需及时收缩调整"
-  ]
+  ],
+  "cluster": "symbol"
 }

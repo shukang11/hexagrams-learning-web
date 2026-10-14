@@ -1,6 +1,6 @@
 {
   "id": 62,
-  "slug": "xiaoguo",
+  "slug": "62-xiaoguo",
   "name": "小过",
   "upperTrigram": "震",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "小调整可做，大决策先缓"
-  ]
+  ],
+  "cluster": "symbol"
 }

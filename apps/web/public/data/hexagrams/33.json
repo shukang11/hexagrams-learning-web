@@ -1,6 +1,6 @@
 {
   "id": 33,
-  "slug": "dun",
+  "slug": "33-dun",
   "name": "遁",
   "upperTrigram": "乾",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "市场逆风时收缩战线，属遁象"
-  ]
+  ],
+  "cluster": "symbol"
 }

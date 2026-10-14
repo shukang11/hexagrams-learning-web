@@ -1,6 +1,6 @@
 {
   "id": 29,
-  "slug": "kan",
+  "slug": "29-kan",
   "name": "坎",
   "upperTrigram": "坎",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "风险项目需分步推进，多见坎象"
-  ]
+  ],
+  "cluster": "symbol"
 }

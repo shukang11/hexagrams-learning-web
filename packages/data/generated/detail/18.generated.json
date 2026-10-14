@@ -1,6 +1,6 @@
 {
   "id": 18,
-  "slug": "gu",
+  "slug": "18-gu",
   "name": "蛊",
   "upperTrigram": "艮",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "组织制度修订期，多见蛊象"
-  ]
+  ],
+  "cluster": "symbol"
 }

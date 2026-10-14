@@ -1,6 +1,6 @@
 {
   "id": 43,
-  "slug": "guai",
+  "slug": "43-guai",
   "name": "夬",
   "upperTrigram": "兑",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "清理无效环节时，宜果断处理"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -1,6 +1,6 @@
 {
   "id": 7,
-  "slug": "shi",
+  "slug": "07-shi",
   "name": "师",
   "upperTrigram": "坤",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "需要统一行动的大项目，宜先立规"
-  ]
+  ],
+  "cluster": "symbol"
 }

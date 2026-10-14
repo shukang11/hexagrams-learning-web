@@ -1,6 +1,6 @@
 {
   "id": 46,
-  "slug": "sheng",
+  "slug": "46-sheng",
   "name": "升",
   "upperTrigram": "坤",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "能力与职位逐步提升，多见升象"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -1,6 +1,6 @@
 {
   "id": 2,
-  "slug": "kun",
+  "slug": "02-kun",
   "name": "坤",
   "upperTrigram": "坤",
   "lowerTrigram": "坤",
@@ -44,5 +44,6 @@
   ],
   "examples": [
     "后勤与资源整合阶段，多见坤象"
-  ]
+  ],
+  "cluster": "symbol"
 }

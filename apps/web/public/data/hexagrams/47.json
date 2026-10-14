@@ -1,6 +1,6 @@
 {
   "id": 47,
-  "slug": "kun47",
+  "slug": "47-kun",
   "name": "困",
   "upperTrigram": "兑",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "资源匮乏期，宜稳住核心"
-  ]
+  ],
+  "cluster": "symbol"
 }

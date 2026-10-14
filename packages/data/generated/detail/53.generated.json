@@ -1,6 +1,6 @@
 {
   "id": 53,
-  "slug": "jian53",
+  "slug": "53-jian",
   "name": "渐",
   "upperTrigram": "巽",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "长期项目推进期，多见渐象"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -1,6 +1,6 @@
 {
   "id": 54,
-  "slug": "guimei",
+  "slug": "54-guimei",
   "name": "归妹",
   "upperTrigram": "震",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "合作关系中，需先明权责"
-  ]
+  ],
+  "cluster": "symbol"
 }

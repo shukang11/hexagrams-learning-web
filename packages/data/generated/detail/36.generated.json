@@ -1,6 +1,6 @@
 {
   "id": 36,
-  "slug": "mingyi",
+  "slug": "36-mingyi",
   "name": "明夷",
   "upperTrigram": "坤",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "逆境中隐忍守正，多见明夷象"
-  ]
+  ],
+  "cluster": "symbol"
 }

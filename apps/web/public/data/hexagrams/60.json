@@ -1,6 +1,6 @@
 {
   "id": 60,
-  "slug": "jie",
+  "slug": "60-jie",
   "name": "节",
   "upperTrigram": "坎",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "预算与制度建设期，多见节象"
-  ]
+  ],
+  "cluster": "symbol"
 }

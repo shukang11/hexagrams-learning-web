@@ -59,6 +59,10 @@ export interface WikiArticle {
   ext: "md" | "mdx";
   order: number;
   kind?: string;
+  /** 预计完成时间（分钟，含动手与消化）；见 docs/topics/learning-path/lesson-format.md */
+  estimatedMinutes?: number;
+  /** 难度：intro | advanced | applied，渲染为 ●◐○ */
+  difficulty?: string;
   /** 是否已按规范就绪（有 frontmatter + slug + kind）；未就绪不生成页面 */
   published: boolean;
   body: string;
@@ -108,6 +112,7 @@ function parseArticle(filePath: string, path: string): WikiArticle {
   const fallbackSlug = basename(filePath, ext === "mdx" ? ".mdx" : ".md");
   const meta = extractMeta(body, fallbackSlug);
   const str = (k: string, fb = "") => (typeof data[k] === "string" ? (data[k] as string) : fb);
+  const minutes = Number(data.estimatedMinutes);
 
   // 去掉正文开头的 `# 标题` 与「向上」导航行（页面自行渲染标题）
   // 并去掉「一句话概述」引用行（已由页面以 article-lead 渲染，避免重复）
@@ -127,17 +132,36 @@ function parseArticle(filePath: string, path: string): WikiArticle {
     ext,
     order: Number(str("order", "999")),
     kind: data.kind ? (data.kind as string) : undefined,
+    estimatedMinutes: Number.isFinite(minutes) && minutes > 0 ? minutes : undefined,
+    difficulty: data.difficulty ? (data.difficulty as string) : undefined,
     published: Boolean(data.slug) && Boolean(data.kind),
     body: cleaned,
     sections: extractSections(cleaned),
   };
 }
 
-/** 递归列出 `gua/` 下所有 .md 与 .mdx 的相对路径（POSIX 分隔符）。 */
+/**
+ * 作者旁注文件的后缀：`<篇名>.教案.md`。
+ *
+ * 旁注存放该篇的教学目标、讲解动作与分语言素材表，与正文同级同目录。
+ * 它是**写作工件，不是内容真源**：不渲染、不进左树、不出现在站上任何地方。
+ *
+ * 在扫描阶段就剔除，而不是靠「没写 slug+kind 所以 published=false」——
+ * 后者是约定，谁补一次 frontmatter 就会把旁注推到线上。
+ * 约定与守卫见 docs/topics/learning-path/lesson-format.md 与 wiki-content.test.ts。
+ */
+export const AUTHOR_NOTE_SUFFIX = ".教案.md";
+
+export function isAuthorNote(name: string): boolean {
+  return name.endsWith(AUTHOR_NOTE_SUFFIX);
+}
+
+/** 递归列出 `gua/` 下所有 .md 与 .mdx 的相对路径（POSIX 分隔符），剔除作者旁注。 */
 function listMarkdown(dir: string, prefix = ""): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
     if (entry.isDirectory()) return listMarkdown(join(dir, entry.name), rel);
+    if (isAuthorNote(entry.name)) return [];
     return entry.name.endsWith(".md") || entry.name.endsWith(".mdx") ? [rel] : [];
   });
 }

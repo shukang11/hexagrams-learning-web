@@ -1,6 +1,6 @@
 {
   "id": 20,
-  "slug": "guan",
+  "slug": "20-guan",
   "name": "观",
   "upperTrigram": "巽",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目评估期，适合先观察再决策"
-  ]
+  ],
+  "cluster": "symbol"
 }

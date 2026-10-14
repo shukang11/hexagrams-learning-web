@@ -1,6 +1,6 @@
 {
   "id": 5,
-  "slug": "xu",
+  "slug": "05-xu",
   "name": "需",
   "upperTrigram": "坎",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目暂缓，先打磨再出手"
-  ]
+  ],
+  "cluster": "symbol"
 }

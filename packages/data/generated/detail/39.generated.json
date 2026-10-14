@@ -1,6 +1,6 @@
 {
   "id": 39,
-  "slug": "jian",
+  "slug": "39-jian",
   "name": "蹇",
   "upperTrigram": "坎",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "计划受阻时，先调整再推进"
-  ]
+  ],
+  "cluster": "symbol"
 }

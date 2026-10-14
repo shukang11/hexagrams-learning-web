@@ -1,6 +1,6 @@
 {
   "id": 27,
-  "slug": "yi",
+  "slug": "27-yi",
   "name": "颐",
   "upperTrigram": "艮",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "养生与规范期，宜守节制"
-  ]
+  ],
+  "cluster": "symbol"
 }

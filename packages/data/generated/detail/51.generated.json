@@ -1,6 +1,6 @@
 {
   "id": 51,
-  "slug": "zhen",
+  "slug": "51-zhen",
   "name": "震",
   "upperTrigram": "震",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "突发变化促使调整，多见震象"
-  ]
+  ],
+  "cluster": "symbol"
 }

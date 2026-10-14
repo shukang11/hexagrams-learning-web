@@ -1,6 +1,6 @@
 {
   "id": 57,
-  "slug": "xun",
+  "slug": "57-xun",
   "name": "巽",
   "upperTrigram": "巽",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "推进合作宜柔性渗透"
-  ]
+  ],
+  "cluster": "symbol"
 }

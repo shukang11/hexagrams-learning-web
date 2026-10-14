@@ -1,6 +1,6 @@
 {
   "id": 45,
-  "slug": "cui",
+  "slug": "45-cui",
   "name": "萃",
   "upperTrigram": "兑",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "团队重组与资源整合，多见萃象"
-  ]
+  ],
+  "cluster": "symbol"
 }

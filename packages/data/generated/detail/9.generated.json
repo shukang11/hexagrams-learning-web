@@ -1,6 +1,6 @@
 {
   "id": 9,
-  "slug": "xiaoxu",
+  "slug": "09-xiaoxu",
   "name": "小畜",
   "upperTrigram": "巽",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "资源小幅积累期，宜稳扎稳打"
-  ]
+  ],
+  "cluster": "symbol"
 }

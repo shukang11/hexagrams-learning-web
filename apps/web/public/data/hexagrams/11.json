@@ -1,6 +1,6 @@
 {
   "id": 11,
-  "slug": "tai",
+  "slug": "11-tai",
   "name": "泰",
   "upperTrigram": "坤",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目进展顺畅期，仍需守规"
-  ]
+  ],
+  "cluster": "symbol"
 }

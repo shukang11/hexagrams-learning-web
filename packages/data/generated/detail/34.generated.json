@@ -1,6 +1,6 @@
 {
   "id": 34,
-  "slug": "dazhuang",
+  "slug": "34-dazhuang",
   "name": "大壮",
   "upperTrigram": "震",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "资源与势能强时，更要守规矩"
-  ]
+  ],
+  "cluster": "symbol"
 }

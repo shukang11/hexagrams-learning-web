@@ -1,6 +1,6 @@
 {
   "id": 10,
-  "slug": "lv",
+  "slug": "10-lv",
   "name": "履",
   "upperTrigram": "乾",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "高风险项目，必须遵守流程"
-  ]
+  ],
+  "cluster": "symbol"
 }

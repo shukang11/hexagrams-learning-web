@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "slug": "qian",
+    "slug": "01-qian",
     "name": "乾",
     "upperTrigram": "乾",
     "lowerTrigram": "乾",
@@ -13,7 +13,7 @@
   },
   {
     "id": 2,
-    "slug": "kun",
+    "slug": "02-kun",
     "name": "坤",
     "upperTrigram": "坤",
     "lowerTrigram": "坤",
@@ -25,7 +25,7 @@
   },
   {
     "id": 3,
-    "slug": "zhun",
+    "slug": "03-zhun",
     "name": "屯",
     "upperTrigram": "坎",
     "lowerTrigram": "震",
@@ -37,7 +37,7 @@
   },
   {
     "id": 4,
-    "slug": "meng",
+    "slug": "04-meng",
     "name": "蒙",
     "upperTrigram": "艮",
     "lowerTrigram": "坎",
@@ -49,7 +49,7 @@
   },
   {
     "id": 5,
-    "slug": "xu",
+    "slug": "05-xu",
     "name": "需",
     "upperTrigram": "坎",
     "lowerTrigram": "乾",
@@ -61,7 +61,7 @@
   },
   {
     "id": 6,
-    "slug": "song",
+    "slug": "06-song",
     "name": "讼",
     "upperTrigram": "乾",
     "lowerTrigram": "坎",
@@ -73,7 +73,7 @@
   },
   {
     "id": 7,
-    "slug": "shi",
+    "slug": "07-shi",
     "name": "师",
     "upperTrigram": "坤",
     "lowerTrigram": "坎",
@@ -85,7 +85,7 @@
   },
   {
     "id": 8,
-    "slug": "bi",
+    "slug": "08-bi",
     "name": "比",
     "upperTrigram": "坎",
     "lowerTrigram": "坤",
@@ -97,7 +97,7 @@
   },
   {
     "id": 9,
-    "slug": "xiaoxu",
+    "slug": "09-xiaoxu",
     "name": "小畜",
     "upperTrigram": "巽",
     "lowerTrigram": "乾",
@@ -109,7 +109,7 @@
   },
   {
     "id": 10,
-    "slug": "lv",
+    "slug": "10-lv",
     "name": "履",
     "upperTrigram": "乾",
     "lowerTrigram": "兑",
@@ -121,7 +121,7 @@
   },
   {
     "id": 11,
-    "slug": "tai",
+    "slug": "11-tai",
     "name": "泰",
     "upperTrigram": "坤",
     "lowerTrigram": "乾",
@@ -133,7 +133,7 @@
   },
   {
     "id": 12,
-    "slug": "pi",
+    "slug": "12-pi",
     "name": "否",
     "upperTrigram": "乾",
     "lowerTrigram": "坤",
@@ -145,7 +145,7 @@
   },
   {
     "id": 13,
-    "slug": "tongren",
+    "slug": "13-tongren",
     "name": "同人",
     "upperTrigram": "乾",
     "lowerTrigram": "离",
@@ -157,7 +157,7 @@
   },
   {
     "id": 14,
-    "slug": "dayou",
+    "slug": "14-dayou",
     "name": "大有",
     "upperTrigram": "离",
     "lowerTrigram": "乾",
@@ -169,7 +169,7 @@
   },
   {
     "id": 15,
-    "slug": "qian15",
+    "slug": "15-qian",
     "name": "谦",
     "upperTrigram": "坤",
     "lowerTrigram": "艮",
@@ -181,7 +181,7 @@
   },
   {
     "id": 16,
-    "slug": "yu",
+    "slug": "16-yu",
     "name": "豫",
     "upperTrigram": "震",
     "lowerTrigram": "坤",
@@ -193,7 +193,7 @@
   },
   {
     "id": 17,
-    "slug": "sui",
+    "slug": "17-sui",
     "name": "随",
     "upperTrigram": "兑",
     "lowerTrigram": "震",
@@ -205,7 +205,7 @@
   },
   {
     "id": 18,
-    "slug": "gu",
+    "slug": "18-gu",
     "name": "蛊",
     "upperTrigram": "艮",
     "lowerTrigram": "巽",
@@ -217,7 +217,7 @@
   },
   {
     "id": 19,
-    "slug": "lin",
+    "slug": "19-lin",
     "name": "临",
     "upperTrigram": "坤",
     "lowerTrigram": "兑",
@@ -229,7 +229,7 @@
   },
   {
     "id": 20,
-    "slug": "guan",
+    "slug": "20-guan",
     "name": "观",
     "upperTrigram": "巽",
     "lowerTrigram": "坤",
@@ -241,7 +241,7 @@
   },
   {
     "id": 21,
-    "slug": "shike",
+    "slug": "21-shike",
     "name": "噬嗑",
     "upperTrigram": "离",
     "lowerTrigram": "震",
@@ -253,7 +253,7 @@
   },
   {
     "id": 22,
-    "slug": "bi22",
+    "slug": "22-bi",
     "name": "贲",
     "upperTrigram": "艮",
     "lowerTrigram": "离",
@@ -265,7 +265,7 @@
   },
   {
     "id": 23,
-    "slug": "bo",
+    "slug": "23-bo",
     "name": "剥",
     "upperTrigram": "艮",
     "lowerTrigram": "坤",
@@ -277,7 +277,7 @@
   },
   {
     "id": 24,
-    "slug": "fu",
+    "slug": "24-fu",
     "name": "复",
     "upperTrigram": "坤",
     "lowerTrigram": "震",
@@ -289,7 +289,7 @@
   },
   {
     "id": 25,
-    "slug": "wangwu",
+    "slug": "25-wangwu",
     "name": "无妄",
     "upperTrigram": "乾",
     "lowerTrigram": "震",
@@ -301,7 +301,7 @@
   },
   {
     "id": 26,
-    "slug": "daxu",
+    "slug": "26-daxu",
     "name": "大畜",
     "upperTrigram": "艮",
     "lowerTrigram": "乾",
@@ -313,7 +313,7 @@
   },
   {
     "id": 27,
-    "slug": "yi",
+    "slug": "27-yi",
     "name": "颐",
     "upperTrigram": "艮",
     "lowerTrigram": "震",
@@ -325,7 +325,7 @@
   },
   {
     "id": 28,
-    "slug": "daguo",
+    "slug": "28-daguo",
     "name": "大过",
     "upperTrigram": "兑",
     "lowerTrigram": "巽",
@@ -337,7 +337,7 @@
   },
   {
     "id": 29,
-    "slug": "kan",
+    "slug": "29-kan",
     "name": "坎",
     "upperTrigram": "坎",
     "lowerTrigram": "坎",
@@ -349,7 +349,7 @@
   },
   {
     "id": 30,
-    "slug": "li",
+    "slug": "30-li",
     "name": "离",
     "upperTrigram": "离",
     "lowerTrigram": "离",
@@ -361,7 +361,7 @@
   },
   {
     "id": 31,
-    "slug": "xian",
+    "slug": "31-xian",
     "name": "咸",
     "upperTrigram": "兑",
     "lowerTrigram": "艮",
@@ -373,7 +373,7 @@
   },
   {
     "id": 32,
-    "slug": "heng",
+    "slug": "32-heng",
     "name": "恒",
     "upperTrigram": "震",
     "lowerTrigram": "巽",
@@ -385,7 +385,7 @@
   },
   {
     "id": 33,
-    "slug": "dun",
+    "slug": "33-dun",
     "name": "遁",
     "upperTrigram": "乾",
     "lowerTrigram": "艮",
@@ -397,7 +397,7 @@
   },
   {
     "id": 34,
-    "slug": "dazhuang",
+    "slug": "34-dazhuang",
     "name": "大壮",
     "upperTrigram": "震",
     "lowerTrigram": "乾",
@@ -409,7 +409,7 @@
   },
   {
     "id": 35,
-    "slug": "jin",
+    "slug": "35-jin",
     "name": "晋",
     "upperTrigram": "离",
     "lowerTrigram": "坤",
@@ -421,7 +421,7 @@
   },
   {
     "id": 36,
-    "slug": "mingyi",
+    "slug": "36-mingyi",
     "name": "明夷",
     "upperTrigram": "坤",
     "lowerTrigram": "离",
@@ -433,7 +433,7 @@
   },
   {
     "id": 37,
-    "slug": "jiaren",
+    "slug": "37-jiaren",
     "name": "家人",
     "upperTrigram": "巽",
     "lowerTrigram": "离",
@@ -445,7 +445,7 @@
   },
   {
     "id": 38,
-    "slug": "kui",
+    "slug": "38-kui",
     "name": "睽",
     "upperTrigram": "离",
     "lowerTrigram": "兑",
@@ -457,7 +457,7 @@
   },
   {
     "id": 39,
-    "slug": "jian",
+    "slug": "39-jian",
     "name": "蹇",
     "upperTrigram": "坎",
     "lowerTrigram": "艮",
@@ -469,7 +469,7 @@
   },
   {
     "id": 40,
-    "slug": "xie",
+    "slug": "40-xie",
     "name": "解",
     "upperTrigram": "震",
     "lowerTrigram": "坎",
@@ -481,7 +481,7 @@
   },
   {
     "id": 41,
-    "slug": "sun",
+    "slug": "41-sun",
     "name": "损",
     "upperTrigram": "艮",
     "lowerTrigram": "兑",
@@ -493,7 +493,7 @@
   },
   {
     "id": 42,
-    "slug": "yi42",
+    "slug": "42-yi",
     "name": "益",
     "upperTrigram": "巽",
     "lowerTrigram": "震",
@@ -505,7 +505,7 @@
   },
   {
     "id": 43,
-    "slug": "guai",
+    "slug": "43-guai",
     "name": "夬",
     "upperTrigram": "兑",
     "lowerTrigram": "乾",
@@ -517,7 +517,7 @@
   },
   {
     "id": 44,
-    "slug": "gou",
+    "slug": "44-gou",
     "name": "姤",
     "upperTrigram": "乾",
     "lowerTrigram": "巽",
@@ -529,7 +529,7 @@
   },
   {
     "id": 45,
-    "slug": "cui",
+    "slug": "45-cui",
     "name": "萃",
     "upperTrigram": "兑",
     "lowerTrigram": "坤",
@@ -541,7 +541,7 @@
   },
   {
     "id": 46,
-    "slug": "sheng",
+    "slug": "46-sheng",
     "name": "升",
     "upperTrigram": "坤",
     "lowerTrigram": "巽",
@@ -553,7 +553,7 @@
   },
   {
     "id": 47,
-    "slug": "kun47",
+    "slug": "47-kun",
     "name": "困",
     "upperTrigram": "兑",
     "lowerTrigram": "坎",
@@ -565,7 +565,7 @@
   },
   {
     "id": 48,
-    "slug": "jing",
+    "slug": "48-jing",
     "name": "井",
     "upperTrigram": "坎",
     "lowerTrigram": "巽",
@@ -577,7 +577,7 @@
   },
   {
     "id": 49,
-    "slug": "ge",
+    "slug": "49-ge",
     "name": "革",
     "upperTrigram": "兑",
     "lowerTrigram": "离",
@@ -589,7 +589,7 @@
   },
   {
     "id": 50,
-    "slug": "ding",
+    "slug": "50-ding",
     "name": "鼎",
     "upperTrigram": "离",
     "lowerTrigram": "巽",
@@ -601,7 +601,7 @@
   },
   {
     "id": 51,
-    "slug": "zhen",
+    "slug": "51-zhen",
     "name": "震",
     "upperTrigram": "震",
     "lowerTrigram": "震",
@@ -613,7 +613,7 @@
   },
   {
     "id": 52,
-    "slug": "gen",
+    "slug": "52-gen",
     "name": "艮",
     "upperTrigram": "艮",
     "lowerTrigram": "艮",
@@ -625,7 +625,7 @@
   },
   {
     "id": 53,
-    "slug": "jian53",
+    "slug": "53-jian",
     "name": "渐",
     "upperTrigram": "巽",
     "lowerTrigram": "艮",
@@ -637,7 +637,7 @@
   },
   {
     "id": 54,
-    "slug": "guimei",
+    "slug": "54-guimei",
     "name": "归妹",
     "upperTrigram": "震",
     "lowerTrigram": "兑",
@@ -649,7 +649,7 @@
   },
   {
     "id": 55,
-    "slug": "feng",
+    "slug": "55-feng",
     "name": "丰",
     "upperTrigram": "震",
     "lowerTrigram": "离",
@@ -661,7 +661,7 @@
   },
   {
     "id": 56,
-    "slug": "lv56",
+    "slug": "56-lv",
     "name": "旅",
     "upperTrigram": "离",
     "lowerTrigram": "艮",
@@ -673,7 +673,7 @@
   },
   {
     "id": 57,
-    "slug": "xun",
+    "slug": "57-xun",
     "name": "巽",
     "upperTrigram": "巽",
     "lowerTrigram": "巽",
@@ -685,7 +685,7 @@
   },
   {
     "id": 58,
-    "slug": "dui",
+    "slug": "58-dui",
     "name": "兑",
     "upperTrigram": "兑",
     "lowerTrigram": "兑",
@@ -697,7 +697,7 @@
   },
   {
     "id": 59,
-    "slug": "huan",
+    "slug": "59-huan",
     "name": "涣",
     "upperTrigram": "巽",
     "lowerTrigram": "坎",
@@ -709,7 +709,7 @@
   },
   {
     "id": 60,
-    "slug": "jie",
+    "slug": "60-jie",
     "name": "节",
     "upperTrigram": "坎",
     "lowerTrigram": "兑",
@@ -721,7 +721,7 @@
   },
   {
     "id": 61,
-    "slug": "zhongfu",
+    "slug": "61-zhongfu",
     "name": "中孚",
     "upperTrigram": "巽",
     "lowerTrigram": "兑",
@@ -733,7 +733,7 @@
   },
   {
     "id": 62,
-    "slug": "xiaoguo",
+    "slug": "62-xiaoguo",
     "name": "小过",
     "upperTrigram": "震",
     "lowerTrigram": "艮",
@@ -745,7 +745,7 @@
   },
   {
     "id": 63,
-    "slug": "jiji",
+    "slug": "63-jiji",
     "name": "既济",
     "upperTrigram": "坎",
     "lowerTrigram": "离",
@@ -757,7 +757,7 @@
   },
   {
     "id": 64,
-    "slug": "weiji",
+    "slug": "64-weiji",
     "name": "未济",
     "upperTrigram": "离",
     "lowerTrigram": "坎",

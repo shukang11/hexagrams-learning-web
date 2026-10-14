@@ -1,6 +1,6 @@
 {
   "id": 42,
-  "slug": "yi42",
+  "slug": "42-yi",
   "name": "益",
   "upperTrigram": "巽",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "资源投入与扶持期，多见益象"
-  ]
+  ],
+  "cluster": "symbol"
 }

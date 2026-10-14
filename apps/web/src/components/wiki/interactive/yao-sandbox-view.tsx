@@ -9,6 +9,8 @@ import { buildHexagramLookupMap } from "@/lib/gua-detail-helper";
 interface YaoSandboxViewProps {
   initialLines?: string;
   caption?: string;
+  /** cast：起卦推演（默认）；balance：只数阴阳，不讲动爻。 */
+  mode?: "cast" | "balance";
 }
 
 const LINE_ORDER = [5, 4, 3, 2, 1, 0] as const;
@@ -17,9 +19,20 @@ function parseInitialBits(initialLines: string): boolean[] {
   return initialLines.split("").map((c) => c === "1");
 }
 
+function balanceJudgment(yangCount: number): string {
+  if (yangCount === 6) return "纯阳，已经顶到头。";
+  if (yangCount === 5) return "阳多。";
+  if (yangCount === 4) return "偏阳。";
+  if (yangCount === 3) return "阴阳差不多。";
+  if (yangCount === 2) return "偏阴。";
+  if (yangCount === 1) return "阴多。";
+  return "纯阴，已经沉到底。";
+}
+
 export function YaoSandboxView({
   initialLines = "111111",
   caption = "点击任意爻位翻转阴阳，观察卦象演化",
+  mode = "cast",
 }: YaoSandboxViewProps) {
   const lookup = useMemo(() => buildHexagramLookupMap(), []);
   const initialBits = useMemo(() => parseInitialBits(initialLines), [initialLines]);
@@ -39,6 +52,9 @@ export function YaoSandboxView({
 
   const changes = changedPositions.length;
   const isAtInitial = changes === 0;
+  const yangCount = bits.filter(Boolean).length;
+  const yinCount = 6 - yangCount;
+  const isBalance = mode === "balance";
 
   const toggle = useCallback((idx: number) => {
     setBits((prev) => prev.map((b, i) => (i === idx ? !b : b)));
@@ -50,7 +66,7 @@ export function YaoSandboxView({
     <div className="yao-sandbox-wrapper">
       <div className="sandbox-header">
         <div className="header-main">
-          <span className="sandbox-badge">六爻推演沙盒</span>
+          <span className="sandbox-badge">{isBalance ? "阴阳排布" : "六爻推演沙盒"}</span>
           <span className="sandbox-caption">{caption}</span>
         </div>
         <button type="button" className="btn-reset" onClick={reset}>
@@ -103,10 +119,16 @@ export function YaoSandboxView({
 
         <div className="sandbox-result" aria-live="polite" aria-atomic="true">
           <div className="result-top">
-            <span className={`status-indicator${isAtInitial ? "" : " is-changed"}`}>
-              {isAtInitial ? "本卦状态" : "动变推演中"}
+            <span
+              className={`status-indicator${isBalance || isAtInitial ? "" : " is-changed"}`}
+            >
+              {isBalance
+                ? `阳 ${yangCount} · 阴 ${yinCount}`
+                : isAtInitial
+                  ? "本卦状态"
+                  : "动变推演中"}
             </span>
-            {!isAtInitial && <span className="active-count">{changes} 爻已动</span>}
+            {!isBalance && !isAtInitial && <span className="active-count">{changes} 爻已动</span>}
           </div>
 
           {gua ? (
@@ -116,21 +138,29 @@ export function YaoSandboxView({
                   <HexagramFigure lines={lineValues} size="md" />
                 </div>
                 <div className="info-content">
-                  <div className="name-row">
-                    <span className="gua-id">#{String(gua.id).padStart(2, "0")}</span>
-                    <h4 className="gua-name">{gua.name}</h4>
-                  </div>
-                  <p className="trigrams-label">
-                    {gua.upperTrigram}上 · {gua.lowerTrigram}下
-                  </p>
-                  <p className="nature-desc">{gua.nature}</p>
+                  {isBalance ? (
+                    <p className="nature-desc">{balanceJudgment(yangCount)}</p>
+                  ) : (
+                    <>
+                      <div className="name-row">
+                        <span className="gua-id">#{String(gua.id).padStart(2, "0")}</span>
+                        <h4 className="gua-name">{gua.name}</h4>
+                      </div>
+                      <p className="trigrams-label">
+                        {gua.upperTrigram}上 · {gua.lowerTrigram}下
+                      </p>
+                      <p className="nature-desc">{gua.nature}</p>
+                    </>
+                  )}
                 </div>
               </div>
-              <div className="result-footer">
-                <Link href={`/gua/${gua.slug}/`} className="view-detail-link">
-                  查看该卦全解 →
-                </Link>
-              </div>
+              {!isBalance && (
+                <div className="result-footer">
+                  <Link href={`/gua/${gua.slug}/`} className="view-detail-link">
+                    查看该卦全解 →
+                  </Link>
+                </div>
+              )}
             </>
           ) : (
             <p className="nature-desc">当前爻组合未对应六十四卦，请继续调整。</p>

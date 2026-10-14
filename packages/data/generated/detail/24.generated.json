@@ -1,6 +1,6 @@
 {
   "id": 24,
-  "slug": "fu",
+  "slug": "24-fu",
   "name": "复",
   "upperTrigram": "坤",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "策略纠偏后回到正轨，多见复象"
-  ]
+  ],
+  "cluster": "symbol"
 }

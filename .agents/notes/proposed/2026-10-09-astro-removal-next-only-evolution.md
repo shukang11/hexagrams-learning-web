@@ -1,6 +1,6 @@
 # Agent Note: Astro 退场与 Next-only 演进路线图
 
-Status: proposed — **终态已基本达成**（`apps/web` 已删、`bun run check` 全绿、主路由 React 化、`@hlw/web-shared` 单真源）；本 Note 保留分阶段清单供归档时对照，待移入 `implemented/` 并补 Proposal 模板字段。
+Status: proposed — **终态已基本达成**（`apps/web` 已删、`bun run check` 全绿、主路由 React 化、`@hlw/web-shared` 单真源）；本 Note 保留分阶段清单供归档时对照，待移入 `implemented/`。
 
 ## Problem
 
@@ -9,7 +9,7 @@ Status: proposed — **终态已基本达成**（`apps/web` 已删、`bun run ch
 3. **工具链耦合**：`scripts/emit-start-page-tsx.ts`、`scripts/extract-gua-view-css.ts` 等仍从 `apps/web` 读源；改 React 站仍可能被要求「先改 Astro」。
 4. **功能 parity 未完成**：卦详（`/gua/[slug]`）相对 Astro 仍缺 `HeroPanoramic`、`buildTeachingPayload`、关系矩阵与完整类象/爻辞区块等（React 侧曾出现 `teachingJson: "{}"` 占位）。
 
-## 终态定义（Goal 验收标准）
+## Acceptance criteria
 
 下列条件**全部**满足后，方可删除 Astro 并标记本 Note `implemented`：
 
@@ -56,7 +56,7 @@ apps/web-react/
 - **类型**：消除 `scripts/*` 与 `gua-detail-client.ts` 的 `@ts-nocheck`；边界用 zod/显式 config 类型。
 - **数据**：构建期 `@hlw/data/detail`；浏览器仅 `summary` + `fetch /data/hexagrams/{id}.json`（现状保持）。
 
-## 分阶段演进
+## Proposal
 
 ### 阶段 0 — 冻结 Astro 为只读对照（1 PR）
 
@@ -128,7 +128,7 @@ apps/web-react/
 - [ ] 可选：Playwright smoke（起卦一条 happy path）。
 - [ ] `DESIGN.md` / 原型与 `web-react` token 单一真源确认。
 
-## 风险与缓解
+## Risks
 
 | 风险 | 缓解 |
 |------|------|

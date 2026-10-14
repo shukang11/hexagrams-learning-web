@@ -1,6 +1,6 @@
 {
   "id": 14,
-  "slug": "dayou",
+  "slug": "14-dayou",
   "name": "大有",
   "upperTrigram": "离",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目收官成果丰厚，但需谨慎分配"
-  ]
+  ],
+  "cluster": "symbol"
 }

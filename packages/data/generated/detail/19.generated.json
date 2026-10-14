@@ -1,6 +1,6 @@
 {
   "id": 19,
-  "slug": "lin",
+  "slug": "19-lin",
   "name": "临",
   "upperTrigram": "坤",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "业务快速扩张期，需稳住节奏"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -51,6 +51,10 @@ nav:
 
 | 日期 | 变更 |
 |------|------|
+| 2026-10-13 | 《阴阳》《五行》过一轮去 AI 味（`anti-vibe-writing` / `humanizer-zh`）：破折号 5→0、正文箭头 1→0、粗体 21→5（去掉整句加粗与五连短句），领域事实零变动；渲染产物 gate 全绿 |
+| 2026-10-13 | **Wiki 正文收敛为单一真源**：删除按 slug 硬编码的预渲染组件（`YinYangWikiArticle` / `WuxingWikiArticle` / `MovingLinesWikiArticle`），`.mdx` 改由 `next-mdx-remote/rsc` 构建期服务端编译（`wiki-mdx.tsx` + 免 import 组件映射）；连带修好《动爻与变卦推演》正文从未上市的问题；新增 `scripts/wiki-single-source.test.ts` 守卫 |
+| 2026-10-13 | 《阴阳》《五行》两篇样板课重写：换掉口号式开篇与表格当课文，改为"先看见再命名→给关系→能判断"；同步重写 React 预渲染组件（站点实际渲染路径）；新增头部元信息条（`estimatedMinutes` / `difficulty` 渲染为 `第一阶 · 哲学本源 · 15 分钟 · ● 入门`） |
+| 2026-10-13 | 学习路径新增两份教学规格：`syllabus.md`（九阶 45 节课时粒度知识点总表、时长预算、缺口清单）与 `lesson-format.md`（单篇课程体例：头部/开篇/主体与交互/收尾/推荐阅读）；新增 `estimatedMinutes`、`difficulty` 两个 frontmatter 字段约定（待补 schema） |
 | 2026-09-28 | 样式契约轮次收尾：`/result` 整体重建、五行/关系语义色新增双主题 token、`link-contract`/`css-contract` 补运行时健全性门禁（共 240 pass）；MDX 双轨制四阶段全部落地，笔记迁入 `implemented/` |
 | 2026-09-21 | 知识内容分两层：知识库（`/wiki`，左树 + 封面 + 正文）与路线引导（`/learn`，精选子集）；`/learn/[slug]` 迁至 `/wiki/[slug]`，学习路径 topic 按两层重写 |
 | 2026-09-21 | `01_基础概念/` 8 篇知识篇目补齐 frontmatter 并清除 Obsidian `[[]]`，全部上线 `/wiki`；基线白名单从 97 项降至 90 项 |

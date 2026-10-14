@@ -1,6 +1,6 @@
 {
   "id": 48,
-  "slug": "jing",
+  "slug": "48-jing",
   "name": "井",
   "upperTrigram": "坎",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "公共资源维护期，宜修治制度"
-  ]
+  ],
+  "cluster": "symbol"
 }

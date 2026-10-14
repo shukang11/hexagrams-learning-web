@@ -1,6 +1,6 @@
 {
   "id": 1,
-  "slug": "qian",
+  "slug": "01-qian",
   "name": "乾",
   "upperTrigram": "乾",
   "lowerTrigram": "乾",
@@ -44,5 +44,6 @@
   ],
   "examples": [
     "新项目定方向、立规则，多见乾象"
-  ]
+  ],
+  "cluster": "symbol"
 }

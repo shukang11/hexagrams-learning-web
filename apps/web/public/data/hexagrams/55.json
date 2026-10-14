@@ -1,6 +1,6 @@
 {
   "id": 55,
-  "slug": "feng",
+  "slug": "55-feng",
   "name": "丰",
   "upperTrigram": "震",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "业绩高峰期，宜稳中求进"
-  ]
+  ],
+  "cluster": "symbol"
 }

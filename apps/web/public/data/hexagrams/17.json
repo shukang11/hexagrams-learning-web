@@ -1,6 +1,6 @@
 {
   "id": 17,
-  "slug": "sui",
+  "slug": "17-sui",
   "name": "随",
   "upperTrigram": "兑",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "顺应环境调整策略，多见随象"
-  ]
+  ],
+  "cluster": "symbol"
 }

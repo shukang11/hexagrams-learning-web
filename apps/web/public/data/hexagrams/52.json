@@ -1,6 +1,6 @@
 {
   "id": 52,
-  "slug": "gen",
+  "slug": "52-gen",
   "name": "艮",
   "upperTrigram": "艮",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目需要收束止损时，多见艮象"
-  ]
+  ],
+  "cluster": "symbol"
 }

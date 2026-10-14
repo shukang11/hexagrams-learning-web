@@ -40,14 +40,22 @@ if (!Array.isArray((baseline as any).legacyObsidianLinkedFiles)) {
 }
 const LEGACY: Set<string> = new Set((baseline as any).legacyObsidianLinkedFiles);
 
-/** 递归列出 gua/ 下所有 .md 的相对路径（POSIX 分隔符）。 */
+function isGuaArticle(name: string): boolean {
+  return name.endsWith(".md") || name.endsWith(".mdx");
+}
+
+function articleStem(relPath: string): string {
+  return basename(relPath).replace(/\.(mdx|md)$/, "");
+}
+
+/** 递归列出 gua/ 下所有 .md / .mdx 的相对路径（POSIX 分隔符）。 */
 function listGuaMarkdown(): string[] {
   const out: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (entry.name.endsWith(".md")) out.push(relative(GUA_DIR, full).split("\\").join("/"));
+      else if (isGuaArticle(entry.name)) out.push(relative(GUA_DIR, full).split("\\").join("/"));
     }
   };
   walk(GUA_DIR);
@@ -79,7 +87,7 @@ export function findDeadLinks(
   const basenameCounts = new Map<string, number>();
 
   for (const f of allExistingRelPaths) {
-    const base = basename(f, ".md");
+    const base = articleStem(f);
     basenameCounts.set(base, (basenameCounts.get(base) ?? 0) + 1);
   }
 
@@ -89,7 +97,7 @@ export function findDeadLinks(
     const links = findObsidianLinks(content);
     for (const link of links) {
       const raw = link.slice(2, -2).trim();
-      const target = raw.split("|")[0].trim().replace(/\.md$/, "");
+      const target = raw.split("|")[0].trim().replace(/\.(mdx|md)$/, "");
       if (!target) continue;
 
       if (target.includes("/")) {
@@ -99,8 +107,10 @@ export function findDeadLinks(
         const isHit =
           fileRelPaths.has(target) ||
           fileRelPaths.has(`${target}.md`) ||
+          fileRelPaths.has(`${target}.mdx`) ||
           fileRelPaths.has(resolvedRel) ||
-          fileRelPaths.has(`${resolvedRel}.md`);
+          fileRelPaths.has(`${resolvedRel}.md`) ||
+          fileRelPaths.has(`${resolvedRel}.mdx`);
 
         if (!isHit) {
           issues.push({ file: relPath, link, reason: "not_found" });
@@ -110,7 +120,11 @@ export function findDeadLinks(
         // a. 同级优先（同级有对应文件则确定解析）
         const fromDir = dirname(relPath);
         const siblingPath = join(fromDir, target).split("\\").join("/");
-        if (fileRelPaths.has(siblingPath) || fileRelPaths.has(`${siblingPath}.md`)) {
+        if (
+          fileRelPaths.has(siblingPath) ||
+          fileRelPaths.has(`${siblingPath}.md`) ||
+          fileRelPaths.has(`${siblingPath}.mdx`)
+        ) {
           continue;
         }
 

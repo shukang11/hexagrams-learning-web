@@ -1,6 +1,6 @@
 {
   "id": 12,
-  "slug": "pi",
+  "slug": "12-pi",
   "name": "否",
   "upperTrigram": "乾",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "组织上下脱节，事项难以落地"
-  ]
+  ],
+  "cluster": "symbol"
 }

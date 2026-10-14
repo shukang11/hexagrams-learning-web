@@ -1,6 +1,6 @@
 {
   "id": 22,
-  "slug": "bi22",
+  "slug": "22-bi",
   "name": "贲",
   "upperTrigram": "艮",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "品牌形象升级期，宜重内功"
-  ]
+  ],
+  "cluster": "symbol"
 }

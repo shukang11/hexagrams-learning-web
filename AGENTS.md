@@ -30,13 +30,62 @@
 2. **产品规格、业务流程、文档修改** → 必读 [docs/AGENTS.md](docs/AGENTS.md) 与 [docs/architecture.md](docs/architecture.md)
 3. **知识库正文（`gua/`）或数据生成** → 必读 [packages/data/AGENTS.md](packages/data/AGENTS.md)
 4. **底层象数算法（排卦、变卦、编码）** → 必读 [packages/core/AGENTS.md](packages/core/AGENTS.md)
-5. **历史决策与设计意图** → 查阅 [.agents/notes/](.agents/notes/)
+5. **教学内容与教程设计（写课、写表、写练习、改大纲）** → 必读 [docs/topics/learning-path/](docs/topics/learning-path/)（**先读该 topic 的 `00-index.md` 里的「教学规格读序」**；设计依据见 [.agents/research/tutorial-methodology/](.agents/research/tutorial-methodology/)）
+6. **历史决策与设计意图** → 查阅 [.agents/notes/](.agents/notes/)
 
-## 4. 验证与门禁命令
+## 4. 改完必须做的验证（不可跳过）
 
-```bash
-bun test                    # apps/web（Next）+ packages + scripts
-bun run build              # 验证 Next 静态导出（apps/web → out/）
-bun run check               # 运行测试 + 生产构建全量验证
-bun run cast                # 运行 CLI 起卦验证
-```
+**`bun run verify` 是本仓库对「没改坏」的唯一定义。** 任何改动完成后、提交之前：
+
+1. 跑 `bun run verify`
+2. 有红 → 修掉 → 再跑，直到全绿
+3. **全绿才允许提交**
+
+| 命令 | 用途 | 量级 |
+|------|------|------|
+| `bun run verify:fast` | 边改边跑的紧循环（等同 `bun test`） | 约 0.5 秒 |
+| `bun run verify:smoke` | 只跑核心链路冒烟（真实浏览器） | 约 2 秒 |
+| `bun run verify` | **提交前必跑**：测试 + 生产构建 + 核心链路冒烟 | 约 32 秒 |
+| `bun run cast` | 手工验证 CLI 起卦 | — |
+
+### 两条硬规则
+
+- **`verify` 绿了但用户可见的功能坏了，视为验证本身的缺陷，按 P0 立即补，不允许当成「这次运气不好」放过。** 本仓库没有第二道关，绿灯就是唯一真相。
+- **一次只允许一个 agent 写这个仓库。** 并发写入时 `verify` 的绿灯不可信：它可能是在对方写到一半的树上算出来的。动手前先确认没有别的会话在同一 cwd 工作。
+
+### 修 bug 时比上面多一步
+
+上面那套只能证明「没改坏别人」，不能证明「这个 bug 修好了」。所以：
+
+1. **先写一条能复现它的验证，确认它现在是红的**（红的才证明你真的复现了）
+2. 改代码
+3. 跑到绿
+4. 跑 `bun run verify` 确认没改坏别的
+
+核心链路冒烟在 `tests/smoke/`（零依赖，直接说 CDP 协议；不用 Playwright）。
+
+## 5. 已复发的教训（十条以内，超了就合并）
+
+这些是踩过坑且**已证实造成事故**的。写在入口，不埋在笔记里：
+
+1. **搬家类重构（挪文件、拆组件、改目录）的等价性判定必须看构建产物，不能只比对源码文本。**
+   事故：[.agents/notes/implemented/2026-09-27-start-page-split.md](.agents/notes/implemented/2026-09-27-start-page-split.md)。`:global()` 只在 `.astro` 的 `<style>` 里被剥离，抽成独立 CSS 后残留会让**整条规则被浏览器静默丢弃**，而文件体积与选择器顺序全都正常。
+2. **改核心链路前，先确认 `bun run verify` 里有能看见它的断言。**
+   现有门禁对「运行时初始化时序」类故障是盲的 —— 那正是两次线上事故的形态（`32aad3d` 软导航后交互全失效、`12babcc` `/start` 整页脚本死亡），当时 build 与全部单测都是绿的。
+3. **新增门禁必须反向验证它会红**（注入一个已知的错，确认被拦下），否则就是真空绿灯。
+   既有先例：`findDeadLinks` 的对抗样本与变异测试、`HARDCODED_COLOR_EXEMPT_BLOCKS` 清空后确认 8 处被报出。
+4. **不要手写会漂移的清单。** 白名单式枚举（某目录允许哪些文件之类）一定会腐坏，改成命名规则或对账式检查。`lib-test-scope` 的白名单已经漂移过一次。
+5. **`var(--x)` 用了必须在 tokens 里有定义或 fallback。**
+   `--theme-ok` 曾经全仓库只有引用没有定义，`/about` 一条颜色规则从未生效。**注意这条的教训不是「检测不到」——门禁抓到了它，是红灯长期挂在 HEAD 上没人跑。**
+
+## 6. 待办：需要工程改造的教训（登记表）
+
+`.agents/notes/` 的教训有三个出口，按优先级：
+
+- **能写成一条断言的** → 当场写进测试，并在 §5 登记一行。这是最优出口：**断言不需要被记住就会生效。**
+- **需要装新工具 / 改构建 / 改流程的** → 进 [.agents/notes/proposed/](.agents/notes/proposed/)，并**在本节登记一行**，写明完成定义。这类不会自己生效，需要有人认领。
+- **两者都不行的** → 大概率不是教训，是一次巧合。不写。
+
+| 教训 | 完成定义 | 状态 |
+|------|---------|------|
+| 真实浏览器冒烟（起卦与卦详的一条 happy path） | `bun run verify` 能在真实浏览器里跑通核心链路 | ✅ 已完成 → `tests/smoke/`，见 §4 |

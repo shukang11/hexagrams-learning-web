@@ -64,7 +64,7 @@ describe("from-gua 生成产物", () => {
   it("API 与生成物一致：index 代理 generated", () => {
     expect(listHexagramDetails().length).toBe(64);
     expect(listHexagrams().length).toBe(64);
-    expect(getHexagramBySlug("qian")?.name).toBe("乾");
+    expect(getHexagramBySlug("01-qian")?.name).toBe("乾");
     expect(getHexagramById(2)?.name).toBe("坤");
     expect(DATA_MODE).toBe("generated-from-gua");
     expect(summaryData.length).toBe(64);

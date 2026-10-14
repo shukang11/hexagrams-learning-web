@@ -1,6 +1,6 @@
 {
   "id": 26,
-  "slug": "daxu",
+  "slug": "26-daxu",
   "name": "大畜",
   "upperTrigram": "艮",
   "lowerTrigram": "乾",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "资源与能力积累期，多见大畜象"
-  ]
+  ],
+  "cluster": "symbol"
 }

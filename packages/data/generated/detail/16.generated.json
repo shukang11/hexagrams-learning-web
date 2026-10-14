@@ -1,6 +1,6 @@
 {
   "id": 16,
-  "slug": "yu",
+  "slug": "16-yu",
   "name": "豫",
   "upperTrigram": "震",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "团队动员、士气提升，多见豫象"
-  ]
+  ],
+  "cluster": "symbol"
 }

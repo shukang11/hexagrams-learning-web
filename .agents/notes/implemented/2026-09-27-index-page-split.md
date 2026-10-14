@@ -1,7 +1,6 @@
 # Agent Note: index.astro 拆分（515 行 → 155 行 + index.css + scripts/home/）
 
-Status: implemented — `bun test` **229** 通过（新增 3 条首页契约）、生产构建 86 页通过；
-产物 HTML 已按「内联与外链一视同仁」验证，新门禁已做反向验证。
+Status: implemented — `bun test` **229** 通过（新增 3 条首页契约）、生产构建 86 页通过；产物 HTML 已按「内联与外链一视同仁」验证，新门禁已做反向验证。
 
 ## Problem
 

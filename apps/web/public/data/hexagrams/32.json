@@ -1,6 +1,6 @@
 {
   "id": 32,
-  "slug": "heng",
+  "slug": "32-heng",
   "name": "恒",
   "upperTrigram": "震",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "长期计划推进期，宜稳步执行"
-  ]
+  ],
+  "cluster": "symbol"
 }

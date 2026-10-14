@@ -1,6 +1,6 @@
 {
   "id": 64,
-  "slug": "weiji",
+  "slug": "64-weiji",
   "name": "未济",
   "upperTrigram": "离",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目接近收尾仍需严控细节"
-  ]
+  ],
+  "cluster": "symbol"
 }

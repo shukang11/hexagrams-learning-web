@@ -1,6 +1,6 @@
 {
   "id": 31,
-  "slug": "xian",
+  "slug": "31-xian",
   "name": "咸",
   "upperTrigram": "兑",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "关系建立期，先以诚感人"
-  ]
+  ],
+  "cluster": "symbol"
 }

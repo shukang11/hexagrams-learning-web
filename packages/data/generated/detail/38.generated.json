@@ -1,6 +1,6 @@
 {
   "id": 38,
-  "slug": "kui",
+  "slug": "38-kui",
   "name": "睽",
   "upperTrigram": "离",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "部门意见相左，宜先求小共识"
-  ]
+  ],
+  "cluster": "symbol"
 }

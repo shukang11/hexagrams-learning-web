@@ -25,15 +25,30 @@ dependsOn:                 # 可选数组，理解本篇所需的前置知识（
 relatedTo:                 # 可选数组，可引申/继续学习的文档
   - 01_周易本体/六十四卦/01_乾
 order: 1                   # 可选，全局阅读顺序（组内排序与上下篇都用它）
+slug: yin-yang             # 必填（上线门槛），URL 标识且全局唯一
+title: 阴阳                # 可选，显示标题；缺省取正文第一个 `# `
+estimatedMinutes: 15       # 可选，单节预算（分钟，含动手与消化）
+difficulty: intro          # 可选，intro | advanced | applied，渲染为 ●◐○
+keywords: [阴阳, 对立统一]  # 可选，逗号分隔条目
 ```
 
 字段规则：
 - `kind` 必填，值必须是下方枚举之一；决定本篇的**推荐小节集与字段集**。
 - `cluster` 必填，值必须是 [clusters](./clusters.md) 的枚举之一。
+- `slug` 与 `kind` 同时存在才视为**已就绪上线**（`published = Boolean(slug) && Boolean(kind)`）；否则不生成页面。`slug` 在仓内**全局唯一**：全文（卦卡）用 `<两位卦序>-<拼音>`（如 `15-qian`），经卦卡用 `bagua-<拼音>`（如 `bagua-qian`），避免两族撞名。
+- `title` 缺省取正文第一个 `# ` 标题；`summary`（知识页开场句）取自正文第一个 `> ` 引用行，**不设字段**。
+- `estimatedMinutes` / `difficulty` 只对**叙事类篇目**有意义（课与带读）——表与练不计时，不写。取值口径见 [lesson-format](../learning-path/lesson-format.md) §2。
+- `keywords` 目前只被 `from-gua.ts` 用于八卦与六十四卦卡片；**知识库篇目的 `keywords` 尚未被任何代码读取**。
 - `tree` 可选，值为分组键：标量（`tree: reference`）或行内数组（`tree: [symbol, reference]`）；缺省回落到 `[cluster]`。它只决定**展示树里出现在哪些组**，可多个——同一篇可以既在主干组、又在跨簇分组（如「可查」）。
 - `dependsOn` / `relatedTo` 值为数组，元素指向仓库内其它知识文件的相对路径。
-- `order` 为**全局**阅读顺序：组内排序与知识页的上下篇都取它；不提供每组独立序号。
+- `order` 为**全局**阅读顺序：组内排序与知识页的上下篇都取它；不提供每组独立序号。缺省 999。
 - 关系值为"前置→可引申"两种（首批 2-3 种内）；发现不足再细分 schema。
+
+### 为何没有「形态」字段
+
+教学形态（课 / 卡 / 表 / 练 / 带读）**刻意不落成 frontmatter 字段**。形态是**写作计划**，不是渲染事实：`kind` 已经决定由哪个渲染器承载，再加一个 `form` / `carrier` 字段就是第二套重叠分类，两套枚举会漂移。
+
+形态与判定档的**唯一家**是 [assessment](../learning-path/assessment.md) 的分诊表。
 
 ### `cluster` / `kind` / `tree` 的分工
 
@@ -55,6 +70,7 @@ order: 1                   # 可选，全局阅读顺序（组内排序与上下
 
 | kind | 专有字段（例） | 推荐小节（例） | 现有篇目 |
 |------|----------------|----------------|----------|
+| `guide` | — | 开篇钩子 / 主体小节 / 收尾判断（见 [lesson-format](../learning-path/lesson-format.md)） | `01_周易本体/理论与经传/阴阳.mdx`、`02_象数底座/五行.mdx`、`03_推演系统/六爻预测/动爻与变卦推演.mdx` |
 | `concept` | — | 核心定义 / 应用要点 / 常见误区 / 简短示例 | `01_周易本体/理论与经传/`、`02_象数底座/` 多数 |
 | `trigram` | `nature` / `wuxing` / `direction` / `family` / `yaoxing` | 卦象信息 / 核心象义 / 类象扩展 / 应用提示 | `01_周易本体/八卦/` 8 篇 |
 | `hexagram` | `id` / `upperTrigram` / `lowerTrigram` / `guaci` / `yaoci` | 卦辞 / 爻辞 / 彖传 / 象传 / 卦义要点 / 象义扩展 | `01_周易本体/六十四卦/` 64 篇 |

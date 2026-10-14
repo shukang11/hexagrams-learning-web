@@ -1,6 +1,6 @@
 {
   "id": 50,
-  "slug": "ding",
+  "slug": "50-ding",
   "name": "鼎",
   "upperTrigram": "离",
   "lowerTrigram": "巽",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "组织重构后进入稳定期，多见鼎象"
-  ]
+  ],
+  "cluster": "symbol"
 }

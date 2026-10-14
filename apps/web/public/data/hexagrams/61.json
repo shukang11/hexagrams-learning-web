@@ -1,6 +1,6 @@
 {
   "id": 61,
-  "slug": "zhongfu",
+  "slug": "61-zhongfu",
   "name": "中孚",
   "upperTrigram": "巽",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "关系修复期，先立信任基础"
-  ]
+  ],
+  "cluster": "symbol"
 }

@@ -1,6 +1,6 @@
 {
   "id": 3,
-  "slug": "zhun",
+  "slug": "03-zhun",
   "name": "屯",
   "upperTrigram": "坎",
   "lowerTrigram": "震",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "项目初创阶段，宜稳步推进"
-  ]
+  ],
+  "cluster": "symbol"
 }

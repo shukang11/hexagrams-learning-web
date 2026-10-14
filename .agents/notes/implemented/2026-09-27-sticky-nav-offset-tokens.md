@@ -1,13 +1,16 @@
 # Agent Note: 吸顶栈偏移真源化 + 导航高亮横向位移修复
 
-Status: implemented — `bun test` 226 通过（+2 门禁）、生产构建 87 页通过；
-真实浏览器实测：吸顶遮挡 11 档视口 × 3 元素全绿；导航切换位移 6 个页面全部 Δ=0。
+Status: implemented — `bun test` 226 通过（+2 门禁）、生产构建 87 页通过；真实浏览器实测：吸顶遮挡 11 档视口 × 3 元素全绿；导航切换位移 6 个页面全部 Δ=0。
 
-## Problem A：吸顶元素写死 top 偏移（纵向）
+## Problem
+
+两处独立反馈，都指向“偏移量是手算常量”这一类缺陷。
+
+### Problem A：吸顶元素写死 top 偏移（纵向）
 
 另一类反馈“点击几个页面会有偏移”中确实存在一个**纵向**问题：
 
-## Problem B：切换导航项时整排项左右偏移（横向，用户反馈）
+### Problem B：切换导航项时整排项左右偏移（横向，用户反馈）
 
 用户描述：“切换导航条中的某一项…让它高亮起来，这个时候我会发现它的左右会有偏移”。
 
@@ -29,6 +32,8 @@ Status: implemented — `bun test` 226 通过（+2 门禁）、生产构建 87 �
 修法：高亮态只用强调色 + 淡底（原本就有），**去掉 font-weight**。
 实测跨 6 个页面、逐项切换高亮，位移从 0.49px 降到 **0**；截图确认选中态仍清晰可辨。
 
+## Alternatives considered
+
 ### 排除过的错误方向（记录以免重走）
 
 1. **猜“滚动位置未重置”**：实测各页软导航后 scrollY 恒为 0，Astro `ClientRouter` 已在
@@ -37,7 +42,7 @@ Status: implemented — `bun test` 226 通过（+2 门禁）、生产构建 87 �
    仍参与 flex 布局，把每项从 80.33px 撑到 136.66px，且位移动未消。
 3. **“让所有项始终按粗体占位”**：会失去高亮与普通的视觉区分，不采纳。
 
-## 修法（吸顶栈）
+## Decision
 
 `Layout.astro` 的 `.app-navbar` 是 `position: sticky`，但其**高度随视口变**：
 
@@ -57,7 +62,7 @@ Status: implemented — `bun test` 226 通过（+2 门禁）、生产构建 87 �
 | `.wiki-tree` / `.wiki-toc` | `top: 80px` | 反向多留 9px 缝隙 |
 | `wiki/[slug]` h2/h3 | `scroll-margin-top: 80px` | 同上 |
 
-### 决定
+### 做法
 
 **用 JS 实测高度并写入 CSS 变量，消费方一律取值。**
 
@@ -108,7 +113,11 @@ Status: implemented — `bun test` 226 通过（+2 门禁）、生产构建 87 �
 `.marker-dot` / `.yao-row-btn` / `.active-count`：所在 wiki 交互组件全站未被引用，
 不存在可位移的运行时 DOM。
 
-## 未做 / 附带发现
+## Consequences
+
+吸顶偏移至此有单一真源（JS 实测写入 CSS 变量，消费方取值）；硬编码副本由新门禁拦住；实测无害的例外与本次发现的遗留项集中登记，不散在对话里。
+
+### 未做 / 附带发现
 
 - `styles/global.css` 的 `.page-header { position: sticky; top: 0 }` 是死代码（全站无该类元素）。
 - `components/YaoLine.astro` 全站未被引用（87 个构建产物中均无），其动爻光晕从未渲染过。

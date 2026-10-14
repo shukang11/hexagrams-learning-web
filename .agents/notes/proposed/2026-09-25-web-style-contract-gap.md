@@ -1,6 +1,6 @@
 # Agent Note: 生产端样式契约缺口（atoms 层缺失与 markup/CSS 漂移）
 
-Status: proposed（代码已全部落地，仅剩双主题/窄屏目视验收未完成）—— 详见「实施进度」
+Status: proposed — 代码已全部落地，仅剩双主题/窄屏目视验收未完成；详见「实施进度」
 
 ## Problem
 

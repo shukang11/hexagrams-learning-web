@@ -1,6 +1,6 @@
 {
   "id": 56,
-  "slug": "lv56",
+  "slug": "56-lv",
   "name": "旅",
   "upperTrigram": "离",
   "lowerTrigram": "艮",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "异地项目推进，宜谨慎守序"
-  ]
+  ],
+  "cluster": "symbol"
 }

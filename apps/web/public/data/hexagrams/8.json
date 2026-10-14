@@ -1,6 +1,6 @@
 {
   "id": 8,
-  "slug": "bi",
+  "slug": "08-bi",
   "name": "比",
   "upperTrigram": "坎",
   "lowerTrigram": "坤",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "团队结盟或合作立项，多见比象"
-  ]
+  ],
+  "cluster": "symbol"
 }

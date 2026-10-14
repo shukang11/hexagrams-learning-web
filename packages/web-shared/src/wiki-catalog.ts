@@ -21,7 +21,7 @@ export interface WikiGroup {
   title: string;
   /** 分组英文标签，渲染为 `Cluster: …` 上标 */
   en: string;
-  /** 该分组的学习目标；写在分组首篇顶部，`null` 表示无目标文案 */
+  /** 该分组的学习目标文案；`null` 表示无。知识页不渲染为横幅。 */
   goal: string | null;
 }
 

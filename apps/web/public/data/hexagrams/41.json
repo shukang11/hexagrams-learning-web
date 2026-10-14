@@ -1,6 +1,6 @@
 {
   "id": 41,
-  "slug": "sun",
+  "slug": "41-sun",
   "name": "损",
   "upperTrigram": "艮",
   "lowerTrigram": "兑",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "成本优化期，宜有计划地削减"
-  ]
+  ],
+  "cluster": "symbol"
 }

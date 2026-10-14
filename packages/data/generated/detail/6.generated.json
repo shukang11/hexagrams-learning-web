@@ -1,6 +1,6 @@
 {
   "id": 6,
-  "slug": "song",
+  "slug": "06-song",
   "name": "讼",
   "upperTrigram": "乾",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "合同纠纷期，宜早定规则止争"
-  ]
+  ],
+  "cluster": "symbol"
 }

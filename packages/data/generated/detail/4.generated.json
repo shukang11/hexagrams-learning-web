@@ -1,6 +1,6 @@
 {
   "id": 4,
-  "slug": "meng",
+  "slug": "04-meng",
   "name": "蒙",
   "upperTrigram": "艮",
   "lowerTrigram": "坎",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "新手入门期，宜立规范与节度"
-  ]
+  ],
+  "cluster": "symbol"
 }

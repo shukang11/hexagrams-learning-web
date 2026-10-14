@@ -1,6 +1,6 @@
 {
   "id": 49,
-  "slug": "ge",
+  "slug": "49-ge",
   "name": "革",
   "upperTrigram": "兑",
   "lowerTrigram": "离",
@@ -43,5 +43,6 @@
   ],
   "examples": [
     "组织转型期，宜先立共识"
-  ]
+  ],
+  "cluster": "symbol"
 }
