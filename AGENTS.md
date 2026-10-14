@@ -116,3 +116,4 @@
 | `gua/` 真源与生成物对账（改了内容忘重新生成） | 重跑 `from-gua.ts` 到临时目录，与 `packages/data/generated/` 逐字节比对；不一致即红 | ⬜ 待做（§4 里 `gua/**` 的轻量路径依赖它） |
 | 「内容 → 页面」渲染契约与对账（组件样式命名空间、正文能力 ↔ 渲染器支持） | `bun test` 里有对账断言：正文用到的每种块级语法都能对上渲染路径登记；`DESIGN.md` 有可引用的样式规则；`review.md` §2.1 射程含规格承诺 | ⬜ 待做 → [.agents/notes/proposed/2026-10-14-lesson-render-contract-and-reconciliation.md](.agents/notes/proposed/2026-10-14-lesson-render-contract-and-reconciliation.md) |
 | 笔记与文档的相对链接完整性（改引用后静默断链） | `bun test` 里有一条断言：`AGENTS.md`、`.agents/notes/**`（除 `archived/`）、`docs/**` 的相对链接都能解析到存在的文件 | ⬜ 待做（实测 2026-10-14：11 条断链，`archived/` 外 4 条；本轮手改 14 处引用时无任何安全网） |
+| `dependsOn` / `relatedTo` 的派生渲染 | 知识页尾部出现「前置知识 / 相关阅读」两组派生链接，由 frontmatter 聚合，不手写死链；字段缺失或指向不存在文件时降级不报错 | ⬜ 待做（字段已进产物但无渲染层读取；现状已在 [learning-path/00-index.md](docs/topics/learning-path/00-index.md)「知识页契约」写明） |
