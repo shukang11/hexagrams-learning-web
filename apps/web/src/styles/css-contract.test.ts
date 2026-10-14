@@ -408,7 +408,7 @@ describe("生产端 CSS 契约（DESIGN.md §1.2 / §2.3 / §3.1）", () => {
         offenders.push(`${rel(file)}:${lineOf(lineStarts, m.index)}  top: ${px}px`);
       }
       // 响应式覆写也是常见漏点：媒体查询里的裸 `top: 60px` 与 sticky 声明不在同一块，
-      // 上面的正则抳不到。但只拦「大到可当成导航偏移」的值（≥40px）——
+      // 上面的正则抓不到。但只拦「大到可当成导航偏移」的值（≥40px）——
       // CSS 里大量 `top: 1px/2px/4px` 是图标微对齐与描边偏移，全部报会变成假阳性噪声，
       // 反而让人把门禁关掉。
       for (const m of noComments.matchAll(/\btop:\s*(\d+(?:\.\d+)?)px/g)) {
