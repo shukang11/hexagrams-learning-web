@@ -2,6 +2,10 @@
 
 本文件是 Agent 进入本代码库的唯一总入口与交通地图。
 
+> **托管区边界**：本文件**没有** spec-anchor 托管区（`<!-- spec-anchor:docs-framework -->` / 对应结束标记），整份属**项目自定**。
+> 框架级规则的家在 [`docs/AGENTS.md`](docs/AGENTS.md)（文档宪法：`docs/` 的分层与写作规则、七条军令）与 [`.agents/notes/README.md`](.agents/notes/README.md)（笔记体例与生命周期）——两份与 spec-anchor 上游模板内容基本重合，本仓在其上另有增量。
+> 与上游模板对齐时，**唯一切点是托管区**：托管区内归上游，托管区外归项目。本文件不在切点内，因此对齐不得整份覆盖；要动，先按 region 语义把框架级规则归位。
+
 ## 1. 系统本质与绝对边界
 
 - **系统本质**：面向 AI 工具用户的易经起卦与推演学习平台。**纯静态、无长期后端、无账号体系**。
@@ -43,9 +47,10 @@
 
 | 命令 | 用途 | 量级 |
 |------|------|------|
-| `bun run verify:fast` | 边改边跑的紧循环（等同 `bun test`） | 约 0.5 秒 |
+| `bun run verify:fast` | 边改边跑的紧循环：`bun test` + 文档契约门禁 | 约 2.5 秒 |
+| `bun run verify:docs` | 只跑 `spec-anchor verify`（文档契约门禁） | 约 2 秒 |
 | `bun run verify:smoke` | 只跑核心链路冒烟（真实浏览器） | 约 2 秒 |
-| `bun run verify` | **提交前必跑**：测试 + 生产构建 + 核心链路冒烟 | 约 32 秒 |
+| `bun run verify` | **提交前必跑**：测试 + 文档契约门禁 + 生产构建 + 核心链路冒烟 | 约 33 秒 |
 | `bun run cast` | 手工验证 CLI 起卦 | — |
 
 **改动落在哪里，决定跑到哪一层。** 判据是「会不会改变站点产物或契约」，**不是「文档还是代码」**：
@@ -57,7 +62,8 @@
 
 两条说明：
 
-- **能被豁免的从来不是「跑测试」，而是「构建与冒烟」（约 26 秒）**。`verify:fast` 只要 0.7 秒，没有任何理由省它——省掉的恰恰是 `gua/` 上的真实门禁（`[[]]` 链接、死链、作者旁注泄漏、`order` 撞号）。这些抓的是内容改动里的高频事故，不是形式。按「文档」一刀切免测，会正好放过它们。
+- **能被豁免的从来不是「跑测试」，而是「构建与冒烟」（约 26 秒）**。`verify:fast` 只要两秒多，没有任何理由省它——省掉的恰恰是 `gua/` 上的真实门禁（`[[]]` 链接、死链、作者旁注泄漏、`order` 撞号）与 `docs/` 上的契约门禁。这些抓的是内容改动里的高频事故，不是形式。按「文档」一刀切免测，会正好放过它们。
+- **文档契约门禁在 `verify:fast` 这一层，不在 `verify` 独有**：`verify:docs`（`spec-anchor verify`）同时挂在 `verify:fast` 与 `check` 上，所以 `docs/**`、`.agents/**` 的改动跑到 `verify:fast` 就覆盖了全部门禁。代价是 `verify` 链依赖 PATH 上的 `spec-anchor`（外部二进制，不是 devDependency）：未安装时红的是「命令不存在」，不是契约问题。
 - **改 `gua/**` 时必须同时重跑 `bun run --cwd packages/data gen` 并提交生成物。** 目前没有门禁校验「生成物是否与真源同步」（见 §6），所以这一条现阶段靠纪律。
 
 ### 三条硬规则
@@ -117,3 +123,6 @@
 | 「内容 → 页面」渲染契约与对账（组件样式命名空间、正文能力 ↔ 渲染器支持） | `bun test` 里有对账断言：正文用到的每种块级语法都能对上渲染路径登记；`DESIGN.md` 有可引用的样式规则；`review.md` §2.1 射程含规格承诺 | ⬜ 待做 → [.agents/notes/proposed/2026-10-14-lesson-render-contract-and-reconciliation.md](.agents/notes/proposed/2026-10-14-lesson-render-contract-and-reconciliation.md) |
 | 笔记与文档的相对链接完整性（改引用后静默断链） | `bun test` 里有一条断言：`AGENTS.md`、`.agents/notes/**`（除 `archived/`）、`docs/**` 的相对链接都能解析到存在的文件 | ⬜ 待做（实测 2026-10-14：11 条断链，`archived/` 外 4 条；本轮手改 14 处引用时无任何安全网） |
 | `dependsOn` / `relatedTo` 的派生渲染 | 知识页尾部出现「前置知识 / 相关阅读」两组派生链接，由 frontmatter 聚合，不手写死链；字段缺失或指向不存在文件时降级不报错 | ⬜ 待做（字段已进产物但无渲染层读取；现状已在 [learning-path/00-index.md](docs/topics/learning-path/00-index.md)「知识页契约」写明） |
+| 新门禁的**误伤面**（假阳性）没有被反向验证过 | 新增或修改门禁时，先用全量真实语料跑一遍并留痕（误伤数写进当轮 Note 的 `## Consequences`）；本仓语料至少覆盖 `gua/**` 内容、`.agents/notes/**` 笔记、`docs/**` 规格三类 | ⬜ 待做（§5 第 3 条只防了假阴——门禁会不会红；这是另一半。上游 2026-10-15 的反例：自仓语料里 1 篇违例，因为引擎仓从不跑 `verify`） |
+| region opt-out 契约未落地 | 上游裁定「START 无 END」处置并发布实施后，本仓根 `AGENTS.md` 改为顶格 `<!-- spec-anchor:no-agents-region -->` + 声明改写 | ⬜ 待做（等上游裁决；现状见 §4 前后的「托管区边界」声明） |
+| 模板文本 **write-once** 分叉（无对账、无迁移通道） | 上游改模板后本仓能知道差异：至少一条对账（本仓副本 vs 模板逐字节比对并列出人工增量） | ⬜ 待做（`spec-anchor init` 是复制清单，无 hash、无 upgrade；实测 2026-10-15：本仓 `docs/AGENTS.md` 的字数上限还是 1200，上游已提到 1300） |

@@ -10,9 +10,10 @@
   "scripts": {
     "dev": "bun run --cwd apps/web dev",
     "build": "bun run --cwd apps/web build",
-    "check": "bun test && bun run --cwd apps/web build",
+    "check": "bun test && bun run verify:docs && bun run --cwd apps/web build",
     "test": "bun test apps/web packages scripts apps/cli",
-    "verify:fast": "bun run test",
+    "verify:docs": "spec-anchor verify",
+    "verify:fast": "bun run test && bun run verify:docs",
     "verify:smoke": "HLW_SMOKE=1 bun test tests/smoke",
     "verify": "bun run check && bun run verify:smoke",
     "check:design-tokens": "bun test scripts/check-design-tokens.test.ts",

@@ -13,16 +13,21 @@
 
 ### 当前机械保障（`spec-anchor verify`）
 
-| Gate | 检查内容 | 默认（strict） | `--warn-only` |
+| 检查项 | 检查内容 | 默认（strict） | `--warn-only` |
 |------|----------|----------------|---------------|
 | `docs.framework` | topics 结构、四节骨架、AGENTS 不进预览 | error | error |
+| `docs.layers` | 文档层注册表：README 登记、层 index、篇数下限、游离目录 | error | warn |
 | `docs.arch-topics` | architecture §4 ↔ topics 双向登记 | error | warn |
 | `notes.format` | Note 头部、生命周期章节 | error | error |
+| `notes.staleness` | `proposed/` 提案停留超上限（默认 90 天） | warn | warn |
 | `docs.budgets` | 站立文档字数上限 | error | warn |
 | `content.mermaid` | Mermaid 语法（开启时） | error | error |
 | `docs.slop-engine` | 产品页出现引擎字样 | warn | warn |
 | `docs.generated-freshness` | 机写页 `source` / `sourceHash` 与源文件一致 | error（stale） | warn |
 | `docs.links` | Markdown / 原型链接与锚点 | error | warn |
+
+> `docs.links` 不是 `GateResult`：在 `verify` 内联执行，不进 `--verbose` 的 gate 列表；strict 下并入顶层 error，`--warn-only` 下直接打印 WARN；可单跑 `spec-anchor check-links`。
+> 本表回答「什么会拦我」，不是 gate 名册。
 
 本地与 CI：`spec-anchor verify --verbose`（默认 strict；写到一半可用 `--warn-only`）
 
@@ -39,7 +44,7 @@
 预算单位 = **CJK 汉字数 + 英文词数**（`wc` 风格分词）。上限：
 
 - `docs/architecture.md`：**1800**
-- 本文件（`docs/AGENTS.md`）：**1200**
+- 本文件（`docs/AGENTS.md`）：**1300**
 
 超限先搬迁细则到 `docs/topics/`，再考虑提高上限。
 

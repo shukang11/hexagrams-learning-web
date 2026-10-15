@@ -6,7 +6,7 @@
 
 ```text
 .agents/notes/
-  proposed/      # 尚未落地或部分落地的提案
+  proposed/      # 待裁决队列（裁决后移出）
   implemented/   # 已落地的决策（保持与现状一致）
   rejected/      # 已否决的提案
   archived/      # 冻结的历史（可选）
@@ -14,7 +14,7 @@
 
 文件名：`yyyy-mm-dd-topic.md`（日期为首次提出日）。
 
-**停留上限：90 天**（`scripts/notes-hygiene.test.ts` 守护）。超期即红，要求二选一：裁决（`implemented/` 或 `rejected/`），或把结论写成 `implemented/` 而把未完成项交回路线图。
+**停留上限**：`proposed/` 里的提案超过 `site.config.yaml` 的 `docs.notes.maxProposedAgeDays`（默认 90 天，`0` 关闭）时，`spec-anchor verify` 报 warn（`bun run verify:fast` 已包含这一步）。超期要求二选一：裁决（`implemented/` 或 `rejected/`），或确认放弃后删除。取龄一律用文件名日期，不用 fs mtime。
 
 ## 何时写一篇（非平凡）
 
@@ -51,7 +51,7 @@ Status: proposed | implemented | rejected — <一行原因>
 
 ### `proposed/`
 
-**只承载「尚未裁决的决定」。** 已裁决但仍未做完的部分属于路线图，写进 `docs/topics/overview/roadmap.md`，**不要用提案记进度**——提案一旦被当成进度跟踪器，它就既不会落地也不会被否决，只会一直躺着。
+**待裁决队列，不是进度板。** 裁决后一律移入 `implemented/` 或 `rejected/`；未完成的后续工作写进 `implemented/` 的 `## Follow-ups`，**不要用提案记进度**——提案一旦被当成进度跟踪器，它就既不会落地也不会被否决，只会一直躺着。
 
 在共有骨架之上追加：
 
@@ -68,7 +68,10 @@ Status: proposed | implemented | rejected — <一行原因>
 ```markdown
 ## Decision
 ## Consequences
+## Follow-ups   # 可选：需继续追踪的遗留工作
 ```
+
+`## Follow-ups` 每项一行：**指向项目进度载体的链接 + 关闭条件**（本仓的载体是 [路线图](../../docs/topics/overview/roadmap.md) 与 [AGENTS.md §6](../../AGENTS.md)），不写进度叙事。
 
 `implemented/` 中不得出现 `## Proposal`（表示未改写的提案残留）。
 
