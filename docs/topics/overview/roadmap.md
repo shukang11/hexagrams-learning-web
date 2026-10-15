@@ -51,6 +51,7 @@ nav:
 
 | 日期 | 变更 |
 |------|------|
+| 2026-10-15 | 《阴阳》按「一篇一个任务」收窄为只做 `1.1`：删掉「傍晚算哪边」「这个月太闲了吗」两节与收尾句（`1.2` 的三条判断拆出，另成一节），正文 302 字 → 约 120 字，`estimatedMinutes` 15 → 2；教案按正文重写（拆掉收成总纲 / 三步 / 收在判断句），`syllabus` / `assessment` / `lesson-format` / `review` 四份规格里残留的「收尾写一句可用于判断的话」旧口径一并清掉，并写明「时长预算上限」与「实测体量折算」是两个量；新增 `packages/data/scripts/author-note-anchors.test.ts`（教案「对应」列引用的 `## 小节` 必须存在，已反向验证会红） |
 | 2026-10-13 | 《阴阳》《五行》过一轮去 AI 味（`anti-vibe-writing` / `humanizer-zh`）：破折号 5→0、正文箭头 1→0、粗体 21→5（去掉整句加粗与五连短句），领域事实零变动；渲染产物 gate 全绿 |
 | 2026-10-13 | **Wiki 正文收敛为单一真源**：删除按 slug 硬编码的预渲染组件（`YinYangWikiArticle` / `WuxingWikiArticle` / `MovingLinesWikiArticle`），`.mdx` 改由 `next-mdx-remote/rsc` 构建期服务端编译（`wiki-mdx.tsx` + 免 import 组件映射）；连带修好《动爻与变卦推演》正文从未上市的问题；新增 `scripts/wiki-single-source.test.ts` 守卫 |
 | 2026-10-13 | 《阴阳》《五行》两篇样板课重写：换掉口号式开篇与表格当课文，改为"先看见再命名→给关系→能判断"；同步重写 React 预渲染组件（站点实际渲染路径）；新增头部元信息条（`estimatedMinutes` / `difficulty` 渲染为 `第一阶 · 哲学本源 · 15 分钟 · ● 入门`） |

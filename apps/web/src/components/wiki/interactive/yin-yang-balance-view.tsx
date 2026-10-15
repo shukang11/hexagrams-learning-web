@@ -8,13 +8,13 @@ const MAX = 3;
 type BalanceLevel = typeof MIN | -2 | -1 | 0 | 1 | 2 | typeof MAX;
 
 const READOUT: Record<BalanceLevel, { title: string; body: string }> = {
-  [-3]: { title: "过柔", body: "睡过头了。该起来了。" },
+  [-3]: { title: "过柔", body: "睡过头了。" },
   [-2]: { title: "偏阴", body: "阴更重。" },
   [-1]: { title: "略偏阴", body: "歇的一侧稍重。" },
-  0: { title: "中间", body: "醒着，也睡得着。" },
+  0: { title: "中间", body: "过日子的常态。" },
   1: { title: "略偏阳", body: "动的一侧稍重。" },
   2: { title: "偏阳", body: "阳更重。" },
-  3: { title: "过刚", body: "醒太久了。该睡了。" },
+  3: { title: "过刚", body: "熬太狠了。" },
 };
 
 function clampLevel(value: number): BalanceLevel {
