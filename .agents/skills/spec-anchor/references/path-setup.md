@@ -30,7 +30,6 @@ spec-anchor skills check
 |------|------|
 | `<engine>/packages/cli/skills/` | 同捆 Skill 源 |
 | `<project>/.agents/skills/spec-anchor/` | 预览、标注剪贴板 |
-| `<project>/.agents/skills/agent-ready-repository/` | 零上下文 Agent 仓库审计与整改 |
 
 开发引擎时可用符号链接（链到引擎源码，改完即生效）：
 
@@ -43,7 +42,6 @@ spec-anchor skills install --link
 | 技能 | 用途 |
 |------|------|
 | `spec-anchor` | 预览、标注剪贴板、verify/dev |
-| `agent-ready-repository` | 仓库信息架构审计、分轮整改、普通与较轻量 Agent 验收 |
 
 ## 引擎更新后
 
