@@ -51,6 +51,6 @@ spec-anchor:
 
 ## 新建 topic
 
-1. **复制** `_example/` 为 `docs/topics/<kebab-case>/`（`_example` 是隐藏骨架，不是正式规格）
+1. **复制** `docs/topics/_example/` 为 `docs/topics/<kebab-case>/`（`_example` 是隐藏骨架，不是正式规格）
 2. 改 `00-index.md` 标题与各节正文
 3. 在 `architecture.md` §4 增加一行并链到本 topic
