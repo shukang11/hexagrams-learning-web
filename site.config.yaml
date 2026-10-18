@@ -13,9 +13,3 @@ server:
   host: 127.0.0.1
   port: 5080
   portAutoSwitch: true
-features:
-  mermaid: true
-  plantuml: true
-  search: true
-  commandPalette: true
-  annotations: true
