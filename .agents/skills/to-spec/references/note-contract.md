@@ -64,4 +64,4 @@ yyyy-mm-dd-<slug>.md
 ## 完整契约原文
 
 `.agents/notes/README.md`（由 `spec-anchor init` 铺入）。Note 粒度规则的决策记录见
-`.agents/notes/implemented/` 中 `notes-granularity` 一篇。
+`.agents/notes/archived/` 中 `notes-granularity` 一篇。
