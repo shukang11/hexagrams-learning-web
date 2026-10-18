@@ -16,14 +16,13 @@
 | 检查项 | 检查内容 | 默认（strict） | `--warn-only` |
 |------|----------|----------------|---------------|
 | `docs.framework` | topics 结构、四节骨架、AGENTS 不进预览 | error | error |
-| `docs.layers` | 文档层注册表：README 登记、层 index、篇数下限、游离目录 | error | warn |
+| `docs.layers` | 文档层注册表：README 登记、层 index、篇数下限、宪章生成区同步、游离目录 | error | warn |
 | `docs.arch-topics` | architecture §4 ↔ topics 双向登记 | error | warn |
 | `notes.format` | Note 头部、生命周期章节 | error | error |
-| `notes.staleness` | `proposed/` 提案停留超上限（默认 90 天） | warn | warn |
-| `docs.budgets` | 站立文档字数上限 | error | warn |
-| `content.mermaid` | Mermaid 语法（开启时） | error | error |
+| `content.mermaid` | Mermaid 语法 | error | error |
 | `docs.slop-engine` | 产品页出现引擎字样 | warn | warn |
 | `docs.generated-freshness` | 机写页 `source` / `sourceHash` 与源文件一致 | error（stale） | warn |
+| `prototypes.bare-open` | 原型资产与页间跳转引用必须相对（`file://` 裸开） | error | warn |
 | `docs.links` | Markdown / 原型链接与锚点 | error | warn |
 
 > `docs.links` 不是 `GateResult`：在 `verify` 内联执行，不进 `--verbose` 的 gate 列表；strict 下并入顶层 error，`--warn-only` 下直接打印 WARN；可单跑 `spec-anchor check-links`。
@@ -31,28 +30,29 @@
 
 本地与 CI：`spec-anchor verify --verbose`（默认 strict；写到一半可用 `--warn-only`）
 
+### 可选文档层（按需启用）
+
+默认不创建空目录。内置 `docs/cookbook/`：端到端操作配方，仅当已有至少 2 篇独立流程、跨越两个以上 topic 或放入单一 topic 会造成边界混乱时启用；`00-index.md` 为入口，稳定参数与失败契约仍归 topics，配方只组合并链接。
+
+自定义层经 `site.config.yaml` 的 `docs.layers` 声明；启用后 `spec-anchor layers sync` 生成宪章路由描述区。新建文档/层前先读 `docs/README.md` 与 `docs/topics/README.md`，确认无现成家再建；自定义层总数不超过 3。
+
+共同规则：目录因真实内容启用，不因未来需要预建；篇数不足或边界消失时合并回 topics。
+
 ### 未纳入（刻意不做）
 
 - 生成 catalog 链（工具表、配置表从源码 `--check`）
 - 双语 `i18n/` 配对
 - `type-equiv` / 文档内 TypeScript 编译
-- Cookbook / Postmortem 独立层
+- Postmortem 独立层
 - tutorial / reference 机械分类 gate
-
-### 字数预算（`docs.budgets`）
-
-预算单位 = **CJK 汉字数 + 英文词数**（`wc` 风格分词）。上限：
-
-- `docs/architecture.md`：**1800**
-- 本文件（`docs/AGENTS.md`）：**1300**
-
-超限先搬迁细则到 `docs/topics/`，再考虑提高上限。
 
 ## 文档结构
 
 产品规格以 **`docs/topics/<kebab-case>/`** 为唯一真源。`architecture.md` §4 扩展点只链 topics。
 
 人写 topic `00-index.md` 四节：范围 / 行为契约 / 失败与边界 / 相关链接。同目录可增 `01-…md` 等补充页。机写页用 `spec-anchor.kind: generated`。
+
+可选层 `docs/cookbook/` 启用时以 `00-index.md` 为入口，配方页只组合并链接 topics 契约，不定义契约本身。
 
 ## 机写页同步契约
 
@@ -105,6 +105,7 @@ spec-anchor:
 | `DESIGN.md`（根目录） | 设计规范：token、组件状态、文案与动效（token 实现在 `apps/web/src/styles/tokens.css` 与 `globals.css`） |
 | `docs/architecture.md` | 薄总图：组成、主链路、扩展点表 |
 | `docs/topics/<kebab-case>/` | 产品规格唯一真源 |
+| `docs/cookbook/`（可选） | 端到端操作配方，按需启用并登记入口 |
 | `.agents/notes/` | 决策与提案 |
 
 ## 参考
