@@ -15,7 +15,7 @@
  * L2 素材（见 lesson-format.md §7.2），多语言时每语言重选，不是翻译。
  */
 import {
-  getDrill,
+  yaoDangWeiDrill,
   isLineDangWei,
   isYangLine,
   isYangPosition,
@@ -58,7 +58,7 @@ function labelOf(hexagramId: number): string {
 }
 
 export function YaoPositionDrillView({ drill = DEFAULT_DRILL_ID }: YaoPositionDrillViewProps) {
-  const active = getDrill(drill);
+  const active = drill === yaoDangWeiDrill.id ? yaoDangWeiDrill : undefined;
   const [item, setItem] = useState<DrillItem | null>(
     () => active?.itemOf(INITIAL_HEXAGRAM_ID) ?? null,
   );

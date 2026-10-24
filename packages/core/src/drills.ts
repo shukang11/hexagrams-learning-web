@@ -32,18 +32,24 @@ export interface DrillItem {
 /** 一道题的交卷结果：逐位对错（与 `answer` 同序）。 */
 export type DrillVerdict = boolean[];
 
-export interface Drill {
+export interface Drill<TItem, TResponse> {
   /** 题组标识：正文以 `drill="<id>"` 引用，门禁据此对账 */
   id: string;
   /** 题组名（面向作者，不上站） */
   title: string;
+  /** 随机造题；注入 `rand` 以便复现 */
+  gen(rand?: () => number): TItem;
+  check(item: TItem, response: TResponse): DrillVerdict;
+}
+
+type YaoDangWeiDrill = Drill<DrillItem, readonly (boolean | null)[]> & {
   /** 按卦造题：固定题面用，同一卦永远同一道题 */
   itemOf(hexagramId: number): DrillItem;
-  /** 随机造题；注入 `rand` 以便复现 */
-  gen(rand?: () => number): DrillItem;
-  /** 逐位判定读者作答；`null` 表示未作答，一律判错 */
-  check(item: DrillItem, response: readonly (boolean | null)[]): DrillVerdict;
-}
+};
+
+type RegisteredDrill = Drill<unknown, unknown> & {
+  itemOf?(hexagramId: number): unknown;
+};
 
 /** 爻位当位题组用到的 core 能力。**故意窄**：这个题组只需要这两件事。 */
 export interface YaoDangWeiCore {
@@ -59,7 +65,7 @@ const HEXAGRAM_COUNT = 64;
  * 读者看到一卦六爻，逐爻标定「当位 / 不当位」。答案全部由 core 现算，
  * 本工厂不持有任何阴阳与位属的对照表。
  */
-export function createYaoDangWeiDrill(core: YaoDangWeiCore): Drill {
+export function createYaoDangWeiDrill(core: YaoDangWeiCore): YaoDangWeiDrill {
   const itemOf = (hexagramId: number): DrillItem => {
     if (!Number.isInteger(hexagramId) || hexagramId < 1 || hexagramId > HEXAGRAM_COUNT) {
       throw new Error(`卦序必须在 1..${HEXAGRAM_COUNT}，收到 ${hexagramId}`);
@@ -71,25 +77,31 @@ export function createYaoDangWeiDrill(core: YaoDangWeiCore): Drill {
     };
   };
 
+  /** 逐位判定读者作答；`null` 表示未作答，一律判错 */
+  const check = (item: DrillItem, response: readonly (boolean | null)[]): DrillVerdict =>
+    item.answer.map((expected, index) => response[index] === expected);
+
   return {
     id: "yao-dangwei",
     title: "爻位当位",
     itemOf,
     gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
-    check: (item, response) =>
-      item.answer.map((expected, index) => response[index] === expected),
+    check,
   };
 }
 
 /** 生产实例：注入本包的真源函数。 */
-export const yaoDangWeiDrill: Drill = createYaoDangWeiDrill({ idToBaseLines, isLineDangWei });
+export const yaoDangWeiDrill: YaoDangWeiDrill = createYaoDangWeiDrill({
+  idToBaseLines,
+  isLineDangWei,
+});
 
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
-export const DRILLS: Record<string, Drill> = {
+export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
 };
 
-export function getDrill(id: string): Drill | undefined {
+export function getDrill(id: string): RegisteredDrill | undefined {
   return DRILLS[id];
 }
 

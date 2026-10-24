@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { DRILLS, createYaoDangWeiDrill, drillIds, getDrill, yaoDangWeiDrill } from "./drills";
+import type { DrillItem } from "@hlw/core";
 import { idToBaseLines, isLineDangWei, isYangPosition } from "./hexagram";
 import type { LinePos, LineValue } from "./types";
 
@@ -142,5 +143,12 @@ describe("题组注册表（DRILLS）", () => {
     expect(getDrill("yao-dangwei")).toBe(yaoDangWeiDrill);
     expect(getDrill("no-such-drill")).toBeUndefined();
     expect(drillIds()).toContain("yao-dangwei");
+  });
+
+  test("DrillItem 仍从 @hlw/core 导出，且是当位题的题面类型", () => {
+    const item: DrillItem = yaoDangWeiDrill.itemOf(11);
+    expect(item.prompt.hexagramId).toBe(11);
+    expect(item.prompt.lines).toHaveLength(6);
+    expect(item.answer).toHaveLength(6);
   });
 });
