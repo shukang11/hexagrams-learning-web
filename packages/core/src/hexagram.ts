@@ -105,6 +105,14 @@ export function isLineDangWei(value: LineValue, pos: LinePos): boolean {
   return isYangLine(value) === isYangPosition(pos);
 }
 
+export function isLineZhong(pos: LinePos): boolean {
+  return pos === 2 || pos === 5;
+}
+
+export function isLineZhongZheng(value: LineValue, pos: LinePos): boolean {
+  return isLineZhong(pos) && isLineDangWei(value, pos);
+}
+
 /**
  * 卦符（Unicode「易经六爻符号」U+4DC0..U+4DFF）。
  * 该区段按**文王卦序**排列（U+4DC0 = 乾），故可直接由卦序 id 推导。

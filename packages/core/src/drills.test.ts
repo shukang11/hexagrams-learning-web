@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { DRILLS, createYaoDangWeiDrill, drillIds, getDrill, yaoDangWeiDrill } from "./drills";
-import type { DrillItem } from "@hlw/core";
+import {
+  DRILLS,
+  createYaoDangWeiDrill,
+  createZhongZhengDrill,
+  drillIds,
+  getDrill,
+  yaoDangWeiDrill,
+  zhongZhengDrill,
+} from "./drills";
+import type { DrillItem, ZhongZhengItem } from "@hlw/core";
 import { idToBaseLines, isLineDangWei, isYangPosition } from "./hexagram";
 import type { LinePos, LineValue } from "./types";
 
@@ -119,6 +127,78 @@ describe("爻位当位题组（yao-dangwei）", () => {
     });
     expect(stub.itemOf(64).answer).toEqual([true, true, true, true, true, true]);
     expect(stub.itemOf(64).prompt.lines).toEqual([7, 7, 7, 7, 7, 7]);
+  });
+});
+
+describe("居中与得正题组（zhong-zheng）", () => {
+  const qian = [
+    { zhong: false, zheng: true },
+    { zhong: true, zheng: false },
+    { zhong: false, zheng: true },
+    { zhong: false, zheng: false },
+    { zhong: true, zheng: true },
+    { zhong: false, zheng: false },
+  ];
+  const kun = [
+    { zhong: false, zheng: false },
+    { zhong: true, zheng: true },
+    { zhong: false, zheng: false },
+    { zhong: false, zheng: true },
+    { zhong: true, zheng: false },
+    { zhong: false, zheng: true },
+  ];
+
+  test("乾的题面是六爻，第五爻居中且得正", () => {
+    const drill = getDrill("zhong-zheng");
+    expect(drill).toBeDefined();
+    const item = drill!.itemOf!(1) as ZhongZhengItem;
+    expect(item.answer).toHaveLength(6);
+    expect(item.answer[4]).toEqual({ zhong: true, zheng: true });
+    expect(item.answer).toEqual(qian);
+    expect(item.prompt).toEqual({ hexagramId: 1, lines: [7, 7, 7, 7, 7, 7] });
+  });
+
+  test("坤的六爻答案", () => {
+    expect(zhongZhengDrill.itemOf(2).answer).toEqual(kun);
+  });
+
+  test("gen 取注入的随机数，与当位题同一取卦方式", () => {
+    expect(zhongZhengDrill.gen(() => 0).prompt.hexagramId).toBe(1);
+    expect(zhongZhengDrill.gen(() => 0.999999).prompt.hexagramId).toBe(64);
+    expect(zhongZhengDrill.gen(() => 0)).toEqual(zhongZhengDrill.itemOf(1));
+  });
+
+  test("非法卦序直接抛错，不静默返回空题", () => {
+    expect(() => zhongZhengDrill.itemOf(0)).toThrow("卦序必须在 1..64，收到 0");
+    expect(() => zhongZhengDrill.itemOf(65)).toThrow("卦序必须在 1..64，收到 65");
+    expect(() => zhongZhengDrill.itemOf(1.5)).toThrow("卦序必须在 1..64，收到 1.5");
+  });
+
+  test("工厂收 isLineZhong 与 isLineDangWei 才能算出答案", () => {
+    const stub = createZhongZhengDrill({
+      idToBaseLines: () => [7, 7, 7, 7, 7, 7],
+      isLineZhong: () => false,
+      isLineDangWei: () => true,
+    });
+    expect(stub.itemOf(64).prompt.lines).toEqual([7, 7, 7, 7, 7, 7]);
+    expect(stub.itemOf(64).answer).toEqual([
+      { zhong: false, zheng: true },
+      { zhong: false, zheng: true },
+      { zhong: false, zheng: true },
+      { zhong: false, zheng: true },
+      { zhong: false, zheng: true },
+      { zhong: false, zheng: true },
+    ]);
+  });
+
+  test("check 两格都对才算对，缺答算错", () => {
+    const item = zhongZhengDrill.itemOf(1);
+    expect(zhongZhengDrill.check(item, item.answer)).toEqual([true, true, true, true, true, true]);
+    const wrong = item.answer.map((pair, index) =>
+      index === 4 ? { zhong: pair.zhong, zheng: !pair.zheng } : pair,
+    );
+    expect(zhongZhengDrill.check(item, wrong)[4]).toBe(false);
+    expect(zhongZhengDrill.check(item, [null, null, null, null, null, null])[4]).toBe(false);
   });
 });
 

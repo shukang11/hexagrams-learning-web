@@ -9,6 +9,8 @@ import {
   lineTitle,
   linePosName,
   isLineDangWei,
+  isLineZhong,
+  isLineZhongZheng,
   isYangLine,
   isYinLine,
   isMovingLine,
@@ -102,6 +104,82 @@ describe("爻位名与当位（linePosName / isLineDangWei）", () => {
       expect(isLineDangWei(9, pos)).toBe(isLineDangWei(7, pos));
       expect(isLineDangWei(6, pos)).toBe(isLineDangWei(8, pos));
     }
+  });
+});
+
+describe("居中与中正（isLineZhong / isLineZhongZheng）", () => {
+  test("乾：居中只在二五，得正是阳居奇位", () => {
+    const lines = idToBaseLines(1);
+    expect(lines).toEqual([7, 7, 7, 7, 7, 7]);
+    expect(lines.map((_, index) => isLineZhong((index + 1) as LinePos))).toEqual([
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+    ]);
+    expect(lines.map((value, index) => isLineDangWei(value, (index + 1) as LinePos))).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(lines.map((value, index) => isLineZhongZheng(value, (index + 1) as LinePos))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+    ]);
+  });
+
+  test("坤：居中只在二五，得正是阴居偶位", () => {
+    const lines = idToBaseLines(2);
+    expect(lines).toEqual([8, 8, 8, 8, 8, 8]);
+    expect(lines.map((_, index) => isLineZhong((index + 1) as LinePos))).toEqual([
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+    ]);
+    expect(lines.map((value, index) => isLineDangWei(value, (index + 1) as LinePos))).toEqual([
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+    ]);
+    expect(lines.map((value, index) => isLineZhongZheng(value, (index + 1) as LinePos))).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  test("初位不是居中，爻值 6、7、8、9 都不改变这一点", () => {
+    for (const value of [6, 7, 8, 9] as const) {
+      expect(isLineZhong(1), `爻值 ${value}`).toBe(false);
+    }
+  });
+
+  test("九五、六二得正且中正；七二、八五居中不得正；初九得正不居中", () => {
+    expect(isLineDangWei(9, 5)).toBe(true);
+    expect(isLineDangWei(6, 2)).toBe(true);
+    expect(isLineZhongZheng(9, 5)).toBe(true);
+    expect(isLineZhongZheng(6, 2)).toBe(true);
+    expect(isLineZhongZheng(7, 2)).toBe(false);
+    expect(isLineZhongZheng(8, 5)).toBe(false);
+    expect(isLineZhongZheng(9, 1)).toBe(false);
   });
 });
 

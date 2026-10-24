@@ -15,7 +15,7 @@
  * 文案（「二位是阴位，此爻为阴爻」这类依据句）属教案 L2 素材，住在渲染层，不在本文件。
  */
 import type { LinePos, LineValue } from "./types";
-import { idToBaseLines, isLineDangWei } from "./hexagram";
+import { idToBaseLines, isLineDangWei, isLineZhong } from "./hexagram";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -96,9 +96,72 @@ export const yaoDangWeiDrill: YaoDangWeiDrill = createYaoDangWeiDrill({
   isLineDangWei,
 });
 
+export interface ZhongZhengPair {
+  zhong: boolean;
+  zheng: boolean;
+}
+
+export interface ZhongZhengItem {
+  prompt: {
+    hexagramId: number;
+    lines: LineValue[];
+  };
+  answer: ZhongZhengPair[];
+}
+
+export interface ZhongZhengCore {
+  idToBaseLines: (id: number) => LineValue[];
+  isLineZhong: (pos: LinePos) => boolean;
+  isLineDangWei: (value: LineValue, pos: LinePos) => boolean;
+}
+
+type ZhongZhengDrill = Drill<ZhongZhengItem, readonly (ZhongZhengPair | null)[]> & {
+  itemOf(hexagramId: number): ZhongZhengItem;
+};
+
+export function createZhongZhengDrill(core: ZhongZhengCore): ZhongZhengDrill {
+  const itemOf = (hexagramId: number): ZhongZhengItem => {
+    if (!Number.isInteger(hexagramId) || hexagramId < 1 || hexagramId > HEXAGRAM_COUNT) {
+      throw new Error(`卦序必须在 1..${HEXAGRAM_COUNT}，收到 ${hexagramId}`);
+    }
+    const lines = core.idToBaseLines(hexagramId);
+    return {
+      prompt: { hexagramId, lines },
+      answer: lines.map((value, index) => {
+        const pos = (index + 1) as LinePos;
+        return {
+          zhong: core.isLineZhong(pos),
+          zheng: core.isLineDangWei(value, pos),
+        };
+      }),
+    };
+  };
+
+  const check = (item: ZhongZhengItem, response: readonly (ZhongZhengPair | null)[]): DrillVerdict =>
+    item.answer.map(
+      (expected, index) =>
+        response[index]?.zhong === expected.zhong && response[index]?.zheng === expected.zheng,
+    );
+
+  return {
+    id: "zhong-zheng",
+    title: "中正",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
+    check,
+  };
+}
+
+export const zhongZhengDrill: ZhongZhengDrill = createZhongZhengDrill({
+  idToBaseLines,
+  isLineZhong,
+  isLineDangWei,
+});
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
+  [zhongZhengDrill.id]: zhongZhengDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {
