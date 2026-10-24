@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   DRILLS,
+  chengChengBiYingDrill,
+  createChengChengBiYingDrill,
   createYaoDangWeiDrill,
   createZhongZhengDrill,
   drillIds,
@@ -9,6 +11,7 @@ import {
   zhongZhengDrill,
 } from "./drills";
 import type { DrillItem, ZhongZhengItem } from "@hlw/core";
+import type { LinePairRelation } from "./line-relations";
 import { idToBaseLines, isLineDangWei, isYangPosition } from "./hexagram";
 import type { LinePos, LineValue } from "./types";
 
@@ -199,6 +202,76 @@ describe("居中与得正题组（zhong-zheng）", () => {
     );
     expect(zhongZhengDrill.check(item, wrong)[4]).toBe(false);
     expect(zhongZhengDrill.check(item, [null, null, null, null, null, null])[4]).toBe(false);
+  });
+});
+
+describe("承乘比应题组（cheng-cheng-bi-ying）", () => {
+  const tai = [
+    { lower: 1, upper: 2, tags: ["比"] },
+    { lower: 1, upper: 3, tags: [] },
+    { lower: 1, upper: 4, tags: ["应"] },
+    { lower: 1, upper: 5, tags: [] },
+    { lower: 1, upper: 6, tags: [] },
+    { lower: 2, upper: 3, tags: ["比"] },
+    { lower: 2, upper: 4, tags: [] },
+    { lower: 2, upper: 5, tags: ["应"] },
+    { lower: 2, upper: 6, tags: [] },
+    { lower: 3, upper: 4, tags: ["比", "乘"] },
+    { lower: 3, upper: 5, tags: [] },
+    { lower: 3, upper: 6, tags: ["应"] },
+    { lower: 4, upper: 5, tags: ["比"] },
+    { lower: 4, upper: 6, tags: [] },
+    { lower: 5, upper: 6, tags: ["比"] },
+  ];
+
+  test("getDrill 命中承乘比应，泰的题面是十五对", () => {
+    const drill = getDrill("cheng-cheng-bi-ying");
+    expect(drill).toBe(chengChengBiYingDrill);
+    expect(drill?.id).toBe("cheng-cheng-bi-ying");
+    expect(drill?.title).toBe("承乘比应");
+    expect(drillIds()).toContain("cheng-cheng-bi-ying");
+    expect(drill?.itemOf?.(11)).toEqual({
+      prompt: { hexagramId: 11, lines: [7, 7, 7, 8, 8, 8] },
+      answer: tai,
+    });
+  });
+
+  test("答案跟着注入的 lineRelations，工厂不重算标签", () => {
+    const fixed: readonly LinePairRelation[] = [{ lower: 1, upper: 2, tags: ["敌应"] }];
+    const stub = createChengChengBiYingDrill({
+      idToBaseLines: (id) => (id === 11 ? [7, 7, 7, 8, 8, 8] : [8, 8, 8, 8, 8, 8]),
+      lineRelations: () => fixed,
+    });
+    expect(stub.itemOf(11).prompt.lines).toEqual([7, 7, 7, 8, 8, 8]);
+    expect(stub.itemOf(11).answer).toEqual(fixed);
+    expect(stub.itemOf(2).prompt.lines).toEqual([8, 8, 8, 8, 8, 8]);
+    expect(stub.itemOf(2).answer).toEqual(fixed);
+  });
+
+  test("gen 取注入的随机数，与当位题同一取卦方式", () => {
+    expect(chengChengBiYingDrill.gen(() => 0).prompt.hexagramId).toBe(1);
+    expect(chengChengBiYingDrill.gen(() => 0.999999).prompt.hexagramId).toBe(64);
+    expect(chengChengBiYingDrill.gen(() => 0)).toEqual(chengChengBiYingDrill.itemOf(1));
+  });
+
+  test("非法卦序直接抛错，不静默返回空题", () => {
+    expect(() => chengChengBiYingDrill.itemOf(0)).toThrow("卦序必须在 1..64，收到 0");
+    expect(() => chengChengBiYingDrill.itemOf(65)).toThrow("卦序必须在 1..64，收到 65");
+    expect(() => chengChengBiYingDrill.itemOf(1.5)).toThrow("卦序必须在 1..64，收到 1.5");
+  });
+
+  test("check 按爻对比较，缺答算错", () => {
+    const item = chengChengBiYingDrill.itemOf(11);
+    expect(chengChengBiYingDrill.check(item, item.answer)).toEqual(Array(15).fill(true));
+    const missing = item.answer.map((pair, index) => (index === 0 ? null : pair));
+    const verdict = chengChengBiYingDrill.check(item, missing);
+    expect(verdict).toHaveLength(15);
+    expect(verdict[0]).toBe(false);
+    expect(verdict[9]).toBe(true);
+    const swapped = item.answer.map((pair, index) =>
+      index === 9 ? { lower: pair.lower, upper: pair.upper, tags: ["比", "承"] } : pair,
+    );
+    expect(chengChengBiYingDrill.check(item, swapped)[9]).toBe(false);
   });
 });
 

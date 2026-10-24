@@ -15,7 +15,9 @@
  * 文案（「二位是阴位，此爻为阴爻」这类依据句）属教案 L2 素材，住在渲染层，不在本文件。
  */
 import type { LinePos, LineValue } from "./types";
+import type { LinePairRelation } from "./line-relations";
 import { idToBaseLines, isLineDangWei, isLineZhong } from "./hexagram";
+import { lineRelations } from "./line-relations";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -158,10 +160,69 @@ export const zhongZhengDrill: ZhongZhengDrill = createZhongZhengDrill({
   isLineDangWei,
 });
 
+export interface ChengChengBiYingItem {
+  prompt: {
+    hexagramId: number;
+    lines: LineValue[];
+  };
+  answer: readonly LinePairRelation[];
+}
+
+export interface ChengChengBiYingCore {
+  idToBaseLines: (id: number) => LineValue[];
+  lineRelations: (lines: readonly LineValue[]) => readonly LinePairRelation[];
+}
+
+type ChengChengBiYingDrill = Drill<ChengChengBiYingItem, readonly (LinePairRelation | null)[]> & {
+  itemOf(hexagramId: number): ChengChengBiYingItem;
+};
+
+export function createChengChengBiYingDrill(core: ChengChengBiYingCore): ChengChengBiYingDrill {
+  const itemOf = (hexagramId: number): ChengChengBiYingItem => {
+    if (!Number.isInteger(hexagramId) || hexagramId < 1 || hexagramId > HEXAGRAM_COUNT) {
+      throw new Error(`卦序必须在 1..${HEXAGRAM_COUNT}，收到 ${hexagramId}`);
+    }
+    const lines = core.idToBaseLines(hexagramId);
+    return {
+      prompt: { hexagramId, lines },
+      answer: core.lineRelations(lines),
+    };
+  };
+
+  const check = (
+    item: ChengChengBiYingItem,
+    response: readonly (LinePairRelation | null)[],
+  ): DrillVerdict =>
+    item.answer.map((expected, index) => {
+      const given = response[index];
+      if (given == null) return false;
+      return (
+        given.lower === expected.lower &&
+        given.upper === expected.upper &&
+        given.tags.length === expected.tags.length &&
+        given.tags.every((tag, tagIndex) => tag === expected.tags[tagIndex])
+      );
+    });
+
+  return {
+    id: "cheng-cheng-bi-ying",
+    title: "承乘比应",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
+    check,
+  };
+}
+
+export const chengChengBiYingDrill: ChengChengBiYingDrill = createChengChengBiYingDrill({
+  idToBaseLines,
+  lineRelations,
+});
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
   [zhongZhengDrill.id]: zhongZhengDrill,
+  [chengChengBiYingDrill.id]: chengChengBiYingDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {
