@@ -19,7 +19,17 @@ import type { LinePairRelation } from "./line-relations";
 import type { BranchRecord, SexagenaryPair, StemRecord } from "./ganzhi";
 import { idToBaseLines, isLineDangWei, isLineZhong } from "./hexagram";
 import { lineRelations } from "./line-relations";
-import { BRANCH_NAMES, STEM_NAMES, branchOf, sexagenaryAt, stemOf } from "./ganzhi";
+import {
+  BRANCH_NAMES,
+  STEM_NAMES,
+  branchChong,
+  branchHai,
+  branchHe,
+  branchOf,
+  branchXing,
+  sexagenaryAt,
+  stemOf,
+} from "./ganzhi";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -407,6 +417,74 @@ export function createSexagenaryDrill({ sexagenaryAt }: SexagenaryCore): Sexagen
 
 export const sexagenaryDrill: SexagenaryDrill = createSexagenaryDrill({ sexagenaryAt });
 
+export type BranchRelationTag = "冲" | "合" | "害" | "刑";
+
+export interface BranchRelationsItem {
+  prompt: { pair: string };
+  answer: BranchRelationTag[];
+}
+
+export interface BranchRelationsCore {
+  names: readonly string[];
+  chong: (a: string, b: string) => boolean;
+  he: (a: string, b: string) => boolean;
+  hai: (a: string, b: string) => boolean;
+  xing: (a: string, b: string) => boolean;
+}
+
+type BranchRelationsDrill = Drill<BranchRelationsItem, readonly BranchRelationTag[] | null> & {
+  itemOf(pair: string): BranchRelationsItem;
+};
+
+export function createBranchRelationsDrill({
+  names,
+  chong,
+  he,
+  hai,
+  xing,
+}: BranchRelationsCore): BranchRelationsDrill {
+  const itemOf = (pair: string): BranchRelationsItem => {
+    if (pair.length !== 2) {
+      throw new Error(`地支对必须是两个字，收到 ${pair}`);
+    }
+    const left = pair.charAt(0);
+    const right = pair.charAt(1);
+    const answer: BranchRelationTag[] = [];
+    if (chong(left, right)) answer.push("冲");
+    if (he(left, right)) answer.push("合");
+    if (hai(left, right)) answer.push("害");
+    if (xing(left, right)) answer.push("刑");
+    return { prompt: { pair }, answer };
+  };
+
+  const check = (
+    item: BranchRelationsItem,
+    response: readonly BranchRelationTag[] | null,
+  ): DrillVerdict => {
+    if (response === null) return [false];
+    return [
+      response.length === item.answer.length &&
+        item.answer.every((tag, index) => response[index] === tag),
+    ];
+  };
+
+  return {
+    id: "branch-relations",
+    title: "地支冲合害刑",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(pickName(names, rand) + pickName(names, rand)),
+    check,
+  };
+}
+
+export const branchRelationsDrill: BranchRelationsDrill = createBranchRelationsDrill({
+  names: BRANCH_NAMES,
+  chong: branchChong,
+  he: branchHe,
+  hai: branchHai,
+  xing: branchXing,
+});
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
@@ -416,6 +494,7 @@ export const DRILLS: Record<string, RegisteredDrill> = {
   [branchYinYangWuXingDrill.id]: branchYinYangWuXingDrill,
   [branchDirectionSeasonDrill.id]: branchDirectionSeasonDrill,
   [sexagenaryDrill.id]: sexagenaryDrill,
+  [branchRelationsDrill.id]: branchRelationsDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {

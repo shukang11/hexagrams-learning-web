@@ -2,7 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
   BRANCH_NAMES,
   STEM_NAMES,
+  branchChong,
+  branchHai,
+  branchHe,
   branchOf,
+  branchXing,
   sexagenaryAt,
   sexagenaryOf,
   stemOf,
@@ -176,5 +180,123 @@ describe("六十甲子", () => {
 
   test("不是一甲子的组合不能取旬空", () => {
     expect(() => xunKong("甲", "丑")).toThrow("不是一甲子：甲丑");
+  });
+});
+
+describe("地支冲合害刑", () => {
+  test("冲六对，两个方向都成立", () => {
+    expect(branchChong("子", "午")).toBe(true);
+    expect(branchChong("午", "子")).toBe(true);
+    expect(branchChong("丑", "未")).toBe(true);
+    expect(branchChong("未", "丑")).toBe(true);
+    expect(branchChong("寅", "申")).toBe(true);
+    expect(branchChong("申", "寅")).toBe(true);
+    expect(branchChong("卯", "酉")).toBe(true);
+    expect(branchChong("酉", "卯")).toBe(true);
+    expect(branchChong("辰", "戌")).toBe(true);
+    expect(branchChong("戌", "辰")).toBe(true);
+    expect(branchChong("巳", "亥")).toBe(true);
+    expect(branchChong("亥", "巳")).toBe(true);
+  });
+
+  test("合六对，两个方向都成立", () => {
+    expect(branchHe("子", "丑")).toBe(true);
+    expect(branchHe("丑", "子")).toBe(true);
+    expect(branchHe("寅", "亥")).toBe(true);
+    expect(branchHe("亥", "寅")).toBe(true);
+    expect(branchHe("卯", "戌")).toBe(true);
+    expect(branchHe("戌", "卯")).toBe(true);
+    expect(branchHe("辰", "酉")).toBe(true);
+    expect(branchHe("酉", "辰")).toBe(true);
+    expect(branchHe("巳", "申")).toBe(true);
+    expect(branchHe("申", "巳")).toBe(true);
+    expect(branchHe("午", "未")).toBe(true);
+    expect(branchHe("未", "午")).toBe(true);
+  });
+
+  test("害六对，两个方向都成立", () => {
+    expect(branchHai("子", "未")).toBe(true);
+    expect(branchHai("未", "子")).toBe(true);
+    expect(branchHai("丑", "午")).toBe(true);
+    expect(branchHai("午", "丑")).toBe(true);
+    expect(branchHai("寅", "巳")).toBe(true);
+    expect(branchHai("巳", "寅")).toBe(true);
+    expect(branchHai("卯", "辰")).toBe(true);
+    expect(branchHai("辰", "卯")).toBe(true);
+    expect(branchHai("申", "亥")).toBe(true);
+    expect(branchHai("亥", "申")).toBe(true);
+    expect(branchHai("酉", "戌")).toBe(true);
+    expect(branchHai("戌", "酉")).toBe(true);
+  });
+
+  test("刑只沿指定方向，子卯双向，四支自刑", () => {
+    expect(branchXing("寅", "巳")).toBe(true);
+    expect(branchXing("巳", "寅")).toBe(false);
+    expect(branchXing("巳", "申")).toBe(true);
+    expect(branchXing("申", "巳")).toBe(false);
+    expect(branchXing("申", "寅")).toBe(true);
+    expect(branchXing("寅", "申")).toBe(false);
+    expect(branchXing("丑", "戌")).toBe(true);
+    expect(branchXing("戌", "丑")).toBe(false);
+    expect(branchXing("戌", "未")).toBe(true);
+    expect(branchXing("未", "戌")).toBe(false);
+    expect(branchXing("未", "丑")).toBe(true);
+    expect(branchXing("丑", "未")).toBe(false);
+    expect(branchXing("子", "卯")).toBe(true);
+    expect(branchXing("卯", "子")).toBe(true);
+    expect(branchXing("辰", "辰")).toBe(true);
+    expect(branchXing("午", "午")).toBe(true);
+    expect(branchXing("酉", "酉")).toBe(true);
+    expect(branchXing("亥", "亥")).toBe(true);
+    expect(branchXing("子", "子")).toBe(false);
+    expect(branchXing("丑", "丑")).toBe(false);
+    expect(branchXing("寅", "寅")).toBe(false);
+    expect(branchXing("卯", "卯")).toBe(false);
+    expect(branchXing("巳", "巳")).toBe(false);
+    expect(branchXing("未", "未")).toBe(false);
+    expect(branchXing("申", "申")).toBe(false);
+    expect(branchXing("戌", "戌")).toBe(false);
+    expect(branchXing("辰", "午")).toBe(false);
+    expect(branchXing("午", "辰")).toBe(false);
+  });
+
+  test("寅巳是害也是刑，巳寅只是害，寅申是冲不是刑", () => {
+    expect(branchChong("寅", "巳")).toBe(false);
+    expect(branchHe("寅", "巳")).toBe(false);
+    expect(branchHai("寅", "巳")).toBe(true);
+    expect(branchXing("寅", "巳")).toBe(true);
+    expect(branchChong("巳", "寅")).toBe(false);
+    expect(branchHe("巳", "寅")).toBe(false);
+    expect(branchHai("巳", "寅")).toBe(true);
+    expect(branchXing("巳", "寅")).toBe(false);
+    expect(branchChong("寅", "申")).toBe(true);
+    expect(branchXing("寅", "申")).toBe(false);
+    expect(branchChong("丑", "未")).toBe(true);
+    expect(branchXing("丑", "未")).toBe(false);
+  });
+
+  test("申子四种都不是", () => {
+    expect(branchChong("申", "子")).toBe(false);
+    expect(branchHe("申", "子")).toBe(false);
+    expect(branchHai("申", "子")).toBe(false);
+    expect(branchXing("申", "子")).toBe(false);
+    expect(branchChong("子", "申")).toBe(false);
+    expect(branchHe("子", "申")).toBe(false);
+    expect(branchHai("子", "申")).toBe(false);
+    expect(branchXing("子", "申")).toBe(false);
+  });
+
+  test("未知地支抛错，空白不裁剪", () => {
+    expect(() => branchChong("甲", "子")).toThrow(/^未知地支：甲$/);
+    expect(() => branchChong("子", "甲")).toThrow(/^未知地支：甲$/);
+    expect(() => branchHe("戊", "戌")).toThrow(/^未知地支：戊$/);
+    expect(() => branchHe("卯", "戊")).toThrow(/^未知地支：戊$/);
+    expect(() => branchHai("己", "寅")).toThrow(/^未知地支：己$/);
+    expect(() => branchHai("寅", "己")).toThrow(/^未知地支：己$/);
+    expect(() => branchXing("", "卯")).toThrow(/^未知地支：$/);
+    expect(() => branchXing("子", "")).toThrow(/^未知地支：$/);
+    expect(() => branchChong(" 子", "午")).toThrow(/^未知地支： 子$/);
+    expect(() => branchChong("子", "午 ")).toThrow(/^未知地支：午 $/);
+    expect(() => branchHe("子午", "丑")).toThrow(/^未知地支：子午$/);
   });
 });

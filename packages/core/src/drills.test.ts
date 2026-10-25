@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   DRILLS,
   chengChengBiYingDrill,
+  createBranchRelationsDrill,
   createBranchYinYangWuXingDrill,
   createChengChengBiYingDrill,
   createSexagenaryDrill,
@@ -455,5 +456,79 @@ describe("题组注册表（DRILLS）", () => {
     expect(item.prompt.hexagramId).toBe(11);
     expect(item.prompt.lines).toHaveLength(6);
     expect(item.answer).toHaveLength(6);
+  });
+});
+
+describe("地支冲合害刑题组", () => {
+  test("子午是冲，寅巳是害和刑", () => {
+    const drill = getDrill("branch-relations");
+    expect(drill?.id).toBe("branch-relations");
+    expect(drill?.title).toBe("地支冲合害刑");
+    expect(drillIds()).toContain("branch-relations");
+    const ziWu = drill?.itemOf?.("子午") as { answer: string[] };
+    const yinSi = drill?.itemOf?.("寅巳") as { answer: string[] };
+    expect(ziWu.answer).toEqual(["冲"]);
+    expect(yinSi.answer).toEqual(["害", "刑"]);
+    expect(getDrill("sexagenary")).toBeDefined();
+    expect(drillIds()).not.toContain("xun-kong");
+  });
+
+  test("答案跟着注入的四个函数，工厂不另存地支对", () => {
+    const stub = createBranchRelationsDrill({
+      names: ["寅", "巳"],
+      chong: () => true,
+      he: () => false,
+      hai: () => false,
+      xing: () => false,
+    });
+    expect(stub.itemOf("寅巳").answer).toEqual(["冲"]);
+  });
+
+  test("不是两个字就抛错", () => {
+    const drill = getDrill("branch-relations");
+    expect(() => drill!.itemOf!("子")).toThrow("地支对必须是两个字，收到 子");
+    expect(() => drill!.itemOf!("子午午")).toThrow("地支对必须是两个字，收到 子午午");
+    expect(() => drill!.itemOf!("")).toThrow("地支对必须是两个字，收到 ");
+  });
+
+  test("gen 调用注入的随机数两次，两次可以抽到同一个字", () => {
+    const stub = createBranchRelationsDrill({
+      names: ["子", "午", "寅"],
+      chong: () => false,
+      he: () => false,
+      hai: () => false,
+      xing: () => false,
+    });
+    let calls = 0;
+    const picked = stub.gen(() => {
+      calls += 1;
+      return calls === 1 ? 0 : 0.99;
+    });
+    expect(calls).toBe(2);
+    expect(picked).toEqual(stub.itemOf("子寅"));
+    calls = 0;
+    const repeated = stub.gen(() => {
+      calls += 1;
+      return 0;
+    });
+    expect(calls).toBe(2);
+    expect(repeated).toEqual(stub.itemOf("子子"));
+  });
+
+  test("check 只有一格，标签顺序和长度都要对，缺答算错", () => {
+    const drill = getDrill("branch-relations");
+    const ziWu = drill!.itemOf!("子午");
+    const yinSi = drill!.itemOf!("寅巳");
+    const shenZi = drill!.itemOf!("申子") as { answer: string[] };
+    expect(shenZi.answer).toEqual([]);
+    expect(drill!.check(ziWu, ["冲"])).toEqual([true]);
+    expect(drill!.check(yinSi, ["害", "刑"])).toEqual([true]);
+    expect(drill!.check(yinSi, ["刑", "害"])).toEqual([false]);
+    expect(drill!.check(yinSi, ["害"])).toEqual([false]);
+    expect(drill!.check(yinSi, ["害", "刑", "冲"])).toEqual([false]);
+    expect(drill!.check(shenZi, [])).toEqual([true]);
+    expect(drill!.check(ziWu, null)).toEqual([false]);
+    expect(drill!.check(yinSi, null)).toEqual([false]);
+    expect(drill!.check(shenZi, null)).toEqual([false]);
   });
 });

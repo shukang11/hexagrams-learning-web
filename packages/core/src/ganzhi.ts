@@ -119,3 +119,87 @@ export function xunKong(stem: string, branch: string): readonly [BranchName, Bra
   const missing = BRANCH_NAMES.filter((name) => !present.has(name));
   return [missing[0]!, missing[1]!];
 }
+
+type BranchTarget = { [K in BranchName]: BranchName };
+
+const CHONG_TARGET: BranchTarget = {
+  子: "午",
+  丑: "未",
+  寅: "申",
+  卯: "酉",
+  辰: "戌",
+  巳: "亥",
+  午: "子",
+  未: "丑",
+  申: "寅",
+  酉: "卯",
+  戌: "辰",
+  亥: "巳",
+};
+
+const HE_TARGET: BranchTarget = {
+  子: "丑",
+  丑: "子",
+  寅: "亥",
+  卯: "戌",
+  辰: "酉",
+  巳: "申",
+  午: "未",
+  未: "午",
+  申: "巳",
+  酉: "辰",
+  戌: "卯",
+  亥: "寅",
+};
+
+const HAI_TARGET: BranchTarget = {
+  子: "未",
+  丑: "午",
+  寅: "巳",
+  卯: "辰",
+  辰: "卯",
+  巳: "寅",
+  午: "丑",
+  未: "子",
+  申: "亥",
+  酉: "戌",
+  戌: "酉",
+  亥: "申",
+};
+
+const XING_TARGET: BranchTarget = {
+  子: "卯",
+  丑: "戌",
+  寅: "巳",
+  卯: "子",
+  辰: "辰",
+  巳: "申",
+  午: "午",
+  未: "丑",
+  申: "寅",
+  酉: "酉",
+  戌: "未",
+  亥: "亥",
+};
+
+function branchHits(targetOf: BranchTarget, a: string, b: string): boolean {
+  const left = branchOf(a).name;
+  const right = branchOf(b).name;
+  return targetOf[left] === right;
+}
+
+export function branchChong(a: string, b: string): boolean {
+  return branchHits(CHONG_TARGET, a, b);
+}
+
+export function branchHe(a: string, b: string): boolean {
+  return branchHits(HE_TARGET, a, b);
+}
+
+export function branchHai(a: string, b: string): boolean {
+  return branchHits(HAI_TARGET, a, b);
+}
+
+export function branchXing(a: string, b: string): boolean {
+  return branchHits(XING_TARGET, a, b);
+}
