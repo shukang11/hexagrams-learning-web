@@ -5,6 +5,7 @@ import {
   createBranchRelationsDrill,
   createBranchYinYangWuXingDrill,
   createChengChengBiYingDrill,
+  createLiuChongHeDrill,
   createLiuQinDrill,
   createLiuShenDrill,
   createNaJiaDrill,
@@ -675,5 +676,53 @@ describe("六亲题组", () => {
     ]);
     expect(() => stub.itemOf(0)).toThrow(/^卦序必须在 1..64$/);
     expect(() => getDrill("liu-qin")?.itemOf?.(65)).toThrow(/^卦序必须在 1..64$/);
+  });
+});
+
+describe("六冲六合题组", () => {
+  test("乾是六冲，注册项仍留着纳甲六亲六神", () => {
+    const drill = getDrill("liu-chong-he");
+    expect(drill?.id).toBe("liu-chong-he");
+    expect(drill?.title).toBe("六冲六合");
+    expect(drillIds()).toContain("liu-chong-he");
+    const item = drill?.itemOf?.(1) as { prompt: { hexagramId: number }; answer: string };
+    expect(item.answer).toBe("六冲");
+    expect(drill?.gen(() => 0)).toEqual(drill?.itemOf?.(1));
+    expect((drill?.gen(() => 0.999999) as { prompt: { hexagramId: number } }).prompt.hexagramId).toBe(
+      64,
+    );
+    expect(drill?.check(item, "六冲")).toEqual([true]);
+    expect(drill?.check(item, "六合")).toEqual([false]);
+    expect(drill?.check(item, "都不是")).toEqual([false]);
+    expect(drill?.check(item, null)).toEqual([false]);
+    const neither = drill?.itemOf?.(3) as { answer: string };
+    expect(neither.answer).toBe("都不是");
+    expect(drill?.check(neither, null)).toEqual([false]);
+    expect(drill?.check(neither, "都不是")).toEqual([true]);
+    const najia = getDrill("najia")?.itemOf?.(1) as { answer: readonly { name: string }[] };
+    expect(najia.answer[0]?.name).toBe("甲子");
+    expect(getDrill("liu-qin")).toBeDefined();
+    expect(getDrill("liu-shen")).toBeDefined();
+  });
+
+  test("答案跟着注入的 liuChongHe，工厂不自己判冲合", () => {
+    const calls: unknown[][] = [];
+    const stub = createLiuChongHeDrill({
+      liuChongHe: (...args) => {
+        calls.push(args);
+        return "都不是";
+      },
+    });
+    const qian = stub.itemOf(1);
+    const tai = stub.itemOf(11);
+    expect(qian.answer).toBe("都不是");
+    expect(tai.answer).toBe("都不是");
+    expect(calls).toEqual([[1], [11]]);
+    expect(() => stub.itemOf(0)).toThrow(/^卦序必须在 1..64$/);
+    expect(() => stub.itemOf(65)).toThrow(/^卦序必须在 1..64$/);
+    expect(calls).toEqual([[1], [11]]);
+    expect(stub.check(qian, "都不是")).toEqual([true]);
+    expect(stub.check(qian, null)).toEqual([false]);
+    expect(stub.check(tai, "六冲")).toEqual([false]);
   });
 });

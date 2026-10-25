@@ -1,5 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { branchOf, changedHexagramId, idToBaseLines, liuQin, liuShen, naJia, palaceRankOf } from "./index";
+import {
+  branchChong,
+  branchOf,
+  changedHexagramId,
+  idToBaseLines,
+  liuChongHe,
+  liuQin,
+  liuShen,
+  naJia,
+  palaceRankOf,
+} from "./index";
 
 const snake = String.fromCodePoint(0x87BB) + "蛇";
 
@@ -132,5 +142,35 @@ describe("六亲", () => {
     expect(liuQin(1, [2])).toEqual(["子孙", "父母", "父母", "官鬼", "兄弟", "父母"]);
     expect(liuQin(1, [2])[1]).toBe("父母");
     expect(liuQin(1, [2])[1]).not.toBe("子孙");
+  });
+});
+
+describe("六冲六合", () => {
+  test("乾坤是六冲，泰否是六合，屯都不是", () => {
+    const qian = naJia(1);
+    expect(qian.map((line) => line.name)).toEqual(["甲子", "甲寅", "甲辰", "壬午", "壬申", "壬戌"]);
+    const pairs = [
+      [qian[0]!.branch, qian[3]!.branch],
+      [qian[1]!.branch, qian[4]!.branch],
+      [qian[2]!.branch, qian[5]!.branch],
+    ];
+    expect(pairs).toEqual([
+      ["子", "午"],
+      ["寅", "申"],
+      ["辰", "戌"],
+    ]);
+    expect(pairs.every(([left, right]) => branchChong(left!, right!))).toBe(true);
+    expect(liuChongHe(1)).toBe("六冲");
+    expect(liuChongHe(1)).not.toBe("六合");
+    expect(liuChongHe(2)).toBe("六冲");
+    expect(liuChongHe(11)).toBe("六合");
+    expect(liuChongHe(11)).not.toBe("六冲");
+    expect(liuChongHe(12)).toBe("六合");
+    expect(liuChongHe(3)).toBe("都不是");
+  });
+
+  test("卦序越界沿用 idToBits 的报错", () => {
+    expect(() => liuChongHe(0)).toThrow(/^卦序必须在 1..64$/);
+    expect(() => liuChongHe(65)).toThrow(/^卦序必须在 1..64$/);
   });
 });

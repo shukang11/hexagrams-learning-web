@@ -1,4 +1,12 @@
-import { branchOf, stemOf, type BranchName, type StemName, type WuXing } from "./ganzhi";
+import {
+  branchChong,
+  branchHe,
+  branchOf,
+  stemOf,
+  type BranchName,
+  type StemName,
+  type WuXing,
+} from "./ganzhi";
 import { changedHexagramId, idToBaseLines, idToBits } from "./hexagram";
 import { palaceRankOf, trigramNameOf } from "./dimensions";
 import type { LinePos } from "./types";
@@ -138,4 +146,24 @@ export function liuQin(
     const used = moving.has(pos) ? changed[index]! : line;
     return kinOf(palace, branchOf(used.branch).wuXing);
   });
+}
+
+export type LiuChongHeResult = "六冲" | "六合" | "都不是";
+
+const LINE_PAIRS = [
+  [0, 3],
+  [1, 4],
+  [2, 5],
+] as const;
+
+export function liuChongHe(hexagramId: number): LiuChongHeResult {
+  const lines = naJia(hexagramId);
+  const chong = LINE_PAIRS.every(([left, right]) =>
+    branchChong(lines[left]!.branch, lines[right]!.branch),
+  );
+  const he = LINE_PAIRS.every(([left, right]) => branchHe(lines[left]!.branch, lines[right]!.branch));
+  if (chong && he) throw new Error("六冲与六合不能同时成立");
+  if (chong) return "六冲";
+  if (he) return "六合";
+  return "都不是";
 }

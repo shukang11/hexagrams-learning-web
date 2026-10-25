@@ -31,9 +31,11 @@ import {
   stemOf,
 } from "./ganzhi";
 import {
+  liuChongHe,
   liuQin,
   liuShen,
   naJia,
+  type LiuChongHeResult,
   type LiuQinName,
   type LiuShenName,
   type NaJiaLine,
@@ -616,6 +618,44 @@ export function createLiuQinDrill({ liuQin }: LiuQinCore): LiuQinDrill {
 
 export const liuQinDrill: LiuQinDrill = createLiuQinDrill({ liuQin });
 
+export interface LiuChongHeItem {
+  prompt: { hexagramId: number };
+  answer: LiuChongHeResult;
+}
+
+export interface LiuChongHeCore {
+  liuChongHe: (hexagramId: number) => LiuChongHeResult;
+}
+
+type LiuChongHeDrill = Drill<LiuChongHeItem, LiuChongHeResult | null> & {
+  itemOf(hexagramId: number): LiuChongHeItem;
+};
+
+export function createLiuChongHeDrill({ liuChongHe }: LiuChongHeCore): LiuChongHeDrill {
+  const itemOf = (hexagramId: number): LiuChongHeItem => {
+    assertHexagramId(hexagramId);
+    return {
+      prompt: { hexagramId },
+      answer: liuChongHe(hexagramId),
+    };
+  };
+
+  const check = (item: LiuChongHeItem, response: LiuChongHeResult | null): DrillVerdict => {
+    if (response === null) return [false];
+    return [response === item.answer];
+  };
+
+  return {
+    id: "liu-chong-he",
+    title: "六冲六合",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
+    check,
+  };
+}
+
+export const liuChongHeDrill: LiuChongHeDrill = createLiuChongHeDrill({ liuChongHe });
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
@@ -629,6 +669,7 @@ export const DRILLS: Record<string, RegisteredDrill> = {
   [liuShenDrill.id]: liuShenDrill,
   [naJiaDrill.id]: naJiaDrill,
   [liuQinDrill.id]: liuQinDrill,
+  [liuChongHeDrill.id]: liuChongHeDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {
