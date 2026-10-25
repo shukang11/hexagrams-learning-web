@@ -117,4 +117,10 @@ describe("/result 数据契约", () => {
     }
     expect(code).not.toMatch(/saveHistory\(\{/);
   });
+
+  it("use-result-page 不调用 saveHistory", () => {
+    const scriptSrc = readFileSync(join(import.meta.dir, "..", "hooks", "use-result-page.ts"), "utf8");
+    const codeNoLineComments = scriptSrc.replace(/^\s*\/\/.*$/gm, "");
+    expect(codeNoLineComments).not.toMatch(/saveHistory\(/);
+  });
 });

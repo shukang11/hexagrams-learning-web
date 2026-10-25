@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   buildBackupText,
+  isValidEntry,
+  makeHistorySignature,
   parseBackup,
   sortByNewest,
   trimHistory,
@@ -76,5 +78,46 @@ describe("备份导出/导入（纯逻辑）", () => {
 
   test("旧 localStorage 数组格式（无 backup 头）不被当作备份", () => {
     expect(parseBackup(JSON.stringify([makeEntry(1)]))).toEqual([]);
+  });
+});
+
+describe("占时签名", () => {
+  const result = {
+    primaryHexagramId: 1,
+    changingLines: [] as number[],
+    changedHexagramId: 1,
+    source: "manual" as const,
+    lines: [7, 7, 7, 7, 7, 7] as HistoryEntry["result"]["lines"]
+  };
+
+  test("没有占时的旧记录沿用原来的签名，并且能过校验", () => {
+    const signature = makeHistorySignature(result);
+    expect(signature).toBe("1||manual");
+    const entry = makeEntry(1, { signature, result });
+    expect(isValidEntry(entry)).toBe(true);
+    expect(entry.zhanShiAt).toBeUndefined();
+    const parsed = parseBackup(buildBackupText([entry]));
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]!.zhanShiAt).toBeUndefined();
+  });
+
+  test("同一卦两个占时都留得住", () => {
+    const early = "2026-02-03T15:00:00.000Z";
+    const later = "2026-02-04T15:00:00.000Z";
+    const a = makeEntry(1, {
+      result,
+      zhanShiAt: early,
+      signature: makeHistorySignature(result, early)
+    });
+    const b = makeEntry(2, {
+      result,
+      zhanShiAt: later,
+      signature: makeHistorySignature(result, later)
+    });
+    expect(a.signature).not.toBe(b.signature);
+    const kept = trimHistory([a, b]);
+    expect(kept).toHaveLength(2);
+    const parsed = parseBackup(buildBackupText(kept));
+    expect(parsed.map((entry) => entry.zhanShiAt).sort()).toEqual([early, later]);
   });
 });

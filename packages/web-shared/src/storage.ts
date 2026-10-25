@@ -9,10 +9,13 @@ export interface HistoryEntry {
   createdAt: string;
   signature: string;
   result: CastingResult;
+  /** 占时的 ISO 时刻。不存月柱日柱，读的时候再算。旧记录没有这一项。 */
+  zhanShiAt?: string;
 }
 
-export function makeHistorySignature(result: CastingResult): string {
-  return `${result.primaryHexagramId}|${result.changingLines.join(",")}|${result.source}`;
+export function makeHistorySignature(result: CastingResult, zhanShiAt?: string): string {
+  const base = `${result.primaryHexagramId}|${result.changingLines.join(",")}|${result.source}`;
+  return zhanShiAt ? `${base}|${zhanShiAt}` : base;
 }
 
 /** 去重（按 signature）+ 限长（默认 20）。纯函数，可测试。 */
@@ -45,7 +48,8 @@ export function isValidEntry(item: unknown): item is HistoryEntry {
     typeof e.signature === "string" &&
     typeof e.createdAt === "string" &&
     e.result &&
-    typeof e.result.primaryHexagramId === "number"
+    typeof e.result.primaryHexagramId === "number" &&
+    (e.zhanShiAt == null || typeof e.zhanShiAt === "string")
   );
 }
 
@@ -87,14 +91,15 @@ export async function readHistory(): Promise<HistoryEntry[]> {
   return sortByNewest(trimHistory(await dbGetAll()));
 }
 
-export async function saveHistory(result: CastingResult): Promise<HistoryEntry[]> {
+export async function saveHistory(result: CastingResult, zhanShiAt?: string): Promise<HistoryEntry[]> {
   if (!isBrowser()) return [];
   await initHistory();
   const next: HistoryEntry = {
     id: `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
     createdAt: new Date().toISOString(),
-    signature: makeHistorySignature(result),
-    result
+    signature: makeHistorySignature(result, zhanShiAt),
+    result,
+    ...(zhanShiAt ? { zhanShiAt } : {})
   };
   const merged = trimHistory([next, ...(await dbGetAll())]);
   await dbClear();

@@ -1,3 +1,5 @@
+import { castSheet, type CastSheet } from "./cast-sheet";
+import { hourLabelOf } from "./stem-branch-tables";
 import type { CastingResult, HexagramDetail, TrigramSymbol } from "./types";
 
 /**
@@ -5,12 +7,14 @@ import type { CastingResult, HexagramDetail, TrigramSymbol } from "./types";
  * 与 buildPromptTemplate 共享同一份输入（result, primary detail），
  * 可选传变卦 detail 以携带变卦摘要（缺省时仅含 id）；
  * 可选传八卦象意（本卦上下卦，来自 @hlw/data/trigrams）以增强上下文。
+ * 不传卦单时仍写出 lines 和占时。计时项为 null，缺占时不能靠省掉键来表示。
  */
 export function buildJsonTemplate(
   result: CastingResult,
   detail: HexagramDetail,
   changedDetail?: HexagramDetail,
-  trigramSymbols?: { lower?: TrigramSymbol | null; upper?: TrigramSymbol | null }
+  trigramSymbols?: { lower?: TrigramSymbol | null; upper?: TrigramSymbol | null },
+  sheet?: CastSheet
 ): string {
   const primary: Record<string, unknown> = {
     id: detail.id,
@@ -24,9 +28,10 @@ export function buildJsonTemplate(
       upper: trigramSymbols.upper ?? null
     };
   }
+  const facts = sheet ?? castSheet(result.lines, null);
   const payload = {
     format: "hexagram-result",
-    version: 1,
+    version: 2,
     source: result.source,
     primary,
     changingLines: result.changingLines,
@@ -38,12 +43,38 @@ export function buildJsonTemplate(
         }
       : { id: result.changedHexagramId },
     guaci: detail.guaci,
-    yaoci: detail.yaoci
+    yaoci: detail.yaoci,
+    month: facts.month,
+    day: facts.day,
+    hour: facts.hour,
+    animal: facts.animal,
+    lines: facts.lines,
+    groups: facts.groups,
+    shiDong: facts.shiDong
   };
   return JSON.stringify(payload, null, 2);
 }
 
-export function buildPromptTemplate(result: CastingResult, detail: HexagramDetail): string {
+function factBlock(sheet: CastSheet): string[] {
+  return [
+    "占时与爻支：",
+    `- 月建：${sheet.month?.name ?? "无"}`,
+    `- 日柱：${sheet.day?.name ?? "无"}`,
+    `- 时辰：${sheet.hour ? hourLabelOf(sheet.hour.branch) : "无"}`,
+    `- 日支生肖：${sheet.animal ?? "无"}`,
+    ...sheet.lines.map((line) => {
+      const role = line.role ? ` ${line.role}` : "";
+      return `- ${line.pos}. ${line.name} ${line.wangShuai ?? "无"} ${line.liuShen ?? "无"}${role}`;
+    })
+  ];
+}
+
+export function buildPromptTemplate(
+  result: CastingResult,
+  detail: HexagramDetail,
+  sheet?: CastSheet
+): string {
+  const facts = sheet ?? castSheet(result.lines, null);
   const moving = result.changingLines.length ? result.changingLines.join("、") : "无动爻";
   const yaoci = detail.yaoci.map((line, idx) => `${idx + 1}. ${line}`).join("\n");
   return [
@@ -57,6 +88,7 @@ export function buildPromptTemplate(result: CastingResult, detail: HexagramDetai
     `- 动爻：${moving}`,
     `- 变卦序号：#${result.changedHexagramId}`,
     `- 起卦方式：${result.source === "random" ? "随机模拟" : "手动录入"}`,
+    ...factBlock(facts),
     "",
     "卦辞：",
     detail.guaci,

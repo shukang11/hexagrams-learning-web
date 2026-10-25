@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { castManual } from "./casting";
-import { buildJsonTemplate } from "./template";
-import type { HexagramDetail, TrigramSymbol } from "./types";
+import { castSheet } from "./cast-sheet";
+import { buildJsonTemplate, buildPromptTemplate } from "./template";
+import type { HexagramDetail, LineValue, TrigramSymbol } from "./types";
+import type { ZhanShi } from "./zhan-shi";
 
 const qian: HexagramDetail = {
   id: 1,
@@ -102,5 +104,45 @@ const gen: TrigramSymbol = {
     const result = castManual([6, 7, 8, 7, 7, 8]);
     const json = JSON.parse(buildJsonTemplate(result, qian));
     expect("trigramSymbols" in json.primary).toBe(false);
+  });
+
+  test("不传卦单时版本是 2，六爻仍在，计时项是 null", () => {
+    const result = castManual([7, 7, 7, 7, 7, 7]);
+    const json = JSON.parse(buildJsonTemplate(result, qian));
+    expect(json.version).toBe(2);
+    expect(json.format).toBe("hexagram-result");
+    expect(json.guaci).toBe(qian.guaci);
+    expect(json.lines).toHaveLength(6);
+    expect(json.lines[0].name).toBe("甲子");
+    expect(json.month).toBeNull();
+    expect(json.day).toBeNull();
+    expect(json.hour).toBeNull();
+    expect(json.lines.every((line: { wangShuai: null; xunKong: null; liuShen: null }) =>
+      line.wangShuai === null && line.xunKong === null && line.liuShen === null
+    )).toBe(true);
+  });
+});
+
+const yinMonth: ZhanShi = {
+  wall: { year: 2026, month: 2, day: 4, hour: 12, minute: 0, second: 0 },
+  month: { stem: "庚", branch: "寅", name: "庚寅" },
+  day: { stem: "甲", branch: "子", name: "甲子" },
+  hour: { stem: "甲", branch: "午", name: "甲午" },
+  animal: "鼠"
+};
+
+describe("buildPromptTemplate", () => {
+  test("传入寅月卦单时写月建，正文不出现吉凶", () => {
+    const lines = [7, 7, 7, 7, 7, 7] as LineValue[];
+    const result = castManual(lines);
+    const sheet = castSheet(lines, yinMonth);
+    const text = buildPromptTemplate(result, qian, sheet);
+    expect(text).toContain("月建：庚寅");
+    expect(text).not.toContain("吉凶");
+  });
+
+  test("不传卦单时月建写成无", () => {
+    const result = castManual([7, 7, 7, 7, 7, 7]);
+    expect(buildPromptTemplate(result, qian)).toContain("月建：无");
   });
 });
