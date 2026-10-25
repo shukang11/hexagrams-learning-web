@@ -1,6 +1,6 @@
 # Agent Notes
 
-决策与提案记录。不进 spec-anchor 预览。
+决策与提案记录。不写进 `docs/`。
 
 ## 布局
 

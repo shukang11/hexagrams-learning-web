@@ -1,8 +1,3 @@
----
-nav:
-  title: 架构总图
----
-
 # 架构总图
 
 薄总图：只导航，不压缩细则。操作级规则写在 `docs/topics/<topic>/` 或 `.agents/notes/`。

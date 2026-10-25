@@ -1,11 +1,6 @@
----
-nav:
-  hidden: true
----
-
 # 示例 Topic（勿作正式规格）
 
-> **用途：** 可复制骨架。新建 topic 时复制本目录为 `docs/topics/<kebab-case>/`，改 `00-index.md` 标题与各节正文，并在 `architecture.md` §4 登记。不进预览导航。
+> **用途：** 可复制骨架。新建 topic 时复制本目录为 `docs/topics/<kebab-case>/`，改 `00-index.md` 标题与各节正文，并在 `architecture.md` §4 登记。
 
 ## 范围
 

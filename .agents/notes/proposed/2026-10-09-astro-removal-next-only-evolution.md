@@ -24,7 +24,7 @@ Status: proposed — **终态已基本达成**（`apps/web` 已删、`bun run ch
 | A7 | 共享逻辑**单真源**：`gua-detail-helper`、`wiki-content`、`storage`、`url` 等不再双份维护 | 单一 package 或仅 `web-react/src/lib` |
 | A8 | 客户端 bundle 仍不含 detail 全量字段 | `apps/web-react/src/bundle-guard.test.ts` |
 | A9 | `bun test` + `bun run check` 全绿；`next build` 开启 ESLint（移除 `ignoreDuringBuilds`） | CI / 本地命令 |
-| A10 | 文档与 `AGENTS.md` 模块图仅描述 Next 站；`data-pipeline` 等无 Astro endpoint 表述 | `spec-anchor verify`（若触达 docs） |
+| A10 | 文档与 `AGENTS.md` 模块图仅描述 Next 站；`data-pipeline` 等无 Astro endpoint 表述 | 读 `docs/` 与根 `AGENTS.md` |
 
 **刻意不在范围**（与既有决策一致）：`/history` 留档页保持下线，除非产品单开需求。
 

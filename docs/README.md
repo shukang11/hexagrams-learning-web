@@ -1,6 +1,6 @@
 # 规格文档
 
-本目录为**产品规格**（人类与 Agent 共读）。导航以本地预览侧栏为准。
+本目录为**产品规格**（人类与 Agent 共读）。从 [architecture.md](./architecture.md) 进入。
 
 ## 阅读顺序
 
@@ -9,7 +9,7 @@
 
 ## 写作约定
 
-见 [AGENTS.md](./AGENTS.md)（文档宪法，不进预览导航）。
+见 [AGENTS.md](./AGENTS.md)。
 
 ## 索引
 

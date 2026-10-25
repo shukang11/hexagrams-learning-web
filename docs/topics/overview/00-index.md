@@ -1,8 +1,3 @@
----
-nav:
-  title: 产品总览
----
-
 # 产品总览
 
 本页回答"我们做的是什么、为什么做、做到什么程度"——纯产品口径，不涉及技术实现。实现契约见 [learning-path](../learning-path/) 与 [knowledge-model](../knowledge-model/)。

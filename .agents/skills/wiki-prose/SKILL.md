@@ -13,11 +13,7 @@ description: Rewrite gua/ wiki teaching articles in plain tutorial Chinese like 
 
 正文以后会译成多种语言。一句一事，少对仗，翻译才跟得上。
 
-通用英文去 AI 味用 `anti-vibe-writing`，中文通用去 AI 味用 `humanizer-zh`。
-
-**优先级**：`gua/` 正文与 `/wiki` 文案以本技能为准。通用去味技能只在句子层面说话——不改事实、不改术语引入顺序、不删表格与卦名。
-
-**不得使用 `anti-vibe-writing` 的 human-texture 模式。**
+`gua/` 正文与 `/wiki` 文案以本技能为准。句子层去掉套话。不改事实，不改术语引入顺序，不删表格与卦名。
 
 ## 怎么写
 

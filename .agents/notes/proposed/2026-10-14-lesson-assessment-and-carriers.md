@@ -64,7 +64,6 @@ Status: proposed — 规格已落盘 `assessment.md` / `drills.md`，`syllabus.m
 ## Acceptance criteria
 
 - `bun run check` 通过（本文档不引入代码变更）。
-- `spec-anchor verify` 对本篇与 `assessment.md` 无新增报错。
 - 九阶 45 节在 `assessment.md` 中各有唯一一条分诊记录，四类形态计数与汇总表一致。
 - `syllabus.md` 第 1 节的时长口径已收窄为只对课与带读成立；第 3.1 节无拆分点登记。
 - `syllabus.md` 不再携带 `⚠`；时长列对有课/带读预算的 21 节给数字，其余为 `—`。
