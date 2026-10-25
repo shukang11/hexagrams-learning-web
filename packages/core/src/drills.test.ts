@@ -5,7 +5,9 @@ import {
   createBranchRelationsDrill,
   createBranchYinYangWuXingDrill,
   createChengChengBiYingDrill,
+  createLiuQinDrill,
   createLiuShenDrill,
+  createNaJiaDrill,
   createSexagenaryDrill,
   createStemYinYangWuXingDrill,
   createYaoDangWeiDrill,
@@ -572,5 +574,106 @@ describe("六神题组", () => {
       true,
       true,
     ]);
+  });
+});
+
+describe("纳甲题组", () => {
+  const qian = ["甲子", "甲寅", "甲辰", "壬午", "壬申", "壬戌"] as const;
+  const fixed = [
+    { stem: "甲", branch: "子", name: "甲子" },
+    { stem: "甲", branch: "子", name: "甲子" },
+    { stem: "甲", branch: "子", name: "甲子" },
+    { stem: "甲", branch: "子", name: "甲子" },
+    { stem: "甲", branch: "子", name: "甲子" },
+    { stem: "甲", branch: "子", name: "甲子" },
+  ] as const;
+
+  test("乾的六爻纳甲", () => {
+    const drill = getDrill("najia");
+    expect(drill?.id).toBe("najia");
+    expect(drill?.title).toBe("纳甲");
+    expect(drillIds()).toContain("najia");
+    const item = drill?.itemOf?.(1) as { answer: readonly { name: string }[] };
+    expect(item.answer.map((line) => line.name)).toEqual(qian);
+    expect(drill?.gen(() => 0)).toEqual(drill?.itemOf?.(1));
+    expect((drill?.gen(() => 0.999999) as { prompt: { hexagramId: number } }).prompt.hexagramId).toBe(
+      64,
+    );
+  });
+
+  test("答案跟着注入的 naJia，非法卦序抛出卦序必须在 1..64", () => {
+    let seen: number | undefined;
+    const stub = createNaJiaDrill({
+      naJia: (hexagramId) => {
+        seen = hexagramId;
+        return fixed;
+      },
+    });
+    expect(stub.itemOf(1).answer).toEqual(fixed);
+    expect(stub.itemOf(40).answer).toEqual(fixed);
+    expect(seen).toBe(40);
+    expect(stub.check(stub.itemOf(8), fixed)).toEqual([true, true, true, true, true, true]);
+    expect(stub.check(stub.itemOf(8), [null, fixed[1]!, fixed[2]!, fixed[3]!, fixed[4]!, fixed[5]!])).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(() => stub.itemOf(0)).toThrow(/^卦序必须在 1..64$/);
+    expect(() => stub.itemOf(65)).toThrow(/^卦序必须在 1..64$/);
+    expect(() => stub.itemOf(1.5)).toThrow(/^卦序必须在 1..64$/);
+    expect(() => getDrill("najia")?.itemOf?.(0)).toThrow(/^卦序必须在 1..64$/);
+  });
+});
+
+describe("六亲题组", () => {
+  const qian = ["子孙", "妻财", "父母", "官鬼", "兄弟", "父母"] as const;
+  const brothers = ["兄弟", "兄弟", "兄弟", "兄弟", "兄弟", "兄弟"] as const;
+
+  test("乾的六亲", () => {
+    const drill = getDrill("liu-qin");
+    expect(drill?.id).toBe("liu-qin");
+    expect(drill?.title).toBe("六亲");
+    expect(drillIds()).toContain("liu-qin");
+    const item = drill?.itemOf?.(1) as { answer: readonly string[] };
+    expect(item.answer).toEqual(qian);
+    expect(drill?.gen(() => 0)).toEqual(drill?.itemOf?.(1));
+    expect((drill?.gen(() => 0.999999) as { prompt: { hexagramId: number } }).prompt.hexagramId).toBe(
+      64,
+    );
+    expect(drill?.check(item, [null, null, null, null, null, null])).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  test("答案跟着注入的 liuQin，且不传动爻", () => {
+    const calls: unknown[][] = [];
+    const stub = createLiuQinDrill({
+      liuQin: (...args) => {
+        calls.push(args);
+        return brothers;
+      },
+    });
+    expect(stub.itemOf(1).answer).toEqual(brothers);
+    expect(stub.itemOf(64).answer).toEqual(brothers);
+    expect(calls).toEqual([[1], [64]]);
+    expect(stub.check(stub.itemOf(3), brothers)).toEqual([true, true, true, true, true, true]);
+    expect(stub.check(stub.itemOf(3), [null, "兄弟", "兄弟", "兄弟", "兄弟", "兄弟"])).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(() => stub.itemOf(0)).toThrow(/^卦序必须在 1..64$/);
+    expect(() => getDrill("liu-qin")?.itemOf?.(65)).toThrow(/^卦序必须在 1..64$/);
   });
 });

@@ -30,7 +30,14 @@ import {
   sexagenaryAt,
   stemOf,
 } from "./ganzhi";
-import { liuShen, type LiuShenName } from "./najia";
+import {
+  liuQin,
+  liuShen,
+  naJia,
+  type LiuQinName,
+  type LiuShenName,
+  type NaJiaLine,
+} from "./najia";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -523,6 +530,92 @@ export const liuShenDrill: LiuShenDrill = createLiuShenDrill({
   liuShen,
 });
 
+function assertHexagramId(hexagramId: number): void {
+  if (!Number.isInteger(hexagramId) || hexagramId < 1 || hexagramId > HEXAGRAM_COUNT) {
+    throw new Error(`卦序必须在 1..${HEXAGRAM_COUNT}`);
+  }
+}
+
+export interface NaJiaItem {
+  prompt: { hexagramId: number };
+  answer: readonly NaJiaLine[];
+}
+
+export interface NaJiaCore {
+  naJia: (hexagramId: number) => readonly NaJiaLine[];
+}
+
+type NaJiaDrill = Drill<NaJiaItem, readonly (NaJiaLine | null)[]> & {
+  itemOf(hexagramId: number): NaJiaItem;
+};
+
+export function createNaJiaDrill({ naJia }: NaJiaCore): NaJiaDrill {
+  const itemOf = (hexagramId: number): NaJiaItem => {
+    assertHexagramId(hexagramId);
+    return {
+      prompt: { hexagramId },
+      answer: naJia(hexagramId),
+    };
+  };
+
+  const check = (item: NaJiaItem, response: readonly (NaJiaLine | null)[]): DrillVerdict =>
+    item.answer.map((expected, index) => {
+      const got = response[index];
+      return (
+        got != null &&
+        got.stem === expected.stem &&
+        got.branch === expected.branch &&
+        got.name === expected.name
+      );
+    });
+
+  return {
+    id: "najia",
+    title: "纳甲",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
+    check,
+  };
+}
+
+export const naJiaDrill: NaJiaDrill = createNaJiaDrill({ naJia });
+
+export interface LiuQinItem {
+  prompt: { hexagramId: number };
+  answer: readonly LiuQinName[];
+}
+
+export interface LiuQinCore {
+  liuQin: (hexagramId: number, changingLines?: readonly LinePos[]) => readonly LiuQinName[];
+}
+
+type LiuQinDrill = Drill<LiuQinItem, readonly (LiuQinName | null)[]> & {
+  itemOf(hexagramId: number): LiuQinItem;
+};
+
+export function createLiuQinDrill({ liuQin }: LiuQinCore): LiuQinDrill {
+  const itemOf = (hexagramId: number): LiuQinItem => {
+    assertHexagramId(hexagramId);
+    return {
+      prompt: { hexagramId },
+      answer: liuQin(hexagramId),
+    };
+  };
+
+  const check = (item: LiuQinItem, response: readonly (LiuQinName | null)[]): DrillVerdict =>
+    item.answer.map((expected, index) => response[index] === expected);
+
+  return {
+    id: "liu-qin",
+    title: "六亲",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(1 + Math.floor(rand() * HEXAGRAM_COUNT)),
+    check,
+  };
+}
+
+export const liuQinDrill: LiuQinDrill = createLiuQinDrill({ liuQin });
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
@@ -534,6 +627,8 @@ export const DRILLS: Record<string, RegisteredDrill> = {
   [sexagenaryDrill.id]: sexagenaryDrill,
   [branchRelationsDrill.id]: branchRelationsDrill,
   [liuShenDrill.id]: liuShenDrill,
+  [naJiaDrill.id]: naJiaDrill,
+  [liuQinDrill.id]: liuQinDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {
