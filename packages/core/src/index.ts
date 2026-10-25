@@ -3,6 +3,7 @@ export * from "./hexagram";
 export * from "./dimensions";
 export * from "./pair-relations";
 export * from "./line-relations";
+export * from "./ganzhi";
 export * from "./drills";
 export * from "./casting";
 export * from "./share";

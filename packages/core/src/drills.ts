@@ -16,8 +16,10 @@
  */
 import type { LinePos, LineValue } from "./types";
 import type { LinePairRelation } from "./line-relations";
+import type { BranchRecord, StemRecord } from "./ganzhi";
 import { idToBaseLines, isLineDangWei, isLineZhong } from "./hexagram";
 import { lineRelations } from "./line-relations";
+import { BRANCH_NAMES, STEM_NAMES, branchOf, stemOf } from "./ganzhi";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -50,7 +52,7 @@ type YaoDangWeiDrill = Drill<DrillItem, readonly (boolean | null)[]> & {
 };
 
 type RegisteredDrill = Drill<unknown, unknown> & {
-  itemOf?(hexagramId: number): unknown;
+  itemOf?(hexagramId: number | string): unknown;
 };
 
 /** 爻位当位题组用到的 core 能力。**故意窄**：这个题组只需要这两件事。 */
@@ -218,11 +220,159 @@ export const chengChengBiYingDrill: ChengChengBiYingDrill = createChengChengBiYi
   lineRelations,
 });
 
+type YinYangWuXing = Pick<StemRecord, "yinYang" | "wuXing">;
+type DirectionSeason = Pick<BranchRecord, "direction" | "season">;
+
+export interface StemYinYangWuXingItem {
+  prompt: { name: string };
+  answer: YinYangWuXing;
+}
+
+export interface BranchYinYangWuXingItem {
+  prompt: { name: string };
+  answer: YinYangWuXing;
+}
+
+export interface BranchDirectionSeasonItem {
+  prompt: { name: string };
+  answer: DirectionSeason;
+}
+
+export interface StemYinYangWuXingCore {
+  names: readonly string[];
+  stemOf: (name: string) => StemRecord;
+}
+
+export interface BranchLookupCore {
+  names: readonly string[];
+  branchOf: (name: string) => BranchRecord;
+}
+
+type StemYinYangWuXingDrill = Drill<StemYinYangWuXingItem, YinYangWuXing | null> & {
+  itemOf(name: string): StemYinYangWuXingItem;
+};
+
+type BranchYinYangWuXingDrill = Drill<BranchYinYangWuXingItem, YinYangWuXing | null> & {
+  itemOf(name: string): BranchYinYangWuXingItem;
+};
+
+type BranchDirectionSeasonDrill = Drill<BranchDirectionSeasonItem, DirectionSeason | null> & {
+  itemOf(name: string): BranchDirectionSeasonItem;
+};
+
+function pickName(names: readonly string[], rand: () => number): string {
+  const name = names[Math.floor(rand() * names.length)];
+  if (name === undefined) {
+    throw new Error("干支题组至少要有一个名字");
+  }
+  return name;
+}
+
+export function createStemYinYangWuXingDrill({
+  names,
+  stemOf,
+}: StemYinYangWuXingCore): StemYinYangWuXingDrill {
+  const itemOf = (name: string): StemYinYangWuXingItem => {
+    const record = stemOf(name);
+    return {
+      prompt: { name },
+      answer: { yinYang: record.yinYang, wuXing: record.wuXing },
+    };
+  };
+
+  const check = (item: StemYinYangWuXingItem, response: YinYangWuXing | null): DrillVerdict => {
+    if (response === null) return [false];
+    return [response.yinYang === item.answer.yinYang && response.wuXing === item.answer.wuXing];
+  };
+
+  return {
+    id: "stem-yin-yang-wuxing",
+    title: "天干阴阳五行",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(pickName(names, rand)),
+    check,
+  };
+}
+
+export function createBranchYinYangWuXingDrill({
+  names,
+  branchOf,
+}: BranchLookupCore): BranchYinYangWuXingDrill {
+  const itemOf = (name: string): BranchYinYangWuXingItem => {
+    const record = branchOf(name);
+    return {
+      prompt: { name },
+      answer: { yinYang: record.yinYang, wuXing: record.wuXing },
+    };
+  };
+
+  const check = (item: BranchYinYangWuXingItem, response: YinYangWuXing | null): DrillVerdict => {
+    if (response === null) return [false];
+    return [response.yinYang === item.answer.yinYang && response.wuXing === item.answer.wuXing];
+  };
+
+  return {
+    id: "branch-yin-yang-wuxing",
+    title: "地支阴阳五行",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(pickName(names, rand)),
+    check,
+  };
+}
+
+export function createBranchDirectionSeasonDrill({
+  names,
+  branchOf,
+}: BranchLookupCore): BranchDirectionSeasonDrill {
+  const itemOf = (name: string): BranchDirectionSeasonItem => {
+    const record = branchOf(name);
+    return {
+      prompt: { name },
+      answer: { direction: record.direction, season: record.season },
+    };
+  };
+
+  const check = (
+    item: BranchDirectionSeasonItem,
+    response: DirectionSeason | null,
+  ): DrillVerdict => {
+    if (response === null) return [false];
+    return [response.direction === item.answer.direction && response.season === item.answer.season];
+  };
+
+  return {
+    id: "branch-direction-season",
+    title: "地支方位季节",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(pickName(names, rand)),
+    check,
+  };
+}
+
+export const stemYinYangWuXingDrill: StemYinYangWuXingDrill = createStemYinYangWuXingDrill({
+  names: STEM_NAMES,
+  stemOf,
+});
+
+export const branchYinYangWuXingDrill: BranchYinYangWuXingDrill = createBranchYinYangWuXingDrill({
+  names: BRANCH_NAMES,
+  branchOf,
+});
+
+export const branchDirectionSeasonDrill: BranchDirectionSeasonDrill =
+  createBranchDirectionSeasonDrill({
+    names: BRANCH_NAMES,
+    branchOf,
+  });
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
   [zhongZhengDrill.id]: zhongZhengDrill,
   [chengChengBiYingDrill.id]: chengChengBiYingDrill,
+  [stemYinYangWuXingDrill.id]: stemYinYangWuXingDrill,
+  [branchYinYangWuXingDrill.id]: branchYinYangWuXingDrill,
+  [branchDirectionSeasonDrill.id]: branchDirectionSeasonDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {

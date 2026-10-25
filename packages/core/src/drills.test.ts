@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   DRILLS,
   chengChengBiYingDrill,
+  createBranchYinYangWuXingDrill,
   createChengChengBiYingDrill,
+  createStemYinYangWuXingDrill,
   createYaoDangWeiDrill,
   createZhongZhengDrill,
   drillIds,
@@ -272,6 +274,118 @@ describe("承乘比应题组（cheng-cheng-bi-ying）", () => {
       index === 9 ? { lower: pair.lower, upper: pair.upper, tags: ["比", "承"] } : pair,
     );
     expect(chengChengBiYingDrill.check(item, swapped)[9]).toBe(false);
+  });
+});
+
+describe("干支题组", () => {
+  test("天干阴阳五行的甲是阳木", () => {
+    const drill = getDrill("stem-yin-yang-wuxing");
+    expect(drill?.id).toBe("stem-yin-yang-wuxing");
+    expect(drill?.title).toBe("天干阴阳五行");
+    expect(drillIds()).toContain("stem-yin-yang-wuxing");
+    expect(drill?.itemOf?.("甲")).toEqual({
+      prompt: { name: "甲" },
+      answer: { yinYang: "阳", wuXing: "木" },
+    });
+  });
+
+  test("地支阴阳五行的子是阳水", () => {
+    const drill = getDrill("branch-yin-yang-wuxing");
+    expect(drill?.id).toBe("branch-yin-yang-wuxing");
+    expect(drill?.title).toBe("地支阴阳五行");
+    expect(drill?.itemOf?.("子")).toEqual({
+      prompt: { name: "子" },
+      answer: { yinYang: "阳", wuXing: "水" },
+    });
+  });
+
+  test("地支方位季节的午是南夏", () => {
+    const drill = getDrill("branch-direction-season");
+    expect(drill?.id).toBe("branch-direction-season");
+    expect(drill?.title).toBe("地支方位季节");
+    expect(drill?.itemOf?.("午")).toEqual({
+      prompt: { name: "午" },
+      answer: { direction: "南", season: "夏" },
+    });
+  });
+
+  test("天干答案跟着注入的 stemOf", () => {
+    const stub = createStemYinYangWuXingDrill({
+      names: ["甲", "乙"],
+      stemOf: () => ({ name: "甲", yinYang: "阴", wuXing: "水" }),
+    });
+    expect(stub.itemOf("午").answer).toEqual({ yinYang: "阴", wuXing: "水" });
+    expect(stub.gen(() => 0).prompt).toEqual({ name: "甲" });
+    expect(stub.gen(() => 0.999).prompt).toEqual({ name: "乙" });
+  });
+
+  test("地支阴阳五行答案跟着注入的 branchOf", () => {
+    const stub = createBranchYinYangWuXingDrill({
+      names: ["子", "丑"],
+      branchOf: () => ({
+        name: "子",
+        yinYang: "阴",
+        wuXing: "火",
+        direction: "南",
+        season: "夏",
+      }),
+    });
+    expect(stub.itemOf("甲").answer).toEqual({ yinYang: "阴", wuXing: "火" });
+    expect(stub.gen(() => 0).prompt).toEqual({ name: "子" });
+    expect(stub.gen(() => 0.999).prompt).toEqual({ name: "丑" });
+  });
+
+  test("未知名字与查找函数抛同一个错", () => {
+    expect(() => getDrill("stem-yin-yang-wuxing")?.itemOf?.("午")).toThrow(/^未知天干：午$/);
+    expect(() => getDrill("stem-yin-yang-wuxing")?.itemOf?.("")).toThrow(/^未知天干：$/);
+    expect(() => getDrill("branch-yin-yang-wuxing")?.itemOf?.("甲")).toThrow(/^未知地支：甲$/);
+    expect(() => getDrill("branch-direction-season")?.itemOf?.("甲")).toThrow(/^未知地支：甲$/);
+    expect(() => getDrill("branch-direction-season")?.itemOf?.("甲子")).toThrow(/^未知地支：甲子$/);
+  });
+
+  test("check 只有一格，两格都对才算对，缺答算错", () => {
+    const stem = getDrill("stem-yin-yang-wuxing");
+    const stemItem = stem?.itemOf?.("甲");
+    expect(stem?.check(stemItem, { yinYang: "阳", wuXing: "木" })).toEqual([true]);
+    expect(stem?.check(stemItem, { yinYang: "阴", wuXing: "木" })).toEqual([false]);
+    expect(stem?.check(stemItem, { yinYang: "阳", wuXing: "火" })).toEqual([false]);
+    expect(stem?.check(stemItem, null)).toEqual([false]);
+
+    const branch = getDrill("branch-yin-yang-wuxing");
+    const branchItem = branch?.itemOf?.("子");
+    expect(branch?.check(branchItem, { yinYang: "阳", wuXing: "水" })).toEqual([true]);
+    expect(branch?.check(branchItem, { yinYang: "阴", wuXing: "水" })).toEqual([false]);
+    expect(branch?.check(branchItem, { yinYang: "阳", wuXing: "火" })).toEqual([false]);
+    expect(branch?.check(branchItem, null)).toEqual([false]);
+
+    const season = getDrill("branch-direction-season");
+    const seasonItem = season?.itemOf?.("午");
+    expect(season?.check(seasonItem, { direction: "南", season: "夏" })).toEqual([true]);
+    expect(season?.check(seasonItem, { direction: "北", season: "夏" })).toEqual([false]);
+    expect(season?.check(seasonItem, { direction: "南", season: "冬" })).toEqual([false]);
+    expect(season?.check(seasonItem, null)).toEqual([false]);
+  });
+
+  test("gen 按下标取注入的名字", () => {
+    const stem = getDrill("stem-yin-yang-wuxing");
+    expect(stem?.gen(() => 0)).toEqual(stem?.itemOf?.("甲"));
+    expect(stem?.gen(() => 0.999999)).toEqual(stem?.itemOf?.("癸"));
+
+    const branch = getDrill("branch-yin-yang-wuxing");
+    expect(branch?.gen(() => 0)).toEqual(branch?.itemOf?.("子"));
+    expect(branch?.gen(() => 0.999999)).toEqual(branch?.itemOf?.("亥"));
+
+    const season = getDrill("branch-direction-season");
+    expect(season?.gen(() => 0)).toEqual(season?.itemOf?.("子"));
+    expect(season?.gen(() => 0.999999)).toEqual(season?.itemOf?.("亥"));
+  });
+
+  test("空名字列表造题会抛错", () => {
+    const stub = createStemYinYangWuXingDrill({
+      names: [],
+      stemOf: () => ({ name: "甲", yinYang: "阳", wuXing: "木" }),
+    });
+    expect(() => stub.gen(() => 0)).toThrow("干支题组至少要有一个名字");
   });
 });
 

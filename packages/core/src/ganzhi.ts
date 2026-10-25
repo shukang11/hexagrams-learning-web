@@ -1,0 +1,81 @@
+export const STEM_NAMES = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"] as const;
+export type StemName = (typeof STEM_NAMES)[number];
+
+export const BRANCH_NAMES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"] as const;
+export type BranchName = (typeof BRANCH_NAMES)[number];
+
+export type YinYang = "阳" | "阴";
+export type WuXing = "木" | "火" | "土" | "金" | "水";
+export type Direction = "北" | "南" | "东" | "西" | "东北" | "东南" | "西南" | "西北";
+export type Season = "春" | "夏" | "秋" | "冬";
+
+export interface StemRecord {
+  name: StemName;
+  yinYang: YinYang;
+  wuXing: WuXing;
+}
+
+export interface BranchRecord {
+  name: BranchName;
+  yinYang: YinYang;
+  wuXing: WuXing;
+  direction: Direction;
+  season: Season;
+}
+
+type StemAttrs = Pick<StemRecord, "yinYang" | "wuXing">;
+type BranchAttrs = Omit<BranchRecord, "name">;
+
+const STEM_ATTRS: { [K in StemName]: StemAttrs } = {
+  甲: { yinYang: "阳", wuXing: "木" },
+  乙: { yinYang: "阴", wuXing: "木" },
+  丙: { yinYang: "阳", wuXing: "火" },
+  丁: { yinYang: "阴", wuXing: "火" },
+  戊: { yinYang: "阳", wuXing: "土" },
+  己: { yinYang: "阴", wuXing: "土" },
+  庚: { yinYang: "阳", wuXing: "金" },
+  辛: { yinYang: "阴", wuXing: "金" },
+  壬: { yinYang: "阳", wuXing: "水" },
+  癸: { yinYang: "阴", wuXing: "水" },
+};
+
+const BRANCH_ATTRS: { [K in BranchName]: BranchAttrs } = {
+  子: { yinYang: "阳", wuXing: "水", direction: "北", season: "冬" },
+  丑: { yinYang: "阴", wuXing: "土", direction: "东北", season: "冬" },
+  寅: { yinYang: "阳", wuXing: "木", direction: "东北", season: "春" },
+  卯: { yinYang: "阴", wuXing: "木", direction: "东", season: "春" },
+  辰: { yinYang: "阳", wuXing: "土", direction: "东南", season: "春" },
+  巳: { yinYang: "阴", wuXing: "火", direction: "东南", season: "夏" },
+  午: { yinYang: "阳", wuXing: "火", direction: "南", season: "夏" },
+  未: { yinYang: "阴", wuXing: "土", direction: "西南", season: "夏" },
+  申: { yinYang: "阳", wuXing: "金", direction: "西南", season: "秋" },
+  酉: { yinYang: "阴", wuXing: "金", direction: "西", season: "秋" },
+  戌: { yinYang: "阳", wuXing: "土", direction: "西北", season: "秋" },
+  亥: { yinYang: "阴", wuXing: "水", direction: "西北", season: "冬" },
+};
+
+function isListed<T extends string>(list: readonly T[], name: string): name is T {
+  return list.some((item) => item === name);
+}
+
+export function stemOf(name: string): StemRecord {
+  if (!isListed(STEM_NAMES, name)) {
+    throw new Error(`未知天干：${name}`);
+  }
+  const attrs = STEM_ATTRS[name];
+  return { name, yinYang: attrs.yinYang, wuXing: attrs.wuXing };
+}
+
+export function branchOf(name: string): BranchRecord {
+  if (!isListed(BRANCH_NAMES, name)) {
+    throw new Error(`未知地支：${name}`);
+  }
+  const attrs = BRANCH_ATTRS[name];
+  return {
+    name,
+    yinYang: attrs.yinYang,
+    wuXing: attrs.wuXing,
+    direction: attrs.direction,
+    season: attrs.season,
+  };
+}
