@@ -3,7 +3,10 @@ import {
   BRANCH_NAMES,
   STEM_NAMES,
   branchOf,
+  sexagenaryAt,
+  sexagenaryOf,
   stemOf,
+  xunKong,
   type BranchRecord,
   type StemRecord,
 } from "./index";
@@ -131,5 +134,47 @@ describe("地支", () => {
     expect(() => branchOf("")).toThrow(/^未知地支：$/);
     expect(() => branchOf(" 子")).toThrow(/^未知地支： 子$/);
     expect(() => branchOf("子 ")).toThrow(/^未知地支：子 $/);
+  });
+});
+
+describe("六十甲子", () => {
+  test("第 0 位是甲子，第 59 位是癸亥", () => {
+    expect(sexagenaryAt(0)).toEqual({ index: 0, stem: "甲", branch: "子", name: "甲子" });
+    expect(sexagenaryAt(59)).toEqual({ index: 59, stem: "癸", branch: "亥", name: "癸亥" });
+  });
+
+  test("干支反查与序位是同一对", () => {
+    expect(sexagenaryOf("甲", "子")).toEqual(sexagenaryAt(0));
+  });
+
+  test("甲丑不是一甲子，空白不裁剪", () => {
+    expect(() => sexagenaryOf("甲", "丑")).toThrow("不是一甲子：甲丑");
+    expect(() => sexagenaryOf(" 甲", "子")).toThrow("不是一甲子： 甲子");
+  });
+
+  test("序不在 0..59 抛错", () => {
+    expect(() => sexagenaryAt(-1)).toThrow("甲子序必须在 0..59，收到 -1");
+    expect(() => sexagenaryAt(1.5)).toThrow("甲子序必须在 0..59，收到 1.5");
+    expect(() => sexagenaryAt(60)).toThrow("甲子序必须在 0..59，收到 60");
+  });
+
+  test("六十个名字互不重复", () => {
+    const names = Array.from({ length: 60 }, (_, index) => sexagenaryAt(index).name);
+    expect(new Set(names).size).toBe(60);
+  });
+
+  test("旬空按地支顺序给出旬内没有的两支", () => {
+    expect(xunKong("甲", "子")).toEqual(["戌", "亥"]);
+    expect(xunKong("乙", "丑")).toEqual(["戌", "亥"]);
+    expect(xunKong("癸", "酉")).toEqual(["戌", "亥"]);
+    expect(xunKong("甲", "戌")).toEqual(["申", "酉"]);
+    expect(xunKong("甲", "申")).toEqual(["午", "未"]);
+    expect(xunKong("甲", "午")).toEqual(["辰", "巳"]);
+    expect(xunKong("甲", "辰")).toEqual(["寅", "卯"]);
+    expect(xunKong("甲", "寅")).toEqual(["子", "丑"]);
+  });
+
+  test("不是一甲子的组合不能取旬空", () => {
+    expect(() => xunKong("甲", "丑")).toThrow("不是一甲子：甲丑");
   });
 });

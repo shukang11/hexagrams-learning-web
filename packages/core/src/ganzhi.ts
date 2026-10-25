@@ -79,3 +79,43 @@ export function branchOf(name: string): BranchRecord {
     season: attrs.season,
   };
 }
+
+export interface SexagenaryPair {
+  index: number;
+  stem: StemName;
+  branch: BranchName;
+  name: string;
+}
+
+const SEXAGENARY_COUNT = 60;
+
+function pairAt(index: number): SexagenaryPair {
+  const stem = STEM_NAMES[index % 10]!;
+  const branch = BRANCH_NAMES[index % 12]!;
+  return { index, stem, branch, name: stem + branch };
+}
+
+export function sexagenaryAt(index: number): SexagenaryPair {
+  if (!Number.isInteger(index) || index < 0 || index >= SEXAGENARY_COUNT) {
+    throw new Error(`甲子序必须在 0..59，收到 ${index}`);
+  }
+  return pairAt(index);
+}
+
+export function sexagenaryOf(stem: string, branch: string): SexagenaryPair {
+  for (let index = 0; index < SEXAGENARY_COUNT; index += 1) {
+    const pair = pairAt(index);
+    if (pair.stem === stem && pair.branch === branch) return pair;
+  }
+  throw new Error(`不是一甲子：${stem}${branch}`);
+}
+
+export function xunKong(stem: string, branch: string): readonly [BranchName, BranchName] {
+  const start = Math.floor(sexagenaryOf(stem, branch).index / 10) * 10;
+  const present = new Set<BranchName>();
+  for (let cursor = start; cursor < start + 10; cursor += 1) {
+    present.add(pairAt(cursor).branch);
+  }
+  const missing = BRANCH_NAMES.filter((name) => !present.has(name));
+  return [missing[0]!, missing[1]!];
+}

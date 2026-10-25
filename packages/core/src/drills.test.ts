@@ -4,6 +4,7 @@ import {
   chengChengBiYingDrill,
   createBranchYinYangWuXingDrill,
   createChengChengBiYingDrill,
+  createSexagenaryDrill,
   createStemYinYangWuXingDrill,
   createYaoDangWeiDrill,
   createZhongZhengDrill,
@@ -386,6 +387,43 @@ describe("干支题组", () => {
       stemOf: () => ({ name: "甲", yinYang: "阳", wuXing: "木" }),
     });
     expect(() => stub.gen(() => 0)).toThrow("干支题组至少要有一个名字");
+  });
+});
+
+describe("六十甲子题组", () => {
+  test("第 0 位的答案是甲子", () => {
+    const drill = getDrill("sexagenary");
+    expect(drill?.id).toBe("sexagenary");
+    expect(drill?.title).toBe("六十甲子");
+    const item = drill?.itemOf?.(0) as { answer: { name: string; stem: string; branch: string } };
+    expect(item.answer.name).toBe("甲子");
+    expect(item.answer.stem).toBe("甲");
+    expect(item.answer.branch).toBe("子");
+    expect(drillIds()).not.toContain("xun-kong");
+  });
+
+  test("答案跟着注入的 sexagenaryAt", () => {
+    const stub = createSexagenaryDrill({
+      sexagenaryAt: () => ({ index: 59, stem: "甲", branch: "子", name: "癸亥" }),
+    });
+    expect(stub.itemOf(0).answer).toEqual({ stem: "甲", branch: "子", name: "癸亥" });
+    expect(stub.itemOf(59).answer).toEqual({ stem: "甲", branch: "子", name: "癸亥" });
+  });
+
+  test("gen 取 0..59", () => {
+    const drill = getDrill("sexagenary");
+    expect(drill?.gen(() => 0)).toEqual(drill?.itemOf?.(0));
+    expect(drill?.gen(() => 0.999999)).toEqual(drill?.itemOf?.(59));
+  });
+
+  test("check 只有一格，干支名都对才算对，缺答算错", () => {
+    const drill = getDrill("sexagenary");
+    const item = drill?.itemOf?.(0);
+    expect(drill?.check(item, { stem: "甲", branch: "子", name: "甲子" })).toEqual([true]);
+    expect(drill?.check(item, { stem: "乙", branch: "子", name: "甲子" })).toEqual([false]);
+    expect(drill?.check(item, { stem: "甲", branch: "丑", name: "甲子" })).toEqual([false]);
+    expect(drill?.check(item, { stem: "甲", branch: "子", name: "乙丑" })).toEqual([false]);
+    expect(drill?.check(item, null)).toEqual([false]);
   });
 });
 

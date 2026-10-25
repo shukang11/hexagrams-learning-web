@@ -16,10 +16,10 @@
  */
 import type { LinePos, LineValue } from "./types";
 import type { LinePairRelation } from "./line-relations";
-import type { BranchRecord, StemRecord } from "./ganzhi";
+import type { BranchRecord, SexagenaryPair, StemRecord } from "./ganzhi";
 import { idToBaseLines, isLineDangWei, isLineZhong } from "./hexagram";
 import { lineRelations } from "./line-relations";
-import { BRANCH_NAMES, STEM_NAMES, branchOf, stemOf } from "./ganzhi";
+import { BRANCH_NAMES, STEM_NAMES, branchOf, sexagenaryAt, stemOf } from "./ganzhi";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -365,6 +365,48 @@ export const branchDirectionSeasonDrill: BranchDirectionSeasonDrill =
     branchOf,
   });
 
+export interface SexagenaryItem {
+  prompt: { index: number };
+  answer: Pick<SexagenaryPair, "stem" | "branch" | "name">;
+}
+
+export interface SexagenaryCore {
+  sexagenaryAt: (index: number) => SexagenaryPair;
+}
+
+type SexagenaryDrill = Drill<SexagenaryItem, SexagenaryItem["answer"] | null> & {
+  itemOf(index: number): SexagenaryItem;
+};
+
+export function createSexagenaryDrill({ sexagenaryAt }: SexagenaryCore): SexagenaryDrill {
+  const itemOf = (index: number): SexagenaryItem => {
+    const pair = sexagenaryAt(index);
+    return {
+      prompt: { index },
+      answer: { stem: pair.stem, branch: pair.branch, name: pair.name },
+    };
+  };
+
+  const check = (item: SexagenaryItem, response: SexagenaryItem["answer"] | null): DrillVerdict => {
+    if (response === null) return [false];
+    return [
+      response.stem === item.answer.stem &&
+        response.branch === item.answer.branch &&
+        response.name === item.answer.name,
+    ];
+  };
+
+  return {
+    id: "sexagenary",
+    title: "六十甲子",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(Math.floor(rand() * 60)),
+    check,
+  };
+}
+
+export const sexagenaryDrill: SexagenaryDrill = createSexagenaryDrill({ sexagenaryAt });
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
@@ -373,6 +415,7 @@ export const DRILLS: Record<string, RegisteredDrill> = {
   [stemYinYangWuXingDrill.id]: stemYinYangWuXingDrill,
   [branchYinYangWuXingDrill.id]: branchYinYangWuXingDrill,
   [branchDirectionSeasonDrill.id]: branchDirectionSeasonDrill,
+  [sexagenaryDrill.id]: sexagenaryDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {
