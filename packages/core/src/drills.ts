@@ -30,6 +30,7 @@ import {
   sexagenaryAt,
   stemOf,
 } from "./ganzhi";
+import { liuShen, type LiuShenName } from "./najia";
 
 /** 一道题：题面 + 由 core 现算的答案。 */
 export interface DrillItem {
@@ -485,6 +486,43 @@ export const branchRelationsDrill: BranchRelationsDrill = createBranchRelationsD
   xing: branchXing,
 });
 
+export interface LiuShenItem {
+  prompt: { name: string };
+  answer: readonly LiuShenName[];
+}
+
+export interface LiuShenCore {
+  names: readonly string[];
+  liuShen: (dayStem: string) => readonly LiuShenName[];
+}
+
+type LiuShenDrill = Drill<LiuShenItem, readonly (LiuShenName | null)[]> & {
+  itemOf(name: string): LiuShenItem;
+};
+
+export function createLiuShenDrill({ names, liuShen }: LiuShenCore): LiuShenDrill {
+  const itemOf = (name: string): LiuShenItem => ({
+    prompt: { name },
+    answer: liuShen(name),
+  });
+
+  const check = (item: LiuShenItem, response: readonly (LiuShenName | null)[]): DrillVerdict =>
+    item.answer.map((expected, index) => response[index] === expected);
+
+  return {
+    id: "liu-shen",
+    title: "六神",
+    itemOf,
+    gen: (rand = Math.random) => itemOf(pickName(names, rand)),
+    check,
+  };
+}
+
+export const liuShenDrill: LiuShenDrill = createLiuShenDrill({
+  names: STEM_NAMES,
+  liuShen,
+});
+
 /** 题组注册表：正文 `drill="<id>"` 引用的 id 必须在这里。 */
 export const DRILLS: Record<string, RegisteredDrill> = {
   [yaoDangWeiDrill.id]: yaoDangWeiDrill,
@@ -495,6 +533,7 @@ export const DRILLS: Record<string, RegisteredDrill> = {
   [branchDirectionSeasonDrill.id]: branchDirectionSeasonDrill,
   [sexagenaryDrill.id]: sexagenaryDrill,
   [branchRelationsDrill.id]: branchRelationsDrill,
+  [liuShenDrill.id]: liuShenDrill,
 };
 
 export function getDrill(id: string): RegisteredDrill | undefined {

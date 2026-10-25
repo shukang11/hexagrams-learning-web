@@ -4,6 +4,7 @@ export * from "./dimensions";
 export * from "./pair-relations";
 export * from "./line-relations";
 export * from "./ganzhi";
+export * from "./najia";
 export * from "./drills";
 export * from "./casting";
 export * from "./share";

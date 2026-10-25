@@ -5,6 +5,7 @@ import {
   createBranchRelationsDrill,
   createBranchYinYangWuXingDrill,
   createChengChengBiYingDrill,
+  createLiuShenDrill,
   createSexagenaryDrill,
   createStemYinYangWuXingDrill,
   createYaoDangWeiDrill,
@@ -530,5 +531,46 @@ describe("地支冲合害刑题组", () => {
     expect(drill!.check(ziWu, null)).toEqual([false]);
     expect(drill!.check(yinSi, null)).toEqual([false]);
     expect(drill!.check(shenZi, null)).toEqual([false]);
+  });
+});
+
+describe("六神题组", () => {
+  const snake = String.fromCodePoint(0x87BB) + "蛇";
+  const jia = ["青龙", "朱雀", "勾陈", snake, "白虎", "玄武"] as const;
+  const sixDragons = ["青龙", "青龙", "青龙", "青龙", "青龙", "青龙"] as const;
+
+  test("甲的答案是从青龙到玄武的六神", () => {
+    const drill = getDrill("liu-shen");
+    expect(drill?.id).toBe("liu-shen");
+    expect(drill?.title).toBe("六神");
+    expect(drillIds()).toContain("liu-shen");
+    const item = drill?.itemOf?.("甲") as { prompt: { name: string }; answer: readonly string[] };
+    expect(item.prompt).toEqual({ name: "甲" });
+    expect(item.answer).toEqual(jia);
+    expect(drill?.gen(() => 0)).toEqual(item);
+  });
+
+  test("答案跟着注入的 liuShen，工厂不另排一轮", () => {
+    let calls = 0;
+    const stub = createLiuShenDrill({
+      names: ["戊", "己"],
+      liuShen: () => sixDragons,
+    });
+    expect(stub.itemOf("戊").answer).toEqual(sixDragons);
+    const picked = stub.gen(() => {
+      calls += 1;
+      return 0;
+    });
+    expect(calls).toBe(1);
+    expect(picked).toEqual(stub.itemOf("戊"));
+    expect(stub.check(stub.itemOf("戊"), sixDragons)).toEqual([true, true, true, true, true, true]);
+    expect(stub.check(stub.itemOf("戊"), [null, "青龙", "青龙", "青龙", "青龙", "青龙"])).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
   });
 });
