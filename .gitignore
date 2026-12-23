@@ -6,3 +6,5 @@ coverage/
 .temp_edge_profile/
 
 spec-anchor.local/
+.agents/.shots/
+.wrangler/
