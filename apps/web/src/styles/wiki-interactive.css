@@ -1025,6 +1025,14 @@
   .sa-drill-btn.is-primary:hover {
     color: var(--sa-on-accent);
   }
+  .sa-drill-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sa-drill-btn:disabled:hover {
+    color: var(--sa-text);
+    border-color: var(--sa-border-subtle);
+  }
 
   .sa-yaopin-board {
     display: flex;
@@ -1191,3 +1199,368 @@
     }
   }
 
+
+  /* 中正题：逐爻两态壳（.sa-drill-pair-*）
+     每一爻要同时答「居中」与「得正」，所以不能复用「整行就是一键」的标定板。
+     行本身是网格：位名 / 爻画 / 两个开关。 */
+  .sa-drill-pair-board {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+    max-width: 440px;
+    margin: 0 auto var(--sa-space-4);
+    padding: var(--sa-space-4);
+    background: var(--sa-bg-soft);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-lg);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .sa-drill-pair-row {
+    display: grid;
+    grid-template-columns: 3.5em 1fr auto;
+    align-items: center;
+    gap: var(--sa-space-3);
+    width: 100%;
+    min-height: var(--sa-tap-target);
+    padding: var(--sa-space-2) var(--sa-space-3);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-md);
+    box-shadow: var(--sa-shadow-sm);
+  }
+  .sa-drill-pair-row.is-correct {
+    border-color: var(--sa-ok);
+    box-shadow: 0 0 0 1.5px var(--sa-ok);
+  }
+  .sa-drill-pair-row.is-wrong {
+    border-color: var(--sa-danger);
+    box-shadow: 0 0 0 1.5px var(--sa-danger);
+  }
+
+  .sa-drill-pair-pos {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .sa-drill-pair-line {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-2);
+  }
+
+  .sa-drill-pair-toggles {
+    display: flex;
+    gap: var(--sa-space-1);
+  }
+
+  .sa-drill-toggle {
+    min-width: 2.4em;
+    min-height: var(--sa-tap-target);
+    padding: 0 var(--sa-space-2);
+    font-family: var(--sa-font-sans);
+    font-size: var(--sa-text-meta);
+    color: var(--theme-text-muted);
+    background: var(--theme-surface-raised);
+    border: 1px solid var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+    cursor: pointer;
+  }
+  .sa-drill-toggle:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+  }
+  .sa-drill-toggle:focus-visible {
+    outline: 2px solid var(--sa-line-focus);
+    outline-offset: 2px;
+  }
+  .sa-drill-toggle.is-on {
+    color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    border-color: var(--theme-accent);
+  }
+
+  /* 枚举壳：题干 + 选项组 + 判卷后的依据 */
+  .sa-drill .sa-drill-prompt {
+    max-width: 440px;
+    margin: 0 auto var(--sa-space-4);
+    padding: 0;
+    font-family: var(--sa-font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: var(--sa-leading-meta);
+    color: var(--theme-text);
+  }
+
+  .sa-drill-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-3);
+    max-width: 440px;
+    margin: 0 auto var(--sa-space-4);
+  }
+
+  .sa-drill-option-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+  }
+
+  .sa-drill-option-label {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+  }
+
+  .sa-drill-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sa-space-2);
+  }
+
+  .sa-drill-choice {
+    min-width: var(--sa-tap-target);
+    min-height: var(--sa-tap-target);
+    padding: 0 var(--sa-space-3);
+    font-family: var(--sa-font-sans);
+    font-size: 0.95rem;
+    color: var(--sa-text);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-sm);
+    box-shadow: var(--sa-shadow-sm);
+    cursor: pointer;
+  }
+  .sa-drill-choice:hover {
+    border-color: var(--theme-accent);
+    color: var(--theme-accent);
+  }
+  .sa-drill-choice:focus-visible {
+    outline: 2px solid var(--sa-line-focus);
+    outline-offset: 2px;
+  }
+  .sa-drill-choice.is-selected {
+    border-color: var(--theme-accent);
+    background: var(--theme-accent-soft);
+    box-shadow: 0 0 0 1.5px var(--theme-accent);
+  }
+  .sa-drill-choice.is-correct {
+    border-color: var(--sa-ok);
+    box-shadow: 0 0 0 1.5px var(--sa-ok);
+  }
+  .sa-drill-choice.is-wrong {
+    border-color: var(--sa-danger);
+    box-shadow: 0 0 0 1.5px var(--sa-danger);
+  }
+
+  .sa-drill .sa-drill-feedback {
+    max-width: 440px;
+    margin: var(--sa-space-4) auto 0;
+    padding: var(--sa-space-3);
+    background: var(--theme-surface-raised);
+    border: 1px dashed var(--theme-line);
+    border-radius: var(--sa-radius-sm);
+  }
+
+  .sa-drill .sa-drill-feedback-line {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--sa-text-meta);
+    line-height: var(--sa-leading-meta);
+    color: var(--theme-text-muted);
+  }
+  .sa-drill .sa-drill-feedback-line + .sa-drill-feedback-line {
+    margin-top: var(--sa-space-1);
+  }
+
+  /* 二期题组：说清「还没做」，不留空白题板 */
+  .sa-drill .sa-drill-pending {
+    max-width: 440px;
+    margin: var(--sa-space-3) auto;
+    padding: 0;
+    font-size: var(--sa-text-meta);
+    line-height: var(--sa-leading-meta);
+    color: var(--theme-text-muted);
+  }
+
+  @media (max-width: 560px) {
+    .sa-drill-pair-board {
+      padding: var(--sa-space-3);
+    }
+    .sa-drill-pair-row {
+      grid-template-columns: 3em 1fr auto;
+      gap: var(--sa-space-2);
+      padding: var(--sa-space-2);
+    }
+    .sa-drill-options {
+      gap: var(--sa-space-2);
+    }
+  }
+
+  /* 逐爻作答壳（六亲 / 六神 / 纳甲）：.sa-drill-lines
+     每爻一行：位名 / 若干下拉框 / 判定标记。下拉而不是按钮，是为了让纳甲的
+     10 干 × 12 支收在行内，六行高度守恒（DESIGN.md §8.2 允许 6 个爻位下拉框）。 */
+  .sa-drill-lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-2);
+    max-width: 440px;
+    margin: 0 auto var(--sa-space-4);
+    padding: var(--sa-space-4);
+    background: var(--sa-bg-soft);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-lg);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .sa-drill-line {
+    display: grid;
+    grid-template-columns: 3.5em 1fr 1.8em;
+    align-items: center;
+    gap: var(--sa-space-3);
+    min-height: var(--sa-tap-target);
+    padding: var(--sa-space-2) var(--sa-space-3);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-md);
+    box-shadow: var(--sa-shadow-sm);
+  }
+  .sa-drill-line.is-correct {
+    border-color: var(--sa-ok);
+    box-shadow: 0 0 0 1.5px var(--sa-ok);
+  }
+  .sa-drill-line.is-wrong {
+    border-color: var(--sa-danger);
+    box-shadow: 0 0 0 1.5px var(--sa-danger);
+  }
+
+  .sa-drill-line-pos {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .sa-drill-line-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sa-space-2);
+    min-width: 0;
+  }
+
+  .sa-drill-line-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sa-space-1);
+    min-width: 0;
+  }
+
+  .sa-drill-line-label {
+    font-size: var(--sa-text-meta);
+    color: var(--theme-text-muted);
+    white-space: nowrap;
+  }
+
+  .sa-drill-select {
+    min-height: var(--sa-tap-target);
+    padding: 0 var(--sa-space-2);
+    font-family: var(--sa-font-sans);
+    font-size: 0.95rem;
+    color: var(--sa-text);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-sm);
+    cursor: pointer;
+  }
+  .sa-drill-select:focus-visible {
+    outline: 2px solid var(--sa-line-focus);
+    outline-offset: 2px;
+  }
+
+  .sa-drill-line-mark {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .sa-drill-line.is-correct .sa-drill-line-mark {
+    color: var(--sa-ok);
+  }
+  .sa-drill-line.is-wrong .sa-drill-line-mark {
+    color: var(--sa-danger);
+  }
+
+  /* 承乘比应壳：.sa-drill-relations
+     十五对各占一行，行内是标签 chip（复用 .sa-drill-choice 的三态）。
+     行是网格而不是单键整行：每一对要同时标 0~2 个标签，行本身不能是开关。 */
+  .sa-drill-relations {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sa-space-1);
+    max-width: 440px;
+    margin: 0 auto var(--sa-space-4);
+    padding: var(--sa-space-3);
+    background: var(--sa-bg-soft);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-lg);
+    box-shadow: var(--sa-shadow-sm);
+  }
+
+  .sa-drill-relation-row {
+    display: grid;
+    grid-template-columns: 2.6em 1fr;
+    align-items: center;
+    gap: var(--sa-space-2);
+    padding: var(--sa-space-1) var(--sa-space-2);
+    background: var(--sa-surface);
+    border: 1px solid var(--sa-border-subtle);
+    border-radius: var(--sa-radius-sm);
+  }
+  .sa-drill-relation-row.is-correct {
+    border-color: var(--sa-ok);
+  }
+  .sa-drill-relation-row.is-wrong {
+    border-color: var(--sa-danger);
+  }
+
+  .sa-drill-relation-pair {
+    font-size: var(--sa-text-meta);
+    font-weight: 600;
+    color: var(--theme-text-muted);
+    white-space: nowrap;
+  }
+
+  .sa-drill-relation-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sa-space-1);
+    min-width: 0;
+  }
+  .sa-drill-relation-tags .sa-drill-choice {
+    min-width: 2.2em;
+    padding: 0 var(--sa-space-1);
+    font-size: var(--sa-text-meta);
+  }
+
+  @media (max-width: 560px) {
+    .sa-drill-lines {
+      padding: var(--sa-space-3);
+    }
+    .sa-drill-line {
+      grid-template-columns: 3em 1fr 1.8em;
+      gap: var(--sa-space-2);
+      padding: var(--sa-space-2);
+    }
+    .sa-drill-relations {
+      padding: var(--sa-space-2);
+    }
+    .sa-drill-relation-row {
+      grid-template-columns: 2.4em 1fr;
+    }
+  }

@@ -281,6 +281,12 @@ token 的最终实现在 `apps/web/src/styles/tokens.css` 与 `apps/web/src/app/
 - **出题内容不归本节**：题面与答案来自 `packages/core/src/drills.ts` 的题组注册表，约定见 [drills](docs/topics/learning-path/drills.md)。
 - 端到端断言在 `tests/smoke/lesson-drill.test.ts`（水合失败时静态 HTML 完好，只有真浏览器里点一下才看得出来）。
 
+**后续两个壳的生产落地**（2026-12-07，二期方案 A：接通全部 12 个题组）：
+
+- **逐爻下拉**（`.sa-drill-lines` / `.sa-drill-line` / `.sa-drill-line-pos` / `.sa-drill-line-fields` / `.sa-drill-line-field` / `.sa-drill-line-label` / `.sa-drill-select` / `.sa-drill-line-mark`）：六行，每行若干 `<select>`。用于 `liu-shen`（一行 6 选）、`liu-qin`（一行 5 选）、`najia`（一行 10 干 × 12 支）。**为什么不下拉换成一排按钮**：纳甲一行平铺出 72 个 chip 时，读者分不清哪个选项属于哪一爻；下拉把选项收在行内，六行高度守恒（§8.2 允许「6 个爻位下拉框」）。
+- **十五对标签**（`.sa-drill-relations` / `.sa-drill-relation-row` / `.sa-drill-relation-pair` / `.sa-drill-relation-tags`）：题板列 15 对，每对多选标签，行内 chip 复用 `.sa-drill-choice` 的三态（只改颜色/描边，**不改字重字号**——横向 flex 行内改字重会推动邻居）。用于 `cheng-cheng-bi-ying`。
+- 两个壳的判卷都只收作答、把 response 交回 `@hlw/core` 的 `check`，并统一调 `trackDrillSubmit` 写本地学习日志。
+
 新组件不得另起一套视觉语言；样式与上述组件对齐，或直接复用。
 
 ### 8.1 卦象与结构化图示防抖防折行规则

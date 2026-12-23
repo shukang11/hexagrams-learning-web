@@ -2,7 +2,7 @@
  * 核心链路冒烟的引擎：静态服务器 + 裸 CDP 客户端。
  *
  * 为什么不用 Playwright：
- *   本项目当前环境（Windows + Chrome/Edge 151）实测，playwright-core 1.64.1 的
+ *   在 Windows（Chrome/Edge 151）与 macOS（Edge）上实测，playwright-core 1.64.1 的
  *   `launch()` 与 `connectOverCDP()` 均超时（卡在 CDP 握手），而浏览器调试端口的
  *   裸 WebSocket 连接 0.0 秒即可连通。底层链路是好的，坏的是 Playwright 这一层。
  *   因此这里直接说 CDP 协议，不引入浏览器驱动依赖。
@@ -25,25 +25,53 @@ export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve
 
 export type SmokeBrowser = { exe: string; label: string };
 
-/** 从 ms-playwright 缓存里挑出优先级最高的一份 chromium 构建 */
-function fromPlaywrightCache(): SmokeBrowser | null {
-  const cache = join(process.env.LOCALAPPDATA ?? "", "ms-playwright");
-  if (!existsSync(cache)) return null;
-
-  const dirs = readdirSync(cache);
-  // 优先 headless-shell（专为无头自动化构建，无品牌页、无首启向导）；再退到完整 chromium。
-  // 注意：`chromium-` 不会误匹配 `chromium_headless_shell-`（下划线 vs 连字符）。
-  const families: Array<[string, string[]]> = [
-    ["chromium_headless_shell-", ["chrome-headless-shell-win64", "chrome-headless-shell.exe"]],
-    ["chromium-", ["chrome-win64", "chrome.exe"]],
-  ];
-
-  for (const [prefix, parts] of families) {
-    const versions = dirs.filter((d) => d.startsWith(prefix)).sort().reverse();
-    for (const version of versions) {
-      const exe = join(cache, version, ...parts);
-      if (existsSync(exe)) return { exe, label: `ms-playwright/${version}` };
+/** 在缓存目录里按文件名找可执行浏览器（深度有限，避免扫进整棵树）。 */
+function findBrowserExecutable(dir: string, names: string[], depth = 0): string | null {
+  if (depth > 4) return null;
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  for (const entry of entries) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      const hit = findBrowserExecutable(path, names, depth + 1);
+      if (hit) return hit;
+    } else if (names.includes(entry.name)) {
+      return path;
     }
+  }
+  return null;
+}
+
+/** ms-playwright 的缓存根目录：Windows / macOS / Linux 各一处。 */
+function playwrightCacheRoots(): string[] {
+  const roots: string[] = [];
+  if (process.env.LOCALAPPDATA) roots.push(join(process.env.LOCALAPPDATA, "ms-playwright"));
+  if (process.env.HOME) {
+    roots.push(join(process.env.HOME, "Library/caches/ms-playwright"));
+    roots.push(join(process.env.HOME, ".cache/ms-playwright"));
+  }
+  return roots;
+}
+
+/**
+ * 从 ms-playwright 缓存里挑出优先级最高的一份 chromium 构建。
+ *
+ * 按**可执行文件名**递归查找，而不是拼死各平台的目录结构：headless-shell 的目录名
+ * 随平台/架构变化（`chrome-headless-shell-win64` / `...-mac-arm64` / `...-linux64`），
+ * 版本号也会变。拼路径的写法换一台机器就找不到浏览器，而这属于「门禁静默跳过」的前兆。
+ */
+function fromPlaywrightCache(): SmokeBrowser | null {
+  for (const root of playwrightCacheRoots()) {
+    if (!existsSync(root)) continue;
+    // 优先 headless-shell（专为无头自动化构建，无品牌页、无首启向导）；再退到完整 chromium。
+    const exe =
+      findBrowserExecutable(root, ["chrome-headless-shell"]) ??
+      findBrowserExecutable(root, ["chrome", "Chromium", "Google Chrome"]);
+    if (exe) return { exe, label: `ms-playwright/${exe.split(/[\\/]/).slice(-2, -1)[0] ?? "cache"}` };
   }
   return null;
 }
@@ -51,6 +79,10 @@ function fromPlaywrightCache(): SmokeBrowser | null {
 /**
  * 按优先级找可用的浏览器：显式覆盖 → Playwright 缓存 → 系统 Edge → 系统 Chrome。
  * 找不到就抛错（不静默跳过——静默跳过的门禁等于没有门禁）。
+ *
+ * 系统路径覆盖 Windows / macOS / Linux：本仓库的编写与验证分别在 Windows 与 macOS 上做过，
+ * 只认一套路径会让另一套机器上的 `bun run verify` 直接红在「找不到浏览器」，
+ * 而那是环境问题、不是代码问题，最容易让人开始无视红灯。
  */
 export function resolveBrowser(): SmokeBrowser {
   const override = process.env.HLW_SMOKE_BROWSER;
@@ -66,16 +98,23 @@ export function resolveBrowser(): SmokeBrowser {
     ["系统 Edge", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"],
     ["系统 Edge", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"],
     ["系统 Chrome", "C:/Program Files/Google/Chrome/Application/chrome.exe"],
-    ["系统 Chrome", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"]
+    ["系统 Chrome", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"],
+    ["系统 Chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"],
+    ["系统 Edge", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"],
+    ["系统 Chromium", "/Applications/Chromium.app/Contents/MacOS/Chromium"],
+    ["系统 Chrome", "/usr/bin/google-chrome"],
+    ["系统 Chromium", "/usr/bin/chromium"],
+    ["系统 Chromium", "/usr/bin/chromium-browser"],
+    ["系统 Edge", "/usr/bin/microsoft-edge"]
   ];
   for (const [label, exe] of system) if (existsSync(exe)) return { exe, label };
 
   throw new Error(
     "找不到任何可用浏览器，核心链路冒烟无法运行。\n" +
       "  任选其一：\n" +
-      "    · 装一个浏览器（Edge / Chrome 任一即可）\n" +
+      "    · 装一个浏览器（Edge / Chrome / Chromium 任一即可）\n" +
       "    · bunx playwright install chromium（只取浏览器，本项目不依赖 playwright 包）\n" +
-      "    · 设 HLW_SMOKE_BROWSER=<chrome.exe 绝对路径>"
+      "    · 设 HLW_SMOKE_BROWSER=<浏览器可执行文件的绝对路径>"
   );
 }
 
