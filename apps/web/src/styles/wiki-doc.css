@@ -203,6 +203,109 @@
   background: var(--theme-surface-subtle);
 }
 
+/* 「4 阶上手路线」卡：/wiki 页面顶部，只给入口，不重复目录。
+   与下方五阶树并存：树是完整索引，卡是起步顺序。 */
+.wiki-roadmap {
+  margin: 0 0 var(--sa-space-xl);
+  padding: var(--sa-space-4) var(--sa-space-5);
+  background: var(--theme-surface-subtle);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--theme-card-radius);
+}
+
+.wiki-roadmap-title {
+  margin: 0 0 var(--sa-space-3);
+  font-family: var(--sa-font-serif);
+  font-size: var(--sa-font-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--theme-text);
+}
+
+.wiki-roadmap-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sa-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wiki-roadmap-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sa-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--sa-space-3);
+  background: var(--theme-surface-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--sa-radius-sm);
+}
+
+.wiki-roadmap-index {
+  flex: 0 0 auto;
+  font-family: var(--sa-font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--theme-accent);
+}
+
+.wiki-roadmap-body {
+  min-width: 0;
+}
+
+.wiki-roadmap-name {
+  margin: 0;
+  font-size: var(--sa-font-sm);
+  font-weight: 700;
+  line-height: var(--sa-leading-meta);
+  color: var(--theme-text);
+}
+
+.wiki-roadmap-desc {
+  margin: var(--sa-space-1) 0 var(--sa-space-2);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--theme-text-muted);
+}
+
+.wiki-roadmap-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sa-space-1) var(--sa-space-3);
+}
+
+.wiki-roadmap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sa-tap-target);
+  font-size: 0.8rem;
+  color: var(--theme-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.wiki-roadmap-link:hover {
+  border-bottom-color: var(--theme-accent);
+}
+
+@media (max-width: 900px) {
+  .wiki-roadmap-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .wiki-roadmap {
+    padding: var(--sa-space-3);
+  }
+  .wiki-roadmap-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .hexagram-compare-wrap {
   display: flex;
   flex-wrap: wrap;

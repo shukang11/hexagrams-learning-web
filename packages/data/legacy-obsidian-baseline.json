@@ -1,7 +1,4 @@
 {
   "$schema-note": "此文件记录正规化前历史存量中含 Obsidian [[...]] 链接的 Markdown 文件列表。只允许收窄、禁止新增。每次正规化（加 frontmatter + 改相对链接）后从中移除对应条目。",
-  "legacyObsidianLinkedFiles": [
-    "03_推演系统/六爻预测/八宫与世爻.md",
-    "03_推演系统/六爻预测/断卦规则.md"
-  ]
+  "legacyObsidianLinkedFiles": []
 }
