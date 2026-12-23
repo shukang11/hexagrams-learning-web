@@ -96,6 +96,7 @@
 - 教程大纲与知识点总表 [syllabus](./syllabus.md) — 教学序的九阶划分与课时粒度知识点清单
 - 课程体例（单篇结构规范）[lesson-format](./lesson-format.md) — 一节课内部的骨架与各段职责
 - 读者路径 [reader-paths](./reader-paths.md) — 三种读者意图如何在两层里落位
+- 学习日志与复盘协议 [learning-log-protocol](./learning-log-protocol.md) — 本地记录哪些事件、导出的 .txt 字段、大模型拿到后的固定分析 SOP
 - 知识关系数据模型 [knowledge-model](../knowledge-model/) — 簇 / 依赖 / 速查 / 内容规范
 - 产品总览 [overview](../overview/) — 出发点与用户故事
 - `gua/` — 知识内容真源

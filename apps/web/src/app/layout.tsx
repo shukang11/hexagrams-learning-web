@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ActivityTracker } from "@/components/activity-tracker";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false} themes={["light", "zen-dark"]} storageKey="hlw_theme">
+          <ActivityTracker />
           <SiteHeader />
           <main className="app-main-viewport">{children}</main>
           <SiteFooter />

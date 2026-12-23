@@ -15,3 +15,4 @@ export * from "./wiki-content";
 export * from "./wiki-catalog";
 export * from "./markdown";
 export * from "./remark-inline-note";
+export * from "./learning-log";

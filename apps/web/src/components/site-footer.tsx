@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LearningLogExportButton } from "@/components/learning-log-export";
 
 export function SiteFooter() {
   return (
@@ -13,6 +14,7 @@ export function SiteFooter() {
             联系我
           </a>
         </nav>
+        <LearningLogExportButton />
       </div>
     </footer>
   );

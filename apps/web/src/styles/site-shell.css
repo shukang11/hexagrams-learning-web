@@ -115,3 +115,23 @@
 .footer-links a:hover {
   color: var(--theme-accent);
 }
+.footer-log-btn {
+  min-height: var(--sa-tap-target);
+  padding: 0 var(--sa-space-3);
+  font-family: var(--sa-font-sans);
+  font-size: var(--sa-font-sm);
+  color: var(--theme-text-muted);
+  background: var(--theme-surface-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: var(--sa-radius-sm);
+  cursor: pointer;
+  transition: border-color var(--sa-motion-duration-fast) var(--sa-motion-ease);
+}
+.footer-log-btn:hover {
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+}
+.footer-log-btn:focus-visible {
+  outline: 2px solid var(--sa-line-focus);
+  outline-offset: 2px;
+}

@@ -21,7 +21,8 @@
     "./wiki-content": "./src/wiki-content.ts",
     "./wiki-catalog": "./src/wiki-catalog.ts",
     "./markdown": "./src/markdown.ts",
-    "./remark-inline-note": "./src/remark-inline-note.ts"
+    "./remark-inline-note": "./src/remark-inline-note.ts",
+    "./learning-log": "./src/learning-log.ts"
   },
   "dependencies": {
     "@hlw/core": "workspace:*",
